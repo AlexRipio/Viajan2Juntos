@@ -1,48 +1,46 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { LiveTravelState } from '@/data/live-types'
 
-const stops = [
-  ['Toulouse', 43.6045, 1.444], ['Estrasburgo', 48.583, 7.748],
-  ['Bernardswiller', 48.452, 7.483], ['Colmar', 48.079, 7.358],
-  ['Endingen', 48.142, 7.703], ['Friburgo', 47.996, 7.85],
-  ['Schwanau', 48.354, 7.763], ['Europa-Park', 48.268, 7.721],
-  ['Colomiers', 43.612, 1.337],
-] as const
+export type Waypoint = [time: number, name: string, latitude: number, longitude: number]
+const clock = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })
 
-export function StrasbourgMap() {
-  const [stop, setStop] = useState(1)
-  const [position, setPosition] = useState<LiveTravelState | null>(null)
-  const [now, setNow] = useState(0)
-  const [failed, setFailed] = useState(false)
-  const [mode, setMode] = useState<'route' | 'live'>('route')
+export function StrasbourgMap({ timeline, initialTime }: { timeline: Waypoint[]; initialTime: number }) {
+  const [now, setNow] = useState(initialTime)
+  const [selection, setSelection] = useState('now')
   useEffect(() => {
-    const controller = new AbortController()
-    async function refresh() {
-      try {
-        const r = await fetch('/api/familia/state', {cache: 'no-store', signal: controller.signal})
-        if (!r.ok) throw Error()
-        const state: LiveTravelState = await r.json()
-        setPosition(state); setFailed(false)
-      } catch { if (!controller.signal.aborted) setFailed(true) }
-      if (!controller.signal.aborted) setNow(Date.now())
-    }
-    void refresh()
-    const poll = window.setInterval(refresh, 30000)
-    return () => { controller.abort(); window.clearInterval(poll) }
+    const update = () => setNow(Date.now())
+    update()
+    const timer = window.setInterval(update, 30000)
+    document.addEventListener('visibilitychange', update)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', update) }
   }, [])
-  const live = position?.active && position.tripSlug === 'estrasburgo-2026' && position.latitude != null && position.longitude != null && position.locationExpiresAt && Date.parse(position.locationExpiresAt) > now
-  const [label, lat, lon] = stops[stop]
-  const y = mode === 'live' && live ? position.latitude! : lat
-  const x = mode === 'live' && live ? position.longitude! : lon
-  return <section id="mapa" className="als-map"><h2>Mapa del viaje</h2>
-    <label>Ver en el mapa <select value={mode === 'live' ? 'live' : stop} onChange={event => {
-      if (event.target.value === 'live') setMode('live')
-      else { setMode('route'); setStop(Number(event.target.value)) }
-    }}><option value="live">Ubicación compartida</option>{stops.map(([name], i) => <option key={name} value={i}>{name}</option>)}</select></label>
-    {mode === 'live' && (!live || failed) ? <p role="status">{failed ? 'No se ha podido consultar la ubicación.' : 'Todavía no hay una ubicación compartida vigente para este viaje.'}</p> :
-      <iframe loading="lazy" referrerPolicy="no-referrer" title={mode === 'live' ? 'Última ubicación compartida' : 'Etapa prevista: ' + label} src={'https://www.openstreetmap.org/export/embed.html?bbox='+[x-.04,y-.025,x+.04,y+.025].join(',')+'&layer=mapnik&marker='+y+','+x}/>}
-    <p>{mode === 'route' ? 'El marcador indica la parada prevista.' : 'El mapa consulta cada 30 segundos la última posición que hayamos compartido.'}</p>
+
+  if (!timeline.length) return <p id="mapa">El recorrido aún no está disponible.</p>
+  const nextIndex = timeline.findIndex(([time]) => time > now)
+  const index = nextIndex < 0 ? timeline.length - 1 : Math.max(0, nextIndex - 1)
+  const current = timeline[selection === 'now' ? index : Number(selection)]
+  const next = selection === 'now' && nextIndex > 0 ? timeline[nextIndex] : undefined
+  const moving = next && next[1] !== current[1]
+  const uncertain = moving && next[0] - current[0] > 4 * 3600000
+  const fraction = moving && !uncertain ? (now - current[0]) / (next[0] - current[0]) : 0
+  const y = current[2] + fraction * ((next?.[2] ?? current[2]) - current[2])
+  const x = current[3] + fraction * ((next?.[3] ?? current[3]) - current[3])
+  const title = moving ? current[1] + ' → ' + next[1] : current[1]
+  const span = moving ? Math.max(.08, Math.abs(next[3]-current[3]), Math.abs(next[2]-current[2])) : .04
+  const bbox = [x-span,y-span*.65,x+span,y+span*.65].join(',')
+  return <section id="mapa" className="als-map"><h2>Por dónde vamos · mapa simulado</h2>
+    <p>Estimación según la ruta corta y los horarios previstos. En los traslados, el marcador avanza en línea recta.</p>
+    <label>Ver en el mapa <select value={selection} onChange={event => setSelection(event.target.value)}>
+      <option value="now">Seguir el viaje ahora</option>
+      {timeline.map((point,i) => timeline.findIndex(p => p[1] === point[1]) === i &&
+        <option key={i} value={i}>{point[1]}</option>)}
+    </select></label>
+    <h3>{title}</h3>
+    <p>{selection !== 'now' ? 'Parada del itinerario' : now < timeline[0][0] ? 'Salida prevista · ' + clock.format(timeline[0][0]) :
+      !next ? 'Fin del itinerario previsto' : uncertain ? 'Horario del traslado pendiente. El marcador indica el punto de partida.' :
+      (moving ? 'Llegada orientativa' : 'Siguiente cambio previsto') + ' · ' + clock.format(next[0]) + ' (hora local)'}</p>
+    <iframe loading="lazy" referrerPolicy="no-referrer" title={'Mapa simulado: ' + title}
+      src={'https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+y+','+x}/>
   </section>
 }

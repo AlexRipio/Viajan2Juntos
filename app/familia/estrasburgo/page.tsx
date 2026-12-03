@@ -36,7 +36,7 @@ export default async function Strasbourg() {
       <p>El plan de Andrea y Alejandro, día a día. Los horarios son los previstos para el viaje.</p>
     </div></section>
     <nav aria-label="Apartados del viaje" className="als-nav">{current >= 0 && <a href={'#dia-'+current}>Plan de hoy</a>}<a href="#mapa">Mapa</a><a href="#noches">Alojamientos</a><a href="#traslados">Coche y vuelos</a></nav>
-    <StrasbourgMap />
+    <StrasbourgMap timeline={JSON.parse(process.env.FAMILY_STRASBOURG_TIMELINE || '[]')} initialTime={Date.now()} />
     <section className="family-trip-selector" aria-label="Itinerario por días">
       {plan.days.map(([date, title, detail, index], i) => {
         const hotel = index === undefined ? undefined : plan.hotels[index]
