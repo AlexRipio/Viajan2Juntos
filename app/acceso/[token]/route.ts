@@ -15,7 +15,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     })
   }
 
-  const response = NextResponse.redirect(new URL('/familia/viajes', origin), 303)
+  const destination = new URL(request.url).searchParams.get('viaje') === 'estrasburgo'
+    ? '/familia/estrasburgo' : '/familia/viajes'
+  const response = NextResponse.redirect(new URL(destination, origin), 303)
   response.headers.set('Referrer-Policy', 'no-referrer')
   response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
   // Keep the already validated private token in an HttpOnly cookie. This makes
