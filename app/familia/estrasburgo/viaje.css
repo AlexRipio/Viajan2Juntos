@@ -1,0 +1,11 @@
+.als-trip .als-nav {display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.als-trip .als-nav a,.als-trip select {padding:.72rem 1rem;border-radius:.7rem;background:#fff;color:#173f36;border:1px solid #b6c8c0;font:inherit}
+.als-trip .als-map {background:#fffaf1;color:#193e35;padding:clamp(1rem,3vw,2rem);border-radius:1rem;margin:1.25rem 0}
+.als-trip .als-map h2 {margin:0 0 .8rem}
+.als-trip .als-map p,.als-trip .als-map li {line-height:1.55}
+.als-trip .als-map iframe {width:100%;height:clamp(240px,45vh,430px);border:0;border-radius:.75rem;margin-top:.85rem}
+.als-trip figure {margin:0}
+.als-trip figure img {display:block;width:100%;height:210px;object-fit:cover}
+.als-trip figcaption {font-size:.77rem;line-height:1.5;padding:.45rem 1rem}
+.als-trip .family-trip-choice-copy p {line-height:1.6}
+.als-trip a:focus-visible,.als-trip select:focus-visible {outline:3px solid #df8645;outline-offset:3px}
