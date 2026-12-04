@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { BedDouble, CalendarDays, ChevronDown, ChevronRight, Plane } from 'lucide-react'
 import { StrasbourgMap } from '@/components/strasbourg-map'
 import './viaje.css'
 
@@ -28,34 +29,25 @@ export default async function Strasbourg() {
   const plan: Plan = JSON.parse(process.env.FAMILY_STRASBOURG_PLAN)
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date())
   const current = plan.days.findIndex((_, i) => today === '2026-12-' + String(i + 3).padStart(2, '0'))
-  return <main className="family-hub-page als-trip"><div className="family-hub-shell">
-    <header className="family-hub-header"><Link href="/familia/viajes">← Zona Familia</Link></header>
-    <section className="family-hub-intro"><div>
-      <span className="eyebrow">3–9 de diciembre de 2026</span>
-      <h1>Estrasburgo, Alsacia y Selva Negra</h1>
-      <p>El plan de Andrea y Alejandro, día a día. Los horarios son los previstos para el viaje.</p>
-    </div></section>
-    <nav aria-label="Apartados del viaje" className="als-nav">{current >= 0 && <a href={'#dia-'+current}>Plan de hoy</a>}<a href="#mapa">Mapa</a><a href="#noches">Alojamientos</a><a href="#traslados">Coche y vuelos</a></nav>
+  const tonight = plan.days[current]?.[3]
+  return <main className="als-guide"><div className="als-wrap">
+    <header className="als-head"><Link href="/familia/viajes">← Zona Familia</Link><span>Andrea y Alejandro</span></header>
+    <div className="als-cover"><div><h1>Estrasburgo <em>y la Selva Negra</em></h1><p>Del 3 al 9 de diciembre de 2026 · Alsacia y Alemania</p></div><img src="/alsacia/estrasburgo.jpg" alt="La catedral de Estrasburgo" /></div>
     <StrasbourgMap timeline={JSON.parse(process.env.FAMILY_STRASBOURG_TIMELINE || '[]')} initialTime={Date.now()} />
-    <section className="family-trip-selector" aria-label="Itinerario por días">
-      {plan.days.map(([date, title, detail, index], i) => {
+    {tonight !== undefined && <a className="als-tonight" href="#noches"><BedDouble aria-hidden="true"/><span>Esta noche dormimos en <strong>{plan.hotels[tonight][0]}</strong></span><ChevronRight aria-hidden="true"/></a>}
+    <nav className="als-nav" aria-label="Apartados del viaje"><a href="#dias"><CalendarDays/>Día a día</a><a href="#noches"><BedDouble/>Hoteles</a><a href="#traslados"><Plane/>Vuelos</a></nav>
+    <section id="dias"><h2>El viaje, día a día</h2>
+      {plan.days.map(([date,title,detail,index],i) => {
         const hotel = index === undefined ? undefined : plan.hotels[index]
         const photo = photos[i]
-        return <article className="family-trip-choice" id={'dia-'+i} key={date}>
-          {photo && <figure><img src={'/alsacia/'+photo[0]+'.jpg'} alt={photo[1]} loading="lazy"/><figcaption>{photo[1]} · <a href={'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(photo[4])} rel="noreferrer" target="_blank">{photo[2]} · {photo[3]}</a></figcaption></figure>}
-          <div className="family-trip-choice-copy">
-          <strong>{date} de diciembre</strong><h2>{title}</h2><p>{detail}</p>
-          {hotel && <div><h3>Dormimos en {hotel[0]}</h3><p>{hotel[1]}</p>
-            <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(hotel[1])} target="_blank" rel="noreferrer">Ver alojamiento en el mapa ↗</a></div>}
-        </div></article>
+        return <details key={date} className="als-day" open={i===current}><summary>
+          <span className="als-date"><small>DIC</small>{3+i}</span><span><small>{i===current?'Hoy · ':''}{date.split(' ')[0]}</small><strong>{title}</strong></span><ChevronDown/></summary>
+          <div className="als-story">{photo && <figure><img src={'/alsacia/'+photo[0]+'.jpg'} alt={photo[1]} loading="lazy"/><figcaption><a href={'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(photo[4])}>{photo[2]} · {photo[3]}</a></figcaption></figure>}
+          <div><p>{detail}</p>{hotel && <p><strong>Alojamiento</strong><br/>{hotel[0]}<br/><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(hotel[1])}>{hotel[1]} ↗</a></p>}</div></div></details>
       })}
     </section>
-    <section id="noches" className="als-map"><h2>Dónde dormimos</h2>
-      {plan.hotels.map(([name,address],i)=><p key={address}><strong>{['3–4','4–5','5–6','6–8','8–9'][i]} dic · {name}</strong><br/><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address)}>{address} ↗</a></p>)}
-    </section>
-    <section id="traslados" className="als-map"><h2>Vuelos y traslados</h2>
-      <ul><li>3 dic · Madrid T4 19:40 → Toulouse 21:05</li><li>4 dic · Toulouse 18:45 → Estrasburgo 20:20</li><li>8 dic · Estrasburgo → Toulouse</li><li>9 dic · Toulouse 06:00 → Madrid</li></ul>
-      <h3>Coche de alquiler</h3><p>{plan.notes}</p>
-    </section>
+    <section id="noches"><h2>Dónde dormimos</h2>{plan.hotels.map(([name,address],i)=><article className="als-row" key={address}><b>{['3–4','4–5','5–6','6–8','8–9'][i]} dic</b><div><strong>{name}</strong><br/><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address)}>{address} ↗</a></div></article>)}</section>
+    <section id="traslados"><h2>Vuelos y traslados</h2><ul><li>3 dic · Madrid T4 19:40 → Toulouse 21:05</li><li>4 dic · Toulouse 18:45 → Estrasburgo 20:20</li><li>8 dic · Estrasburgo → Toulouse</li><li>9 dic · Toulouse 06:00 → Madrid</li></ul><h3>Coche de alquiler</h3><p>{plan.notes}</p></section>
+    <a className="als-back" href="#mapa">Volver a dónde estamos ↑</a>
   </div></main>
 }
