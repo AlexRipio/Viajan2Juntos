@@ -18,6 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   const destination = new URL(request.url).searchParams.get('viaje') === 'estrasburgo'
     ? '/familia/estrasburgo' : '/familia/viajes'
   const response = NextResponse.redirect(new URL(destination, origin), 303)
+  response.headers.set('Cache-Control', 'private, no-store')
   response.headers.set('Referrer-Policy', 'no-referrer')
   response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
   // Keep the already validated private token in an HttpOnly cookie. This makes
@@ -26,7 +27,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   response.cookies.set(familyCookieName, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    // Allow this cookie on the top-level GET following an external invitation.
+    sameSite: 'lax',
     path: '/',
     maxAge: 60 * 60 * 24 * 365,
   })
