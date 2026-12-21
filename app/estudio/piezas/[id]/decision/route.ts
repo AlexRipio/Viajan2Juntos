@@ -1,6 +1,16 @@
 import { haySesion, mismoOrigen } from '@/data/estudio-auth'
-import { conAlmacen, cuerpoJson, json, noAutorizado, noEncontrado, texto } from '@/data/estudio-http'
-import { guardarDecision, idValido, leerPieza, type Decision, type EstadoPieza } from '@/data/estudio-store'
+import { conAlmacen, cuerpoJson, json, noAutorizado, noEncontrado, numeroLamina, texto } from '@/data/estudio-http'
+import {
+  anadirMensaje,
+  guardarDecision,
+  idValido,
+  leerDecision,
+  leerHilo,
+  leerPieza,
+  retirarUltimoMensaje,
+  type Decision,
+  type EstadoPieza,
+} from '@/data/estudio-store'
 
 const estados: EstadoPieza[] = ['pendiente', 'cambios', 'aprobada']
 
@@ -12,7 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!idValido(id)) return noEncontrado()
   if (!cuerpo || !estado) return json({ error: 'Petición no válida' }, 400)
 
-  const nota = estado === 'cambios' ? texto(cuerpo.nota, 1000) : ''
+  const nota = estado === 'cambios' ? texto(cuerpo.nota, 2000) : ''
   if (estado === 'cambios' && !nota) return json({ error: 'Falta el comentario' }, 400)
 
   return conAlmacen(async () => {
@@ -21,15 +31,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Si la pieza ha cambiado mientras se revisaba, hay que volver a mirarla.
     if (cuerpo.version !== pieza.version) return json({ error: 'Hay una versión nueva' }, 409)
 
-    const lamina = Number(cuerpo.lamina)
+    if (estado === 'pendiente') await retirarUltimoMensaje(id, (await leerDecision(pieza)).mensaje)
+    const mensaje = nota
+      ? await anadirMensaje(id, { de: 'equipo', texto: nota, lamina: numeroLamina(cuerpo.lamina, pieza.laminas.length) })
+      : null
     const decision: Decision = {
       estado,
       version: pieza.version,
-      nota,
-      lamina: nota && Number.isInteger(lamina) && lamina > 0 && lamina <= pieza.laminas.length ? lamina : 0,
       fecha: new Date().toISOString(),
+      mensaje: mensaje?.id ?? '',
     }
     await guardarDecision(id, decision)
-    return json({ decision })
+    return json({ decision, hilo: await leerHilo(id) })
   })
 }

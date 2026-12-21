@@ -46,6 +46,10 @@ imágenes se guardan en Redis y solo se sirven con la sesión abierta.
 - `ESTUDIO_CLAVE`: clave de acceso. Si no existe, vale `EDITOR_PASSWORD`. Al cambiarla se cierran las sesiones.
 - `ESTUDIO_TOKEN`: token de 32 caracteres o más para subir piezas con `scripts/estudio.mjs`. Sin él, la subida queda desactivada.
 
+Las notas de voz se transcriben con AI Gateway de Vercel (`openai/gpt-transcribe`), que en producción
+se identifica solo con el OIDC del proyecto. El audio no se guarda, solo el texto que se envía. Para
+probarlo en local hace falta `AI_GATEWAY_API_KEY`.
+
 Este repositorio es público: no subas aquí piezas sin publicar.
 
 ## Afiliación IATI
