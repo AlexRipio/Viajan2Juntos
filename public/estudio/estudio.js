@@ -8,6 +8,10 @@ const PESTANAS = [
   { estado: 'cambios', nombre: 'CON CAMBIOS', vacio: 'NINGÚN CAMBIO' },
   { estado: 'aprobada', nombre: 'APROBADAS', vacio: 'NINGUNA TODAVÍA' },
 ]
+const TRAZO = {
+  si: 'M4 13l5.5 5.5L20 6.5',
+  micro: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
+}
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 
 let piezas = []
@@ -30,7 +34,7 @@ function el(etiqueta, atributos = {}, ...hijos) {
 
 const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
 
-function flecha(trazo) {
+function icono(trazo) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   const linea = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   svg.setAttribute('viewBox', '0 0 24 24')
@@ -108,8 +112,8 @@ function irALamina(n) {
 function carrusel(pieza) {
   const total = pieza.laminas.length
   const contador = el('output', { 'aria-live': 'polite' })
-  const anterior = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Anterior', onclick: () => irALamina(lamina - 1) }, flecha(FLECHA.izquierda))
-  const siguiente = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Siguiente', onclick: () => irALamina(lamina + 1) }, flecha(FLECHA.derecha))
+  const anterior = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Anterior', onclick: () => irALamina(lamina - 1) }, icono(FLECHA.izquierda))
+  const siguiente = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Siguiente', onclick: () => irALamina(lamina + 1) }, icono(FLECHA.derecha))
   const situar = (n) => {
     lamina = n
     contador.textContent = `${n + 1} de ${total}`
@@ -148,8 +152,8 @@ function barra(pieza, nuevo) {
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
-      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, 'CAMBIAR ALGO'),
-      el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, 'SÍ, ME GUSTA'),
+      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, icono(TRAZO.micro), 'CAMBIAR ALGO'),
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, icono(TRAZO.si), 'SÍ, ME GUSTA'),
     )
   } else {
     const siguiente = deEstado('pendiente')[0]
@@ -159,8 +163,7 @@ function barra(pieza, nuevo) {
       el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(siguiente?.id ?? '') }, siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }),
-    estado === 'pendiente' && el('h2', { class: 'pregunta' }, '¿La publicamos?'), fila)
+  return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
 }
 
 function notaPegada({ de, texto, lamina: n }, nueva) {
@@ -181,10 +184,11 @@ function pintarHilo(pieza, nuevo) {
 function pintarPieza(pieza) {
   const [escena, paso] = carrusel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza' },
-    el('button', { class: 'enlace volver', type: 'button', onclick: () => ir('') }, flecha(FLECHA.izquierda), 'todas'),
-    el('h1', {}, pieza.titulo),
-    el('p', { class: 'sub' }, pieza.subtitulo),
+    el('header', { class: 'encabezado' },
+      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
+      el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo)),
     escena, paso,
+    el('p', { class: 'sub' }, pieza.subtitulo),
     el('div', { id: 'pegado' }),
     pieza.datos.length > 0 && el('ul', { class: 'sellos' }, ...pieza.datos.map(({ valor, nota }) => el('li', {}, el('b', {}, valor), nota))),
     el('section', { class: 'texto' }, plantilla('t-ola'), el('h2', {}, 'EL TEXTO'), el('p', {}, pieza.texto),
@@ -278,7 +282,7 @@ function abrirHoja(pieza, nuevoModo) {
   $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
   const opcion = (valor, texto) => el('label', {},
     el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === (modo === 'cambios' ? lamina + 1 : 0) }), el('span', {}, texto))
-  $('donde').replaceChildren(opcion(0, 'en todo'), ...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))))
+  $('donde').replaceChildren(opcion(0, 'todo'), ...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))))
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
@@ -290,7 +294,7 @@ function abrirHoja(pieza, nuevoModo) {
 /* ---------- Notas de voz ---------- */
 
 const MAX_SEGUNDOS = 180
-const FORMATO = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
+const FORMATO = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
 const hayMicro = Boolean(FORMATO && navigator.mediaDevices?.getUserMedia)
 const TEXTO_FASE = { lista: 'cuéntalo hablando', permiso: 'un momento', grabando: 'te escucho', pasando: 'pasándolo a texto' }
 
@@ -309,6 +313,7 @@ function seguirVoz(actual) {
   if (sinMovimiento.matches) return
   try {
     const audio = new AudioContext()
+    audio.resume().catch(() => {}) // en iPhone puede nacer en pausa
     const medidor = audio.createAnalyser()
     medidor.fftSize = 512
     audio.createMediaStreamSource(actual.canal).connect(medidor)

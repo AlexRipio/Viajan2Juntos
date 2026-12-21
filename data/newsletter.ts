@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { credencialesRedis } from '@/data/redis-env'
 
 const subscribersKey = 'viajan2juntos:subscribers:v1'
 const subscriberPrefix = 'viajan2juntos:subscriber:'
@@ -7,10 +8,9 @@ export type NewsletterSource = 'costa-rica-packing' | 'costa-rica-updates'
 type PendingPackingItem = { id: string; text: string; category: string }
 
 function redis() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
-  if (!url || !token) return null
-  return new Redis({ url, token })
+  const credenciales = credencialesRedis()
+  if (!credenciales) return null
+  return new Redis(credenciales)
 }
 
 export async function saveSubscriber(
