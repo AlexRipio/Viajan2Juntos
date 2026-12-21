@@ -52,6 +52,10 @@ const errores: Record<string, string> = {
   clave: 'Esa no es la clave.',
   espera: 'Demasiados intentos. Prueba dentro de un rato.',
   cerrado: 'Ahora mismo no se puede entrar: la base de datos no responde.',
+  'base-borrada': 'No se puede entrar: la base de datos de Vercel ya no existe.',
+  'base-lectura': 'No se puede entrar: la base de datos solo deja leer.',
+  'base-llave': 'No se puede entrar: la llave de la base de datos no es válida.',
+  'base-limite': 'No se puede entrar: la base de datos ha llegado a su límite.',
 }
 
 export function paginaAcceso(error: string | null, faltan: string[] = []) {
@@ -73,6 +77,7 @@ ${aviso ? `<p id="aviso" class="aviso" role="alert">${aviso}</p>` : ''}
 </form>
 </main>
 <div class="mar" aria-hidden="true">${ola('fondo')}${barca}${ola('frente')}</div>
+<script src="/estudio/enlace.js"></script>
 </body>
 </html>`
 }
@@ -96,10 +101,11 @@ export function paginaRevision() {
 </button>
 <p id="voz-texto">cuéntalo hablando</p>
 </div>
-<label class="oculto" for="nota">Tu comentario</label>
+<label class="guia" for="nota">o escríbelo aquí</label>
 <textarea id="nota" maxlength="2000" rows="4"></textarea>
 <p id="voz-aviso" class="letra" hidden>El audio se transcribe con OpenAI y no se guarda en esta web.</p>
-<div id="donde" class="donde" role="radiogroup" aria-label="Sobre qué"></div>
+<p id="donde-guia" class="guia">¿En qué foto?</p>
+<div id="donde" class="donde" role="radiogroup" aria-labelledby="donde-guia"></div>
 <p id="hoja-aviso" class="aviso" role="alert"></p>
 <div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button id="enviar" class="boton lleno" type="submit">ENVIAR</button></div>
 </form>

@@ -4,7 +4,7 @@ const hoja = $('hoja')
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
 
 const PESTANAS = [
-  { estado: 'pendiente', nombre: 'POR REVISAR', vacio: '¡TODO VISTO!' },
+  { estado: 'pendiente', nombre: 'POR VER', vacio: '¡TODO VISTO!' },
   { estado: 'cambios', nombre: 'CON CAMBIOS', vacio: 'NINGÚN CAMBIO' },
   { estado: 'aprobada', nombre: 'APROBADAS', vacio: 'NINGUNA TODAVÍA' },
 ]
@@ -95,7 +95,7 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), el('p', { class: 'sub' }, 'Toca una, pasa las fotos y di si te gusta.'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), contenidoPestana())
 }
 
 /* ---------- Pieza ---------- */
@@ -148,8 +148,8 @@ function barra(pieza, nuevo) {
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
-      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, 'PEDIR CAMBIOS'),
-      el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, 'APROBAR'),
+      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, 'CAMBIAR ALGO'),
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, 'SÍ, ME GUSTA'),
     )
   } else {
     const siguiente = deEstado('pendiente')[0]
@@ -159,7 +159,8 @@ function barra(pieza, nuevo) {
       el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(siguiente?.id ?? '') }, siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
+  return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }),
+    estado === 'pendiente' && el('h2', { class: 'pregunta' }, '¿La publicamos?'), fila)
 }
 
 function notaPegada({ de, texto, lamina: n }, nueva) {
@@ -277,7 +278,7 @@ function abrirHoja(pieza, nuevoModo) {
   $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
   const opcion = (valor, texto) => el('label', {},
     el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === (modo === 'cambios' ? lamina + 1 : 0) }), el('span', {}, texto))
-  $('donde').replaceChildren(...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))), opcion(0, 'en general'))
+  $('donde').replaceChildren(opcion(0, 'en todo'), ...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))))
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
@@ -466,6 +467,9 @@ document.addEventListener('visibilitychange', async () => {
     if (JSON.stringify(piezas) !== antes) pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
 })
+
+// Si ya había sesión, la llave del enlace sobra.
+if (location.hash.startsWith('#entrar=')) history.replaceState(null, '', location.pathname)
 
 try {
   await cargar()

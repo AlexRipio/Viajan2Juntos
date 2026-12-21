@@ -7,6 +7,14 @@ export const SESION_SEGUNDOS = 60 * 60 * 24 * 90
 const huella = (valor: string) => createHash('sha256').update(valor).digest()
 const iguales = (a: string, b: string) => timingSafeEqual(huella(a), huella(b))
 
+// Huellas SHA-256 de dos llaves aleatorias de 256 bits: la del enlace privado y
+// la de la automatización. Las llaves no están en el repositorio.
+const HUELLA_ENLACE = 'dd38503a3adcc36a3504e951b87316e92c3c340cd30f4daee9140dad73fc7cd1'
+const HUELLA_AUTOMATIZACION = '3ea5d0fc3ffdba77db11d3c9863f5a22e70a4f28ba169db187a7e95f3741088f'
+const tieneHuella = (valor: string, esperada: string) => iguales(huella(valor).toString('hex'), esperada)
+
+export const enlaceCorrecto = (valor: string) => tieneHuella(valor, HUELLA_ENLACE)
+
 /** Clave propia si existe; si no, la misma que ya se usa en /actualizar. */
 const clave = () => process.env.ESTUDIO_CLAVE || process.env.EDITOR_PASSWORD || ''
 
@@ -53,7 +61,8 @@ export async function haySesion() {
 export function esAutomatizacion(request: Request) {
   const token = process.env.ESTUDIO_TOKEN ?? ''
   const recibido = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
-  return token.length >= 32 && iguales(recibido, token)
+  if (token.length >= 32 && iguales(recibido, token)) return true
+  return tieneHuella(recibido, HUELLA_AUTOMATIZACION)
 }
 
 /** Las peticiones que cambian algo tienen que salir de la propia web. */
