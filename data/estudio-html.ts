@@ -102,7 +102,7 @@ export function paginaRevision() {
 <p id="voz-texto">cuéntalo hablando</p>
 </div>
 <label class="guia" for="nota">o escríbelo aquí</label>
-<textarea id="nota" maxlength="2000" rows="4"></textarea>
+<textarea id="nota" maxlength="2000" rows="3" enterkeyhint="done"></textarea>
 <p id="voz-aviso" class="letra" hidden>El audio se transcribe con OpenAI y no se guarda en esta web.</p>
 <p id="donde-guia" class="guia">¿En qué foto?</p>
 <div id="donde" class="donde" role="radiogroup" aria-labelledby="donde-guia"></div>

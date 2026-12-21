@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto'
 import { Redis } from '@upstash/redis'
+import { credencialesRedis } from '@/data/redis-env'
 
 /**
  * Almacén de la zona privada de revisión. Las piezas sin publicar viven solo en
@@ -57,10 +58,9 @@ const CADUCIDAD_BORRADOR = 24 * 60 * 60
 export class SinAlmacen extends Error {}
 
 function redis() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
-  if (!url || !token) throw new SinAlmacen('Redis no está configurado')
-  return new Redis({ url, token })
+  const credenciales = credencialesRedis()
+  if (!credenciales) throw new SinAlmacen('Redis no está configurado')
+  return new Redis(credenciales)
 }
 
 /** Traduce un fallo de Redis a un código que se puede enseñar. El detalle queda en el registro. */

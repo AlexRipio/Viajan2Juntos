@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { credencialesRedis } from '@/data/redis-env'
 import type { LiveTravelState } from '@/data/live-types'
 
 export const defaultLiveState: LiveTravelState = {
@@ -29,10 +30,9 @@ const stateKey = 'viajan2juntos:live-state:v1'
 let localState = defaultLiveState
 
 function redis() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
-  if (!url || !token) return null
-  return new Redis({ url, token })
+  const credenciales = credencialesRedis()
+  if (!credenciales) return null
+  return new Redis(credenciales)
 }
 
 function hasValidLocation(state: LiveTravelState) {

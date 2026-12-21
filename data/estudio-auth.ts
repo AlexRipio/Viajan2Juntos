@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
+import { credencialesRedis } from '@/data/redis-env'
 
 export const estudioCookie = 'v2j_estudio'
 export const SESION_SEGUNDOS = 60 * 60 * 24 * 90
@@ -35,8 +36,7 @@ export function configuracionPendiente() {
   const faltan: string[] = []
   if (!clave()) faltan.push('EDITOR_PASSWORD')
   if (!env.AUTH_SECRET) faltan.push('AUTH_SECRET')
-  if (!env.UPSTASH_REDIS_REST_URL && !env.KV_REST_API_URL) faltan.push('KV_REST_API_URL')
-  if (!env.UPSTASH_REDIS_REST_TOKEN && !env.KV_REST_API_TOKEN) faltan.push('KV_REST_API_TOKEN')
+  if (!credencialesRedis()) faltan.push('KV_REST_API_URL', 'KV_REST_API_TOKEN')
   return faltan
 }
 
