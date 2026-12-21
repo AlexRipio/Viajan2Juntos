@@ -66,8 +66,9 @@ function titular(texto) {
 
 function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350 })
+  const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
-    portada, el('h2', {}, pieza.titulo), pieza.subtitulo)
+    portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.subtitulo)
   return el('li', {}, boton)
 }
 
@@ -147,7 +148,7 @@ function barra(pieza, nuevo) {
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
-      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza) }, 'PEDIR CAMBIOS'),
+      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, 'PEDIR CAMBIOS'),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, 'APROBAR'),
     )
   } else {
@@ -161,8 +162,19 @@ function barra(pieza, nuevo) {
   return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
 }
 
-function notaPegada({ nota, lamina: n }, nuevo) {
-  return el('div', { class: nuevo ? 'nota nuevo' : 'nota' }, el('b', {}, n ? `DIAPOSITIVA ${n}` : 'EN GENERAL'), nota)
+function notaPegada({ de, texto, lamina: n }, nueva) {
+  const firma = de === 'claude' ? 'CLAUDE' : n ? `DIAPOSITIVA ${n}` : 'EN GENERAL'
+  return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto)
+}
+
+/** La conversación sobre la pieza, como notas pegadas una debajo de otra. */
+function pintarHilo(pieza, nuevo) {
+  const { hilo } = pieza
+  $('pegado').replaceChildren(...(hilo.length ? [
+    el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1))),
+    el('button', { class: 'enlace contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') },
+      hilo.at(-1).de === 'claude' ? 'contestar' : 'añadir algo más'),
+  ] : []))
 }
 
 function pintarPieza(pieza) {
@@ -188,7 +200,7 @@ function pintarDecision(pieza, nuevo) {
   escena.querySelector('.tampon')?.remove()
   escena.classList.toggle('golpe', nuevo && estado === 'aprobada')
   if (estado === 'aprobada') escena.append(el('div', { class: nuevo ? 'tampon nuevo' : 'tampon', 'aria-hidden': 'true' }, 'APROBADA'))
-  $('pegado').replaceChildren(...(estado === 'cambios' ? [notaPegada(pieza.decision, nuevo)] : []))
+  pintarHilo(pieza, nuevo && estado === 'cambios')
   $('decision').replaceChildren(barra(pieza, nuevo))
   if (nuevo && estado === 'aprobada') zarpar()
 }
@@ -204,18 +216,37 @@ function zarpar() {
   ).finished.then(() => barca.remove(), () => barca.remove())
 }
 
+const publicar = (pieza, ruta, cuerpo) => pedir(`/estudio/piezas/${pieza.id}/${ruta}`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(cuerpo),
+})
+
+async function contestar(pieza, cuerpo) {
+  if (ocupado) return false
+  ocupado = true
+  $('hoja-aviso').textContent = ''
+  try {
+    pieza.hilo = (await publicar(pieza, 'mensajes', cuerpo)).hilo
+    hoja.close()
+    if (abierta() === pieza) pintarHilo(pieza, true)
+    anunciar('Comentario enviado')
+    return true
+  } catch {
+    $('hoja-aviso').textContent = 'No se ha enviado. Prueba otra vez.'
+    return false
+  } finally {
+    ocupado = false
+  }
+}
+
 async function decidir(pieza, decision) {
   if (ocupado) return false
   ocupado = true
   const aviso = hoja.open ? $('hoja-aviso') : vista.querySelector('.barra .aviso')
   aviso.textContent = ''
   try {
-    const datos = await pedir(`/estudio/piezas/${pieza.id}/decision`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...decision, version: pieza.version }),
-    })
-    pieza.decision = datos.decision
+    Object.assign(pieza, await publicar(pieza, 'decision', { ...decision, version: pieza.version }))
     if (hoja.open) hoja.close()
     if (abierta() === pieza) pintarDecision(pieza, true)
     anunciar({ aprobada: 'Aprobada', cambios: 'Cambios enviados', pendiente: 'Vuelve a estar por revisar' }[decision.estado])
@@ -239,14 +270,143 @@ async function decidir(pieza, decision) {
 
 /* ---------- Hoja de cambios ---------- */
 
-function abrirHoja(pieza) {
+let modo = 'cambios'
+
+function abrirHoja(pieza, nuevoModo) {
+  modo = nuevoModo
+  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
   const opcion = (valor, texto) => el('label', {},
-    el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === lamina + 1 }), el('span', {}, texto))
+    el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === (modo === 'cambios' ? lamina + 1 : 0) }), el('span', {}, texto))
   $('donde').replaceChildren(...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))), opcion(0, 'en general'))
   $('hoja-aviso').textContent = ''
+  $('voz').hidden = $('voz-aviso').hidden = !hayMicro
+  fase('lista')
   hoja.showModal()
-  $('nota').focus()
+  // Con micrófono no se enfoca el texto: el teclado taparía el botón de grabar.
+  ;(hayMicro ? $('grabar') : $('nota')).focus()
 }
+
+/* ---------- Notas de voz ---------- */
+
+const MAX_SEGUNDOS = 180
+const FORMATO = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
+const hayMicro = Boolean(FORMATO && navigator.mediaDevices?.getUserMedia)
+const TEXTO_FASE = { lista: 'cuéntalo hablando', permiso: 'un momento', grabando: 'te escucho', pasando: 'pasándolo a texto' }
+
+let toma // la grabación en curso; al cancelarla se vacía y lo que llegue tarde se ignora
+
+function fase(nombre) {
+  $('voz').dataset.fase = nombre
+  $('voz-texto').textContent = TEXTO_FASE[nombre]
+  $('grabar').setAttribute('aria-label', nombre === 'grabando' ? 'Parar la grabación' : 'Grabar una nota de voz')
+  $('grabar').disabled = nombre === 'permiso' || nombre === 'pasando'
+  $('enviar').disabled = nombre !== 'lista'
+}
+
+/** La marea sube con la voz. Es un adorno: si falla, se graba igual. */
+function seguirVoz(actual) {
+  if (sinMovimiento.matches) return
+  try {
+    const audio = new AudioContext()
+    const medidor = audio.createAnalyser()
+    medidor.fftSize = 512
+    audio.createMediaStreamSource(actual.canal).connect(medidor)
+    actual.audio = audio
+    const muestras = new Uint8Array(medidor.fftSize)
+    let nivel = 0
+    const medir = () => {
+      if (toma !== actual || !actual.canal.active) { $('marea').style.transform = ''; return }
+      medidor.getByteTimeDomainData(muestras)
+      let suma = 0
+      for (const muestra of muestras) suma += ((muestra - 128) / 128) ** 2
+      const objetivo = Math.min(1, Math.sqrt(suma / muestras.length) * 5)
+      nivel += (objetivo - nivel) * (objetivo > nivel ? 0.35 : 0.08)
+      $('marea').style.transform = `translateY(${(1 - nivel) * 62}%)`
+      requestAnimationFrame(medir)
+    }
+    medir()
+  } catch { /* sin marea */ }
+}
+
+function soltarMicro(actual) {
+  clearInterval(actual.reloj)
+  actual.canal?.getTracks().forEach((pista) => pista.stop())
+  actual.audio?.close().catch(() => {})
+}
+
+function cancelarVoz() {
+  if (!toma) return
+  const actual = toma
+  toma = undefined
+  actual.aborto.abort()
+  if (actual.grabadora?.state === 'recording') actual.grabadora.stop()
+  soltarMicro(actual)
+}
+
+async function grabar() {
+  const actual = { aborto: new AbortController() }
+  toma = actual
+  $('hoja-aviso').textContent = ''
+  fase('permiso')
+  try {
+    actual.canal = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+  } catch (error) {
+    if (toma !== actual) return
+    toma = undefined
+    fase('lista')
+    $('hoja-aviso').textContent = error.name === 'NotAllowedError'
+      ? 'Dale permiso al micrófono en los ajustes del navegador.'
+      : 'No encuentro el micrófono. Puedes escribirlo.'
+    return
+  }
+  if (toma !== actual) return soltarMicro(actual)
+
+  const trozos = []
+  const inicio = Date.now()
+  actual.grabadora = new MediaRecorder(actual.canal, { mimeType: FORMATO, audioBitsPerSecond: 48000 })
+  actual.grabadora.addEventListener('dataavailable', ({ data }) => trozos.push(data))
+  actual.grabadora.addEventListener('stop', () => {
+    soltarMicro(actual)
+    if (toma === actual) pasarATexto(actual, new Blob(trozos, { type: FORMATO }), Date.now() - inicio)
+  })
+  actual.grabadora.start()
+  fase('grabando')
+  seguirVoz(actual)
+  actual.reloj = setInterval(() => {
+    const segundos = Math.floor((Date.now() - inicio) / 1000)
+    $('voz-texto').textContent = `te escucho · ${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`
+    if (segundos >= MAX_SEGUNDOS) actual.grabadora.stop()
+  }, 250)
+}
+
+async function pasarATexto(actual, audio, duracion) {
+  fase('pasando')
+  let aviso = ''
+  try {
+    if (duracion < 700) throw Object.assign(new Error(), { corta: true })
+    const { texto } = await pedir('/estudio/transcribir', {
+      method: 'POST', headers: { 'Content-Type': audio.type }, body: audio, signal: actual.aborto.signal,
+    })
+    if (toma !== actual) return
+    const nota = $('nota')
+    if (texto) nota.value = [nota.value.trim(), texto].filter(Boolean).join('\n')
+    aviso = texto ? '' : 'No te he oído. Prueba más cerca del micrófono.'
+    if (texto) anunciar('Transcrito. Puedes corregirlo antes de enviar.')
+    nota.scrollTop = nota.scrollHeight
+  } catch (error) {
+    if (toma !== actual) return
+    aviso = error.corta ? 'Muy corto. Toca, habla y vuelve a tocar.' : 'No he podido pasarlo a texto. Prueba otra vez o escríbelo.'
+  }
+  toma = undefined
+  fase('lista')
+  $('hoja-aviso').textContent = aviso
+}
+
+$('grabar').addEventListener('click', () => {
+  if (toma?.grabadora?.state === 'recording') toma.grabadora.stop()
+  else if (!toma) grabar()
+})
+hoja.addEventListener('close', cancelarVoz)
 
 $('cancelar').addEventListener('click', () => hoja.close())
 hoja.addEventListener('click', (evento) => { if (evento.target === hoja && evento.clientY < hoja.getBoundingClientRect().top) hoja.close() })
@@ -254,12 +414,16 @@ $('cambios').addEventListener('submit', async (evento) => {
   evento.preventDefault()
   const nota = $('nota').value.trim()
   if (!nota) {
-    $('hoja-aviso').textContent = 'Escribe qué cambiarías.'
+    $('hoja-aviso').textContent = hayMicro ? 'Grábalo o escríbelo antes de enviar.' : 'Escríbelo antes de enviar.'
     $('nota').focus()
     return
   }
+  if (toma) return
   const donde = Number(new FormData(evento.currentTarget).get('donde'))
-  if (await decidir(abierta(), { estado: 'cambios', nota, lamina: donde })) $('nota').value = ''
+  const enviada = modo === 'cambios'
+    ? await decidir(abierta(), { estado: 'cambios', nota, lamina: donde })
+    : await contestar(abierta(), { nota, lamina: donde })
+  if (enviada) $('nota').value = ''
 })
 
 /* ---------- Navegación ---------- */

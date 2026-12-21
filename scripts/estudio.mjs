@@ -2,7 +2,8 @@
 // Automatización de la zona privada de revisión.
 //
 //   node scripts/estudio.mjs subir <carpeta>   sube o actualiza una pieza
-//   node scripts/estudio.mjs estado            muestra las decisiones en JSON
+//   node scripts/estudio.mjs estado            muestra decisiones y comentarios en JSON
+//   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
@@ -54,12 +55,18 @@ async function subir(carpeta) {
 
 async function estado() {
   const { piezas } = await pedir('')
-  console.log(JSON.stringify(piezas.map(({ id, titulo, decision }) => ({ id, titulo, ...decision })), null, 2))
+  console.log(JSON.stringify(piezas.map(({ id, titulo, decision, hilo }) => ({ id, titulo, ...decision, hilo })), null, 2))
 }
 
-const [accion, valor] = process.argv.slice(2)
+const [accion, valor, ...resto] = process.argv.slice(2)
 if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
-else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | borrar <id>')
+else if (accion === 'responder' && valor && resto.length) {
+  await pedir(`/${valor}/mensajes`, {
+    method: 'POST',
+    body: JSON.stringify({ texto: resto.join(' ') }),
+    tipo: 'application/json',
+  })
+} else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
+else throw new Error('Uso: subir <carpeta> | estado | responder <id> <texto> | borrar <id>')

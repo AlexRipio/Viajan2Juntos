@@ -51,11 +51,15 @@ const letras = (texto: string) =>
 const errores: Record<string, string> = {
   clave: 'Esa no es la clave.',
   espera: 'Demasiados intentos. Prueba dentro de un rato.',
-  cerrado: 'Ahora mismo no se puede entrar.',
+  cerrado: 'Ahora mismo no se puede entrar: la base de datos no responde.',
 }
 
-export function paginaAcceso(error: string | null) {
-  const aviso = error && Object.hasOwn(errores, error) ? errores[error] : ''
+export function paginaAcceso(error: string | null, faltan: string[] = []) {
+  const aviso = faltan.length
+    ? `Todavía no se puede entrar. Falta en Vercel: ${faltan.join(', ')}.`
+    : error && Object.hasOwn(errores, error)
+      ? errores[error]
+      : ''
   return `${cabeza}
 <body class="acceso">
 <main>
@@ -85,11 +89,19 @@ export function paginaRevision() {
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
 <h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2>
-<label class="oculto" for="nota">Qué hay que cambiar</label>
-<textarea id="nota" maxlength="1000" rows="4"></textarea>
+<div id="voz" class="voz" data-fase="lista" hidden>
+<div id="marea" class="marea">${ola('frente')}</div>
+<button id="grabar" class="micro" type="button" aria-label="Grabar una nota de voz" aria-describedby="voz-texto">
+<svg viewBox="0 0 24 24" aria-hidden="true"><g class="icono-micro"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/></g><rect class="icono-parar" x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>
+</button>
+<p id="voz-texto">cuéntalo hablando</p>
+</div>
+<label class="oculto" for="nota">Tu comentario</label>
+<textarea id="nota" maxlength="2000" rows="4"></textarea>
+<p id="voz-aviso" class="letra" hidden>El audio se transcribe con OpenAI y no se guarda en esta web.</p>
 <div id="donde" class="donde" role="radiogroup" aria-label="Sobre qué"></div>
 <p id="hoja-aviso" class="aviso" role="alert"></p>
-<div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button class="boton lleno" type="submit">ENVIAR</button></div>
+<div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button id="enviar" class="boton lleno" type="submit">ENVIAR</button></div>
 </form>
 </dialog>
 <template id="t-barca">${barca}</template>

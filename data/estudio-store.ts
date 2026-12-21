@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { Redis } from '@upstash/redis'
 
 /**
@@ -22,15 +23,24 @@ export type Pieza = {
 export type Decision = {
   estado: EstadoPieza
   version: string
-  nota: string
-  /** 0 cuando el comentario es sobre la pieza entera. */
+  fecha: string
+  /** Mensaje que se creó al pedir cambios; vacío en el resto de casos. */
+  mensaje: string
+}
+
+export type Mensaje = {
+  id: string
+  de: 'equipo' | 'claude'
+  texto: string
+  /** 0 cuando habla de la pieza entera. */
   lamina: number
   fecha: string
 }
 
-export type PiezaConDecision = Pieza & { decision: Decision }
+export type PiezaCompleta = Pieza & { decision: Decision; hilo: Mensaje[] }
 
 export const MAX_LAMINAS = 35
+const MAX_MENSAJES = 200
 export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
 const prefijo = 'viajan2juntos:estudio:v1'
@@ -38,6 +48,7 @@ const claves = {
   piezas: `${prefijo}:piezas`,
   decisiones: `${prefijo}:decisiones`,
   laminas: (id: string, version: string) => `${prefijo}:laminas:${id}:${version}`,
+  hilo: (id: string) => `${prefijo}:hilo:${id}`,
 }
 
 /** Las láminas subidas cuya pieza no llega a completarse caducan solas. */
@@ -58,9 +69,8 @@ export const versionValida = (valor: string) => /^[a-f0-9]{8,64}$/.test(valor)
 const sinDecidir = (version: string): Decision => ({
   estado: 'pendiente',
   version,
-  nota: '',
-  lamina: 0,
   fecha: '',
+  mensaje: '',
 })
 
 /** Una decisión solo vale para la versión que se vio al tomarla. */
@@ -68,23 +78,51 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
   return decision?.version === pieza.version ? decision : sinDecidir(pieza.version)
 }
 
-export async function listarPiezas(): Promise<PiezaConDecision[]> {
+export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
   const [piezas, decisiones] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
   ])
-  return Object.values(piezas ?? {})
-    .map((pieza) => ({ ...pieza, decision: decisionVigente(pieza, decisiones?.[pieza.id]) }))
-    .sort((a, b) => a.subida.localeCompare(b.subida))
+  const completas = await Promise.all(
+    Object.values(piezas ?? {}).map(async (pieza) => ({
+      ...pieza,
+      decision: decisionVigente(pieza, decisiones?.[pieza.id]),
+      hilo: await leerHilo(pieza.id),
+    })),
+  )
+  return completas.sort((a, b) => a.subida.localeCompare(b.subida))
 }
 
 export function leerPieza(id: string) {
   return redis().hget<Pieza>(claves.piezas, id)
 }
 
+export async function leerDecision(pieza: Pieza) {
+  return decisionVigente(pieza, await redis().hget<Decision>(claves.decisiones, pieza.id))
+}
+
 export async function guardarDecision(id: string, decision: Decision) {
   await redis().hset(claves.decisiones, { [id]: decision })
+}
+
+/** El hilo sobrevive a las versiones: es la conversación sobre la pieza. */
+export function leerHilo(id: string) {
+  return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
+}
+
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina'>) {
+  const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
+  const cliente = redis()
+  await cliente.rpush(claves.hilo(id), mensaje)
+  await cliente.ltrim(claves.hilo(id), -MAX_MENSAJES, -1)
+  return mensaje
+}
+
+/** Al deshacer se retira la nota, salvo que ya se haya seguido hablando después. */
+export async function retirarUltimoMensaje(id: string, mensaje: string) {
+  const ultimo = (await redis().lrange<Mensaje>(claves.hilo(id), -1, -1))[0]
+  if (mensaje && ultimo?.id === mensaje) await redis().lrem(claves.hilo(id), -1, ultimo)
 }
 
 export async function guardarLamina(
@@ -126,6 +164,7 @@ export async function borrarPieza(id: string) {
   const pieza = await cliente.hget<Pieza>(claves.piezas, id)
   await cliente.hdel(claves.piezas, id)
   await cliente.hdel(claves.decisiones, id)
+  await cliente.del(claves.hilo(id))
   if (pieza) await cliente.del(claves.laminas(id, pieza.version))
 }
 

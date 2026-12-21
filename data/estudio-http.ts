@@ -21,6 +21,12 @@ export async function conAlmacen(accion: () => Promise<Response>) {
 export const texto = (valor: unknown, max: number) =>
   typeof valor === 'string' ? valor.trim().slice(0, max) : ''
 
+/** Número de lámina válido para la pieza, o 0 si se habla de ella en general. */
+export function numeroLamina(valor: unknown, total: number) {
+  const n = Number(valor)
+  return Number.isInteger(n) && n > 0 && n <= total ? n : 0
+}
+
 export async function cuerpoJson(request: Request): Promise<Record<string, unknown> | null> {
   try {
     const cuerpo = await request.json()
