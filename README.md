@@ -41,10 +41,14 @@ El proyecto se despliega automáticamente en Vercel al actualizar la rama princi
 enlaza desde ninguna parte, no se indexa y no carga publicidad ni analítica. Las piezas y sus
 imágenes se guardan en Redis y solo se sirven con la sesión abierta.
 
-- `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` y `KV_REST_API_TOKEN`): base de datos. Sin ella no se puede entrar.
+- `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` y `KV_REST_API_TOKEN`): base de datos. También valen con un prefijo delante, que es como los guarda Vercel si ya existían los de una base anterior; en ese caso manda la que lleva prefijo. Sin base no se ven las piezas.
 - `AUTH_SECRET`: firma la sesión, que dura 90 días.
 - `ESTUDIO_CLAVE`: clave de acceso. Si no existe, vale `EDITOR_PASSWORD`. Al cambiarla se cierran las sesiones.
-- `ESTUDIO_TOKEN`: token de 32 caracteres o más para subir piezas con `scripts/estudio.mjs`. Sin él, la subida queda desactivada.
+- `ESTUDIO_TOKEN`: token de 32 caracteres o más para subir piezas con `scripts/estudio.mjs`. También vale el token cuya huella SHA-256 está en `data/estudio-auth.ts`.
+
+Se entra con la clave o con un enlace secreto (`/estudio#entrar=…`). En el código solo está la huella de
+esa llave: para anular el enlace, genera otra llave de 32 bytes y cambia `HUELLA_ENLACE`. Quien ya haya
+entrado sigue dentro hasta que cambie la clave o `AUTH_SECRET`.
 
 Las notas de voz se transcriben con AI Gateway de Vercel (`openai/gpt-transcribe`), que en producción
 se identifica solo con el OIDC del proyecto. El audio no se guarda, solo el texto que se envía. Para
