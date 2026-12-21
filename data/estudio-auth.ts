@@ -21,6 +21,17 @@ function firma(caduca: number) {
 
 export const accesoConfigurado = () => Boolean(firma(0))
 
+/** Nombres (nunca valores) de lo que falta por configurar para poder entrar. */
+export function configuracionPendiente() {
+  const env = process.env
+  const faltan: string[] = []
+  if (!clave()) faltan.push('EDITOR_PASSWORD')
+  if (!env.AUTH_SECRET) faltan.push('AUTH_SECRET')
+  if (!env.UPSTASH_REDIS_REST_URL && !env.KV_REST_API_URL) faltan.push('KV_REST_API_URL')
+  if (!env.UPSTASH_REDIS_REST_TOKEN && !env.KV_REST_API_TOKEN) faltan.push('KV_REST_API_TOKEN')
+  return faltan
+}
+
 export function claveCorrecta(valor: string) {
   return Boolean(clave()) && iguales(valor, clave())
 }

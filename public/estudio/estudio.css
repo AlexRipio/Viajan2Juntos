@@ -28,7 +28,7 @@ button:disabled { cursor: default; }
 main:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; border-radius: 8px; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.aviso { font-size: 26px; }
+.aviso { font-size: 26px; overflow-wrap: anywhere; }
 .aviso:empty { display: none; }
 
 .boton { min-height: 56px; padding: 0 22px 2px; border: 3px solid var(--crema); border-radius: 14px; background: none; color: var(--crema); font-size: 26px; transition: transform 140ms var(--sale); }

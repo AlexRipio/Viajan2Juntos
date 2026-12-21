@@ -51,11 +51,15 @@ const letras = (texto: string) =>
 const errores: Record<string, string> = {
   clave: 'Esa no es la clave.',
   espera: 'Demasiados intentos. Prueba dentro de un rato.',
-  cerrado: 'Ahora mismo no se puede entrar.',
+  cerrado: 'Ahora mismo no se puede entrar: la base de datos no responde.',
 }
 
-export function paginaAcceso(error: string | null) {
-  const aviso = error && Object.hasOwn(errores, error) ? errores[error] : ''
+export function paginaAcceso(error: string | null, faltan: string[] = []) {
+  const aviso = faltan.length
+    ? `Todavía no se puede entrar. Falta en Vercel: ${faltan.join(', ')}.`
+    : error && Object.hasOwn(errores, error)
+      ? errores[error]
+      : ''
   return `${cabeza}
 <body class="acceso">
 <main>
