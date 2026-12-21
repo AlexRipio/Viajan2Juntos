@@ -9,11 +9,20 @@ const MODELO = 'openai/gpt-transcribe'
 export const MAX_AUDIO = 4 * 1024 * 1024
 export const TIPOS_AUDIO = ['audio/mp4', 'audio/webm', 'audio/ogg']
 
+/** Fallo de la transcripción, con un motivo que se puede enseñar a quien ha entrado. */
+export class FalloVoz extends Error {}
+
+async function motivo(respuesta: Response) {
+  const cuerpo = (await respuesta.json().catch(() => null)) as { error?: { type?: unknown; message?: unknown } } | null
+  console.error('Transcripción:', respuesta.status, String(cuerpo?.error?.message ?? '').slice(0, 300))
+  return `${respuesta.status} ${String(cuerpo?.error?.type ?? '').replace(/[^\w-]/g, '').slice(0, 60)}`.trim()
+}
+
 export async function transcribir(request: Request, audio: Buffer, tipo: string) {
   const oidc = request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN
   const clave = process.env.AI_GATEWAY_API_KEY
   const credencial = clave || oidc
-  if (!credencial) throw new Error('voz: sin credencial de AI Gateway')
+  if (!credencial) throw new FalloVoz('sin credencial')
 
   const respuesta = await fetch(`${PUERTA}/v4/ai/transcription-model`, {
     method: 'POST',
@@ -32,7 +41,7 @@ export async function transcribir(request: Request, audio: Buffer, tipo: string)
     }),
     signal: AbortSignal.timeout(45_000),
   })
-  if (!respuesta.ok) throw new Error(`voz: AI Gateway responde ${respuesta.status}`)
+  if (!respuesta.ok) throw new FalloVoz(await motivo(respuesta))
   const { text } = (await respuesta.json()) as { text?: unknown }
   return typeof text === 'string' ? text.trim() : ''
 }
