@@ -35,6 +35,19 @@ La zona privada necesita dos variables de entorno:
 El proyecto se despliega automáticamente en Vercel al actualizar la rama principal de GitHub.
 Último redeploy manual: índice activo de Costa Rica.
 
+### Revisión de publicaciones
+
+`/estudio` es una página privada para revisar y aprobar publicaciones antes de lanzarlas. No se
+enlaza desde ninguna parte, no se indexa y no carga publicidad ni analítica. Las piezas y sus
+imágenes se guardan en Redis y solo se sirven con la sesión abierta.
+
+- `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` y `KV_REST_API_TOKEN`): base de datos. Sin ella no se puede entrar.
+- `AUTH_SECRET`: firma la sesión, que dura 90 días.
+- `ESTUDIO_CLAVE`: clave de acceso. Si no existe, vale `EDITOR_PASSWORD`. Al cambiarla se cierran las sesiones.
+- `ESTUDIO_TOKEN`: token de 32 caracteres o más para subir piezas con `scripts/estudio.mjs`. Sin él, la subida queda desactivada.
+
+Este repositorio es público: no subas aquí piezas sin publicar.
+
 ## Afiliación IATI
 
 - El componente del cotizador carga el script oficial al montarse con el colaborador `85259934961431`; así también se inicializa al llegar mediante navegación interna.

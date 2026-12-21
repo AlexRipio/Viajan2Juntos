@@ -1,0 +1,101 @@
+const TITULO = 'LO QUE VIENE'
+
+const cabeza = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Viajan2Juntos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#c9603f">
+<link rel="icon" href="/favicon-48.png">
+<link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estudio/estudio.css">
+</head>`
+
+/** Barca con sombrilla, en grupos para poder animarla. */
+export const barca = `<svg class="barca" viewBox="60 60 680 600" aria-hidden="true">
+<g class="barca-cuerpo">
+<rect x="393" y="150" width="14" height="350" rx="5" fill="#6B3A22"/>
+<g class="sombrilla">
+<path d="M150 300 Q400 60 650 300 Z" fill="#E2A845"/>
+<path fill="#E2A845" d="M150 300l20 46 20-46zM190 300l20 52 20-52zM230 300l20 44 20-44zM270 300l20 54 20-54zM310 300l20 46 20-46zM350 300l20 52 20-52zM390 300l20 44 20-44zM430 300l20 54 20-54zM470 300l20 46 20-46zM510 300l20 52 20-52zM550 300l20 44 20-44zM590 300l20 54 20-54z"/>
+<path fill="#C98A2E" opacity=".7" d="M190 300l10 34 10-34zM270 300l10 38 10-38zM350 300l10 36 10-36zM430 300l10 38 10-38zM510 300l10 36 10-36zM590 300l10 38 10-38z"/>
+<g fill="none" stroke="#C98A2E" stroke-width="5" stroke-linecap="round"><path d="M150 300Q400 120 650 300M190 268Q400 100 610 268M400 92L250 300M400 92L320 300M400 92V300M400 92L480 300M400 92L550 300"/></g>
+<circle cx="400" cy="90" r="14" fill="#6B3A22"/>
+</g>
+<path d="M175 500Q400 470 625 500Z" fill="#B85A3A"/>
+<rect x="300" y="482" width="200" height="16" rx="4" fill="#6B3A22"/>
+<path d="M470 470l70-6 10 36-74 4z" fill="#F6E9D2"/>
+<path d="M482 468l6 34M500 467l5 34M518 465l5 35" stroke="#C9603F" stroke-width="5"/>
+<path d="M150 500H650Q640 545 600 600 580 625 540 630H260Q220 625 200 600 160 545 150 500Z" fill="#1E6F73"/>
+<path d="M168 545Q400 560 632 545M190 590Q400 602 610 590" fill="none" stroke="#165A5E" stroke-width="5"/>
+<path d="M150 500H650L644 526H156Z" fill="#F6E9D2"/>
+<path d="M156 526H644L640 540H160Z" fill="#8E3B24"/>
+<g class="remo remo-i"><path d="M200 505L95 610" stroke="#6B3A22" stroke-width="10" stroke-linecap="round"/><ellipse cx="82" cy="626" rx="18" ry="38" transform="rotate(45 82 626)" fill="#6B3A22"/></g>
+<g class="remo remo-d"><path d="M600 505L705 610" stroke="#6B3A22" stroke-width="10" stroke-linecap="round"/><ellipse cx="718" cy="626" rx="18" ry="38" transform="rotate(-45 718 626)" fill="#6B3A22"/></g>
+<circle cx="200" cy="505" r="8" fill="#F6E9D2"/><circle cx="600" cy="505" r="8" fill="#F6E9D2"/>
+</g>
+</svg>`
+
+const ola = (clase: string) =>
+  `<svg class="ola ${clase}" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30${' q75 -34 150 0 t150 0'.repeat(8)} V60 H0Z"/></svg>`
+
+const letras = (texto: string) =>
+  `<span aria-hidden="true">${texto
+    .split(' ')
+    .map((palabra) => `<span class="palabra">${[...palabra].map((letra) => `<i>${letra}</i>`).join('')}</span>`)
+    .join(' ')}</span>`
+
+const errores: Record<string, string> = {
+  clave: 'Esa no es la clave.',
+  espera: 'Demasiados intentos. Prueba dentro de un rato.',
+  cerrado: 'Ahora mismo no se puede entrar.',
+}
+
+export function paginaAcceso(error: string | null) {
+  const aviso = error && Object.hasOwn(errores, error) ? errores[error] : ''
+  return `${cabeza}
+<body class="acceso">
+<main>
+<img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="75" height="58">
+<h1 class="titular" aria-label="${TITULO}">${letras(TITULO)}</h1>
+<form action="/estudio/entrar" method="post"${aviso ? ' class="falla"' : ''}>
+<label for="clave">la clave</label>
+<div class="fila"><input id="clave" name="clave" type="password" autocomplete="current-password" required${aviso ? ' aria-invalid="true" aria-describedby="aviso"' : ''}>
+<button class="boton lleno" type="submit">ENTRAR</button></div>
+${aviso ? `<p id="aviso" class="aviso" role="alert">${aviso}</p>` : ''}
+</form>
+</main>
+<div class="mar" aria-hidden="true">${ola('fondo')}${barca}${ola('frente')}</div>
+</body>
+</html>`
+}
+
+export function paginaRevision() {
+  return `${cabeza}
+<body class="revision">
+<header class="cabecera">
+<img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="52" height="40">
+<form action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
+</header>
+<main id="vista" tabindex="-1"></main>
+<p id="estado" class="oculto" role="status"></p>
+<dialog id="hoja" aria-labelledby="hoja-titulo">
+<form id="cambios" method="dialog">
+<h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2>
+<label class="oculto" for="nota">Qué hay que cambiar</label>
+<textarea id="nota" maxlength="1000" rows="4"></textarea>
+<div id="donde" class="donde" role="radiogroup" aria-label="Sobre qué"></div>
+<p id="hoja-aviso" class="aviso" role="alert"></p>
+<div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button class="boton lleno" type="submit">ENVIAR</button></div>
+</form>
+</dialog>
+<template id="t-barca">${barca}</template>
+<template id="t-ola">${ola('frente')}</template>
+<noscript><p class="aviso">Activa JavaScript para revisar las publicaciones.</p></noscript>
+<script src="/estudio/estudio.js" type="module"></script>
+</body>
+</html>`
+}
