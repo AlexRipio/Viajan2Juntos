@@ -14,6 +14,29 @@ const nextConfig: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         ],
       },
+      // Zona privada: ni buscadores, ni terceros, ni marcos de otras webs.
+      {
+        source: '/estudio/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet, noimageindex' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'none'",
+              "script-src 'self'",
+              "style-src 'self'",
+              "img-src 'self'",
+              "font-src 'self'",
+              "connect-src 'self'",
+              "form-action 'self'",
+              "base-uri 'none'",
+              "frame-ancestors 'none'",
+            ].join('; '),
+          },
+        ],
+      },
     ]
   },
   turbopack: {

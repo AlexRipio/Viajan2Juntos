@@ -1,0 +1,10 @@
+import { NextResponse } from 'next/server'
+import { estudioCookie, mismoOrigen } from '@/data/estudio-auth'
+
+export async function POST(request: Request) {
+  const respuesta = new NextResponse(null, { status: 303, headers: { Location: '/estudio' } })
+  if (mismoOrigen(request)) {
+    respuesta.cookies.set(estudioCookie, '', { httpOnly: true, path: '/estudio', maxAge: 0 })
+  }
+  return respuesta
+}
