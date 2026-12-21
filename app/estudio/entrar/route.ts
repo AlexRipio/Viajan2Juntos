@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server'
 import {
   accesoConfigurado,
   claveCorrecta,
+  enlaceCorrecto,
   estudioCookie,
   mismoOrigen,
   nuevaSesion,
   SESION_SEGUNDOS,
 } from '@/data/estudio-auth'
-import { intentoPermitido } from '@/data/estudio-store'
+import { causaDelFallo, intentoPermitido } from '@/data/estudio-store'
 
 const volver = (error?: string) =>
   new NextResponse(null, {
@@ -19,17 +20,23 @@ export async function POST(request: Request) {
   if (!mismoOrigen(request)) return volver('clave')
   if (!accesoConfigurado()) return volver('cerrado')
 
+  const clave = (await request.formData()).get('clave')
+  if (typeof clave !== 'string') return volver('clave')
+  // El enlace privado no se puede adivinar: no necesita límite de intentos.
+  if (enlaceCorrecto(clave)) return entrar()
+
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'sin-ip'
   try {
     const porIp = await intentoPermitido(`ip:${ip}`, 6, 15 * 60)
     if (!porIp || !(await intentoPermitido('total', 60, 60 * 60))) return volver('espera')
-  } catch {
-    return volver('cerrado')
+  } catch (error) {
+    return volver(causaDelFallo(error))
   }
 
-  const clave = (await request.formData()).get('clave')
-  if (typeof clave !== 'string' || !claveCorrecta(clave)) return volver('clave')
+  return claveCorrecta(clave) ? entrar() : volver('clave')
+}
 
+function entrar() {
   const respuesta = volver()
   respuesta.cookies.set(estudioCookie, nuevaSesion(), {
     httpOnly: true,

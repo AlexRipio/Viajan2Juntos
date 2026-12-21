@@ -63,6 +63,17 @@ function redis() {
   return new Redis({ url, token })
 }
 
+/** Traduce un fallo de Redis a un código que se puede enseñar. El detalle queda en el registro. */
+export function causaDelFallo(error: unknown) {
+  const { message = '', cause } = error as Error & { cause?: { code?: string } }
+  console.error('Zona privada: fallo del almacén', message, cause?.code ?? '')
+  if (cause?.code === 'ENOTFOUND') return 'base-borrada'
+  if (/NOPERM|read.?only/i.test(message)) return 'base-lectura'
+  if (/WRONGPASS|unauthorized/i.test(message)) return 'base-llave'
+  if (/max (daily )?requests? limit|quota/i.test(message)) return 'base-limite'
+  return 'cerrado'
+}
+
 export const idValido = (valor: string) => /^[a-z0-9][a-z0-9-]{0,59}$/.test(valor)
 export const versionValida = (valor: string) => /^[a-f0-9]{8,64}$/.test(valor)
 

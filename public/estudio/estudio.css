@@ -145,6 +145,8 @@ main:focus { outline: none; }
 .barra > .ola { position: absolute; left: 0; bottom: calc(100% - 1px); height: 22px; fill: var(--fondo-mar); }
 .barra .fila { position: relative; width: min(100%, 620px); margin: 0 auto; align-items: center; }
 .barra .boton { padding-inline: 10px; font-size: 25px; }
+
+.barra .pregunta { position: relative; margin: 0 0 10px; font-size: 28px; text-align: center; }
 .barra .hecho { flex: 1.5; }
 .barra .hecho .enlace { padding-left: 0; }
 .barra .hecho b { display: block; font: 900 28px/1 Londrina, Impact, sans-serif; }
@@ -179,7 +181,8 @@ dialog[open]::backdrop { background: rgb(60 20 8 / .55); }
 @starting-style { dialog[open]::backdrop { background: rgb(60 20 8 / 0); } }
 dialog h2 { margin-bottom: 14px; font-size: 42px; transform: rotate(-1.5deg); transform-origin: left; }
 textarea { display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 14px; background: #fffdf7; color: var(--teja); font-size: 27px; line-height: 1.15; resize: none; }
-.donde { display: flex; gap: 8px; margin: 14px calc(var(--margen) * -1); padding: 4px var(--margen); overflow-x: auto; scrollbar-width: none; }
+.donde { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; padding: 4px 0; }
+.guia { display: block; margin-bottom: 4px; font-size: 24px; }
 .donde label { flex: none; }
 .donde span { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0 14px; border: 3px solid var(--crema); border-radius: 24px; transition: background-color 160ms ease, color 160ms ease; }
 .donde input { position: absolute; opacity: 0; }
