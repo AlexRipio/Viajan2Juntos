@@ -8,10 +8,12 @@ const cabeza = (dentro = false) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#c9603f">
-<link rel="icon" href="/favicon-48.png">
+<link rel="icon" href="/estudio/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/estudio/icono-180.png">
 <link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
-${dentro ? '<link rel="preload" href="/estudio/logo-grande.png" as="image" crossorigin>\n' : ''}<link rel="stylesheet" href="/estudio/estudio.css">
+${dentro ? '<link rel="preload" href="/estudio/logo.svg" as="image" crossorigin>\n' : ''}<link rel="stylesheet" href="/estudio/estudio.css">
 <script src="/estudio/enlace.js"></script>
 </head>`
 
@@ -51,7 +53,7 @@ export function paginaSinEnlace() {
   return `${cabeza()}
 <body class="acceso">
 <main>
-<img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="75" height="58">
+<img class="logo" src="/estudio/logo.svg" alt="Viajan2Juntos" width="75" height="54">
 <h1>ABRE TU ENLACE PRIVADO</h1>
 <p>Aquí se entra con el enlace completo que te mandaron. Si no lo encuentras, pide que te lo manden otra vez.</p>
 </main>
@@ -70,7 +72,7 @@ ${entrada}
 <header class="cabecera">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="calendario">CALENDARIO</button></nav>
 <button class="enlace firma" type="button"></button>
-<button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.png" alt="" width="52" height="40"></button>
+<button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.svg" alt="" width="48" height="34"></button>
 </header>
 <main id="vista" tabindex="-1"></main>
 <form class="salida" action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>

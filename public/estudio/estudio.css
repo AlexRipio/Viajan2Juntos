@@ -62,7 +62,7 @@ main:focus { outline: none; }
 .entrada { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; background: var(--fondo-mar); animation: retira 1ms 9s forwards; transition: transform 760ms var(--mueve); }
 .entrada > .ola { position: absolute; left: 0; bottom: calc(100% - 1px); height: 40px; fill: var(--fondo-mar); }
 .entrada.baja { transform: translateY(calc(100% + 44px)); }
-.vaso { position: relative; width: min(52vw, 230px); aspect-ratio: 480 / 343; overflow: hidden; background: rgb(246 233 210 / .18); -webkit-mask: url(logo-grande.png) center / contain no-repeat; mask: url(logo-grande.png) center / contain no-repeat; }
+.vaso { position: relative; width: min(52vw, 230px); aspect-ratio: 480 / 343; overflow: hidden; background: rgb(246 233 210 / .18); -webkit-mask: url(logo.svg) center / contain no-repeat; mask: url(logo.svg) center / contain no-repeat; }
 .agua { position: absolute; inset: 0; transform: translateY(118%); }
 .agua::after { content: ''; position: absolute; inset: 0; background: var(--crema); }
 .agua .ola { position: absolute; bottom: calc(100% - 1px); height: 20px; fill: var(--crema); animation-duration: 3s; }
