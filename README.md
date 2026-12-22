@@ -50,9 +50,10 @@ Se entra con la clave o con un enlace secreto (`/estudio#entrar=…`). En el có
 esa llave: para anular el enlace, genera otra llave de 32 bytes y cambia `HUELLA_ENLACE`. Quien ya haya
 entrado sigue dentro hasta que cambie la clave o `AUTH_SECRET`.
 
-Las notas de voz se transcriben con AI Gateway de Vercel (`openai/gpt-transcribe`), que en producción
-se identifica solo con el OIDC del proyecto. El audio no se guarda, solo el texto que se envía. Para
-probarlo en local hace falta `AI_GATEWAY_API_KEY`.
+Las notas de voz se pasan a texto en la propia función, sin servicios externos ni coste por uso, con
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) y el modelo FastConformer para español
+de NVIDIA. `scripts/modelo-voz.mjs` lo descarga antes del build y comprueba su huella. El audio no se
+guarda, solo el texto que se envía.
 
 Este repositorio es público: no subas aquí piezas sin publicar.
 

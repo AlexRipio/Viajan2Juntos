@@ -58,6 +58,27 @@ main:focus { outline: none; }
 .titular i:nth-child(odd) { --giro: -9deg } .titular i:nth-child(even) { --giro: 8deg }
 @keyframes cae { from { opacity: 0; transform: translateY(-45%) rotate(var(--giro)); } }
 
+/* Entrada: el logo se llena de agua y la marea baja para descubrir la página */
+.entrada { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; background: var(--fondo-mar); animation: retira 1ms 9s forwards; transition: transform 760ms var(--mueve); }
+.entrada > .ola { position: absolute; left: 0; bottom: calc(100% - 1px); height: 40px; fill: var(--fondo-mar); }
+.entrada.baja { transform: translateY(calc(100% + 44px)); }
+.vaso { position: relative; width: min(52vw, 230px); aspect-ratio: 480 / 343; overflow: hidden; background: rgb(246 233 210 / .18); -webkit-mask: url(logo-grande.png) center / contain no-repeat; mask: url(logo-grande.png) center / contain no-repeat; }
+.agua { position: absolute; inset: 0; transform: translateY(118%); }
+.agua::after { content: ''; position: absolute; inset: 0; background: var(--crema); }
+.agua .ola { position: absolute; bottom: calc(100% - 1px); height: 20px; fill: var(--crema); animation-duration: 3s; }
+.llena .agua { animation: llena 1050ms cubic-bezier(.45, .05, .35, 1) forwards; }
+.llena .vaso { animation: bota 420ms var(--sale) 1000ms; }
+@keyframes llena { to { transform: none; } }
+@keyframes bota { 40% { transform: scale(1.09) rotate(-3deg); } }
+@keyframes retira { to { visibility: hidden; } }
+@media (scripting: none) { .entrada { display: none; } }
+/* La página de la clave solo la enseña cuando se llega con el enlace. */
+.acceso .entrada { display: none; }
+.con-enlace .acceso .entrada { display: grid; }
+/* Lo primero que se ve sube con la marea, por orden. */
+.estreno .encabezado, .estreno .escena, .estreno .paso, .estreno .barra { animation: sube 620ms var(--sale) 260ms backwards; }
+.estreno .escena { animation-delay: 340ms; } .estreno .paso { animation-delay: 420ms; } .estreno .barra { animation-delay: 480ms; }
+
 /* Mar y barca */
 .ola { display: block; width: 200%; height: 40px; fill: var(--mar); animation: ola 14s linear infinite; }
 .ola.fondo { fill: var(--agua); animation-duration: 22s; animation-direction: reverse; }
@@ -121,10 +142,12 @@ main:focus { outline: none; }
 .pieza { --ancho: min(86vw, (100svh - 262px) * .8, 430px); }
 @media (max-height: 520px) { .pieza { --ancho: min(60vw, 300px); } }
 .escena { position: relative; }
-.tira { display: flex; gap: 14px; margin: 0 calc(var(--margen) * -1); padding: 12px calc(50vw - var(--ancho) / 2) 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* Cada diapositiva ocupa toda la anchura: en reposo solo se ve la central, nunca un trozo de las vecinas.
+   El margen negativo de abajo deja sitio a la sombra sin separar los botones. */
+.tira { display: flex; margin: 0 calc(50% - 50vw) -34px; padding: 12px 0 50px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .tira::-webkit-scrollbar { display: none; }
-.lamina { flex: 0 0 var(--ancho); scroll-snap-align: center; }
-.lamina img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; background: var(--teja); box-shadow: 0 14px 28px rgb(70 22 8 / .35); }
+.lamina { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.lamina img { display: block; width: var(--ancho); height: auto; margin: 0 auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; background: var(--teja); box-shadow: 0 14px 28px rgb(70 22 8 / .35); }
 .lamina img:not([data-lista]) { opacity: 0; } .lamina img { transition: opacity 240ms ease; }
 /* Al pasar, cada lámina se endereza como una foto que se coge de la mesa. */
 @supports (animation-timeline: view()) {
@@ -137,7 +160,7 @@ main:focus { outline: none; }
   42%, 58% { transform: none; }
   100% { transform: translateY(22px) rotate(-7deg) scale(.88); }
 }
-.paso { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 30px; }
+.paso { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 30px; }
 .paso output { min-width: 74px; text-align: center; }
 .flecha { display: grid; place-items: center; --canto: 4px; flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50% 46% 52% 48%; background: var(--crema); color: var(--teja); }
 .flecha:disabled { opacity: .4; }
@@ -237,11 +260,13 @@ dialog .aviso { margin-bottom: 12px; }
 
 @media (min-width: 760px) {
   .cartas { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 40px 32px; }
-  .tira { padding-inline: calc(50% - var(--ancho) / 2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; }
+  .agua { transform: none; }
+  .entrada { transition: opacity 240ms ease; }
+  .entrada.baja { transform: none; opacity: 0; }
   .titular, .tampon.nuevo, .nota.nuevo, .cartas, .barra .aparece { animation: aparece 240ms ease backwards !important; }
   dialog { transform: none; opacity: 0; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; }
   dialog[open] { opacity: 1; }

@@ -11,6 +11,7 @@ const cabeza = `<!DOCTYPE html>
 <link rel="icon" href="/favicon-48.png">
 <link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/estudio/logo-grande.png" as="image">
 <link rel="stylesheet" href="/estudio/estudio.css">
 </head>`
 
@@ -58,6 +59,9 @@ const errores: Record<string, string> = {
   'base-limite': 'No se puede entrar: la base de datos ha llegado a su límite.',
 }
 
+const entrada = (clase = '') =>
+  `<div id="entrada" class="entrada${clase}" aria-hidden="true">${ola('frente')}<div class="vaso"><div class="agua">${ola('frente')}</div></div></div>`
+
 export function paginaAcceso(error: string | null, faltan: string[] = []) {
   const aviso = faltan.length
     ? `Todavía no se puede entrar. Falta en Vercel: ${faltan.join(', ')}.`
@@ -66,6 +70,8 @@ export function paginaAcceso(error: string | null, faltan: string[] = []) {
       : ''
   return `${cabeza}
 <body class="acceso">
+<script src="/estudio/enlace.js"></script>
+${entrada()}
 <main>
 <img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="75" height="58">
 <h1 class="titular" aria-label="${TITULO}">${letras(TITULO)}</h1>
@@ -77,7 +83,6 @@ ${aviso ? `<p id="aviso" class="aviso" role="alert">${aviso}</p>` : ''}
 </form>
 </main>
 <div class="mar" aria-hidden="true">${ola('fondo')}${barca}${ola('frente')}</div>
-<script src="/estudio/enlace.js"></script>
 </body>
 </html>`
 }
@@ -85,6 +90,7 @@ ${aviso ? `<p id="aviso" class="aviso" role="alert">${aviso}</p>` : ''}
 export function paginaRevision() {
   return `${cabeza}
 <body class="revision">
+${entrada(' llena')}
 <header class="cabecera">
 <img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="52" height="40">
 <form action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
@@ -103,7 +109,7 @@ export function paginaRevision() {
 </div>
 <label class="guia" for="nota">o escríbelo aquí</label>
 <textarea id="nota" maxlength="2000" rows="3" enterkeyhint="done"></textarea>
-<p id="voz-aviso" class="letra" hidden>El audio se transcribe con OpenAI y no se guarda en esta web.</p>
+<p id="voz-aviso" class="letra" hidden>El audio se pasa a texto aquí mismo y no se guarda.</p>
 <p id="donde-guia" class="guia">¿En qué foto?</p>
 <div id="donde" class="donde" role="radiogroup" aria-labelledby="donde-guia"></div>
 <p id="hoja-aviso" class="aviso" role="alert"></p>
