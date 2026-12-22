@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
               "img-src 'self'",
               "font-src 'self'",
               "connect-src 'self'",
+              // La web nueva se ve en un marco, servida desde aquí mismo.
+              "frame-src 'self'",
               "form-action 'self'",
               "base-uri 'none'",
               "frame-ancestors 'none'",

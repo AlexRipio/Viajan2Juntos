@@ -345,7 +345,7 @@ main:focus { outline: none; }
 .golpe { animation: golpe 300ms var(--sale) 110ms; }
 @keyframes golpe { 35% { transform: scale(.975) rotate(-.6deg); } }
 .hilo { display: grid; gap: 26px; width: min(100%, 460px); margin: 22px auto 0; padding: 0; list-style: none; }
-.recibida { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 4px; } .recibida svg { width: 20px; height: 20px; }
+.recibida { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 4px; } .recibida svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .contestar { display: flex; margin: 22px auto 0; }
 .nota { position: relative; width: 94%; padding: 30px 22px 20px; background: #fffdf7; color: var(--teja); rotate: -1.6deg; box-shadow: 0 12px 24px rgb(70 22 8 / .3); white-space: pre-line; overflow-wrap: anywhere; }
 .nota::before { content: ''; position: absolute; top: -14px; left: 50%; width: 110px; height: 30px; background: #ffe7b8; rotate: 3deg; translate: -50% 0; opacity: .92; }
@@ -457,7 +457,7 @@ dialog[open]::backdrop { background: rgb(60 20 8 / .55); }
 @starting-style { dialog[open]::backdrop { background: rgb(60 20 8 / 0); } }
 dialog h2 { margin-bottom: 14px; font-size: 42px; transform: rotate(-1.5deg); transform-origin: left; }
 textarea { display: block; width: 100%; padding: 12px 16px; border: 3px solid var(--tinta); border-radius: 18px 15px 19px 14px / 15px 19px 14px 18px; background: #fffdf7; color: var(--teja); font-size: 27px; line-height: 1.15; resize: none; }
-.donde { display: flex; gap: 10px 6px; flex-wrap: wrap; margin: 0 0 18px; }
+.donde:not([hidden]) { display: flex; gap: 10px 6px; flex-wrap: wrap; margin: 0 0 18px; }
 .guia { display: block; margin-bottom: 4px; font-size: 24px; }
 .donde label { flex: 1 0 40px; }
 .donde label:first-child { flex-basis: 62px; }
@@ -564,3 +564,38 @@ dialog .aviso { margin-bottom: 12px; }
 }
 @media (max-width: 350px) { .cabecera .inicio { display: none; } .guia-cajon { font-size: 19px; } }
 @media (max-height: 520px) and (min-width: 560px) { .cajon-cabeza { gap: 0; } .boton.proximo { padding: 0 8px 2px; gap: 6px; font-size: 18px; } .cajon-cabeza, .guia-cajon, .cajon .sueltas { padding-inline: 14px; } .guia-cajon { flex-wrap: wrap; } }
+
+/* Web nueva: la propuesta ocupa todo lo que dejan libre la cabecera y el botón */
+.revision:has(.web) .cabecera, .revision:has(.web) .salida { display: none; }
+.revision:has(.web) #vista { width: 100%; padding: 0; }
+.web { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; height: 100dvh; overflow: clip; padding-top: max(8px, env(safe-area-inset-top)); }
+.web .encabezado { grid-area: auto; flex-wrap: nowrap; }
+.web h1 { margin: 0; font-size: clamp(24px, 7vw, 40px); line-height: 1; white-space: nowrap; }
+.web-donde { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 21px; line-height: 1.1; }
+.web-donde .firma { flex: none; }
+.web-pagina { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.web-hueco { position: relative; display: grid; justify-items: center; border-block: 3px solid var(--tinta); background: var(--mar); }
+.web-marco { display: block; width: 100%; height: 100%; border: 0; background: var(--crema); transition: opacity 260ms ease; }
+.cargando .web-marco { opacity: 0; }
+.cargando::after { content: ''; position: absolute; inset: 0; margin: auto; width: 96px; aspect-ratio: 615 / 438; background: var(--crema); -webkit-mask: url(logo.svg) center / contain no-repeat; mask: url(logo.svg) center / contain no-repeat; animation: late 900ms ease-in-out infinite alternate; }
+@keyframes late { from { opacity: .35; transform: scale(.94); } }
+.web-fallo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px; background: var(--mar); text-align: center; }
+.web-pie { display: grid; justify-items: center; gap: 4px; padding: 0 var(--margen) max(8px, env(safe-area-inset-bottom)); }
+.web-guia { margin: 0; } .web-guia:empty { display: none; }
+.web-barra { display: flex; gap: 12px; width: min(100%, 520px); }
+.web-barra .boton { flex: 1; min-height: 52px; padding: 0 10px 2px; font-size: clamp(20px, 5.6vw, 26px); }
+[data-senalando] .web-hueco { border-color: var(--sol); box-shadow: 0 0 0 3px var(--sol); }
+.web-tamanos { display: none; }
+.nota .enlace { display: block; min-height: 32px; padding: 0; text-align: left; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .web .web-tamanos { display: flex; flex: none; order: 2; }
+  [data-tamano=movil] .web-marco { width: 390px; border-inline: 3px solid var(--tinta); }
+}
+@media (max-width: 599px) { .web-pagina { display: none; } }
+@media (max-width: 350px) { .soy { display: none; } .web h1 { font-size: 20px; } .web #abrir-panel { padding: 0 8px 2px; font-size: 18px; } }
+/* Tres secciones, la firma y el logo caben en una fila también en el móvil */
+@media (max-width: 599px) {
+  .secciones { gap: 0; } .secciones button { padding: 0 7px 2px; font-size: clamp(14px, 4.4vw, 18px); } .secciones .ancho { display: none; }
+  .cabecera { gap: 6px; } .cabecera .firma { font-size: clamp(16px, 4.9vw, 21px); }
+}
+@media (prefers-reduced-motion: reduce) { .cargando::after { animation: none; } }

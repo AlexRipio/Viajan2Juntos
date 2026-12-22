@@ -6,6 +6,7 @@
 //   node scripts/estudio.mjs pendientes        solo las notas del equipo que nadie ha contestado
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
+//                                              (el id «web» es la conversación sobre la web nueva)
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
@@ -62,15 +63,16 @@ async function subir(carpeta) {
 }
 
 async function estado() {
-  const { piezas } = await pedir('')
-  console.log(JSON.stringify(piezas.map(({ id, titulo, decision, hilo, plan }) => ({ id, titulo, ...decision, plan, hilo })), null, 2))
+  const { piezas, web = [] } = await pedir('')
+  const fichas = piezas.map(({ id, titulo, decision, hilo, plan }) => ({ id, titulo, ...decision, plan, hilo }))
+  console.log(JSON.stringify([...fichas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }], null, 2))
 }
 
 async function pendientes() {
-  const { piezas } = await pedir('')
-  for (const { id, titulo, decision, hilo } of piezas) {
+  const { piezas, web = [] } = await pedir('')
+  for (const { id, titulo, decision, hilo } of [...piezas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }]) {
     const nuevas = hilo.slice(hilo.findLastIndex(({ de }) => de === 'claude') + 1)
-    if (nuevas.length) console.log(JSON.stringify({ id, titulo, estado: decision.estado, notas: nuevas }, null, 2))
+    if (nuevas.length) console.log(JSON.stringify({ id, titulo, estado: decision?.estado, notas: nuevas }, null, 2))
   }
 }
 

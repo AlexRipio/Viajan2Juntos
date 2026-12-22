@@ -35,6 +35,22 @@ export type Decision = {
   autor?: Autor
 }
 
+/** La conversación sobre la web nueva usa el mismo hilo que las piezas, con este id. */
+export const WEB = 'web'
+
+/** A qué sitio de la web nueva se refiere un comentario. */
+export type Lugar = {
+  ruta: string
+  titulo: string
+  /** Lo que hay en el punto señalado; vacío si se habla de la página entera. */
+  trozo: string
+  /** Posición del punto en la página, de 0 a 1. */
+  x: number
+  y: number
+  /** Ancho en píxeles con el que se estaba mirando. */
+  ancho: number
+}
+
 export type Mensaje = {
   id: string
   de: 'equipo' | 'claude'
@@ -44,6 +60,7 @@ export type Mensaje = {
   fecha: string
   /** Falta en las respuestas de Claude y en las notas anteriores a las firmas. */
   autor?: Autor
+  lugar?: Lugar
 }
 
 /** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
@@ -177,7 +194,7 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)

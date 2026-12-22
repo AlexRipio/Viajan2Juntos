@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { SinAlmacen } from '@/data/estudio-store'
+import { SinAlmacen, type Lugar } from '@/data/estudio-store'
 
 export function json(datos: unknown, status = 200) {
   return NextResponse.json(datos, { status, headers: { 'Cache-Control': 'private, no-store' } })
@@ -25,6 +25,19 @@ export const texto = (valor: unknown, max: number) =>
 export function numeroLamina(valor: unknown, total: number) {
   const n = Number(valor)
   return Number.isInteger(n) && n > 0 && n <= total ? n : 0
+}
+
+const entre = (valor: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(valor) || 0))
+
+/** Página y punto de la web nueva de los que habla un comentario. */
+export function leerLugar(valor: unknown): Lugar | undefined {
+  const lugar = (valor && typeof valor === 'object' ? valor : {}) as Record<string, unknown>
+  const ruta = texto(lugar.ruta, 300)
+  if (!/^\/(?!\/)/.test(ruta)) return undefined
+  return {
+    ruta, titulo: texto(lugar.titulo, 80), trozo: texto(lugar.trozo, 120),
+    x: entre(lugar.x, 0, 1), y: entre(lugar.y, 0, 1), ancho: Math.round(entre(lugar.ancho, 0, 10000)),
+  }
 }
 
 export async function cuerpoJson(request: Request): Promise<Record<string, unknown> | null> {
