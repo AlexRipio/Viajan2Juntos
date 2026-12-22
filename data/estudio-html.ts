@@ -93,13 +93,19 @@ export function paginaRevision() {
 ${entrada(' llena')}
 <header class="cabecera">
 <img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="52" height="40">
-<div class="cuenta-de"><button class="enlace firma" type="button"></button><form action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form></div>
+<nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="calendario">CALENDARIO</button></nav>
+<button class="enlace firma" type="button"></button>
 </header>
 <main id="vista" tabindex="-1"></main>
+<form class="salida" action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
 <p id="estado" class="oculto" role="status"></p>
 <dialog id="panel" aria-labelledby="panel-titulo">
 <div class="panel-cabeza"><h2 id="panel-titulo"></h2><button id="cerrar-panel" class="boton" type="button">CERRAR</button></div>
 <div id="panel-cuerpo"></div>
+</dialog>
+<dialog id="dia" aria-labelledby="dia-titulo">
+<div class="panel-cabeza"><h2 id="dia-titulo"></h2><button id="cerrar-dia" class="boton" type="button">CERRAR</button></div>
+<div class="cuerpo"></div>
 </dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
