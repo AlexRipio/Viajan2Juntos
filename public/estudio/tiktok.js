@@ -24,7 +24,7 @@ const TRAZO = {
   ver: 'M7 4.500v15L20 12z',
 }
 
-const avatar = () => el('img', { class: 'tt-avatar', src: '/estudio/logo.svg', alt: '' })
+const avatar = () => el('img', { class: 'tt-avatar', src: '/estudio/logo.svg', alt: '', crossorigin: '' })
 
 export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiquetas, alCambiar, quieto }) {
   const ultima = laminas.length - 1
