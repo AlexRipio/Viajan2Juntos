@@ -1,7 +1,7 @@
-const TITULO = 'LO QUE VIENE'
+import { NextResponse } from 'next/server'
 
-const cabeza = `<!DOCTYPE html>
-<html lang="es">
+const cabeza = (dentro = false) => `<!DOCTYPE html>
+<html lang="es"${dentro ? ' data-dentro' : ''}>
 <head>
 <meta charset="utf-8">
 <title>Viajan2Juntos</title>
@@ -11,8 +11,8 @@ const cabeza = `<!DOCTYPE html>
 <link rel="icon" href="/favicon-48.png">
 <link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/estudio/logo-grande.png" as="image" crossorigin>
-<link rel="stylesheet" href="/estudio/estudio.css">
+${dentro ? '<link rel="preload" href="/estudio/logo-grande.png" as="image" crossorigin>\n' : ''}<link rel="stylesheet" href="/estudio/estudio.css">
+<script src="/estudio/enlace.js"></script>
 </head>`
 
 /** Barca con sombrilla, en grupos para poder animarla. */
@@ -43,54 +43,30 @@ export const barca = `<svg class="barca" viewBox="60 60 680 600" aria-hidden="tr
 const ola = (clase: string) =>
   `<svg class="ola ${clase}" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30${' q75 -34 150 0 t150 0'.repeat(8)} V60 H0Z"/></svg>`
 
-const letras = (texto: string) =>
-  `<span aria-hidden="true">${texto
-    .split(' ')
-    .map((palabra) => `<span class="palabra">${[...palabra].map((letra) => `<i>${letra}</i>`).join('')}</span>`)
-    .join(' ')}</span>`
+const entrada =
+  `<div id="entrada" class="entrada llena" aria-hidden="true">${ola('frente')}<div class="vaso"><div class="agua">${ola('frente')}</div></div></div>`
 
-const errores: Record<string, string> = {
-  clave: 'Esa no es la clave.',
-  espera: 'Demasiados intentos. Prueba dentro de un rato.',
-  cerrado: 'Ahora mismo no se puede entrar: la base de datos no responde.',
-  'base-borrada': 'No se puede entrar: la base de datos de Vercel ya no existe.',
-  'base-lectura': 'No se puede entrar: la base de datos solo deja leer.',
-  'base-llave': 'No se puede entrar: la llave de la base de datos no es válida.',
-  'base-limite': 'No se puede entrar: la base de datos ha llegado a su límite.',
-}
-
-const entrada = (clase = '') =>
-  `<div id="entrada" class="entrada${clase}" aria-hidden="true">${ola('frente')}<div class="vaso"><div class="agua">${ola('frente')}</div></div></div>`
-
-export function paginaAcceso(error: string | null, faltan: string[] = []) {
-  const aviso = faltan.length
-    ? `Todavía no se puede entrar. Falta en Vercel: ${faltan.join(', ')}.`
-    : error && Object.hasOwn(errores, error)
-      ? errores[error]
-      : ''
-  return `${cabeza}
+/** Lo que ve quien llega sin el enlace: ni clave ni pistas de lo que hay dentro. */
+export function paginaSinEnlace() {
+  return `${cabeza()}
 <body class="acceso">
-<script src="/estudio/enlace.js"></script>
-${entrada()}
 <main>
 <img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="75" height="58">
-<h1 class="titular" aria-label="${TITULO}">${letras(TITULO)}</h1>
-<form action="/estudio/entrar" method="post"${aviso ? ' class="falla"' : ''}>
-<label for="clave">la clave</label>
-<div class="fila"><input id="clave" name="clave" type="password" autocomplete="current-password" required${aviso ? ' aria-invalid="true" aria-describedby="aviso"' : ''}>
-<button class="boton lleno" type="submit">ENTRAR</button></div>
-${aviso ? `<p id="aviso" class="aviso" role="alert">${aviso}</p>` : ''}
-</form>
+<h1>ABRE TU ENLACE PRIVADO</h1>
+<p>Aquí se entra con el enlace completo que te mandaron. Si no lo encuentras, pide que te lo manden otra vez.</p>
 </main>
 <div class="mar" aria-hidden="true">${ola('fondo')}${barca}${ola('frente')}</div>
 </body>
 </html>`
 }
 
+export const documento = (html: string) =>
+  new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } })
+
 export function paginaRevision() {
-  return `${cabeza}
+  return `${cabeza(true)}
 <body class="revision">
-${entrada(' llena')}
+${entrada}
 <header class="cabecera">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="calendario">CALENDARIO</button></nav>
 <button class="enlace firma" type="button"></button>
