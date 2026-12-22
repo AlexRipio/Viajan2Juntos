@@ -73,8 +73,6 @@ main:focus { outline: none; }
 @keyframes retira { to { visibility: hidden; } }
 @media (scripting: none) { .entrada { display: none; } }
 /* La página de la clave solo la enseña cuando se llega con el enlace. */
-.acceso .entrada { display: none; }
-.con-enlace .acceso .entrada { display: grid; }
 /* Lo primero que se ve sube con la marea, por orden. */
 .estreno .encabezado, .estreno .escena, .estreno .barra { animation: sube 620ms var(--sale) 260ms backwards; }
 .estreno .escena { animation-delay: 340ms; } .estreno .barra { animation-delay: 480ms; }
@@ -94,15 +92,11 @@ main:focus { outline: none; }
 /* Entrada con clave */
 .acceso { display: flex; flex-direction: column; min-height: 100dvh; }
 .acceso main { width: min(100%, 620px); margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) var(--margen) 0; }
+.acceso h1 { font-size: clamp(44px, 13vw, 84px); line-height: .92; transform: rotate(-2deg); transform-origin: left; }
+.acceso p { max-width: 26ch; margin-top: 18px; font-size: 28px; line-height: 1.1; }
 .acceso .logo { margin-bottom: clamp(24px, 6vh, 56px); }
-.acceso form { margin-top: 28px; animation: sube 500ms var(--sale) 420ms backwards; }
-.acceso label { display: block; margin: 0 0 6px 4px; font-size: 32px; transform: rotate(-2deg); transform-origin: left; }
-.acceso input { flex: 1.6; width: 0; min-height: 56px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--crema); color: var(--teja); font: 700 24px/1 system-ui, sans-serif; }
-.acceso .aviso { margin-top: 12px; }
-.acceso form.falla .fila { animation: niega 380ms var(--sale); }
 @keyframes sube { from { opacity: 0; transform: translateY(24px); } }
-@keyframes niega { 20% { transform: translateX(-10px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-4px); } }
-.mar { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 270px; margin-top: 24px; overflow: hidden; }
+.mar { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 270px; margin-top: 24px; overflow-x: clip; }
 .mar::after { content: ''; height: clamp(34px, 9vh, 90px); background: var(--mar); margin-top: -1px; }
 .mar .ola.fondo { position: absolute; bottom: clamp(44px, 10vh, 100px); }
 .mar .ola.frente { position: relative; }
