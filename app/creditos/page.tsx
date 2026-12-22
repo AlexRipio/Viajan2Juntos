@@ -58,8 +58,8 @@ export default function CreditsPage() {
         </div>
       </section>
       <section>
-        <h2>Láminas de los destinos</h2>
-        <p>Son grabados y litografías originales de los siglos XVIII y XIX, en dominio público o cedidos con licencia CC0. Las hemos recortado y ajustado de color para las portadas.</p>
+        <h2>Ilustraciones de los destinos</h2>
+        <p>Las portadas modernas son ilustraciones generadas con inteligencia artificial para Viajan2Juntos, y se indica en cada una. El resto son grabados y litografías originales de los siglos XVIII y XIX, en dominio público o cedidos con licencia CC0, que hemos recortado y ajustado de color.</p>
         <div className="image-credit-list">
           {Object.entries(laminas).map(([slug, lamina]) => (
             <article key={slug}>
@@ -67,7 +67,7 @@ export default function CreditsPage() {
               <div>
                 <h3>{lamina.nombre}</h3>
                 <p><strong>Obra:</strong> {lamina.obra}, {lamina.fecha}</p>
-                <a href={lamina.fuente} target="_blank" rel="noreferrer">Consultar el original <ExternalLink /></a>
+                {lamina.fuente && <a href={lamina.fuente} target="_blank" rel="noreferrer">Consultar el original <ExternalLink /></a>}
               </div>
             </article>
           ))}

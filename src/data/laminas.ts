@@ -1,4 +1,5 @@
-/* Láminas recortadas de libros y archivos de dominio público (Biodiversity Heritage Library y Smithsonian Open Access). */
+/* Láminas recortadas de libros y archivos de dominio público (Biodiversity Heritage Library y Smithsonian Open Access)
+   y, con `ia`, ilustraciones encargadas a una IA por Alex. */
 export type Lamina = {
   /** Movimiento de conjunto; las clases anima-* están en album.css. */
   gesto: 'asiente' | 'quieta' | 'camina' | 'nada' | 'mece' | 'vuela' | 'columpia'
@@ -6,11 +7,13 @@ export type Lamina = {
   nombre: string
   obra: string
   fecha: string
-  fuente: string
+  fuente?: string
+  /** Ilustración generada con IA: se dice en /creditos. */
+  ia?: true
 }
 
 export const laminas: Record<string, Lamina> = {
-  'costa-rica-2026': { gesto: 'asiente', medidas: [895, 1100], nombre: 'Tucán pico iris', obra: 'John Gould y Elizabeth Gould, A Monograph of the Ramphastidae', fecha: '1833', fuente: 'https://www.biodiversitylibrary.org/item/263349' },
+  'costa-rica-2026': { gesto: 'asiente', medidas: [931, 878], nombre: 'Tucán pico iris', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
   'roma-2026': { gesto: 'quieta', medidas: [1200, 1003], nombre: 'Fontana di Trevi', obra: 'Giovanni Battista Piranesi. Cooper Hewitt, Smithsonian Design Museum. Color añadido por Viajan2Juntos', fecha: '1748-1778', fuente: 'https://collection.cooperhewitt.org/view/objects/asitem/id/72348' },
   'italia-2025': { gesto: 'quieta', medidas: [822, 1200], nombre: 'Vista de Venecia desde un palacio', obra: 'Romolo Achille Liverani y Alessandro Sanquirico, boceto de escenografía. Cooper Hewitt, Smithsonian Design Museum. Color añadido por Viajan2Juntos', fecha: '1832', fuente: 'https://collection.cooperhewitt.org/view/objects/asitem/id/62964' },
   'sri-lanka-2025': { gesto: 'camina', medidas: [1100, 684], nombre: 'Elefante asiático', obra: 'Dictionnaire universel d’histoire naturelle, atlas de Charles d’Orbigny', fecha: '1849', fuente: 'https://www.biodiversitylibrary.org/item/64173' },

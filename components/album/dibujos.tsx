@@ -1,4 +1,4 @@
-/* Láminas de los destinos: grabados y litografías de los siglos XVIII y XIX, libres de derechos.
+/* Láminas de los destinos: ilustraciones de portada y grabados de los siglos XVIII y XIX libres de derechos.
    La procedencia de cada una está en src/data/laminas.ts y se publica en /creditos. */
 import { laminas } from '@/src/data/laminas'
 
