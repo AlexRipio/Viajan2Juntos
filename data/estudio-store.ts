@@ -21,12 +21,18 @@ export type Pieza = {
   subida: string
 }
 
+/** Quién firma. Es una etiqueta que se elige al entrar, no una identidad comprobada. */
+export const AUTORES = ['Alex', 'Andrea'] as const
+export type Autor = (typeof AUTORES)[number]
+export const leerAutor = (valor: unknown) => AUTORES.find((autor) => autor === valor)
+
 export type Decision = {
   estado: EstadoPieza
   version: string
   fecha: string
   /** Mensaje que se creó al pedir cambios; vacío en el resto de casos. */
   mensaje: string
+  autor?: Autor
 }
 
 export type Mensaje = {
@@ -36,6 +42,8 @@ export type Mensaje = {
   /** 0 cuando habla de la pieza entera. */
   lamina: number
   fecha: string
+  /** Falta en las respuestas de Claude y en las notas anteriores a las firmas. */
+  autor?: Autor
 }
 
 export type PiezaCompleta = Pieza & { decision: Decision; hilo: Mensaje[] }
@@ -122,7 +130,7 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)

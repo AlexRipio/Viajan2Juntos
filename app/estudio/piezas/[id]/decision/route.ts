@@ -4,6 +4,7 @@ import {
   anadirMensaje,
   guardarDecision,
   idValido,
+  leerAutor,
   leerDecision,
   leerHilo,
   leerPieza,
@@ -25,6 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const nota = estado === 'cambios' ? texto(cuerpo.nota, 2000) : ''
   if (estado === 'cambios' && !nota) return json({ error: 'Falta el comentario' }, 400)
 
+  const autor = leerAutor(cuerpo.autor)
   return conAlmacen(async () => {
     const pieza = await leerPieza(id)
     if (!pieza) return noEncontrado()
@@ -33,13 +35,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     if (estado === 'pendiente') await retirarUltimoMensaje(id, (await leerDecision(pieza)).mensaje)
     const mensaje = nota
-      ? await anadirMensaje(id, { de: 'equipo', texto: nota, lamina: numeroLamina(cuerpo.lamina, pieza.laminas.length) })
+      ? await anadirMensaje(id, { de: 'equipo', texto: nota, lamina: numeroLamina(cuerpo.lamina, pieza.laminas.length), autor })
       : null
     const decision: Decision = {
       estado,
       version: pieza.version,
       fecha: new Date().toISOString(),
       mensaje: mensaje?.id ?? '',
+      autor,
     }
     await guardarDecision(id, decision)
     return json({ decision, hilo: await leerHilo(id) })

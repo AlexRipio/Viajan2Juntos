@@ -1,9 +1,12 @@
+import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
+import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
 
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
 const hoja = $('hoja')
 const panel = $('panel')
+const real = $('real')
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
 
 const PESTANAS = [
@@ -15,38 +18,23 @@ const TRAZO = {
   si: 'M4 13l5.5 5.5L20 6.5',
   micro: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
 }
+const AMPLIAR = 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'
+const VISTAS = { revista: 'REVISTA', publicacion: 'PUBLICACIÓN', perfil: 'PERFIL' }
+const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 
 let piezas = []
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
-let libro
+let visor
 let rumbo = 0
-
-/** Crea un elemento. El texto siempre entra como texto, nunca como HTML. */
-function el(etiqueta, atributos = {}, ...hijos) {
-  const nodo = document.createElement(etiqueta)
-  for (const [clave, valor] of Object.entries(atributos)) {
-    if (clave.startsWith('on')) nodo.addEventListener(clave.slice(2), valor)
-    else if (valor === true) nodo.setAttribute(clave, '')
-    else if (valor !== false && valor != null) nodo.setAttribute(clave, valor)
-  }
-  nodo.append(...hijos.filter((hijo) => hijo != null && hijo !== false))
-  return nodo
-}
+let rejilla = []
+// Es una etiqueta para firmar, no una identificación: el enlace es el mismo para los dos.
+let quien = PERSONAS.find((nombre) => nombre === localStorage.getItem('quien'))
+let modoVista = Object.hasOwn(VISTAS, localStorage.getItem('vista')) ? localStorage.getItem('vista') : 'revista'
 
 const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
-
-function icono(trazo) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  const linea = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('aria-hidden', 'true')
-  linea.setAttribute('d', trazo)
-  svg.append(linea)
-  return svg
-}
 
 const imagen = (pieza, n) => `/estudio/lamina/${pieza.id}/${pieza.version}/${n}`
 const deEstado = (estado) => piezas.filter((pieza) => pieza.decision.estado === estado)
@@ -62,6 +50,28 @@ async function pedir(ruta, opciones) {
 }
 
 const cargar = async () => { piezas = (await pedir('/estudio/piezas')).piezas }
+
+/* ---------- Quién eres ---------- */
+
+function firmarComo(nombre) {
+  quien = nombre
+  localStorage.setItem('quien', nombre)
+  const otra = PERSONAS.find((persona) => persona !== nombre)
+  for (const boton of document.querySelectorAll('.firma')) {
+    boton.textContent = `soy ${nombre}`
+    boton.setAttribute('aria-label', `Firmas como ${nombre}. Cambiar a ${otra}`)
+  }
+}
+
+function pintarQuien() {
+  const elegir = (nombre) => {
+    firmarComo(nombre)
+    conTransicion(() => { pintar(); vista.focus({ preventScroll: true }) }).then(() => visor?.asomar())
+  }
+  vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
+    el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
+      el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase())))))
+}
 
 /* ---------- Lista ---------- */
 
@@ -108,28 +118,78 @@ function pintarLista() {
 
 /* ---------- Pieza ---------- */
 
-function abrirLibro(pieza, inicial) {
-  const total = pieza.laminas.length
-  const contador = el('output', { class: 'cuenta', 'aria-live': 'polite' })
-  const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onclick: () => libro.pasar(-1) }, icono(FLECHA.izquierda))
-  const siguiente = el('button', { class: 'flecha siguiente', type: 'button', 'aria-label': 'Página siguiente', onclick: () => libro.pasar(1) }, icono(FLECHA.derecha))
-  libro?.destruir()
-  libro = crearLibro({
-    inicial,
-    laminas: pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` })),
-    quieto: () => sinMovimiento.matches,
-    alCambiar({ visibles, avance, primera, final, cambia }) {
-      // La barca navega por la barra según se avanza en el libro.
-      vista.querySelector('.rumbo')?.style.setProperty('transform', `translateX(${avance * 100}%)`)
-      rumbo = avance
-      anterior.disabled = primera
-      siguiente.disabled = final
-      if (!cambia) return
-      lamina = visibles[0]
-      contador.textContent = `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+/** El perfil enseña primero lo último. Se conserva dónde se ha colocado cada portada. */
+function prepararRejilla() {
+  if (piezas.every(({ id }) => rejilla.includes(id)) && rejilla.every((id) => !id || piezas.some((pieza) => pieza.id === id))) return
+  const ids = piezas.map(({ id }) => id).reverse().slice(0, HUECOS)
+  rejilla = Array.from({ length: HUECOS }, (_, i) => ids[i] ?? null)
+}
+
+function crearVisor(pieza, inicial, alCambiar) {
+  const laminas = pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` }))
+  const quieto = () => sinMovimiento.matches
+  if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
+  if (modoVista === 'revista') return crearLibro({ laminas, inicial, alCambiar, quieto })
+  prepararRejilla()
+  return crearPerfil({
+    actual: pieza.id,
+    rejilla: rejilla.map((id) => {
+      const suya = piezas.find((otra) => otra.id === id)
+      return suya && { id, titulo: suya.titulo, src: imagen(suya, 1) }
+    }),
+    alMover(hueco) {
+      const antes = rejilla.indexOf(pieza.id)
+      if (antes >= 0) rejilla[antes] = null
+      rejilla[hueco] = pieza.id
+      conTransicion(() => (real.open ? pintarReal(pieza) : pintarPieza(pieza)), () => (real.open ? real : vista).querySelector('.esta'))
     },
   })
-  return [anterior, el('div', { class: 'escena' }, libro.nodo), siguiente, contador]
+}
+
+function abrirVisor(pieza, inicial) {
+  const total = pieza.laminas.length
+  const contador = el('output', { class: 'cuenta', 'aria-live': 'polite' })
+  const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onclick: () => visor.pasar(-1) }, icono(FLECHA.izquierda))
+  const siguiente = el('button', { class: 'flecha siguiente', type: 'button', 'aria-label': 'Página siguiente', onclick: () => visor.pasar(1) }, icono(FLECHA.derecha))
+  visor?.destruir()
+  visor = crearVisor(pieza, inicial, ({ visibles, avance, primera, final, cambia }) => {
+    // La barca navega por la barra según se avanza.
+    vista.querySelector('.rumbo')?.style.setProperty('transform', `translateX(${avance * 100}%)`)
+    rumbo = avance
+    anterior.disabled = primera
+    siguiente.disabled = final
+    if (!cambia) return
+    lamina = visibles[0]
+    contador.textContent = `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+  })
+  const ampliar = modoVista !== 'revista' && el('button', {
+    class: 'flecha ampliar', type: 'button', 'aria-label': 'Ver a pantalla completa', onclick: () => { pintarReal(pieza); real.showModal(); colocarReal() },
+  }, icono(AMPLIAR))
+  return [anterior, el('div', { class: 'escena' }, visor.nodo, ampliar), siguiente, contador]
+}
+
+/** La misma vista a pantalla completa: en el móvil se ve al tamaño que tendrá en TikTok. */
+let colocarReal
+function pintarReal(pieza) {
+  const copia = crearVisor(pieza, lamina, ({ visibles, cambia }) => { if (cambia) lamina = visibles[0] })
+  colocarReal = copia.colocar
+  $('real-cuerpo').replaceChildren(copia.nodo)
+}
+
+function selectorDeVista(pieza) {
+  return el('nav', { class: 'vistas', 'aria-label': 'Cómo verlo' }, ...Object.entries(VISTAS).map(([modo, nombre]) => el('button', {
+    type: 'button',
+    'aria-pressed': String(modo === modoVista),
+    onclick: () => {
+      if (modo === modoVista) return
+      modoVista = modo
+      localStorage.setItem('vista', modo)
+      conTransicion(() => {
+        pintarPieza(pieza)
+        vista.querySelector('.vistas [aria-pressed=true]').focus({ preventScroll: true })
+      })
+    },
+  }, nombre)))
 }
 
 function barcaDeRumbo() {
@@ -139,7 +199,7 @@ function barcaDeRumbo() {
 }
 
 function barra(pieza, nuevo) {
-  const { estado } = pieza.decision
+  const { estado, autor } = pieza.decision
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
@@ -150,6 +210,7 @@ function barra(pieza, nuevo) {
     const siguiente = deEstado('pendiente')[0]
     fila.append(
       el('p', { class: 'hecho' }, el('b', {}, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS'),
+        autor && `por ${autor} · `,
         el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, 'deshacer')),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(siguiente?.id ?? '') }, siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
@@ -158,8 +219,9 @@ function barra(pieza, nuevo) {
     barcaDeRumbo(), plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
 }
 
-function notaPegada({ de, texto, lamina: n }, nueva) {
-  const firma = de === 'claude' ? 'CLAUDE' : n ? `DIAPOSITIVA ${n}` : 'EN GENERAL'
+/** Las notas anteriores a las firmas no llevan autor. */
+function notaPegada({ de, texto, lamina: n, autor }, nueva) {
+  const firma = de === 'claude' ? 'CLAUDE' : [autor?.toUpperCase(), n ? `DIAPOSITIVA ${n}` : 'EN GENERAL'].filter(Boolean).join(' · ')
   return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto)
 }
 
@@ -188,18 +250,20 @@ function pintarPanel(pieza) {
   )
 }
 
-/** Todo cabe en una pantalla: el libro ocupa lo que dejan libre la cabecera y los botones. */
+/** Todo cabe en una pantalla: el visor ocupa lo que dejan libre la cabecera y los botones. */
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
   pintarPanel(pieza)
-  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id },
+  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista },
     el('header', { class: 'encabezado' },
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
       el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo),
-      el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } })),
-    ...abrirLibro(pieza, inicial),
+      el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
+      selectorDeVista(pieza)),
+    ...abrirVisor(pieza, inicial),
     el('div', { id: 'decision' }),
   ))
+  visor.colocar?.()
   pintarDecision(pieza, false)
 }
 
@@ -229,7 +293,7 @@ function zarpar() {
 const publicar = (pieza, ruta, cuerpo) => pedir(`/estudio/piezas/${pieza.id}/${ruta}`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(cuerpo),
+  body: JSON.stringify({ ...cuerpo, autor: quien }),
 })
 
 async function contestar(pieza, cuerpo) {
@@ -435,6 +499,15 @@ hoja.addEventListener('close', cancelarVoz)
 
 $('cancelar').addEventListener('click', () => hoja.close())
 $('cerrar-panel').addEventListener('click', () => panel.close())
+$('cerrar-real').addEventListener('click', () => real.close())
+real.addEventListener('close', () => {
+  $('real-cuerpo').replaceChildren()
+  if (abierta()) pintarPieza(abierta())
+})
+for (const boton of document.querySelectorAll('.firma')) {
+  boton.addEventListener('click', () => firmarComo(PERSONAS.find((nombre) => nombre !== quien)))
+}
+if (quien) firmarComo(quien)
 for (const dialogo of [hoja, panel]) {
   dialogo.addEventListener('click', (evento) => {
     if (evento.target === dialogo && evento.clientY < dialogo.getBoundingClientRect().top) dialogo.close()
@@ -459,9 +532,20 @@ $('cambios').addEventListener('submit', async (evento) => {
 /* ---------- Navegación ---------- */
 
 function pintar() {
+  if (!quien) return pintarQuien()
   const pieza = abierta()
   if (pieza) pintarPieza(pieza)
   else pintarLista()
+}
+
+/** Cambia la pantalla con una transición. Si `mueve` devuelve un elemento, viaja de un sitio a otro. */
+function conTransicion(cambiar, mueve = () => null) {
+  if (!document.startViewTransition || sinMovimiento.matches) { cambiar(); return Promise.resolve() }
+  const nombrar = (nombre) => { const nodo = mueve(); if (nodo) nodo.style.viewTransitionName = nombre }
+  nombrar('portada')
+  const transicion = document.startViewTransition(() => { cambiar(); nombrar('portada') })
+  transicion.ready.catch(() => {})
+  return transicion.finished.catch(() => {}).then(() => nombrar(''))
 }
 
 /** Con origen, la portada tocada crece hasta convertirse en la primera diapositiva. */
@@ -477,19 +561,19 @@ function ir(id, origen) {
   let destino
   const transicion = document.startViewTransition(() => {
     cambiar()
-    destino = origen && libro.portada()
+    destino = origen && visor.portada()
     if (destino) destino.style.viewTransitionName = 'portada'
   })
   const limpiar = () => { if (destino) destino.style.viewTransitionName = '' }
   transicion.ready.catch(() => {}) // si el móvil gira a mitad, el cambio se hace igual, sin animación
-  transicion.finished.then(limpiar, limpiar).then(() => { if (id) libro.asomar() })
+  transicion.finished.then(limpiar, limpiar).then(() => { if (id) visor.asomar() })
 }
 
-addEventListener('popstate', () => { for (const dialogo of [hoja, panel]) if (dialogo.open) dialogo.close(); pintar() })
+addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real]) if (dialogo.open) dialogo.close(); pintar() })
 
 /** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || hoja.open || ocupado) return
+  if (document.hidden || hoja.open || real.open || ocupado) return
   const antes = JSON.stringify(piezas)
   try {
     await cargar()
@@ -525,7 +609,7 @@ async function primeraPortada() {
 function descubrir() {
   vista.classList.add('estreno')
   entrada.classList.add('baja')
-  setTimeout(() => { entrada.remove(); vista.classList.remove('estreno'); libro?.asomar() }, 1300)
+  setTimeout(() => { entrada.remove(); vista.classList.remove('estreno'); visor?.asomar() }, 1300)
 }
 
 try {
