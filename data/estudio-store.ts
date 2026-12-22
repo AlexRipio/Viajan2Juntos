@@ -46,7 +46,18 @@ export type Mensaje = {
   autor?: Autor
 }
 
-export type PiezaCompleta = Pieza & { decision: Decision; hilo: Mensaje[] }
+/** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
+export type Plan = {
+  fecha: string
+  hora: string
+  /** El equipo ya la ha dejado programada en TikTok con esta fecha y hora. */
+  programada: boolean
+  autor?: Autor
+}
+
+export type PiezaCompleta = Pieza & { decision: Decision; hilo: Mensaje[]; plan: Plan | null }
+
+export const MAX_POR_DIA = 3
 
 export const MAX_LAMINAS = 35
 const MAX_MENSAJES = 200
@@ -56,6 +67,8 @@ const prefijo = 'viajan2juntos:estudio:v1'
 const claves = {
   piezas: `${prefijo}:piezas`,
   decisiones: `${prefijo}:decisiones`,
+  plan: `${prefijo}:plan`,
+  dias: `${prefijo}:dias`,
   laminas: (id: string, version: string) => `${prefijo}:laminas:${id}:${version}`,
   hilo: (id: string) => `${prefijo}:hilo:${id}`,
 }
@@ -99,19 +112,64 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones] = await Promise.all([
+  const [piezas, decisiones, planes] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
+    cliente.hgetall<Record<string, Plan>>(claves.plan),
   ])
   const completas = await Promise.all(
     Object.values(piezas ?? {}).map(async (pieza) => ({
       ...pieza,
       decision: decisionVigente(pieza, decisiones?.[pieza.id]),
       hilo: await leerHilo(pieza.id),
+      plan: planes?.[pieza.id] ?? null,
     })),
   )
   return completas.sort((a, b) => a.subida.localeCompare(b.subida))
 }
+
+/* ---------- Calendario ---------- */
+
+export function fechaValida(valor: unknown): valor is string {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false
+  const fecha = new Date(`${valor}T12:00:00Z`)
+  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(valor)
+}
+
+/** Devuelve null si ese día ya tiene el máximo de publicaciones. */
+export async function guardarPlan(id: string, plan: Plan) {
+  const cliente = redis()
+  const planes = (await cliente.hgetall<Record<string, Plan>>(claves.plan)) ?? {}
+  const anterior = planes[id]
+  const ocupan = Object.entries(planes).filter(([otra, { fecha }]) => otra !== id && fecha === plan.fecha)
+  if (anterior?.fecha !== plan.fecha && ocupan.length >= MAX_POR_DIA) return null
+  await cliente.hset(claves.plan, { [id]: plan })
+  // Un día que cambia deja de estar listo: hay que volver a mirarlo.
+  if (anterior?.fecha !== plan.fecha || anterior.hora !== plan.hora) {
+    await cliente.hdel(claves.dias, plan.fecha, ...(anterior ? [anterior.fecha] : []))
+  }
+  return plan
+}
+
+export async function quitarPlan(id: string) {
+  const cliente = redis()
+  const anterior = await cliente.hget<Plan>(claves.plan, id)
+  if (!anterior) return
+  await cliente.hdel(claves.plan, id)
+  await cliente.hdel(claves.dias, anterior.fecha)
+}
+
+/** Días que el equipo ha dado por listos, con quién lo hizo. */
+export async function leerDias() {
+  return (await redis().hgetall<Record<string, Autor | ''>>(claves.dias)) ?? {}
+}
+
+export async function marcarDia(fecha: string, listo: boolean, autor?: Autor) {
+  if (listo) await redis().hset(claves.dias, { [fecha]: autor ?? '' })
+  else await redis().hdel(claves.dias, fecha)
+}
+
+/* ---------- Piezas ---------- */
 
 export function leerPieza(id: string) {
   return redis().hget<Pieza>(claves.piezas, id)
@@ -183,6 +241,7 @@ export async function borrarPieza(id: string) {
   const pieza = await cliente.hget<Pieza>(claves.piezas, id)
   await cliente.hdel(claves.piezas, id)
   await cliente.hdel(claves.decisiones, id)
+  await quitarPlan(id)
   await cliente.del(claves.hilo(id))
   if (pieza) await cliente.del(claves.laminas(id, pieza.version))
 }

@@ -2,7 +2,7 @@
 // Automatización de la zona privada de revisión.
 //
 //   node scripts/estudio.mjs subir <carpeta>   sube o actualiza una pieza
-//   node scripts/estudio.mjs estado            muestra decisiones y comentarios en JSON
+//   node scripts/estudio.mjs estado            muestra decisiones, comentarios y fechas en JSON
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
@@ -55,7 +55,7 @@ async function subir(carpeta) {
 
 async function estado() {
   const { piezas } = await pedir('')
-  console.log(JSON.stringify(piezas.map(({ id, titulo, decision, hilo }) => ({ id, titulo, ...decision, hilo })), null, 2))
+  console.log(JSON.stringify(piezas.map(({ id, titulo, decision, hilo, plan }) => ({ id, titulo, ...decision, plan, hilo })), null, 2))
 }
 
 const [accion, valor, ...resto] = process.argv.slice(2)

@@ -1,3 +1,4 @@
+import { crearCalendario, cuando } from './calendario.js'
 import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
@@ -30,6 +31,8 @@ const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 
 let piezas = []
+let dias = {}
+let calendario
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
@@ -57,7 +60,7 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
-const cargar = async () => { piezas = (await pedir('/estudio/piezas')).piezas }
+const cargar = async () => { ({ piezas, dias } = await pedir('/estudio/piezas')) }
 
 /* ---------- Quién eres ---------- */
 
@@ -94,7 +97,7 @@ function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350 })
   const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
-    portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.subtitulo)
+    portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
   return el('li', {}, boton)
 }
 
@@ -155,6 +158,42 @@ function pintarLista() {
     }, total ? `${nombre} ${total}` : nombre)
   })
   vista.replaceChildren(titular('LO QUE VIENE'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), selectorDeLista(), contenidoPestana())
+}
+
+/* ---------- Calendario ---------- */
+
+async function enviarPlan(ruta, cuerpo) {
+  try {
+    return await pedir(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cuerpo, autor: quien }) })
+  } catch (error) {
+    throw new Error(error.estado === 409 ? 'Ese día se acaba de llenar.' : 'No se ha guardado. Prueba otra vez.')
+  }
+}
+
+function elCalendario() {
+  calendario ??= crearCalendario({
+    barca: () => plantilla('t-barca'),
+    datos: () => ({ piezas, dias }),
+    imagen,
+    dialogo: $('dia'),
+    abrir: (id) => { $('dia').close(); ir(id) },
+    guardarPlan: (pieza, plan) => enviarPlan(`/estudio/plan/${pieza.id}`, plan ?? {}),
+    guardarDia: (fecha, listo) => enviarPlan('/estudio/dias', { fecha, listo }).then(() => quien),
+    conTransicion,
+    quieto: () => sinMovimiento.matches,
+    anunciar,
+  })
+  return calendario
+}
+
+function pintarCalendario() {
+  elCalendario().pintar()
+  vista.replaceChildren(calendario.nodo)
+}
+
+function irAlCalendario(id) {
+  elCalendario().elegir(id)
+  ir('calendario')
 }
 
 /* ---------- Pieza ---------- */
@@ -265,11 +304,13 @@ function barra(pieza, nuevo) {
     )
   } else {
     const siguiente = deEstado('pendiente')[0]
+    const ponerFecha = estado === 'aprobada' && !pieza.plan
     fila.append(
       el('p', { class: 'hecho' }, el('b', {}, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS'),
         autor && `por ${autor} · `,
         el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, 'deshacer')),
-      el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(siguiente?.id ?? '') }, siguiente ? 'SIGUIENTE' : 'VOLVER'),
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? '')) },
+        ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
   return el('div', { class: 'barra' },
@@ -565,7 +606,9 @@ for (const boton of document.querySelectorAll('.firma')) {
   boton.addEventListener('click', () => firmarComo(PERSONAS.find((nombre) => nombre !== quien)))
 }
 if (quien) firmarComo(quien)
-for (const dialogo of [hoja, panel]) {
+for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
+$('cerrar-dia').addEventListener('click', () => $('dia').close())
+for (const dialogo of [hoja, panel, $('dia')]) {
   dialogo.addEventListener('click', (evento) => {
     if (evento.target === dialogo && evento.clientY < dialogo.getBoundingClientRect().top) dialogo.close()
   })
@@ -591,7 +634,12 @@ $('cambios').addEventListener('submit', async (evento) => {
 function pintar() {
   if (!quien) return pintarQuien()
   const pieza = abierta()
+  const enCalendario = !pieza && location.hash === '#calendario'
+  for (const boton of document.querySelectorAll('.secciones button')) {
+    boton.setAttribute('aria-pressed', String((boton.dataset.ir === 'calendario') === enCalendario))
+  }
   if (pieza) pintarPieza(pieza)
+  else if (enCalendario) pintarCalendario()
   else pintarLista()
 }
 
@@ -623,18 +671,18 @@ function ir(id, origen) {
   })
   const limpiar = () => { if (destino) destino.style.viewTransitionName = '' }
   transicion.ready.catch(() => {}) // si el móvil gira a mitad, el cambio se hace igual, sin animación
-  transicion.finished.then(limpiar, limpiar).then(() => { if (id) visor.asomar() })
+  transicion.finished.then(limpiar, limpiar).then(() => { if (abierta()) visor.asomar() })
 }
 
-addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real]) if (dialogo.open) dialogo.close(); pintar() })
+addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia')]) if (dialogo.open) dialogo.close(); pintar() })
 
 /** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || hoja.open || real.open || ocupado) return
-  const antes = JSON.stringify(piezas)
+  if (document.hidden || hoja.open || real.open || $('dia').open || ocupado) return
+  const antes = JSON.stringify([piezas, dias])
   try {
     await cargar()
-    if (JSON.stringify(piezas) !== antes) pintar()
+    if (JSON.stringify([piezas, dias]) !== antes) pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
 })
 
