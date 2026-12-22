@@ -1,4 +1,4 @@
-import { el, icono } from './dom.js'
+import { el, icono, suave } from './dom.js'
 
 /**
  * Cómo quedaría una pieza en TikTok: en el feed y en la cuadrícula del perfil.
@@ -31,7 +31,7 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
   let actual
 
   const tira = el('div', { class: 'tt-tira', tabindex: '0', role: 'group', 'aria-roledescription': 'carrusel', 'aria-label': 'Fotos de la publicación' },
-    ...laminas.map(({ src, alt }) => el('div', { class: 'tt-foto' }, el('img', { src, alt, draggable: 'false', decoding: 'sync' }))))
+    ...laminas.map(({ src, alt }) => el('div', { class: 'tt-foto' }, suave(el('img', { src, alt, draggable: 'false', decoding: 'sync' }), () => !quieto()))))
   const puntos = el('div', { class: 'tt-puntos', 'aria-hidden': 'true' }, ...laminas.map(() => el('i')))
   const pie = el('button', { class: 'tt-texto', type: 'button', 'aria-expanded': 'false' },
     el('span', {}, texto, etiquetas && el('b', {}, ` ${etiquetas}`)), el('em', {}, 'más'))
@@ -66,7 +66,7 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
     colocar() { llevar(inicial, 'instant'); avisar() },
     pasar: (paso) => llevar(Math.min(ultima, Math.max(0, actual + paso)), quieto() ? 'instant' : 'smooth'),
     asomar() {},
-    portada: () => tira.children[actual ?? 0].firstChild,
+    portada: () => nodo,
     destruir() {},
   }
 }

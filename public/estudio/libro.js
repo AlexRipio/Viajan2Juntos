@@ -5,6 +5,8 @@
 // Con sitio se abre a doble página. En vertical, la página pasada se queda a la
 // izquierda, inclinada hacia quien mira: así cabe entera y el álbum se ve abierto.
 
+import { suave } from './dom.js'
+
 const COLUMNAS = 46
 const PAPEL = '#f3e6cd'
 const RIGIDEZ = 62 // muelle con el que la hoja termina de caer
@@ -27,7 +29,8 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     cara.className = `cara ${lado}`
     const fotos = laminas.map(({ src, alt }) => {
       const foto = new Image(1080, 1350)
-      Object.assign(foto, { src, alt, draggable: false })
+      Object.assign(foto, { decoding: 'sync', src, alt, draggable: false })
+      suave(foto, () => foto.classList.contains('visible') && !quieto())
       cara.append(foto)
       return foto
     })
@@ -356,7 +359,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     nodo,
     asomar,
     pasar: (paso) => irAPagina(destino + paso),
-    portada: () => derecha.fotos[0],
+    portada: () => derecha.cara,
     destruir: () => { detener(); vigia.disconnect() },
   }
 }

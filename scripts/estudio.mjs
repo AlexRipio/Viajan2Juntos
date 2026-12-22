@@ -9,6 +9,7 @@
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
+// Se envían en WebP a 1080 px, que pesa menos de la mitad: hace falta `npm install` (sharp).
 // No guardes esas carpetas en este repositorio: es público.
 // Variables: ESTUDIO_TOKEN (obligatoria) y ESTUDIO_URL (opcional).
 import { createHash } from 'node:crypto'
@@ -17,7 +18,7 @@ import { extname, join } from 'node:path'
 
 const base = process.env.ESTUDIO_URL ?? 'https://viajan2juntos.vercel.app'
 const token = process.env.ESTUDIO_TOKEN
-const tipos = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }
+const formatos = ['.jpg', '.jpeg', '.png', '.webp']
 
 async function pedir(ruta, { method = 'GET', body, tipo } = {}) {
   const respuesta = await fetch(`${base}/estudio/admin/piezas${ruta}`, {
@@ -31,12 +32,12 @@ async function pedir(ruta, { method = 'GET', body, tipo } = {}) {
 }
 
 async function subir(carpeta) {
+  const { default: sharp } = await import('sharp')
   const ficha = JSON.parse(await readFile(join(carpeta, 'pieza.json'), 'utf8'))
   const imagenes = await Promise.all(
     ficha.laminas.map(async ({ archivo }) => {
-      const tipo = tipos[extname(archivo).toLowerCase()]
-      if (!tipo) throw new Error(`Formato no admitido: ${archivo}`)
-      return { tipo, contenido: await readFile(join(carpeta, archivo)) }
+      if (!formatos.includes(extname(archivo).toLowerCase())) throw new Error(`Formato no admitido: ${archivo}`)
+      return { contenido: await readFile(join(carpeta, archivo)) }
     }),
   )
   // La versión sale del contenido: si no cambia nada, la decisión se conserva.
@@ -44,8 +45,13 @@ async function subir(carpeta) {
   imagenes.forEach(({ contenido }) => resumen.update(contenido))
   const version = resumen.digest('hex').slice(0, 16)
 
-  for (const [i, { tipo, contenido }] of imagenes.entries()) {
-    await pedir(`/${ficha.id}/laminas/${i + 1}?version=${version}`, { method: 'PUT', body: contenido, tipo })
+  for (const [i, { contenido }] of imagenes.entries()) {
+    const ligera = await sharp(contenido)
+      .rotate()
+      .resize({ width: 1080, withoutEnlargement: true })
+      .webp({ quality: 84, smartSubsample: true })
+      .toBuffer()
+    await pedir(`/${ficha.id}/laminas/${i + 1}?version=${version}`, { method: 'PUT', body: ligera, tipo: 'image/webp' })
   }
   await pedir(`/${ficha.id}`, {
     method: 'PUT',

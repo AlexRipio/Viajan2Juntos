@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: Contexto) {
     const lamina = await leerLamina(id, version, numero)
     if (!lamina) return noEncontrado()
     return new Response(new Uint8Array(Buffer.from(lamina.base64, 'base64')), {
-      headers: { 'Content-Type': lamina.tipo, 'Cache-Control': 'private, max-age=86400' },
+      headers: { 'Content-Type': lamina.tipo, 'Cache-Control': 'private, max-age=2592000, immutable' },
     })
   })
 }

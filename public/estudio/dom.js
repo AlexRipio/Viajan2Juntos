@@ -19,3 +19,13 @@ export function icono(trazo) {
   svg.append(linea)
   return svg
 }
+
+/** Si la foto llega cuando ya se está mirando su hueco, aparece poco a poco en vez de saltar. */
+export function suave(foto, seVe) {
+  if (!foto.complete) {
+    foto.addEventListener('load', () => {
+      if (seVe()) foto.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' })
+    }, { once: true })
+  }
+  return foto
+}
