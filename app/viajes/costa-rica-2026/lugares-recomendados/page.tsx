@@ -60,7 +60,7 @@ function getPlacePhoto(place: (typeof costaRicaSavedPlaces)[number]) {
 
 export default function CostaRicaSavedPlacesPage() {
   return (
-    <main className="saved-places-page">
+    <main className="album saved-places-page">
       <SiteHeader />
       <section className="saved-places-hero">
         <Reveal className="section-shell saved-places-hero-grid">

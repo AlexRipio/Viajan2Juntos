@@ -1,0 +1,582 @@
+/* Álbum ilustrado. La hoja anterior entra entera en una capa: todo lo que no se
+   redefine aquí sigue funcionando igual, y la zona privada no cambia. */
+@layer leaflet, anterior;
+@import "./globals.css" layer(anterior);
+
+@font-face { font-family: Londrina; src: url(/album/londrina.woff2) format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+20-D6, U+D8-24F, U+2010-2027, U+20AC, U+2122; }
+@font-face { font-family: Caveat; src: url(/album/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Shantell; src: url(/album/shantell.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
+
+:root {
+  --tinta: #3a1a0e;
+  --crema: #f6e9d2;
+  --sol: #efb23e;
+  --cielo: #a5d6e6;
+  --melon: #f4a77a;
+  --menta: #a9d8b4;
+  --rosa: #f5b5b0;
+  --titular: Londrina, Shantell, Impact, sans-serif;
+  --mano: Caveat, 'Segoe Print', cursive;
+  --letra: Shantell, 'Trebuchet MS', sans-serif;
+  --mano-1: 22px 17px 24px 16px / 18px 24px 17px 22px;
+  --mano-2: 30px 22px 34px 24px / 24px 32px 22px 30px;
+  --sale: cubic-bezier(.23, 1, .32, 1);
+  --rebota: cubic-bezier(.34, 1.56, .64, 1);
+  /* Bordes de papel recortado */
+  --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30' preserveAspectRatio='none'%3E%3Cpath d='M0 31V16C26-4 54-4 80 16s54 20 80 0v15Z'/%3E%3C/svg%3E");
+  --pico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='none'%3E%3Cpath d='M0 31V28L16 3 33 26 47 6 60 28v3Z'/%3E%3C/svg%3E");
+  --feston: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 30' preserveAspectRatio='none'%3E%3Cpath d='M0 31a35 28 0 0 1 70 0Z'/%3E%3C/svg%3E");
+  --monte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 30' preserveAspectRatio='none'%3E%3Cpath d='M0 31V18C40 2 70 6 110 18s70 6 110-6 60-10 100 4 70 10 100 2v13Z'/%3E%3C/svg%3E");
+}
+
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ───────── Base ───────── */
+body:has(.album) { background: var(--crema); overflow-x: clip; }
+html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
+.album { --texto: var(--crema); --acento: #ffd58a; color: var(--texto); font: 480 1.09rem/1.62 var(--letra); overflow-x: clip; }
+.motion-grain { display: none; }
+.page-progress { height: 7px; background: var(--sol); box-shadow: none; z-index: 60; }
+
+.album :where(h1, h2, h3, h4, p, li, strong, b, em, i, small, span, a, summary, label, dt, dd, figcaption, button, div, article):not(:where(.leaflet-container *, .iati-brand *, #mini-form-policy *, .dibujo *)) { color: inherit; font-family: inherit; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.album :where(p, li, dd, summary, .large-copy) { font-size: 1.09rem; line-height: 1.6; font-weight: 480; }
+.album :where(small, .eyebrow + small) { font-size: 1rem; line-height: 1.45; opacity: 1; font-weight: 500; }
+.album :where(strong, b) { font-weight: 750; font-style: normal; background: none; }
+.album :where(p a, li a, small a):not(.button) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; color: inherit; }
+.album :where(h1, h2, h3, h4, summary strong) { font-family: var(--titular); font-weight: 900; font-style: normal; text-wrap: balance; }
+.album :where(h1, h2, h3, h4) { margin: 0; }
+.album :where(p) { margin: 0 0 .9em; }
+.album :where(h2, h3) + :where(p) { margin-top: .8em; }
+.album :where(h3) + :where(p) { margin-top: .5em; }
+.album :where(strong, b) :where(span) { font: inherit; }
+.album :where(p:last-child) { margin-bottom: 0; }
+.album h1 { font-size: clamp(3.4rem, 8.6vw, 7.6rem); line-height: .92; text-transform: uppercase; }
+.album h2 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); line-height: .98; text-transform: uppercase; max-width: 17ch; }
+.album h3 { font-size: clamp(1.75rem, 2.6vw, 2.3rem); line-height: 1.04; }
+.album h4 { font-size: 1.6rem; line-height: 1.08; }
+.album :where(h1, h2) :where(em, span, i) { font: inherit; text-transform: inherit; }
+.album :where(h1, h2) em { color: var(--acento); font-family: inherit; font-style: normal; font-weight: inherit; }
+.album :where(.eyebrow, .nota) { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 .5rem; color: var(--acento); font: 700 clamp(1.6rem, 2.2vw, 2rem)/1.1 var(--mano); rotate: -1.6deg; transform-origin: left; }
+.album .eyebrow svg { width: 1.1em; height: 1.1em; flex: none; }
+.album .eyebrow::before, .album .eyebrow::after { content: none; }
+.album .section-shell { width: min(1180px, 100% - 2 * clamp(20px, 5vw, 64px)); max-width: none; margin-inline: auto; padding-inline: 0; }
+.album :focus-visible, .cookie-consent :focus-visible, .world-map-modal :focus-visible { outline: 4px solid var(--texto, var(--tinta)); outline-offset: 4px; border-radius: 8px; }
+.album .dibujo { display: block; width: 100%; height: auto; overflow: visible; }
+.album img { background: transparent; }
+
+/* ───────── Secciones: cada una de un color, con un borde de papel distinto ───────── */
+.album > section, .album > .legal-hero { position: relative; margin: 0; padding: clamp(74px, 9vw, 128px) 0 clamp(84px, 10vw, 140px); border: 0; background: var(--fondo); color: var(--texto); box-shadow: none; overflow: visible; }
+.album > section::before { content: ''; position: absolute; z-index: 2; inset: auto 0 calc(100% - 1px); width: auto; height: clamp(20px, 2.6vw, 34px); background: var(--fondo); -webkit-mask: var(--borde, var(--ola)) repeat-x left bottom / auto 100%; mask: var(--borde, var(--ola)) repeat-x left bottom / auto 100%; opacity: 1; transform: none; border-radius: 0; pointer-events: none; animation: none; filter: none; }
+.album > section::after { content: none; }
+.album > :where(section:nth-of-type(4n+1)) { --borde: var(--ola); }
+.album > :where(section:nth-of-type(4n+2)) { --borde: var(--feston); }
+.album > :where(section:nth-of-type(4n+3)) { --borde: var(--monte); }
+.album > :where(section:nth-of-type(4n)) { --borde: var(--pico); }
+
+.album > :where(section:nth-of-type(10n+1)) { --fondo: #1d4e89; }
+.album > :where(section:nth-of-type(10n+2)) { --fondo: #b04427; }
+.album > :where(section:nth-of-type(10n+3)) { --fondo: var(--crema); --texto: var(--tinta); --acento: #a83a1f; }
+.album > :where(section:nth-of-type(10n+4)) { --fondo: #14605e; }
+.album > :where(section:nth-of-type(10n+5)) { --fondo: var(--sol); --texto: var(--tinta); --acento: #8a2616; }
+.album > :where(section:nth-of-type(10n+6)) { --fondo: #4a2f7d; }
+.album > :where(section:nth-of-type(10n+7)) { --fondo: #ab3560; }
+.album > :where(section:nth-of-type(10n+8)) { --fondo: var(--cielo); --texto: var(--tinta); --acento: #8a2616; }
+.album > :where(section:nth-of-type(10n+9)) { --fondo: #2f6b3c; }
+.album > :where(section:nth-of-type(10n)) { --fondo: #6b2e55; }
+/* Los acentos claros no llegan a 4,5:1 sobre teja y rosa: ahí el acento es crema. */
+.album > :where(section:nth-of-type(10n+2)), .album > :where(section:nth-of-type(10n+7)) { --acento: #fff3d9; }
+
+/* ───────── Botones de cómic ───────── */
+.album .button, .album .text-arrow, .album :where(.travel-chapter-tabs button, .filtros button, .map-expand-button, .saved-places-nav a, .iati-primary-cta, .journal-map-copy a, .guide-location-copy > a, .guide-list-card > a, .prepare-article > a, .extra-stop-links a, .holafly-affiliate-card > a, .iati-sidebar-card > a, .costa-prices-panel > a, .public-packing-list button, .trip-update-fields button, .iati-widget-fallback, .insurance-text-link, .viajes-vacio button, .bio-share, .bio-topline button, .story-map-selection a, .place-category-filter button) , .redondo, .cookie-choice {
+  --canto: 5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: fit-content; min-height: 50px; margin-bottom: 5px; padding: 6px 20px 8px;
+  border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: #8e3323; box-shadow: 0 var(--canto) 0 var(--tinta);
+  font: 900 1.38rem/1.05 var(--titular); text-align: center; text-decoration: none; cursor: pointer; opacity: 1;
+  transition: transform 130ms var(--sale), box-shadow 130ms var(--sale), background-color 160ms ease;
+}
+.album .button { min-height: 58px; padding-inline: 24px; background: var(--sol); color: var(--tinta); font-size: 1.55rem; }
+.album .iati-brand span { font: 700 1.3rem/1.1 var(--mano); color: inherit; }
+.album .button-crema { background: var(--crema); color: #8e3323; }
+.album .button svg, .album .text-arrow svg, .redondo svg { flex: none; color: inherit; stroke-width: 3.2; }
+.album .button::before, .album .button::after { content: none; }
+@media (hover: hover) and (pointer: fine) {
+  .album .button:hover, .album .text-arrow:hover, .redondo:hover, .cookie-choice:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 calc(var(--canto) + 3px) 0 var(--tinta); }
+}
+.album .button:active, .album .text-arrow:active, .redondo:active, .cookie-choice:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tinta); }
+.redondo { --canto: 4px; width: 54px; min-height: 54px; padding: 0; border-radius: 50% 46% 52% 48%; flex: none; }
+.botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+/* ───────── Tarjetas ───────── */
+.album :where(.stat-item, .world-map-card, .blog-content-card, .honest-facts-grid > *, .route-planner, .real-story-map, .google-route-card, .extra-stop-card, .extra-stops-note, .prepare-article, .costa-lessons-grid article, .holafly-affiliate-card, .costa-prices-panel, .iati-editorial-card, .timeline-day, details, .journal-confirmed-card, .journal-place-card, .journal-note, .journal-route-stop, .journal-photo-placeholder, .journal-pending li, .journal-facts > div, .about-value-grid > *, .about-blog-grid > *, .insurance-principles-grid > *, .insurance-how ol li, .insurance-hero-card, .iati-widget-shell, .saved-place-card, .saved-places-hero-card, .packing-principles > *, .packing-progress-card, .packing-email-card, .packing-category-grid > section, .experience-moment-card, .experience-reality-panel, .experience-lodging-card, .experience-food-card, .experience-price-card, .guide-plan-grid article, .guide-essential-grid article, .guide-stay-card, .guide-advice-list li, .guide-mobility-card, .guide-list-card, .guide-source-links a, .guide-quick-facts > *, .route-navigation-card, .iati-sidebar-card, .personal-note, .guide-our-route, .trip-update-signup, .bio-link-card, .bio-tiktok, .bio-social, .legal-content section, .legal-layout aside, .complete-places-map, .costa-places-map, .viajes-vacio) {
+  --texto: var(--tinta); --acento: #a83a1f;
+  border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--papel, var(--crema)); color: var(--tinta); box-shadow: 0 6px 0 var(--tinta);
+}
+.album :where(.honest-facts-grid, .extra-stops-grid, .prepare-article-grid, .costa-lessons-grid, .journal-confirmed-grid, .journal-places-grid, .journal-notes-grid, .about-value-grid, .about-blog-grid, .insurance-principles-grid, .packing-principles, .experience-moment-grid, .guide-plan-grid, .stats-grid, .guide-quick-facts, .packing-category-grid, .experience-practical-grid, .guide-practical-grid, .journal-facts, .guide-stay-grid, .blog-contents-grid, .saved-places-grid, .guide-essential-grid) > :nth-child(5n+1) { --papel: var(--sol); --acento: #8a2616; }
+.album :where(.honest-facts-grid, .extra-stops-grid, .prepare-article-grid, .costa-lessons-grid, .journal-confirmed-grid, .journal-places-grid, .journal-notes-grid, .about-value-grid, .about-blog-grid, .insurance-principles-grid, .packing-principles, .experience-moment-grid, .guide-plan-grid, .stats-grid, .guide-quick-facts, .packing-category-grid, .experience-practical-grid, .guide-practical-grid, .journal-facts, .guide-stay-grid, .blog-contents-grid, .saved-places-grid, .guide-essential-grid) > :nth-child(5n+2) { --papel: var(--cielo); --acento: #8a2616; }
+.album :where(.honest-facts-grid, .extra-stops-grid, .prepare-article-grid, .costa-lessons-grid, .journal-confirmed-grid, .journal-places-grid, .journal-notes-grid, .about-value-grid, .about-blog-grid, .insurance-principles-grid, .packing-principles, .experience-moment-grid, .guide-plan-grid, .stats-grid, .guide-quick-facts, .packing-category-grid, .experience-practical-grid, .guide-practical-grid, .journal-facts, .guide-stay-grid, .blog-contents-grid, .saved-places-grid, .guide-essential-grid) > :nth-child(5n+3) { --papel: var(--rosa); --acento: #8a2616; }
+.album :where(.honest-facts-grid, .extra-stops-grid, .prepare-article-grid, .costa-lessons-grid, .journal-confirmed-grid, .journal-places-grid, .journal-notes-grid, .about-value-grid, .about-blog-grid, .insurance-principles-grid, .packing-principles, .experience-moment-grid, .guide-plan-grid, .stats-grid, .guide-quick-facts, .packing-category-grid, .experience-practical-grid, .guide-practical-grid, .journal-facts, .guide-stay-grid, .blog-contents-grid, .saved-places-grid, .guide-essential-grid) > :nth-child(5n+4) { --papel: var(--menta); --acento: #8a2616; }
+.album :where(article, li, a, aside, details)::before, .album :where(.prepare-article, .extra-stop-card, .experience-moment-card)::after { background-image: none; }
+
+/* Cuadros: marco grueso y recto, sin cinta */
+.cuadro { rotate: -1.6deg; }
+.cuadro:nth-child(even) { rotate: 1.4deg; }
+.cuadro img { display: block; width: 100%; height: auto; border: 9px solid var(--crema); border-radius: 16px 12px 18px 11px / 12px 18px 11px 16px; outline: 3px solid var(--tinta); box-shadow: 0 9px 0 var(--tinta); }
+.album .cuadro figcaption { margin-top: 20px; font: 700 1.7rem/1 var(--mano); text-align: center; }
+.cuadro figure { margin: 0; }
+
+/* La foto se mueve con su marco, nunca dentro de él. */
+.album :where(.couple-photo-real, .about-real-portrait, .about-candid-photo).parallax-media img { transform: none; }
+
+/* ───────── Movimiento de los dibujos ───────── */
+@keyframes mece { from { transform: rotate(-2.6deg) translateY(4px); } to { transform: rotate(2.6deg) translateY(-6px); } }
+@keyframes rema { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+@keyframes asiente { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(6deg); } 82% { transform: rotate(-4deg); } }
+@keyframes guino { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+@keyframes humo { 0% { transform: translate(14px, 18px) scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-26px, -18px) scale(1.14); opacity: 0; } }
+@keyframes tren { from { transform: translate(0, 0); } 50% { transform: translate(5px, -2px); } to { transform: translate(-3px, 0); } }
+@keyframes onda { from { transform: translateX(-9px); } to { transform: translateX(11px); } }
+@keyframes camina { from { transform: rotate(-1.4deg); } to { transform: rotate(1.8deg) translateY(-4px); } }
+@keyframes fuego { 0%, 100% { transform: scaleY(1) skewX(0); } 35% { transform: scaleY(1.13) skewX(3deg); } 70% { transform: scaleY(.92) skewX(-3deg); } }
+@keyframes abre { 0%, 14% { transform: rotate(var(--cierra)); } 40%, 86% { transform: none; } 100% { transform: rotate(var(--cierra)); } }
+@keyframes nube { from { transform: translateX(-14px); } to { transform: translateX(20px); } }
+@keyframes cae { to { stroke-dashoffset: -152; } }
+@keyframes arco { 0% { stroke-dasharray: 0 100; } 35%, 100% { stroke-dasharray: 100 0; } }
+@keyframes columpia { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes gaviota { from { transform: translate(-12px, 6px); } to { transform: translate(16px, -8px); } }
+.d-mece { animation: mece 3.4s ease-in-out infinite alternate; }
+.d-rema, .d-saluda { animation: rema 1.5s ease-in-out infinite alternate; }
+.d-saluda { animation-duration: .5s; }
+.d-asiente { animation: asiente 4.6s ease-in-out infinite; }
+.d-guino { animation: guino 4.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+.d-humo circle { animation: humo 3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.d-humo circle:nth-child(2) { animation-delay: -1s; } .d-humo circle:nth-child(3) { animation-delay: -2s; } .d-humo circle:nth-child(4) { animation-delay: -1.5s; }
+.d-tren { animation: tren .7s ease-in-out infinite alternate; }
+.d-onda { animation: onda 2.4s ease-in-out infinite alternate; }
+.d-camina { animation: camina 1.3s ease-in-out infinite alternate; }
+.d-cola { animation: rema .9s ease-in-out infinite alternate; }
+.d-fuego { animation: fuego .8s ease-in-out infinite; }
+.d-varilla { animation: abre 6s cubic-bezier(.5, 0, .2, 1) infinite; }
+.d-nube { animation: nube 5s ease-in-out infinite alternate; } .d-nube-2 { animation-duration: 6.4s; animation-direction: alternate-reverse; }
+.d-cae { animation: cae 1.1s linear infinite; }
+.d-arco { animation: arco 6s var(--sale) infinite; }
+.d-columpia { animation: columpia 1.9s ease-in-out infinite alternate; }
+.d-tabla { animation: camina 2.6s ease-in-out infinite alternate; }
+.d-palma { animation: camina 3.2s ease-in-out infinite alternate; }
+.d-gaviota { animation: gaviota 3s ease-in-out infinite alternate; }
+.d-paloma { animation: gaviota 2.8s ease-in-out infinite alternate; }
+.d-ala { animation: rema .4s ease-in-out infinite alternate; }
+.d-cuelga { animation: onda 1.8s ease-in-out infinite alternate; }
+
+/* ───────── Cabecera y menú ───────── */
+.album .site-header { position: relative; z-index: 30; height: auto; min-height: 0; border: 0; background: var(--barra, #1d4e89); color: var(--crema); box-shadow: none; backdrop-filter: none; animation: none; transform: none; }
+.album .site-header-overlay { position: absolute; inset: 0 0 auto; background: none; }
+.album .site-header::before, .album .site-header::after { content: none; }
+.album .nav-shell { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1320px, 100% - 2 * clamp(18px, 3vw, 44px)); height: auto; min-height: 0; margin: 0 auto; padding: 16px 0; border: 0; background: none; }
+.album .logo { gap: 12px; color: var(--crema); font: 900 1.65rem/1 var(--titular); }
+.album .logo-mark { width: 62px; height: 44px; border: 0; background: var(--crema); -webkit-mask: url(/album/logo.png) center / contain no-repeat; mask: url(/album/logo.png) center / contain no-repeat; box-shadow: none; border-radius: 0; transition: rotate 300ms var(--rebota); }
+.album .logo:hover .logo-mark { rotate: -7deg; }
+.album .logo-symbol { display: none; }
+.album .logo span span { color: var(--sol); }
+.album .header-caption { color: var(--crema); font: 700 1.5rem/1 var(--mano); opacity: 1; }
+.album .menu-toggle { --canto: 4px; display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 48px; padding: 4px 16px 6px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); font: 900 1.35rem/1 var(--titular); backdrop-filter: none; }
+.album .menu-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tinta); }
+.album .menu-toggle svg { stroke-width: 3.2; }
+.album .drawer-backdrop { background: rgb(58 26 14 / .6); backdrop-filter: none; }
+.album .nav-drawer { width: min(100%, 520px); border: 0; border-left: 4px solid var(--tinta); background: #b04427; color: var(--crema); --texto: var(--crema); box-shadow: none; }
+.album .nav-drawer::before, .album .nav-drawer::after { content: none; }
+.album .drawer-head { border: 0; background: none; } 
+.album .drawer-head > span { font: 700 1.7rem/1 var(--mano); }
+.album .drawer-head button { display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--crema); color: #8e3323; box-shadow: 0 4px 0 var(--tinta); }
+.album .drawer-main-link { padding: 8px 0; border: 0; font: 900 clamp(2.3rem, 7vw, 3rem)/1.05 var(--titular); text-transform: uppercase; transition: translate 200ms var(--sale); }
+.album .drawer-main-link:hover { translate: 8px 0; color: var(--crema); }
+.album .drawer-main-row, .album .drawer-continent, .album .drawer-country, .album .drawer-country-trips { border: 0; background: none; box-shadow: none; border-radius: 0; color: inherit; }
+.album .drawer-expand-button { display: grid; place-items: center; width: 50px; height: 50px; border: 3px solid var(--tinta); border-radius: 48% 52% 46% 50%; background: var(--sol); color: var(--tinta); }
+.album .drawer-travel-tree { border: 0; background: none; padding-left: 4px; }
+.album .drawer-all-trips { border: 0; background: none; padding: 8px 0; }
+.album .drawer-all-trips span, .album .drawer-continent > summary > span { font: 900 1.6rem/1.1 var(--titular); }
+.album .drawer-continent summary, .album .drawer-country summary { min-height: 48px; padding: 6px 0; color: var(--crema); }
+.album .drawer-country summary > span { font: 700 1.6rem/1 var(--mano); }
+.album .drawer-country-trips a { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; padding: 8px 14px 8px 8px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--fondo); color: var(--crema); box-shadow: 0 4px 0 var(--tinta); }
+.album .drawer-country-trips .dibujo { flex: none; width: 72px; }
+.album .drawer-country-trips strong { display: block; font: 900 1.4rem/1.05 var(--titular); }
+.album .drawer-secondary-link { margin-top: 14px; padding: 12px 16px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); }
+.album .drawer-secondary-link strong { font: 900 1.35rem/1.1 var(--titular); }
+.album .drawer-holafly-link { background: var(--cielo); }
+.album .drawer-signoff { font: 700 1.5rem/1.1 var(--mano); color: var(--crema); border: 0; }
+
+/* ───────── Planeta de la portada ───────── */
+.album > .planeta-hero { --radio: clamp(300px, 46vw, 660px); --icono: clamp(160px, min(20vw, 28svh), 280px); --texto: var(--crema); --acento: var(--sol); min-height: max(100svh, 700px); padding: clamp(84px, 11svh, 128px) 0 0; transition: background-color 1.1s ease; overflow: clip; display: flex; flex-direction: column; }
+.album > .planeta-hero::before { content: none; }
+.planeta-texto { position: relative; z-index: 3; width: min(980px, 100% - 40px); margin: 0 auto; text-align: center; }
+.planeta-texto .nota { margin-inline: auto; transform-origin: center; }
+.album .planeta-texto h1 { font-size: clamp(3.2rem, min(7.8vw, 11.4svh), 7.2rem); rotate: -1.6deg; }
+.planeta-texto .planeta-intro { max-width: 58ch; margin: 14px auto 16px; font-size: clamp(1.05rem, 1.4vw, 1.2rem); }
+.planeta-escena { position: relative; flex: 1; min-height: calc(var(--icono) + 120px); margin-top: calc(var(--icono) * .1); touch-action: pan-y; user-select: none; cursor: grab; }
+.planeta-escena:active { cursor: grabbing; }
+.planeta { position: absolute; left: 50%; top: calc(var(--icono) * .96); width: calc(var(--radio) * 2); height: calc(var(--radio) * 2); margin-left: calc(var(--radio) * -1); transition: transform 1.25s cubic-bezier(.5, 0, .18, 1.18); will-change: transform; }
+.planeta-tierra { display: block; width: 100%; height: 100%; }
+.parada { position: absolute; inset: 0; pointer-events: none; }
+.album .parada .dibujo { position: absolute; left: 50%; bottom: calc(100% - var(--icono) * .1); width: var(--icono); height: var(--icono); margin-left: calc(var(--icono) / -2); transform: scale(.72); transform-origin: 50% 94%; transition: transform .9s var(--rebota); }
+.album .parada-activa .dibujo { transform: scale(1.08); }
+.parada:not(.parada-activa) .dibujo * { animation-play-state: paused; }
+.planeta-mandos { position: absolute; z-index: 4; left: 50%; bottom: clamp(22px, 5vh, 48px); display: flex; align-items: center; gap: 14px; width: min(560px, 100% - 32px); translate: -50% 0; }
+.album .planeta-ficha { flex: 1; min-width: 0; padding: 12px 16px 14px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); text-align: center; text-decoration: none; animation: ficha .5s var(--rebota); }
+@keyframes ficha { from { transform: scale(.86) rotate(-3deg); } }
+.album .planeta-ficha strong { display: block; font: 900 clamp(1.5rem, 3vw, 2rem)/1 var(--titular); }
+.planeta-ficha span { font: 700 1.35rem/1.05 var(--mano); }
+.planeta-pausa { position: absolute; z-index: 4; right: clamp(16px, 3vw, 44px); bottom: clamp(22px, 5vh, 48px); }
+.cielo { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.nube { position: absolute; width: clamp(110px, 15vw, 220px); fill: rgb(246 233 210 / .16); animation: deriva 46s linear infinite; }
+.nube-1 { top: 17%; left: 0; } .nube-2 { top: 46%; left: 0; width: clamp(90px, 11vw, 160px); animation-duration: 64s; animation-delay: -34s; }
+.nube-1 { animation-delay: -12s; }
+@keyframes deriva { from { transform: translateX(-240px); } to { transform: translateX(calc(100vw + 40px)); } }
+.avion { display: block; width: 120px; overflow: visible; }
+.avion-hero { position: absolute; top: 58%; left: 0; width: clamp(80px, 9vw, 140px); animation: vuela 17s linear infinite; }
+@keyframes vuela { 0% { transform: translate(-180px, 60px) rotate(-7deg); } 45% { transform: translate(50vw, -10px) rotate(-3deg); } 70%, 100% { transform: translate(calc(100vw + 60px), -130px) rotate(-9deg); } }
+
+/* ───────── Inicio ───────── */
+.album > .home-purpose { --fondo: var(--crema); --texto: var(--tinta); --acento: #a83a1f; } .album > .world-section { --fondo: var(--sol); --texto: var(--tinta); --acento: #8a2616; } .album > .about-us-section { --fondo: #ab3560; --acento: #fff3d9; } .album > .home-stats { --fondo: #2f6b3c; }
+.album .purpose-grid, .album .about-us-grid, .album .about-story-grid, .album .blog-intro-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(30px, 6vw, 90px); align-items: center; }
+.album .kinetic-words { display: inline; } .album .kinetic-word { display: inline-block; margin: 0 .2em 0 0; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 40px); margin-top: clamp(44px, 6vw, 84px); }
+.trio img { aspect-ratio: 4/5; object-fit: cover; }
+.album .text-arrow { margin-top: 14px; }
+
+.album > .scroll-story { padding: 0; min-height: 280svh; --fondo: #b04427; --texto: var(--crema); --acento: var(--sol); }
+.album .scroll-story-sticky { background: none; overflow: clip; }
+.album .scroll-story-sticky::before { content: none; }
+.album .scroll-story-ring { position: absolute; width: min(86vw, 84svh); aspect-ratio: 1; height: auto; border: 0; background: none; box-shadow: none; opacity: 1; }
+.album .scroll-story-ring::before, .album .scroll-story-ring::after { content: none; }
+.scroll-story-ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--crema); stroke-width: .7; stroke-dasharray: 2.4 2.4; stroke-linecap: round; opacity: .7; }
+.scroll-story-ring .avion { position: absolute; left: 50%; top: 4%; width: clamp(90px, 11vw, 160px); translate: -50% -50%; }
+.album .scroll-story h2 { max-width: none; margin-top: 7svh; font-size: clamp(3.2rem, min(10vw, 17svh), 9rem); line-height: 1; text-align: center; }
+.album .scroll-story h2 > span { color: var(--crema); font-style: normal; font-family: inherit; }
+.album .scroll-story h2 > span:nth-child(2) { color: var(--sol); font-style: normal; }
+.album .scroll-story-kicker { color: var(--crema); font: 700 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--mano); }
+.album .scroll-story-index { font: 900 1.3rem/1 var(--titular); color: var(--crema); }
+
+.album > .travel-chapters { padding: 0; --fondo: #1d4e89; --texto: var(--crema); --acento: var(--sol); }
+.album .travel-chapters-sticky { background: none; }
+.album .travel-chapters-sticky::before, .album .travel-chapters-sticky::after { content: none; }
+.album .travel-chapters-intro h2 { font-size: clamp(2.6rem, 5vw, 4.8rem); }
+.album .travel-chapter-tabs button { background: #173f70; color: var(--crema); }
+.album .travel-chapter-tabs button.is-active { background: var(--sol); color: var(--tinta); }
+.album .travel-chapter-tabs button span { color: inherit; font: inherit; }
+.album .travel-chapters-stage { perspective: 1800px; overflow: visible; }
+.album .travel-chapter-card { overflow: visible; border: 0; background: none; box-shadow: none; border-radius: 0; }
+.album .travel-chapter-card > a { position: relative; display: flex; flex-direction: column; height: 100%; overflow: visible; border: 4px solid var(--tinta); border-radius: 10px 26px 24px 10px; background: var(--crema); color: var(--tinta); box-shadow: 0 10px 0 var(--tinta); text-decoration: none; transform-style: preserve-3d; }
+.travel-chapter-photo { position: relative; flex: 1; min-height: 0; margin: 14px 14px 0; border-radius: 6px 16px 6px 6px; overflow: hidden; background: var(--fondo); }
+.album .travel-chapter-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; transform: none; }
+.album .travel-chapter-copy { position: static; padding: 18px 24px 24px; color: var(--tinta); transform: none; }
+.album .travel-chapter-copy h3 { font-size: clamp(2.2rem, 4vw, 3.6rem); text-transform: uppercase; }
+.album .travel-chapter-copy small { font: 700 1.5rem/1 var(--mano); color: #a83a1f; }
+.album .travel-chapter-link { display: inline-flex; gap: 8px; align-items: center; font: 900 1.4rem/1 var(--titular); color: #a83a1f; border: 0; background: none; padding: 0; }
+.travel-chapter-cover { position: absolute; z-index: 3; inset: -4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: clamp(18px, 3vh, 34px); border: 4px solid var(--tinta); border-radius: 10px 26px 24px 10px; background: var(--fondo); color: var(--crema); transform-origin: left center; backface-visibility: hidden; pointer-events: none; }
+.travel-chapter-cover::before { content: ''; position: absolute; inset: 0 auto 0 18px; width: 4px; background: rgb(58 26 14 / .35); }
+.album .travel-chapter-cover b { font: 900 clamp(3rem, 6.4vw, 6rem)/.9 var(--titular); text-transform: uppercase; text-align: center; rotate: -2deg; }
+.album .travel-chapter-cover > span { font: 700 1.9rem/1 var(--mano); }
+.album .travel-chapter-cover .dibujo { width: auto; height: 58%; min-height: 0; }
+.album .travel-chapters-progress { background: rgb(246 233 210 / .25); height: 8px; border-radius: 9px; } .album .travel-chapters-progress i { background: var(--sol); border-radius: 9px; }
+
+.album .map-intro { margin-bottom: 34px; }
+.album .world-map-card { overflow: hidden; background: var(--crema); }
+.album .world-map-toolbar { background: none; border: 0; }
+.album .world-map-toolbar h3 { max-width: 22ch; }
+.world-map-canvas { background: #2f9d9b; border: 0; }
+.world-map-canvas svg > rect { fill: #2f9d9b; }
+.world-map-canvas .world-country { stroke: #2f9d9b; stroke-width: .8; fill: #f6e9d2; transition: transform 300ms var(--rebota); transform-box: fill-box; transform-origin: center; }
+.world-map-canvas .world-country.visited { stroke: var(--tinta); stroke-width: 1.2; fill: revert-layer; }
+.world-map-canvas .world-country.selected, .world-map-canvas .world-country.visited:hover { transform: scale(1.12); filter: none; }
+.world-map-canvas .marker-core { stroke: var(--crema); stroke-width: 3; }
+.world-map-canvas .marker-number { font: 900 13px/1 var(--titular); fill: var(--crema); }
+.mapa-rutas .ruta { fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1.6 2.2; }
+.mapa-rutas .ruta-avion { fill: #c8492f; stroke: var(--crema); stroke-width: 1.5; paint-order: stroke; offset-rotate: auto; animation: ruta 9s ease-in-out infinite; animation-delay: calc(var(--n) * -2.3s); }
+@keyframes ruta { 0% { offset-distance: 0%; opacity: 0; } 6%, 88% { opacity: 1; } 95%, 100% { offset-distance: 100%; opacity: 0; } }
+.map-active-card { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--fondo); color: var(--crema); box-shadow: 0 6px 0 var(--tinta); font-family: var(--letra); }
+.map-active-card :where(span, strong, small, a, a span) { color: var(--crema); font-size: 1.05rem; }
+.map-active-card strong { font: 900 2rem/1 var(--titular); }
+.map-active-card .map-country-links a { border-color: rgb(246 233 210 / .4); background: none; }
+.map-active-card .map-card-close { background: var(--crema); color: var(--tinta); border: 3px solid var(--tinta); width: 44px; height: 44px; }
+.world-map-modal { background: rgb(58 26 14 / .8); backdrop-filter: none; }
+.world-map-modal-panel { border: 4px solid var(--tinta); border-radius: 24px; background: var(--crema); color: var(--tinta); }
+.world-map-modal-head strong { font: 900 1.7rem/1.05 var(--titular); color: var(--tinta); }
+.world-map-modal .eyebrow { color: #a83a1f; font: 700 1.5rem/1 var(--mano); text-transform: none; letter-spacing: 0; }
+.world-map-modal-head button { border: 3px solid var(--tinta); background: var(--sol); color: var(--tinta); }
+.album .map-note { font-size: 1.05rem; }
+
+.album .couple-photo-real, .album .about-real-portrait { rotate: -1.6deg; border: 0; background: none; box-shadow: none; overflow: visible; aspect-ratio: auto; min-height: 0; height: auto; }
+.album .couple-photo-real::before, .album .couple-photo-real::after, .album .about-real-portrait::before, .album .about-real-portrait::after { content: none; }
+.album .couple-photo-real img, .album .about-real-portrait img, .album .about-candid-photo img, .album .guide-editorial-note > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border: 9px solid var(--crema); border-radius: 16px 12px 18px 11px / 12px 18px 11px 16px; outline: 3px solid var(--tinta); box-shadow: 0 9px 0 var(--tinta); }
+.album .couple-photo-real, .album .about-real-portrait { display: block; } .album .couple-photo-real > div, .album .about-real-portrait > div { position: static; transform: none; margin-top: 20px; padding: 0; background: none; text-align: center; font: 700 1.7rem/1 var(--mano); }
+.album .couple-photo-real > div strong, .album .about-real-portrait > div strong { font: inherit; }
+.album .about-signature, .album .about-handwritten { color: var(--acento); font: 700 clamp(2rem, 3vw, 2.8rem)/1.1 var(--mano); font-style: normal; } .album .about-signature span { color: inherit; font: inherit; }
+.album .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; border: 0; }
+.album .stat-item { padding: 22px 18px 26px; text-align: center; }
+.album .stat-item strong { display: block; font: 900 clamp(4rem, 8vw, 6.4rem)/.9 var(--titular); color: var(--tinta); }
+.album .stat-item > span { font: 700 1.7rem/1 var(--mano); color: var(--tinta); }
+.album .next-trip-banner { display: flex; align-items: center; gap: 30px; margin-top: 60px; padding: clamp(26px, 4vw, 48px); border: 3px solid var(--tinta); border-radius: var(--mano-2); background: #b04427; color: var(--crema); box-shadow: 0 8px 0 var(--tinta); }
+.album .next-trip-banner::before, .album .next-trip-banner::after { content: none; }
+.album .next-trip-banner .avion { flex: none; width: clamp(110px, 16vw, 200px); animation: gaviota 2.4s ease-in-out infinite alternate; }
+.album .next-trip-banner div { flex: 1; } .album .next-trip-banner div > span { font: 700 1.7rem/1 var(--mano); }
+.album .next-trip-banner h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.album .next-trip-banner a { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 14px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); font: 900 1.45rem/1 var(--titular); }
+
+@media (min-width: 1100px) { .planeta-texto { width: min(1300px, 100% - 60px); } .album .planeta-texto h1 { max-width: none; font-size: clamp(3.2rem, min(6vw, 11.4svh), 6.8rem); white-space: nowrap; } }
+
+/* ───────── Atlas ───────── */
+.album > .atlas-portada { --fondo: #4a2f7d; padding: clamp(48px, 7vw, 90px) 0 clamp(70px, 8vw, 110px); }
+.album > .atlas-portada::before { content: none; }
+.album:has(.atlas-portada) .site-header { --barra: #4a2f7d; }
+.atlas-texto { width: min(1180px, 100% - 40px); margin: 0 auto; text-align: center; }
+.atlas-texto .eyebrow { margin-inline: auto !important; }
+.atlas-texto p { max-width: 56ch; margin: 18px auto 22px; font-size: 1.18rem; }
+.estanteria { display: flex; align-items: flex-end; justify-content: center; gap: 0; width: min(1240px, 100% - 32px); height: clamp(330px, 34vw, 430px); margin: clamp(30px, 5vw, 60px) auto 0; padding: 0 0 18px; border-bottom: 16px solid #6b3a23; border-radius: 0 0 8px 8px; list-style: none; }
+.estanteria li { position: relative; flex: 1 1 0; min-width: 0; height: calc(100% - (var(--n) * 37 % 5) * 1px); transition: flex-grow 420ms var(--sale); animation: posa .7s var(--rebota) backwards; animation-delay: calc(var(--n) * 55ms); }
+.estanteria li:nth-child(3n+1) { height: 92%; } .estanteria li:nth-child(3n+2) { height: 100%; } .estanteria li:nth-child(3n) { height: 85%; }
+@keyframes posa { from { transform: translateY(-70px) rotate(6deg); opacity: 0; } }
+.estanteria a { position: absolute; inset: 0; display: block; overflow: hidden; border: 4px solid var(--tinta); border-radius: 9px 12px 8px 10px; background: var(--fondo); color: var(--crema); text-decoration: none; }
+.album .lomo { position: absolute; inset: 0; display: grid; place-items: center; writing-mode: vertical-rl; rotate: 180deg; font: 900 clamp(1.6rem, 3vw, 2.7rem)/1 var(--titular); text-transform: uppercase; white-space: nowrap; transition: opacity 160ms ease; }
+.lomo::before, .lomo::after { content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 9px; background: var(--sol); } .lomo::after { top: auto; bottom: 16px; }
+.tapa { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-width: 250px; padding: 10px; opacity: 0; transition: opacity 200ms ease; }
+.album .tapa b { font: 900 2.5rem/1 var(--titular); text-transform: uppercase; } .album .tapa .dibujo { width: 84%; max-height: 72%; }
+.tapa .dibujo * { animation-play-state: paused; }
+.explorador { position: relative; }
+.album > .explorador { --fondo: var(--sol); --texto: var(--tinta); padding: 34px 0 44px; }
+.explorador-dentro { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; width: min(1180px, 100% - 40px); margin: 0 auto; }
+.campo { position: relative; flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); }
+.campo input, .campo select { flex: 1; min-width: 0; height: 50px; border: 0; background: none; color: var(--tinta); font: 600 1.1rem/1 var(--letra); outline: none; appearance: none; } .campo:focus-within { outline: 4px solid var(--tinta); outline-offset: 3px; }
+.campo input::placeholder { color: #7a4a35; opacity: 1; } .campo button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; } .campo-salto { flex: 0 1 240px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; } .album .filtros button[aria-pressed=true] { background: #4a2f7d; color: var(--crema); }
+.album .cuantos { margin: 0; font: 700 1.7rem/1 var(--mano); }
+.album > .viajes-lista { padding: 0; --fondo: transparent; } .album > .viajes-lista::before { content: none; }
+.viaje { position: relative; background: var(--fondo); color: var(--crema); --texto: var(--crema); --acento: #fff3d9; }
+.viaje::before { content: ''; position: absolute; z-index: 2; inset: auto 0 calc(100% - 1px); height: clamp(20px, 2.6vw, 34px); background: var(--fondo); -webkit-mask: var(--borde, var(--ola)) repeat-x left bottom / auto 100%; mask: var(--borde, var(--ola)) repeat-x left bottom / auto 100%; }
+.viaje:nth-child(4n+2) { --borde: var(--pico); } .viaje:nth-child(4n+3) { --borde: var(--feston); } .viaje:nth-child(4n) { --borde: var(--monte); }
+.viaje-enlace { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(24px, 5vw, 80px); width: min(1240px, 100% - 2 * clamp(20px, 4vw, 56px)); min-height: min(86svh, 780px); margin: 0 auto; padding: 84px 0 92px; color: inherit; text-decoration: none; }
+.viaje:nth-child(even) .viaje-texto { order: 2; }
+.album .viaje h2 { max-width: none; font-size: clamp(3.4rem, 8vw, 7rem); line-height: .9; rotate: -1.6deg; }
+.viaje-texto > p { margin: 16px 0; font-size: 1.24rem; } .viaje-datos { display: flex; flex-wrap: wrap; gap: 4px 22px; } .album .viaje-datos span { font: 700 1.7rem/1 var(--mano); }
+.viaje-lamina, .portada-lamina { position: relative; }
+.viaje-foto, .portada-foto { position: relative; width: 86%; margin-left: auto; overflow: hidden; border: 9px solid var(--crema); border-radius: 18px 13px 20px 12px / 13px 20px 12px 18px; outline: 3px solid var(--tinta); box-shadow: 0 9px 0 var(--tinta); rotate: 1.6deg; background: #0003; }
+.viaje-foto { aspect-ratio: 4/3.6; } .viaje-media { position: absolute; inset: -7% 0; } .viaje-media :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album .viaje-lamina > .dibujo, .album .portada-lamina > .dibujo { position: relative; z-index: 2; width: 62%; margin: -40% 0 0 -5%; }
+.viaje:nth-child(even) .viaje-foto { margin-left: 0; rotate: -1.6deg; } .album .viaje:nth-child(even) .dibujo { margin-left: 43%; }
+.viaje-foto { transition: rotate 500ms var(--rebota); } .viaje-enlace:hover .viaje-foto { rotate: 0deg; }
+.viajes-vacio { width: min(720px, 100% - 40px); margin: 60px auto; padding: 40px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .estanteria li:hover, .estanteria li:focus-within { flex: 0 0 250px; } .estanteria li:hover .lomo, .estanteria li:focus-within .lomo { opacity: 0; } .estanteria li:hover .tapa, .estanteria li:focus-within .tapa { opacity: 1; } .estanteria li:hover .tapa * { animation-play-state: running; }
+}
+
+/* ───────── Portada de cada guía ───────── */
+.album > .portada { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: clamp(20px, 4vw, 70px); min-height: min(100svh, 860px); padding: 118px max(clamp(20px, 5vw, 64px), calc(50vw - 640px)) 76px; --acento: #fff3d9; }
+.album > .portada::before { content: none; }
+.album .titular { font-size: clamp(3.8rem, 9.4vw, 9rem); line-height: .86; rotate: -2deg; } .album .titular-largo { font-size: clamp(3rem, 6.4vw, 6rem); }
+.titular-palabra { display: inline-block; margin-right: .22em; white-space: nowrap; }
+.album .titular i { display: inline-block; font: inherit; animation: letra 620ms var(--rebota) backwards; animation-delay: calc(var(--orden) * 34ms); }
+@keyframes letra { from { transform: translateY(-46%) rotate(-10deg); } }
+.album .portada-sub { margin: 20px 0 24px; font-size: clamp(1.15rem, 1.7vw, 1.4rem); max-width: 34ch; }
+.album .portada-estado { margin-top: 22px; font: 700 1.6rem/1.1 var(--mano); } .album .portada-estado strong { font: 900 1.4rem/1 var(--titular); margin-right: 8px; }
+.portada-datos { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 30px 0 0; padding: 0; list-style: none; } .album .portada-datos li { font: 700 1.5rem/1 var(--mano); } .album .portada-datos strong { display: block; font: 900 2.7rem/1 var(--titular); }
+.portada-foto { aspect-ratio: 1.12; } .album .portada-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album .guide-breadcrumbs { display: flex; flex-wrap: wrap; justify-content: flex-start; width: auto; max-width: none; gap: 4px 10px; margin: 0 0 20px; font-size: 1.05rem; } .album .guide-breadcrumbs a { padding: 4px 0; }
+
+/* Índice pegajoso */
+.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) { position: sticky; top: 0; z-index: 25; display: flex; justify-content: flex-start; gap: 4px; margin: 0; width: 100%; max-width: none; padding: 9px max(14px, calc(50vw - 640px)); overflow-x: auto; scrollbar-width: none; border: 0; border-block: 4px solid var(--tinta); border-radius: 0; background: var(--crema); color: var(--tinta); box-shadow: none; backdrop-filter: none; }
+.album .trip-section-nav-active::before { content: none; }
+.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a { flex: none; display: inline-flex; align-items: center; min-height: 44px; width: auto; margin: 0; padding: 4px 14px 6px; border: 3px solid transparent; border-radius: var(--mano-1); background: none; color: var(--tinta); box-shadow: none; font: 900 1.24rem/1 var(--titular); text-decoration: none; opacity: 1; }
+.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a::after { content: none; }
+.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a:is(:hover, [aria-current=true]) { background: var(--sol); border-color: var(--tinta); }
+.album [id] { scroll-margin-top: 96px; }
+
+/* ───────── Frases vivas ───────── */
+.album .living-statement { max-width: 20ch; margin: 0 auto; font: 900 clamp(2.8rem, 7vw, 6rem)/1 var(--titular); text-align: center; text-transform: uppercase; text-wrap: balance; }
+.album .living-statement strong, .album .living-statement strong * { font: inherit; color: var(--acento); }
+.album .living-statement strong::after, .album .living-accent-focus::after { background: var(--acento); }
+
+/* ───────── Guías: contenido ───────── */
+.album :where(.blog-section-heading, .split-heading, .route-options-heading, .extra-stops-heading, .prepare-guide-heading, .journal-section-heading, .guide-section-heading, .destination-experience-heading, .costa-experience-heading, .insurance-section-heading, .about-section-heading) { margin-bottom: clamp(30px, 4vw, 56px); }
+.album :where(.blog-section-heading, .split-heading, .route-options-heading, .extra-stops-heading, .prepare-guide-heading, .journal-section-heading, .guide-section-heading, .destination-experience-heading, .costa-experience-heading, .insurance-section-heading) > p { max-width: 62ch; font-size: 1.16rem; }
+.album :where(.blog-intro-copy, .journal-intro-copy, .guide-long-copy) p { font-size: 1.16rem; line-height: 1.68; } .album :where(.blog-intro-copy, .journal-intro-copy, .guide-long-copy) p::first-letter { all: unset; } .album .guide-long-copy p::first-line { color: inherit; font-weight: inherit; }
+.album .guide-faq-list summary span { font: 900 1.3rem/1 var(--titular); color: #a83a1f; }
+.album :where(.guide-long-copy, .guide-location-copy, .guide-faq-list summary, .blog-intro-copy, .prepare-article, .extra-stops-heading, .guide-our-route, .personal-note, .google-route-copy) strong { color: inherit; font-family: inherit; font-style: normal; font-size: inherit; }
+.album :where(.personal-note, .guide-our-route) { padding: 18px 22px; background: var(--sol); }
+.album .blog-contents-grid { gap: 16px; border: 0; } .album .blog-content-card { padding: 16px 22px; transition: transform 200ms var(--rebota); } .album .blog-content-card:hover { transform: translateX(10px) rotate(-.4deg); background: var(--papel, var(--crema)); }
+.album .blog-content-card strong { font: 900 1.6rem/1.1 var(--titular); } .album .blog-content-card > span { font: 900 2rem/1 var(--titular); color: var(--acento); }
+.album :where(.honest-facts-grid, .costa-lessons-grid, .journal-confirmed-grid, .journal-places-grid, .journal-notes-grid, .about-value-grid, .about-blog-grid, .insurance-principles-grid, .packing-principles, .experience-moment-grid, .guide-plan-grid) { gap: 24px; border: 0; background: none; }
+.album :where(.honest-facts-grid > *, .journal-confirmed-card, .journal-place-card, .journal-note, .about-value-grid > *, .about-blog-grid > *, .insurance-principles-grid > *, .packing-principles > *, .guide-plan-grid article, .costa-lessons-grid article, .prepare-article, .experience-moment-card) { position: relative; min-height: 0; height: auto; padding: 26px 24px 28px; }
+.album :where(.costa-lessons-grid, .guide-plan-grid, .experience-moment-grid) > * { display: grid; }
+.album :where(.honest-facts-grid > *, .journal-confirmed-card, .journal-place-card, .journal-note, .about-value-grid > *, .about-blog-grid > *, .prepare-article, .insurance-principles-grid > *, .packing-principles > *) > svg { width: 40px; height: 40px; color: var(--acento); stroke-width: 2.4; margin-bottom: 12px; }
+.album :where(.costa-lessons-grid article b) { font: 900 3.2rem/1 var(--titular); color: var(--acento); }
+.album :where(.prepare-article > span, .guide-plan-grid article > span, .costa-lessons-grid article > span, .experience-moment-card > p, .guide-card-kicker, .public-day-label) { color: var(--acento); font: 700 1.55rem/1.1 var(--mano); opacity: 1; }
+.album :where(.journal-confirmed-card > span, .journal-place-card > span, .about-value-grid > * > span, .insurance-principles-grid > * > span, .experience-moment-top > span, .guide-essential-grid article span) { color: var(--acento); font: 900 1.9rem/1 var(--titular); opacity: 1; }
+.album .route-planner { overflow: hidden; }
+.album .route-planner-tabs { gap: 0; padding: 0; background: none; border: 0; border-bottom: 3px solid var(--tinta); }
+.album .route-planner-tabs button { border: 0; border-radius: 0; background: var(--cielo); color: var(--tinta); } .album .route-planner-tabs button:nth-child(2) { background: var(--rosa); } .album .route-planner-tabs button:nth-child(3) { background: var(--menta); }
+.album .route-planner-tabs button.active { background: #1d4e89; color: var(--crema); } .album .route-planner-tabs strong { font: 900 3.6rem/1 var(--titular); }
+.album .route-planner-summary { background: none; } .album .route-planner-stops { background: none; } .album .route-planner-stops article { border-color: rgb(58 26 14 / .25); background: none; }
+.album .route-planner-stops article > span { color: #a83a1f; font: 900 2rem/1 var(--titular); }
+.album .route-planner-stops article > a { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); width: 50px; height: 50px; }
+.album .real-map-heading strong { font: 900 1.7rem/1 var(--titular); }
+.album .real-story-map, .album .google-route-card { overflow: hidden; }
+.album .story-map-legend { background: none; } .album .story-map-legend button { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); } .album .story-map-legend button.active { background: var(--sol); } .album .story-map-legend strong { font: 900 1.15rem/1.05 var(--titular); }
+.album .story-map-legend button > span, .route-map-div-icon span { background: #b04427; color: var(--crema); border: 3px solid var(--tinta); font: 900 1.1rem/1 var(--titular); }
+.album .story-map-selection { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); }
+.album .google-route-links a { border-color: rgb(58 26 14 / .3); color: var(--tinta); background: none; }
+.album .google-route-links strong { font: 900 1.4rem/1 var(--titular); color: var(--tinta); }
+
+.album .editorial-destination-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; } .album .destination-story { margin: 0; transform: none; grid-column: auto; }
+.album .destination-story-link { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--fondo); color: var(--crema); --texto: var(--crema); box-shadow: 0 7px 0 var(--tinta); text-decoration: none; transition: transform 260ms var(--rebota); }
+.album .destination-story-link:hover { transform: translateY(-8px) rotate(-1deg); }
+.album .destination-photo { position: relative; aspect-ratio: 4/3; height: auto; min-height: 0; border: 0; border-bottom: 3px solid var(--tinta); border-radius: 0; box-shadow: none; } .album .destination-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.album .destination-photo > span { position: absolute; left: 14px; top: 12px; display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--sol); color: var(--tinta); font: 900 1.4rem/1 var(--titular); }
+.album .destination-photo > small { display: none; }
+.album .destination-story-link > .dibujo { position: relative; z-index: 2; width: 47%; margin: -30% 0 0 50%; }
+.album .destination-story-copy { flex: 1; display: flex; flex-direction: column; padding: 4px 22px 24px; background: none; color: inherit; } .album .destination-story-copy > small { font: 700 1.45rem/1.1 var(--mano); color: #fff3d9; }
+.album .destination-story-copy h3 { font-size: 2.1rem; margin: 8px 0; text-transform: uppercase; } .album .destination-card-footer { margin-top: auto; padding-top: 14px; border: 0; color: inherit; } .album .destination-card-footer strong { font: 900 1.3rem/1 var(--titular); color: inherit; }
+
+.album .extra-stop-card { padding: 26px; background: var(--papel, var(--crema)); } .album .extra-stop-featured { --papel: var(--sol); }
+.album .extra-stop-topline > span { font: 900 2rem/1 var(--titular); color: var(--acento); } .album .extra-stop-topline small { background: none; border: 0; padding: 0; color: var(--acento); font: 700 1.4rem/1 var(--mano); }
+.album .extra-stop-card h3 { font-size: 2.6rem; text-transform: uppercase; } .album .extra-stop-fit { border-color: rgb(58 26 14 / .3); } .album .extra-stop-text { font: 480 1.12rem/1.6 var(--letra); }
+.album .extra-stops-note { padding: 28px; background: var(--rosa); } .album .extra-stops-note strong { font: 900 2rem/1.05 var(--titular); }
+.album .prepare-article-grid { gap: 26px; }
+.album .holafly-affiliate-card { padding: 26px; background: var(--cielo); } .album .costa-prices-panel { padding: clamp(22px, 4vw, 44px); } .album .costa-price-list > div { border-color: rgb(58 26 14 / .25); } .album .costa-price-list b { font: 900 1.4rem/1.1 var(--titular); color: #a83a1f; }
+.album .iati-editorial-card { padding: clamp(24px, 4vw, 48px); } .album .iati-editorial-action { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--menta); color: var(--tinta); box-shadow: none; } .album .iati-editorial-card h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); } .album .iati-affiliate-disclosure { font-size: 1rem; border-color: rgb(58 26 14 / .25); }
+.album .iati-brand-logo { border: 3px solid var(--tinta); border-radius: 12px; }
+.album :where(.media-photo, .journal-gallery-photo) { overflow: hidden; border: 8px solid var(--crema); outline: 3px solid var(--tinta); border-radius: 16px 12px 18px 11px / 12px 18px 11px 16px; box-shadow: 0 9px 0 var(--tinta); } .album :where(.media-photo figcaption, .journal-gallery-photo > span) { background: var(--crema); color: var(--tinta); border-radius: 10px; font: 700 1.4rem/1 var(--mano); padding: 8px 14px; }
+.album .trip-timeline { display: grid; gap: 16px; border: 0; } .album .timeline-day { overflow: hidden; } .album .timeline-day.open { background: var(--sol); } .album .timeline-trigger { padding: 14px 20px; border: 0; background: none; color: inherit; } .album .day-number { color: #a83a1f; font: 900 2.2rem/1 var(--titular); } .album .day-number small { font: 700 1.2rem/1 var(--mano); } .album .day-heading strong { font: 900 1.55rem/1.1 var(--titular); } .album .public-day-highlights { background: none; }
+.album details { overflow: hidden; margin-bottom: 14px; padding: 0; } .album summary { padding: 16px 22px; font: 900 1.45rem/1.15 var(--titular); color: inherit; cursor: pointer; } .album details[open] { background: var(--sol); } .album details > p { margin: 0; padding: 0 22px 22px; }
+.album .drawer-travel-tree details { margin: 0; } .album .drawer-travel-tree details[open] { background: none; }
+.album .travel-carousel-card { overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-2); box-shadow: 0 6px 0 var(--tinta); } .album .travel-carousel-card { color: var(--crema); --texto: var(--crema); } .album .travel-carousel-card strong { font: 900 1.9rem/1 var(--titular); } .album .travel-carousel-card > span { font: 700 1.4rem/1 var(--mano); color: var(--crema); } .album .travel-carousel-controls button { width: 50px; height: 50px; border: 3px solid var(--tinta); background: var(--sol); color: var(--tinta); }
+.album > .trip-closing { min-height: 0; text-align: center; } .album .trip-closing h2 { margin-inline: auto; } .album .trip-closing > * > span:first-child { font: 700 1.8rem/1 var(--mano); }
+.album .trip-update-signup { display: grid; grid-template-columns: 1fr; gap: 20px; width: min(100%, 620px); max-width: none; margin-inline: auto; padding: 24px; margin-top: 36px; text-align: left; } .album .trip-update-icon { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); } .album :where(.trip-update-fields label, .packing-email-card input) { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: #fffdf7; color: var(--tinta); } .album :where(.trip-update-fields, .packing-email-card) input { color: var(--tinta); font: 600 1.05rem/1 var(--letra); } .album :where(.trip-update-fields, .packing-email-card) input::placeholder { color: #7a4a35; }
+.album .trip-update-fields button { background: var(--sol); color: var(--tinta); }
+
+/* Mapa de sitios */
+.album .costa-places-map-card { overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); --texto: var(--tinta); --acento: #a83a1f; box-shadow: 0 7px 0 var(--tinta); }
+.album .costa-places-map-browser { background: none; color: var(--tinta); } .album .costa-places-map-heading > span { font: 700 1.45rem/1.1 var(--mano); color: #a83a1f; }
+.album :where(.costa-places-map-tabs button, .costa-places-locate, .costa-places-reset) { min-height: 46px; padding: 4px 14px 6px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: none; font: 900 1.15rem/1 var(--titular); } .album .costa-places-map-tabs button.active { background: var(--sol); color: var(--tinta); }
+.album .costa-places-map-list button { min-height: 52px; border-color: rgb(58 26 14 / .25); background: none; color: var(--tinta); } .album .costa-places-map-list button.active { background: var(--sol); } .album .costa-places-map-list strong { font: 900 1.2rem/1.1 var(--titular); }
+.album .costa-places-map-all { color: #8e3323; font: 900 1.25rem/1.1 var(--titular); }
+.album .costa-places-map-current { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); } .album .costa-places-map-current strong { font: 900 1.5rem/1.05 var(--titular); } .album .costa-places-map-google { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); border-radius: var(--mano-1); }
+.saved-place-map-icon span { border: 3px solid var(--tinta); box-shadow: none; }
+
+/* Diarios */
+.album .journal-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; border: 0; } .album .journal-facts > div { padding: 18px; } .album .journal-facts svg { color: var(--acento); } .album .journal-facts strong { font: 900 1.35rem/1.1 var(--titular); } .album .journal-facts small { font: 700 1.35rem/1 var(--mano); }
+.album :where(.journal-map-frame, .guide-location-map, .google-route-map) { border: 3px solid var(--tinta); border-radius: var(--mano-2); box-shadow: 0 7px 0 var(--tinta); background: var(--cielo); overflow: hidden; }
+.album .google-route-map { box-shadow: none; border: 0; border-radius: 0; } .album .guide-location-map > span { background: var(--crema); color: var(--tinta); }
+.album .journal-route-stop { padding: 24px; margin-bottom: 20px; } .album .journal-route-number { font: 900 3.4rem/1 var(--titular); color: #a83a1f; } .album .journal-route-stop small { font: 700 1.4rem/1.1 var(--mano); color: #a83a1f; }
+.album .journal-photo-placeholder { padding: 24px; border-style: dashed; box-shadow: none; } .album .journal-pending li { padding: 14px 20px; margin-bottom: 14px; } .album .journal-pending li span { color: #a83a1f; }
+.album .journal-neighbours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: min(1180px, 100% - 40px); margin: 0 auto; padding: 60px 0 90px; border: 0; background: none; }
+.album:has(.journal-neighbours) { background: var(--crema); }
+.album .journal-neighbours a { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--fondo, #14605e); color: var(--crema); box-shadow: 0 6px 0 var(--tinta); font: 900 1.6rem/1.05 var(--titular); text-align: left; justify-content: flex-start; transition: transform 240ms var(--rebota); } .album .journal-neighbours a:hover { transform: translateY(-6px) rotate(-1deg); } .album .journal-neighbours .dibujo { flex: none; width: 92px; } .album .journal-neighbours small { display: block; font: 700 1.35rem/1.1 var(--mano); color: inherit; }
+
+/* Guías de parada */
+.album .guide-quick-facts { gap: 16px; border: 0; } .album .guide-quick-facts > * { padding: 16px; } .album .guide-quick-facts svg { color: var(--acento); } .album .guide-quick-facts strong { font: 900 1.25rem/1.1 var(--titular); }
+.album .experience-verdict { background: var(--tinta); color: var(--crema); border: 0; font: 900 1.05rem/1 var(--titular); padding: 7px 12px 8px; border-radius: 12px; } .album .experience-moment-card { overflow: hidden; } .album .experience-moment-card > div:last-child { font-size: 1.08rem; line-height: 1.6; } 
+.album .experience-moment-card-photo > img { position: static; display: block; width: calc(100% + 48px); max-width: none; height: 230px; margin: -26px -24px 20px; object-fit: cover; opacity: 1; filter: none; border-bottom: 3px solid var(--tinta); }
+.album .experience-reality-panel { padding: clamp(22px, 4vw, 44px); } .album .experience-reality-panel li { border-color: rgb(58 26 14 / .25); } .album .experience-reality-panel svg { color: #a83a1f; }
+.album .guide-essential-grid article { overflow: hidden; height: 100%; } .album .guide-essential-grid article > img { width: 100%; height: 230px; object-fit: cover; border-bottom: 3px solid var(--tinta); border-radius: 0; } .album .guide-essential-grid article > div { padding: 20px 22px 26px; background: none; }
+.album :where(.guide-stay-card, .experience-lodging-card, .experience-food-card, .experience-price-card, .guide-mobility-card, .guide-list-card) { padding: 26px 24px; } .album :where(.guide-stay-card, .experience-lodging-card, .experience-food-card, .experience-price-card, .guide-mobility-card, .guide-list-card) > svg { width: 40px; height: 40px; color: var(--acento); }
+.album .guide-card-display-word { display: none; } .album .experience-price-card p { border-color: rgb(58 26 14 / .25); } .album .experience-price-card b { font: 900 1.3rem/1 var(--titular); color: var(--acento); }
+.album .guide-stay-card :where(article, .place-recommendation) { border-color: rgb(58 26 14 / .3); background: #fffdf7; color: var(--tinta); box-shadow: none; } .album .guide-stay-card details { background: #fffdf7; box-shadow: none; } .album .guide-stay-card details[open] { background: #fffdf7; } .album .guide-stay-card summary { font-size: 1.2rem; }
+.album .guide-advice-list { display: grid; gap: 14px; border: 0; } .album .guide-advice-list li { padding: 16px 20px; } .album .guide-advice-list svg { color: #a83a1f; }
+.album .guide-article-aside nav a { font: 700 1.45rem/1.2 var(--mano); border-color: currentColor; } .album .iati-sidebar-card { padding: 22px; background: var(--menta); } .album .iati-sidebar-card > strong { font: 900 1.5rem/1.1 var(--titular); }
+.album .guide-location-copy li { border-color: currentColor; } .album .guide-location-copy li svg { color: var(--acento); }
+.album .guide-photo-break { margin: 0; border: 0; } .album .guide-photo-break img { display: block; width: 100%; max-height: 78svh; object-fit: cover; } .album .guide-photo-break::after, .album .guide-photo-break::before { content: none; } .album .guide-photo-break figcaption { font: 700 1.6rem/1 var(--mano); }
+.album .guide-source-links a { padding: 14px 20px; margin-bottom: 12px; } .album .guide-editorial-note { background: none; border: 0; }
+.album .route-navigation-card { padding: 20px; transition: transform 240ms var(--rebota); } .album .route-navigation-card:hover { transform: translateY(-5px) rotate(-.6deg); } .album .route-navigation-card strong { font: 900 1.8rem/1.05 var(--titular); } .album .route-navigation-card em { font: 700 1.4rem/1 var(--mano); color: #a83a1f; } .album .route-navigation-icon { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); }
+.album .route-navigation-shell { background: none; border: 0; box-shadow: none; }
+
+/* Nosotros, seguro, maleta, sitios, bio, legal */
+.album > :where(.about-hero, .packing-guide-hero, .insurance-hero, .saved-places-hero) { min-height: 0; }
+.album > .about-hero { --fondo: #14605e; --acento: var(--sol); display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding: 128px max(clamp(20px, 5vw, 64px), calc(50vw - 620px)) 90px; } .album > .about-hero::before, .album > .packing-guide-hero::before, .album > .insurance-hero::before, .album > .saved-places-hero::before { content: none; }
+.album .about-hero-copy { position: static; width: auto; max-width: none; margin: 0; padding: 0; } .album .about-hero-copy h1 { font-size: clamp(3rem, 6vw, 5.8rem); } .album .about-hero-copy > span { font: 700 2rem/1 var(--mano); color: var(--sol); }
+.about-hero-lamina { position: relative; } .about-hero-lamina .cuadro { width: 78%; margin-left: auto; } .about-hero-lamina .cuadro img { aspect-ratio: 4/4.6; object-fit: cover; } .album .about-hero-lamina > .dibujo { position: absolute; left: -4%; bottom: -10%; width: 58%; }
+.album .about-candid-photo { rotate: 1.6deg; width: min(100%, 300px); border: 0; background: none; } .album .about-candid-photo figcaption { margin-top: 18px; font: 700 1.6rem/1 var(--mano); }
+.album .about-trip-years { display: grid; gap: 16px; border: 0; } .album .about-trip-years a { display: grid; grid-template-columns: 96px 1fr 92px; align-items: center; gap: 18px; padding: 12px 20px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--fondo); color: var(--crema); box-shadow: 0 6px 0 var(--tinta); transition: transform 240ms var(--rebota); } .album .about-trip-years a:hover { transform: translateX(10px) rotate(-.6deg); } .album .about-trip-years a > span { font: 700 1.4rem/1 var(--mano); color: var(--crema); } .album .about-trip-years h3 { font-size: 1.8rem; } .album .about-trip-years > * { border: 0; }
+.album .about-final-cta { border: 0; } .album .about-final-cta p { font: 900 2.2rem/1 var(--titular); }
+.album > .packing-guide-hero { --fondo: #ab3560; padding: 128px 0 90px; } .album .packing-guide-hero > .section-shell { position: relative; padding-right: 46%; } .packing-guide-hero > .cuadro { position: absolute; z-index: 1; right: max(5vw, calc(50vw - 600px)); top: 120px; width: min(38vw, 460px); } .packing-guide-hero > .cuadro img { aspect-ratio: 1; object-fit: cover; } .album .packing-guide-hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+.album .packing-guide-hero span { font: 700 1.8rem/1 var(--mano); }
+.album :where(.packing-progress-card, .packing-email-card, .packing-category-grid > section) { padding: 24px; } .album .packing-progress-track { height: 18px; border: 3px solid var(--tinta); background: #fffdf7; } .album .packing-progress-track i { background: #c8492f; } .album .packing-progress-card strong { font: 900 3rem/1 var(--titular); } .album .packing-category-grid h2 { font-size: 2rem; } .album .packing-item { border-color: rgb(58 26 14 / .25); background: none; } .album .packing-item button { min-height: 44px; font-size: 1.1rem; padding: 4px 12px 6px; } .album .packing-item button[aria-pressed=true] { background: #2f6b3c; color: var(--crema); }
+.album:is(.insurance-page) .site-header { --barra: #1d4e89; } .album > .insurance-hero { --fondo: #1d4e89; --acento: var(--sol); } .album .insurance-hero h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); } .album .insurance-hero-card { padding: 30px; background: var(--sol); } .album .insurance-hero-card > strong { font: 900 8rem/.9 var(--titular); color: var(--tinta); } .album .insurance-how ol { display: grid; gap: 16px; } .album .insurance-how ol li { padding: 16px 22px; } .album .insurance-how ol li span { font: 900 2rem/1 var(--titular); color: #a83a1f; } .album > .insurance-closing { text-align: center; } .album .insurance-closing h2 { margin-inline: auto; }
+.album.saved-places-page .site-header { --barra: #14605e; } .album > .saved-places-hero { --fondo: #14605e; --acento: var(--sol); } .album .saved-places-hero h1 { font-size: clamp(2.9rem, 6.6vw, 5.8rem); } .album .saved-places-hero-card { padding: 28px; background: var(--sol); } .album .saved-places-hero-card strong { font: 900 5rem/1 var(--titular); }
+.album > .section-shell.saved-places-map-section, .album > .section-shell.saved-places-content { width: 100%; padding-inline: max(20px, calc(50vw - 590px)); }
+.album .saved-place-card { overflow: hidden; color: var(--tinta); text-decoration: none; transition: transform 240ms var(--rebota); } .album .saved-place-card:hover { transform: translateY(-7px) rotate(-.8deg); } .album .saved-place-image { border-bottom: 3px solid var(--tinta); border-radius: 0; } .album .saved-place-status { background: var(--tinta); color: var(--crema); font: 900 1rem/1 var(--titular); } .album .saved-place-card strong { font: 900 1.25rem/1.1 var(--titular); color: var(--acento); }
+.album.bio-page { min-height: 100svh; background: #b04427; } .album.bio-page > .bio-orb { display: none; } .album.bio-page > section { --fondo: #b04427; padding: 24px 0 50px; } .album.bio-page > section::before { content: none; }
+.album .bio-shell { width: min(620px, 100% - 36px); max-width: none; margin: 0 auto; border: 0; } .album .bio-header { background: none; border: 0; } .album .bio-avatar { width: 170px; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; animation: mece 3s ease-in-out infinite alternate; } .album .bio-home-mark { background: none; border: 0; box-shadow: none; font: 900 1.8rem/1 var(--titular); }
+.album .bio-group { background: none; border: 0; box-shadow: none; padding: 0; margin-top: 40px; } .album .bio-group-heading > span { font: 700 1.6rem/1 var(--mano); color: #fff3d9; } .album .bio-trip-card { border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--fondo); color: var(--crema); box-shadow: 0 5px 0 var(--tinta); margin-bottom: 8px; } .album .bio-trip-image { background: none; overflow: visible; border: 0; } .album .bio-trip-copy strong, .album .bio-link-card strong { font: 900 1.4rem/1.05 var(--titular); } .album .bio-link-card { margin-bottom: 8px; } .album .bio-link-icon { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); }
+.album .legal-hero { --fondo: #1d4e89; } .album .legal-hero h1 { font-size: clamp(2.8rem, 6vw, 5rem); } .album.legal-page { background: var(--crema); color: var(--tinta); --texto: var(--tinta); --acento: #a83a1f; } .album .legal-hero { --texto: var(--crema); --acento: var(--sol); } .album .legal-content section { margin-bottom: 24px; padding: 26px; background: #fffdf7; } .album .legal-content h2 { font-size: 2rem; text-transform: none; } .album .legal-layout aside { padding: 22px; background: var(--sol); }
+
+.album :where(.google-ad-space) { border-radius: 0; background: none; color: inherit; } .album > .section-shell:has(> .google-ad-space) { width: 100%; padding: 30px 20px 60px; background: var(--crema); color: var(--tinta); }
+
+/* ───────── Pie: el mar ───────── */
+.album .site-footer { position: relative; margin: 0; padding: 60px max(22px, calc(50vw - 620px)) 34px; border: 0; background: #123f63; color: var(--crema); --texto: var(--crema); overflow: visible; }
+.album .site-footer::before, .album .site-footer::after { content: none; }
+.album > .viajes-lista .viaje:last-child .viaje-enlace { padding-bottom: 240px; }
+.album:has(> .site-footer) > :nth-last-child(2):not(.viajes-lista) { padding-bottom: clamp(170px, 18vw, 240px); }
+.pie-mar { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(100% - 1px); height: 170px; overflow: clip; pointer-events: none; }
+.pie-ola { position: absolute; left: -160px; right: -160px; bottom: 0; height: 34px; background: #123f63; -webkit-mask: var(--ola) repeat-x left bottom / 160px 100%; mask: var(--ola) repeat-x left bottom / 160px 100%; animation: marea 5s linear infinite; }
+.pie-ola-fondo { bottom: 12px; background: #3bb3b0; animation-duration: 8s; animation-direction: reverse; }
+@keyframes marea { to { transform: translateX(160px); } }
+.pie-barco { position: absolute; left: 0; bottom: 6px; width: 130px; animation: navega 34s linear infinite; }
+@keyframes navega { from { transform: translateX(-140px); } to { transform: translateX(100vw); } }
+.album .footer-top { border: 0; } .album .footer-top p { font: 700 1.7rem/1.1 var(--mano); } .album .footer-links a { min-height: 34px; font-size: 1.1rem; opacity: 1; }
+.album .footer-tiktok { border: 3px solid var(--tinta); border-radius: var(--mano-2); background: #ab3560; color: var(--crema); box-shadow: 0 6px 0 var(--tinta); } .album .footer-tiktok::before, .album .footer-tiktok::after { content: none; } .album .footer-tiktok strong { font: 900 clamp(1.7rem, 3vw, 2.4rem)/1.05 var(--titular); } .album .footer-tiktok em { font: inherit; } .album .footer-tiktok small { font: 700 1.4rem/1.1 var(--mano); } .album .footer-tiktok-icon { background: var(--sol); color: var(--tinta); border: 3px solid var(--tinta); }
+.album .footer-bottom { border-color: rgb(246 233 210 / .3); } .album .footer-bottom :where(a, span, button) { font-size: 1rem; color: var(--crema); opacity: 1; }
+
+.cookie-consent { border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); font-family: var(--letra); } .cookie-consent h2 { font: 900 1.6rem/1.05 var(--titular); color: var(--tinta); } .cookie-consent :where(p, a, span) { color: var(--tinta); font-size: 1rem; }
+
+/* ───────── Móvil ───────── */
+@media (max-width: 1000px) { .album .editorial-destination-grid { grid-template-columns: repeat(2, 1fr); } .album .header-caption { display: none; } }
+@media (max-width: 899px) {
+  .album > .portada, .viaje-enlace, .album > .about-hero { grid-template-columns: 1fr; }
+  .album > .portada { min-height: 0; padding-top: 104px; } .viaje-enlace { min-height: 0; padding: 60px 0 74px; } .viaje:nth-child(even) .viaje-texto { order: 0; }
+  .portada-lamina, .viaje-lamina { width: min(100%, 560px); margin: 0 auto; }
+  .album .purpose-grid, .album .about-us-grid, .album .about-story-grid, .album .blog-intro-grid { grid-template-columns: 1fr; }
+  .album .packing-guide-hero > .section-shell { padding-right: 0; } .packing-guide-hero > .cuadro { position: relative; right: auto; top: 0; width: min(78%, 380px); margin: 0 auto 40px; }
+  .album .journal-neighbours { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .album > .planeta-hero { --radio: 330px; --icono: min(46vw, 24svh, 200px); min-height: max(100svh, 640px); padding-top: 88px; }
+  .album .planeta-texto h1 { font-size: clamp(3rem, 15.4vw, 4.4rem); }
+  .planeta-texto .planeta-intro { margin: 12px auto 14px; font-size: 1.05rem; line-height: 1.45; } .botones { gap: 10px; flex-wrap: nowrap; } .album .botones .button { min-height: 50px; padding-inline: 13px; gap: 6px; font-size: clamp(1.05rem, 5vw, 1.24rem); white-space: nowrap; }
+  .planeta-escena { min-height: calc(var(--icono) + 160px); margin-top: calc(var(--icono) * .14); }
+  .planeta-mandos { bottom: 18px; gap: 8px; width: calc(100% - 24px); } .planeta-pausa { bottom: 108px; right: 14px; width: 46px; min-height: 46px; } .planeta-ficha { padding-inline: 8px; }
+  .album .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; } .album .stat-item > span { font-size: 1.45rem; }
+  .album > .packing-guide-hero { display: block; padding-top: 104px; }
+  .album > .travel-chapters, .album .travel-chapters-sticky { height: auto; min-height: 0; } .album .travel-chapters-sticky { padding-bottom: 90px; }
+  .album .travel-chapters-stage { display: flex; align-items: flex-start; gap: 24px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 6px 0 22px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; } .album .travel-chapter-card { flex: 0 0 100%; min-width: 0; width: 100%; height: auto; margin: 0; scroll-snap-align: center; }
+  .trio { grid-template-columns: 1fr 1fr; } .trio > :first-child { grid-column: 1 / -1; }
+  .album .editorial-destination-grid { grid-template-columns: 1fr; }
+  .album .next-trip-banner { flex-direction: column; align-items: flex-start; }
+  .estanteria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; height: auto; border: 0; } .estanteria li, .estanteria li:nth-child(n) { height: 64px; } .album .lomo { writing-mode: horizontal-tb; rotate: 0deg; font-size: 1.5rem; } .lomo::before, .lomo::after { top: 0; bottom: 0; left: 10px; right: auto; width: 7px; height: auto; } .lomo::after { left: auto; right: 10px; } .tapa { display: none; }
+  .campo-salto { flex: 1 1 100%; }
+  .album .travel-chapter-card { min-height: 0; } .album .travel-chapter-card > a { min-height: 0; } .travel-chapter-photo { flex: none; aspect-ratio: 4/3; } .travel-chapter-cover { position: relative; inset: auto; order: -1; margin: -4px; aspect-ratio: 4/4.4; border-radius: 10px 26px 0 0; } .album .travel-chapter-cover .dibujo { height: 64%; }
+  .album .about-trip-years a { grid-template-columns: 1fr 78px; } .album .about-trip-years a > span { grid-column: 1; }
+  .album .about-trip-years a .dibujo { grid-column: 2; grid-row: 1 / 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album *, .album *::before, .album *::after { animation: none !important; transition: none !important; }
+  .avion-hero, .ruta-avion { display: none; }
+  .nube-1 { transform: translateX(8vw); } .nube-2 { transform: translateX(78vw); } .pie-barco { transform: translateX(12vw); }
+}
+
+/* ───────── Nada de letra pequeña */
+.album :where(.guide-breadcrumbs, .guide-breadcrumbs *, .real-map-heading span, .destination-card-footer span, .extra-stop-fit span, .travel-carousel-controls span, .route-progress-label, .route-progress-label *, .google-ad-label, .iati-sidebar-card > span, .guide-location-map span, .guide-place-price b, .guide-place-map span, .guide-place-map *, .guide-source-links span, .guide-editorial-note a, .saved-places-hero-copy > a, .saved-places-hero-card span, .packing-email-card label span, .packing-item em, .packing-guide-hero a, .iati-official-attribution span, .legal-layout aside strong, .legal-layout aside a, .image-credit-list a, .bio-social, .bio-tiktok strong, .bio-footer, .bio-footer *, .route-planner button span) { font-size: 1rem; line-height: 1.4; }
+.album .guide-list-title span, .album .trip-update-copy > span, .album .insurance-hero-card > span, .album .insurance-closing > * > span, .album .packing-final-tip div > span { font: 700 1.5rem/1.1 var(--mano); letter-spacing: 0; text-transform: none; }
+.album .trip-update-fields button, .album .trip-update-fields button span { font-size: 1.25rem; }
+.album .scroll-story-index span { font-size: 1.1rem; }
+.album .guide-area-picker strong, .album .guide-place-accordions strong { font-size: 1.3rem; }
+.album .bio-footer, .album .bio-footer * { color: var(--crema); }
+/* Aire entre titular y texto en las portadas interiores */
+.album :where(.about-hero-copy, .packing-guide-hero, .insurance-hero, .legal-hero, .saved-places-hero-copy) h1 + p { margin-top: 18px; }
+.album .about-hero-copy { background: none; backdrop-filter: none; box-shadow: none; }
+.album .guide-place-map span { font-size: 1rem; }
+.album .packing-guide-hero > div.cuadro { inset: auto; top: 120px; right: max(5vw, calc(50vw - 600px)); height: auto; width: min(38vw, 460px); background: var(--papel, #f6e9d2); }
+.album > .packing-guide-hero { min-height: 640px; }
+.album :where(.bio-trip-copy, .bio-link-card) :is(strong, small) { white-space: normal; overflow: visible; }
+.album .bio-trip-card > svg { color: var(--crema); }
+.album .bio-tiktok > span { background: var(--sol); border: 3px solid var(--tinta); } .album .bio-tiktok > span svg { color: var(--tinta); }
+@media (max-width: 760px) { .album .packing-guide-hero > div.cuadro { inset: auto; width: min(78%, 380px); } .album > .packing-guide-hero { min-height: 0; } }
+.album .google-ad-label { color: #6b5344; opacity: 1; }

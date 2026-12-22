@@ -1,6 +1,6 @@
 'use client'
 
-import 'leaflet/dist/leaflet.css'
+import '@/app/leaflet-capa.css'
 import type { Map as LeafletMap, Marker as LeafletMarker } from 'leaflet'
 import { ArrowUpRight, BedDouble, Binoculars, LocateFixed, MapPinned, RotateCcw, Star, Utensils, X } from 'lucide-react'
 import Link from 'next/link'

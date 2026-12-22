@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
-  ArrowLeft,
+  ArrowDown,
   ArrowRight,
   CalendarDays,
   Camera,
@@ -15,6 +15,10 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Foto } from '@/components/album/foto'
+import { Dibujo } from '@/components/album/dibujos'
+import { Portada } from '@/components/album/portada'
+import { colorDe } from '@/components/album/colores'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { LivingStatement } from '@/components/living-statement'
@@ -72,10 +76,9 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
 
   return (
     <main
-      className="travel-journal-page destination-blog-guide"
+      className="album travel-journal-page destination-blog-guide"
       style={{
-        '--journal-accent': trip.accent,
-        '--journal-secondary': trip.secondary,
+        '--destino': colorDe(trip.slug),
       } as CSSProperties}
     >
       <JsonLd
@@ -99,20 +102,16 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
       />
       <SiteHeader overlay />
 
-      <section className="travel-journal-hero">
-        <img src={trip.image.url} alt={trip.image.alt} />
-        <div className="travel-journal-hero-shade" />
-        <Reveal className="travel-journal-hero-copy">
-          <span><MapPin size={16} /> {journal.kicker}</span>
-          <h1>{trip.title}</h1>
-          <p>{trip.subtitle}</p>
-          <a className="button button-light" href="#historia">Abrir la guía <ArrowRight size={17} /></a>
-        </Reveal>
-        <div className="travel-journal-status">
-          <small>{trip.status}</small>
-          <strong>Guía del destino</strong>
-        </div>
-      </section>
+      <Portada
+        slug={trip.slug}
+        titulo={trip.title}
+        antes={<p className="nota">{journal.kicker}</p>}
+        foto={<Foto image={trip.image} fetchPriority="high" />}
+      >
+        <p className="portada-sub">{trip.subtitle}</p>
+        <a className="button" href="#historia">Abrir la guía <ArrowDown size={20} /></a>
+        <p className="portada-estado"><strong>Guía del destino</strong> {trip.status}</p>
+      </Portada>
 
       <nav className="trip-section-nav journal-section-nav" aria-label={`Secciones del viaje a ${trip.title}`}>
         <a href="#historia">La guía</a>
@@ -139,7 +138,7 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
           <div><CalendarDays /><small>Cuándo</small><strong>{trip.dates}</strong></div>
           <div><Clock3 /><small>Duración</small><strong>{trip.duration}</strong></div>
           <div><Route /><small>Tipo de viaje</small><strong>{journal.tripType}</strong></div>
-          <div><Users /><small>Con quién</small><strong>{journal.companions}</strong></div>
+          <div><Users /><small>Con quién</small><strong>{journal.companions.replace('TODO: confirmar acompañantes', 'Por confirmar')}</strong></div>
         </div>
       </section>
 
@@ -253,7 +252,7 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
             <div className="journal-gallery-grid">
               {journal.gallery.map((image, index) => (
                 <Reveal className={`journal-gallery-photo journal-gallery-photo-${index + 1}`} key={image.id}>
-                  <img src={image.url} alt={image.alt} />
+                  <Foto image={image} loading="lazy" />
                   <span><Camera /> {image.location}</span>
                 </Reveal>
               ))}
@@ -284,9 +283,9 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
       </section>
 
       <nav className="journal-neighbours section-shell" aria-label="Otros viajes">
-        <Link href={`/viajes/${previous.slug}`}><ArrowLeft /><span><small>Viaje anterior</small>{previous.title}</span></Link>
+        <Link href={`/viajes/${previous.slug}`} style={{ '--fondo': colorDe(previous.slug) } as CSSProperties}><Dibujo slug={previous.slug} /><span><small>Viaje anterior</small>{previous.title}</span></Link>
         <Link href="/viajes"><Map /><span><small>Ver el atlas</small>Todos los viajes</span></Link>
-        <Link href={`/viajes/${next.slug}`}><span><small>Siguiente viaje</small>{next.title}</span><ArrowRight /></Link>
+        <Link href={`/viajes/${next.slug}`} style={{ '--fondo': colorDe(next.slug) } as CSSProperties}><Dibujo slug={next.slug} /><span><small>Siguiente viaje</small>{next.title}</span></Link>
       </nav>
       <SiteFooter />
     </main>

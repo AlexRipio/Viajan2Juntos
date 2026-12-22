@@ -4,7 +4,7 @@ import { MotionExperience } from '@/components/motion-experience'
 import { AnalyticsConsent } from '@/components/analytics-consent'
 import { adsenseClient } from '@/src/lib/adsense'
 import { authors, defaultSocialImage, siteDescription, siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
-import './globals.css'
+import './album.css'
 
 export const metadata: Metadata = {
   title: {

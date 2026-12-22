@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Backpack, Compass, Map, Play, ShieldCheck, Wifi } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { colorDe } from '@/components/album/colores'
+import { Dibujo } from '@/components/album/dibujos'
 import { BioShareButton } from '@/components/bio-share-button'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { trips } from '@/data/site'
@@ -24,7 +27,7 @@ const guideLinks = [
 
 export default function BioPage() {
   return (
-    <main className="bio-page">
+    <main className="album bio-page">
       <div className="bio-orb bio-orb-one" aria-hidden="true" />
       <div className="bio-orb bio-orb-two" aria-hidden="true" />
       <section className="bio-shell">
@@ -33,8 +36,8 @@ export default function BioPage() {
             <Link className="bio-home-mark" href="/" aria-label="Ir al inicio de Viajan2Juntos">V2</Link>
             <BioShareButton />
           </div>
-          <Image className="bio-avatar" src="/icon.png" alt="Logo de Viajan2Juntos" width={112} height={112} priority />
-          <h1>Viajan2Juntos <em>✦</em></h1>
+          <Image className="bio-avatar" src="/album/logo.png" alt="Logo de Viajan2Juntos" width={112} height={112} priority />
+          <h1>Viajan2Juntos</h1>
           <p>Guías, rutas y descuentos para tu próximo viaje.</p>
           <a className="bio-social" href={tiktokUrl} target="_blank" rel="noreferrer"><Play fill="currentColor" aria-hidden="true" /> TikTok @viajan2juntos</a>
         </header>
@@ -46,8 +49,8 @@ export default function BioPage() {
           </div>
           <div className="bio-trip-list">
             {trips.map((trip, index) => (
-              <Link className={`bio-trip-card ${index === 0 ? 'bio-trip-card-current' : ''}`} href={`/viajes/${trip.slug}`} key={trip.slug}>
-                <span className="bio-trip-image"><img src={trip.image.url.replace('width=2600', 'width=180')} alt="" loading={index < 2 ? 'eager' : 'lazy'} /></span>
+              <Link className={`bio-trip-card ${index === 0 ? 'bio-trip-card-current' : ''}`} href={`/viajes/${trip.slug}`} key={trip.slug} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
+                <span className="bio-trip-image"><Dibujo slug={trip.slug} /></span>
                 <span className="bio-trip-copy"><strong>{trip.title}</strong><small>{trip.subtitle}</small></span>
                 <ArrowUpRight aria-hidden="true" />
               </Link>

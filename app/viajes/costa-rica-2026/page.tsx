@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
   ArrowDown,
@@ -17,6 +18,10 @@ import {
   WalletCards,
 } from 'lucide-react'
 import Link from 'next/link'
+import { Foto } from '@/components/album/foto'
+import { Portada } from '@/components/album/portada'
+import { Dibujo } from '@/components/album/dibujos'
+import { colorDe } from '@/components/album/colores'
 import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
@@ -150,7 +155,7 @@ export default function CostaRicaPage() {
   const trip = initialTripData
 
   return (
-    <main className="costa-rica-public costa-rica-blog">
+    <main className="album costa-rica-public costa-rica-blog">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -196,23 +201,20 @@ export default function CostaRicaPage() {
       />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
 
-      <section className="trip-hero">
-        <div className="trip-hero-media"><img src={images.arenal.url} alt={images.arenal.alt} /></div>
-        <div className="trip-hero-overlay" />
-        <div className="trip-hero-copy">
-          <Reveal>
-            <span className="hero-kicker"><MapPin size={15} /> Nuestra guía para viajar por libre</span>
-            <h1>Costa<br />Rica</h1>
-            <p>Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.</p>
-            <a className="button button-light" href="#empezar">Empezar a preparar <ArrowDown size={17} /></a>
-          </Reveal>
-        </div>
-        <div className="trip-hero-facts trip-hero-useful-facts">
-          <span><strong>15–20</strong> días ideales</span>
-          <span><strong>4×4</strong> recomendado</span>
-          <span><strong>$$$</strong> no es barato</span>
-        </div>
-      </section>
+      <Portada
+        slug="costa-rica-2026"
+        titulo="Costa Rica"
+        antes={<p className="nota">Nuestra guía para viajar por libre</p>}
+        foto={<Foto image={images.arenal} fetchPriority="high" />}
+      >
+        <p className="portada-sub">Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.</p>
+        <a className="button" href="#empezar">Empezar a preparar <ArrowDown size={20} /></a>
+        <ul className="portada-datos">
+          <li><strong>15–20</strong> días ideales</li>
+          <li><strong>4×4</strong> recomendado</li>
+          <li><strong>$$$</strong> no es barato</li>
+        </ul>
+      </Portada>
 
       <TripSectionNav ariaLabel="Secciones de la guía de Costa Rica" items={tripSectionNavItems} />
 
@@ -325,16 +327,17 @@ export default function CostaRicaPage() {
               const guide = costaRicaGuides.find((item) => item.destinationId === destination.id)
               return (
                 <Reveal className={`destination-story destination-story-${(index % 3) + 1}`} key={destination.id}>
-                  <Link className="destination-story-link" href={`/viajes/costa-rica-2026/${guide?.slug}`}>
+                  <Link className="destination-story-link" href={`/viajes/costa-rica-2026/${guide?.slug}`} style={{ '--fondo': colorDe(guide?.slug ?? '') } as CSSProperties}>
                     <div className={`destination-photo ${image.id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
                       {image.id.startsWith('personal-') ? (
                         <ProtectedImage src={image.url} alt={image.alt} loading="lazy" />
                       ) : (
-                        <img src={image.url} alt={image.alt} loading="lazy" />
+                        <Foto image={image} loading="lazy" />
                       )}
                       <span>0{index + 1}</span>
                       {image.id.startsWith('personal-') && <small>© Viajan2Juntos</small>}
                     </div>
+                    <Dibujo slug={guide?.slug ?? ''} />
                     <div className="destination-story-copy">
                       <small>{guide?.bestFor}</small>
                       <h3>{guide?.title}</h3>

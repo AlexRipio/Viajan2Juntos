@@ -64,7 +64,7 @@ export function AnimatedNumber({
   }, [delay, value])
 
   return (
-    <strong className={`animated-number ${active ? 'is-counting' : ''}`} ref={ref} aria-label={value}>
+    <strong className={`animated-number ${active ? 'is-counting' : ''}`} ref={ref} role="img" aria-label={value}>
       <span aria-hidden="true">{display}</span>
     </strong>
   )

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { Map as LMap, Marker } from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import '@/app/leaflet-capa.css'
 import type { Waypoint } from './strasbourg-map'
 
 export function RouteCanvas({timeline,lat,lon,viewKey,moving}:{timeline:Waypoint[];lat:number;lon:number;viewKey:string;moving:boolean}) {

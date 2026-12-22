@@ -31,7 +31,7 @@ const faq = [
 
 export default function TravelInsurancePage() {
   return (
-    <main className="insurance-page">
+    <main className="album insurance-page">
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [

@@ -15,7 +15,7 @@ export function LegalDocument({
   children: ReactNode
 }) {
   return (
-    <main className="legal-page">
+    <main className="album legal-page">
       <SiteHeader />
       <header className="legal-hero">
         <div className="legal-shell">

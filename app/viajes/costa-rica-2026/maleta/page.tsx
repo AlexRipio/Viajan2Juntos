@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ArrowLeft, Backpack, CloudRain, Footprints, Lightbulb, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
+import { Foto } from '@/components/album/foto'
 import { PublicPackingList } from '@/components/public-packing-list'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
@@ -16,11 +17,10 @@ export const metadata: Metadata = {
 
 export default function CostaRicaPackingPage() {
   return (
-    <main className="packing-guide-page costa-rica-public">
+    <main className="album packing-guide-page costa-rica-public">
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
       <section className="packing-guide-hero">
-        <img src={images.monteverde.url} alt={images.monteverde.alt} />
-        <div />
+        <div className="cuadro"><Foto image={images.monteverde} fetchPriority="high" /></div>
         <Reveal className="section-shell">
           <Link href="/viajes/costa-rica-2026"><ArrowLeft /> Volver a la guía de Costa Rica</Link>
           <span>Guía de equipaje</span>

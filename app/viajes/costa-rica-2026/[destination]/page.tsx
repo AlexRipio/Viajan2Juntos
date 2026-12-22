@@ -21,6 +21,8 @@ import {
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/json-ld'
+import { Foto } from '@/components/album/foto'
+import { Portada } from '@/components/album/portada'
 import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
 import { ProtectedImage } from '@/components/protected-image'
@@ -208,30 +210,31 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   }
 
   return (
-    <main className="destination-guide-page costa-rica-public destination-blog-guide">
+    <main className="album destination-guide-page costa-rica-public destination-blog-guide">
       <JsonLd data={structuredData} />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
 
-      <section className={`guide-hero ${image.id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
-        {image.id.startsWith('personal-') ? (
-          <ProtectedImage src={image.url} alt={image.alt} />
-        ) : (
-          <img src={image.url} alt={image.alt} />
-        )}
-        <div className="guide-hero-shade" />
-        <Reveal className="section-shell guide-hero-copy">
-          <nav className="guide-breadcrumbs" aria-label="Migas de pan">
-            <Link href="/viajes/costa-rica-2026">Costa Rica</Link>
-            <span>›</span>
-            <Link href="/viajes/costa-rica-2026#destinos">Lugares</Link>
-            <span>›</span>
-            <strong>{guide.title}</strong>
-          </nav>
-          <span>{extra.routePosition}</span>
-          <h1>{guide.title}</h1>
-          <p>{guide.subtitle}</p>
-        </Reveal>
-      </section>
+      <Portada
+        slug={guide.slug}
+        titulo={guide.title}
+        antes={
+          <>
+            <nav className="guide-breadcrumbs" aria-label="Migas de pan">
+              <Link href="/viajes/costa-rica-2026">Costa Rica</Link>
+              <span aria-hidden="true">›</span>
+              <Link href="/viajes/costa-rica-2026#destinos">Lugares</Link>
+              <span aria-hidden="true">›</span>
+              <strong>{guide.title}</strong>
+            </nav>
+            <p className="nota">{extra.routePosition}</p>
+          </>
+        }
+        foto={image.id.startsWith('personal-')
+          ? <ProtectedImage src={image.url} alt={image.alt} fetchPriority="high" />
+          : <Foto image={image} fetchPriority="high" />}
+      >
+        <p className="portada-sub">{guide.subtitle}</p>
+      </Portada>
 
       <nav className="guide-section-nav" aria-label={`Secciones de ${guide.title}`}>
         <a href="#entender">Entender la zona</a>
@@ -328,7 +331,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
                     {supportingImage.id.startsWith('personal-') ? (
                       <ProtectedImage src={supportingImage.url} alt={supportingImage.alt} loading="lazy" />
                     ) : (
-                      <img src={supportingImage.url} alt={supportingImage.alt} loading="lazy" />
+                      <Foto image={supportingImage} loading="lazy" />
                     )}
                     <div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></div>
                   </article>
@@ -436,7 +439,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         {images[extra.photoKeys[1]].id.startsWith('personal-') ? (
           <ProtectedImage src={images[extra.photoKeys[1]].url} alt={images[extra.photoKeys[1]].alt} loading="lazy" />
         ) : (
-          <img src={images[extra.photoKeys[1]].url} alt={images[extra.photoKeys[1]].alt} loading="lazy" />
+          <Foto image={images[extra.photoKeys[1]]} loading="lazy" />
         )}
         {images[extra.photoKeys[1]].id.startsWith('personal-') && <figcaption>{images[extra.photoKeys[1]].location}</figcaption>}
       </figure>
@@ -476,7 +479,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           </div>
         </Reveal>
         <Reveal className="section-shell guide-editorial-note">
-          <img src="/about/aventura-montana.jpeg" alt="Andrea y Alejandro durante su viaje por Costa Rica" />
+          <img src="/about/aventura-montana.webp" alt="Andrea y Alejandro durante su viaje por Costa Rica" />
           <div>
             <span className="eyebrow">Quién ha preparado esta guía</span>
             <h2>Andrea y Alejandro, detrás de Viajan2Juntos.</h2>
@@ -492,7 +495,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <div className="route-progress-label"><Route /><span>Ruta Costa Rica</span></div>
             <span className="route-progress-count">Etapa {currentIndex + 1} <i>de</i> {costaRicaGuides.length}</span>
           </div>
-          <div className="route-progress-track" aria-label={`Etapa ${currentIndex + 1} de ${costaRicaGuides.length}`}>
+          <div className="route-progress-track" role="img" aria-label={`Etapa ${currentIndex + 1} de ${costaRicaGuides.length}`}>
             <span className="route-progress-fill" style={{ width: `${((currentIndex + 1) / costaRicaGuides.length) * 100}%` }} />
             {costaRicaGuides.map((routeGuide, index) => (
               <span

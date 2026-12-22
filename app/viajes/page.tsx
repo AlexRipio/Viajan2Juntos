@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function TripsPage() {
   return (
-    <main>
+    <main className="album">
       <JsonLd
         data={{
           '@context': 'https://schema.org',

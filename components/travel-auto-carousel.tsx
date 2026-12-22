@@ -3,6 +3,7 @@
 import { ArrowRight, Pause, Play } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { Foto } from '@/components/album/foto'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
@@ -13,6 +14,7 @@ export function TravelAutoCarousel() {
 
   useEffect(() => {
     if (!playing) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPlaying(false); return }
     const timer = window.setInterval(() => {
       const element = scroller.current
       if (!element) return
@@ -38,7 +40,7 @@ export function TravelAutoCarousel() {
           const image = images[destination.image]
           return (
             <Link className="travel-carousel-card" href={`/viajes/costa-rica-2026/${guide?.slug}`} key={destination.id}>
-              <img src={image.url} alt={image.alt} />
+              <Foto image={image} loading="lazy" sizes="340px" />
               <span>{guide?.bestFor}</span>
               <div><strong>{guide?.title}</strong><ArrowRight /></div>
             </Link>
