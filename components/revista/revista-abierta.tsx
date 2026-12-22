@@ -2,10 +2,11 @@
 
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { colorDe } from '@/components/album/colores'
+import { colorDe, tapaDe } from '@/components/album/colores'
 import { trips } from '@/data/site'
+import type { Carrusel } from '@/src/data/carruseles'
 import { porVisitar } from '@/src/data/porVisitar'
 import { crearLibro, type EstadoLibro, type Libro, type Pagina } from './libro'
 import { crearPaginas } from './paginas'
@@ -16,11 +17,14 @@ const letras = () => Promise.race([
   new Promise((listo) => window.setTimeout(listo, 2500)),
 ])
 
+const parar = (evento: SyntheticEvent) => evento.stopPropagation()
+
 export type Origen = { x: number; y: number; alto: number }
 
-export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string; desde?: Origen; alCerrar: () => void }) {
+export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { slug: string; desde?: Origen; carrusel?: Carrusel; alCerrar: () => void }) {
   const visitado = trips.find((trip) => trip.slug === slug)
   const viaje = visitado ?? porVisitar.find((d) => d.slug === slug)
+  const nombre = viaje?.country
   const mesa = useRef<HTMLDivElement>(null)
   const dialogo = useRef<HTMLDialogElement>(null)
   const hueco = useRef<HTMLDivElement>(null)
@@ -42,7 +46,15 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
     if (!window.history.state?.revista) window.history.pushState({ ...window.history.state, revista: true }, '')
     const atras = () => cerrar.current()
     window.addEventListener('popstate', atras)
+    // En el iPhone, deslizar desde el borde es «atrás» y cerraría la revista: aquí pasa página.
+    const borde = (evento: TouchEvent) => {
+      const { clientX } = evento.touches[0]
+      if ((clientX < 28 || clientX > window.innerWidth - 28) && !(evento.target as Element).closest('a, button')) evento.preventDefault()
+    }
+    const nodo = dialogo.current
+    nodo?.addEventListener('touchstart', borde, { passive: false })
     return () => {
+      nodo?.removeEventListener('touchstart', borde)
       window.removeEventListener('popstate', atras)
       Object.assign(raiz.style, antes)
     }
@@ -53,7 +65,7 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
     let aviso = 0
     void letras().then(() => {
       if (!viva || !hueco.current) return
-      const hojas = crearPaginas(slug, (n) => libro.current?.refrescar(n))
+      const hojas = crearPaginas(slug, (n) => libro.current?.refrescar(n), carrusel)
       libro.current = crearLibro(hueco.current, {
         paginas: hojas,
         alCambiar: setEstado,
@@ -66,6 +78,12 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
         pon('--dx', `${desde.x - (caja.left + caja.width / 2)}px`)
         pon('--dy', `${desde.y - (caja.top + caja.height / 2)}px`)
         pon('--k', String(desde.alto / caja.height))
+        // El lomo solo se ve mientras el libro gira al salir; de frente queda de canto.
+        const lomo = document.createElement('span')
+        lomo.className = 'libro-lomo'
+        lomo.ariaHidden = 'true'
+        lomo.textContent = nombre ?? ''
+        hueco.current.prepend(lomo)
       }
       setPaginas(hojas)
       aviso = window.setTimeout(() => libro.current?.asomar(), desde ? 1250 : 750)
@@ -76,7 +94,7 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
       libro.current?.destruir()
       libro.current = null
     }
-  }, [slug, desde])
+  }, [slug, desde, nombre, carrusel])
 
   const salir = useCallback(() => {
     if (window.history.state?.revista) window.history.back()
@@ -94,7 +112,13 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
       tabIndex={-1}
       ref={dialogo}
       aria-label={`Revista de ${viaje.title}`}
-      style={{ '--fondo': colorDe(slug) } as CSSProperties}
+      style={{ '--fondo': colorDe(slug), '--tapa': tapaDe(slug).fondo, '--letra': tapaDe(slug).letra, ...(carrusel && { '--r': 1.25 }) } as CSSProperties}
+      // En React, los gestos de un portal suben a quien lo abrió: sin esto, pasar página movía también el abanico.
+      onPointerDown={parar}
+      onPointerMove={parar}
+      onPointerUp={parar}
+      onPointerCancel={parar}
+      onClick={parar}
       onCancel={(evento) => { evento.preventDefault(); salir() }}
       onKeyDown={(evento) => {
         const mover = { ArrowLeft: () => pasar(-1), ArrowRight: () => pasar(1), Home: () => libro.current?.irAlPrincipio(), End: () => libro.current?.irAlFinal() }[evento.key]
@@ -102,7 +126,7 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
       }}
     >
       <div className="revista-alto">
-        {visitado ? <Link className="button" href={`/viajes/${slug}`}>Entrar en el viaje</Link> : <span className="revista-aviso">Por visitar</span>}
+        {visitado ? <Link className="button" href={`/viajes/${slug}`}>Leer la guía completa</Link> : <span className="revista-aviso">Por visitar</span>}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
       <div className={`revista-mesa ${paginas.length ? (desde ? 'sale-del-estante' : 'sale') : 'aun-no'}`} ref={mesa} onPointerDown={() => setTocado(true)}>
@@ -113,6 +137,7 @@ export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string
         <button type="button" className="redondo" onClick={() => pasar(-1)} aria-disabled={primera} aria-label="Página anterior"><ArrowLeft /></button>
         <div className="revista-marcha">
           <span aria-hidden="true">{primera && !tocado ? 'Desliza para abrirla' : `${numero} / ${paginas.length || 1}`}</span>
+          {carrusel?.precios && <small>Precios vistos el {carrusel.precios}</small>}
           <i aria-hidden="true"><b style={{ transform: `scaleX(${avance})` }} /></i>
         </div>
         <button type="button" className="redondo" onClick={() => pasar(1)} aria-disabled={final} aria-label="Página siguiente"><ArrowRight /></button>

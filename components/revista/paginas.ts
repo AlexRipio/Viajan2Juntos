@@ -1,7 +1,8 @@
 /* Maquetación de las revistas. Todo el contenido sale de lo ya publicado en la web:
    aquí solo se reparte en páginas de 360 x 504 unidades. */
 import { brand, trips, type Trip } from '@/data/site'
-import { colorDe } from '@/components/album/colores'
+import { rutaCarrusel, type Carrusel } from '@/src/data/carruseles'
+import { colorDe, tapaDe } from '@/components/album/colores'
 import { rutaLamina } from '@/components/album/dibujos'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { fotosLocales } from '@/src/data/fotosLocales'
@@ -61,14 +62,12 @@ function ajustar(texto: string, ancho: number, alto: number, max: number, min: n
   return { px: min, lineas: partir(texto, titular(min), ancho) }
 }
 
-export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[] {
+export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel?: Carrusel): Pagina[] {
   const viaje = trips.find((trip) => trip.slug === slug)
   const futuro = porVisitar.find((d) => d.slug === slug)
   if (!viaje && !futuro) return []
   const paginas: Pagina[] = []
   const imagenes = new Map<string, HTMLImageElement>()
-  /** Páginas con lámina: su compañera de doble página no la repite. */
-  const conLamina = new Set<number>()
 
   /** Pide la imagen la primera vez que hace falta y repinta la página cuando llega. */
   function imagen(ruta: string, n: number) {
@@ -110,26 +109,24 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
   }
 
   function tapa(trip: Pick<Trip, 'slug' | 'country' | 'subtitle' | 'year'>) {
-    const fondo = colorDe(trip.slug)
+    const { fondo, letra } = tapaDe(trip.slug)
     poner(`Portada. ${trip.country}. ${futuro ? 'Por visitar. ' : ''}${trip.subtitle}`, (p, n) => {
       p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
       p.textAlign = 'center'
-      p.fillStyle = CREMA
+      p.fillStyle = letra
       p.font = mano(27)
       p.fillText(brand.name, W / 2 + 5, 42)
-      const { px, lineas } = ajustar(trip.country, W - 56, 180, 112, 40, 0.86)
+      const { px, lineas } = ajustar(trip.country.toLocaleUpperCase('es'), W - 56, 180, 112, 40, 0.86)
       p.font = titular(px)
       let y = 50
       for (const linea of lineas) { y += px * 0.86; p.fillText(linea, W / 2 + 5, y) }
       if (/^\d{4}$/.test(trip.year)) {
-        p.fillStyle = SOL
         p.font = titular(34)
         p.textAlign = 'right'
         y += 38
         p.fillText(trip.year, W - 32, y)
       } else if (futuro) {
-        p.fillStyle = SOL
         p.font = mano(34)
         y += 36
         p.fillText('Por visitar', W / 2 + 5, y)
@@ -144,16 +141,16 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
   }
 
   function contratapa(trip: { slug: string }) {
-    poner(`Contraportada. ${brand.tagline}`, (p, n) => {
-      p.fillStyle = colorDe(trip.slug)
+    poner(`Contraportada. ${brand.tagline}`, (p) => {
+      const { fondo, letra } = tapaDe(trip.slug)
+      p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
-      estampar(p, trip.slug, n, 85, 90, W - 170, 170, 1)
       p.textAlign = 'center'
-      p.fillStyle = CREMA
+      p.fillStyle = letra
       p.font = titular(38)
-      p.fillText(brand.name, W / 2, 325)
+      p.fillText(brand.name, W / 2, 235)
       p.font = mano(27)
-      partir(brand.tagline, mano(27), 260).forEach((l, i) => p.fillText(l, W / 2, 360 + i * 29))
+      partir(brand.tagline, mano(27), 260).forEach((l, i) => p.fillText(l, W / 2, 270 + i * 29))
       p.fillStyle = 'rgba(40, 14, 4, .2)'
       p.fillRect(W - 13, 0, 13, H)
     })
@@ -177,7 +174,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
         velo.addColorStop(1, 'rgba(30, 12, 6, .82)')
         p.fillStyle = velo
         p.fillRect(0, 0, W, H)
-      } else estampar(p, zona, n, 40, 50, W - 80, 270)
+      }
       const pie = partir(image.alt, mano(24), W - 2 * M)
       const { px, lineas } = ajustar(titulo, W - 2 * M, 100, 56, 28, 0.92)
       let y = rotulo === 'abajo' ? H - 30 - (pie.length - 1) * 25 : 42 + lineas.length * px * 0.92 + 14
@@ -194,8 +191,6 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     const entera = `${before} ${accent} ${after}`
     const { px, lineas } = ajustar(entera, W - 2 * M, 330, 50, 26, 1.02)
     const alto = lineas.length * px * 1.02
-    const sitio = PIE - 44 - alto - 24
-    if (sitio > 130) conLamina.add(paginas.length)
     poner(entera, (p, n) => {
       p.fillStyle = colorDe(zona)
       p.fillRect(0, 0, W, H)
@@ -204,7 +199,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
       const desde = before.split(/\s+/).length
       const hasta = desde + accent.split(/\s+/).length
       let k = 0
-      let y = sitio > 130 ? 44 : (PIE - alto) / 2
+      let y = (PIE - alto) / 2
       for (const linea of lineas) {
         let x = M
         y += px * 1.02
@@ -215,13 +210,11 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
           k++
         }
       }
-      if (sitio > 130) estampar(p, zona, n, M, y + 24, W - 2 * M, sitio, 1)
       folio(p, n, CREMA)
     })
   }
 
   function laminaSuelta(zona: string, titulo: string) {
-    conLamina.add(paginas.length)
     poner(`Ilustración de ${titulo}`, (p, n) => {
       const { px, lineas } = ajustar(titulo, W - 2 * M, 110, 64, 28, 0.9)
       estampar(p, zona, n, 36, 40, W - 72, H - 130 - lineas.length * px * 0.9)
@@ -295,22 +288,16 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
       hojas = repartir(bloques, color, k)
     }
     for (const { lineas, oido } of hojas) {
-      const fin = lineas.length ? lineas[lineas.length - 1].y : 0
       poner(oido.join('. '), (p, n) => {
         for (const l of lineas) {
           p.fillStyle = l.color
           p.font = l.fuente
           p.fillText(l.texto, l.x, l.y)
         }
-        // Si sobra media página y la de enfrente no lleva la lámina, esta la remata.
-        if (PIE - fin > 140 && !conLamina.has(n % 2 ? n + 1 : n - 1)) estampar(p, zona, n, M + 20, fin + 26, W - 2 * M - 40, PIE - fin - 30)
         folio(p, n, color)
       })
     }
   }
-
-  /** Las fotos van en página izquierda, frente a su texto. */
-  const aLaIzquierda = (zona: string, titulo: string) => { if (paginas.length % 2 === 0) laminaSuelta(zona, titulo) }
 
   function costaRica(trip: Trip) {
     foto(trip.image, trip.title)
@@ -321,7 +308,6 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
       { tipo: 'dato', etiqueta: 'Cuándo', texto: trip.dates },
       { tipo: 'dato', etiqueta: 'Duración', texto: `${trip.duration} · ${trip.bases}` },
     ])
-    aLaIzquierda(slug, trip.title)
     frase({ before: 'Costa Rica se disfruta mejor cuando eliges', accent: 'menos lugares', after: 'y les das mucho más tiempo.' })
     texto([
       { tipo: 'titulo', texto: trip.bases },
@@ -338,7 +324,6 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     for (const guia of costaRicaGuides) {
       const zona = guia.slug
       const [primera, segunda] = fotos[zona] ?? []
-      if (primera) aLaIzquierda(zona, guia.title)
       if (primera) foto(primera, guia.title, zona, zona === 'santa-teresa' ? 'arriba' : 'abajo')
       else laminaSuelta(zona, guia.title)
       texto([
@@ -347,7 +332,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
         { tipo: 'entrada', texto: guia.subtitle },
         { tipo: 'texto', texto: guia.intro },
       ], zona)
-      if (segunda) { aLaIzquierda(zona, guia.title); foto(segunda, guia.title, zona) }
+      if (segunda) foto(segunda, guia.title, zona)
       texto([
         { tipo: 'nota', texto: guia.bestFor },
         ...guia.essentials.flatMap((e): Bloque[] => [{ tipo: 'subtitulo', texto: e.title }, { tipo: 'texto', texto: e.text }]),
@@ -365,18 +350,16 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
       { tipo: 'titulo', texto: relato.introTitle },
       ...relato.intro.map((t, i): Bloque => ({ tipo: i ? 'texto' : 'entrada', texto: t })),
     ])
-    aLaIzquierda(slug, trip.country)
     frase(relato.statement)
     texto([{ tipo: 'titulo', texto: 'Recuerdos confirmados' }, ...relato.confirmed.map((t): Bloque => ({ tipo: 'punto', texto: t }))])
     const fichas = [...relato.places, ...relato.reflections].filter((f) => !pendiente.test(f.text))
     if (resto.length || fichas.length) {
-      if (resto.length) { aLaIzquierda(slug, trip.country); foto(resto[0], resto[0].location) }
+      if (resto.length) foto(resto[0], resto[0].location)
       if (fichas.length) texto(fichas.flatMap((f): Bloque[] => [{ tipo: 'subtitulo', texto: f.title }, { tipo: 'texto', texto: f.text }]))
     }
   }
 
   function pendientes(d: DestinoPorVisitar) {
-    laminaSuelta(slug, d.country)
     texto([{ tipo: 'nota', texto: 'Guía por visitar' }, { tipo: 'titulo', texto: d.subtitle }, { tipo: 'entrada', texto: d.aviso }])
     const fichas = (f: DestinoPorVisitar['ver']) => f.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
     texto([{ tipo: 'titulo', texto: 'Qué queremos ver' }, ...fichas(d.ver)])
@@ -384,6 +367,16 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     texto([{ tipo: 'titulo', texto: 'De dónde sale' }, ...d.fuentes.map((f): Bloque => ({ tipo: 'punto', texto: `${f.nombre}. Consultado el ${f.consulta}.` })), { tipo: 'texto', texto: 'Los requisitos cambian: míralos otra vez antes de comprar el vuelo.' }])
   }
 
+  // Con carrusel, la revista es el carrusel: cada lámina ocupa su página entera.
+  if (carrusel) {
+    carrusel.laminas.forEach((alt, i) => poner(alt, (p, n) => {
+      p.fillStyle = tapaDe(slug).fondo
+      p.fillRect(0, 0, W, H)
+      const img = imagen(rutaCarrusel(carrusel, i), n)
+      if (img) p.drawImage(img, 0, 0, W, H)
+    }))
+    return paginas
+  }
   if (viaje) {
     tapa(viaje)
     if (slug === 'costa-rica-2026') costaRica(viaje)
@@ -392,8 +385,8 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     tapa({ ...futuro, year: '' })
     pendientes(futuro)
   }
-  const pais = (viaje ?? futuro)!.country
-  if (paginas.length % 2 === 0) laminaSuelta(slug, pais) // la contraportada cierra el libro
+  // La contraportada cierra el libro: si falta una página, hace de guarda.
+  if (paginas.length % 2 === 0) poner('', (p) => { p.fillStyle = colorDe(slug); p.fillRect(0, 0, W, H) })
   contratapa({ slug })
   return paginas
 }

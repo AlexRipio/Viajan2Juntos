@@ -170,9 +170,7 @@ export const destinos: Destino[] = [
       {
         lamina: 'filipinas-2024', en: [-.31, .07], alto: .155, modo: 'nada', ruta: [.08, .03], hunde: .3,
         huesos: [
-          { de: [.17, .5], a: [.42, .95], r: .3, giro: .5, ritmo: 1.9 },
-          { de: [.82, .7], a: [.87, .92], r: .2, giro: .4, ritmo: 1.9, fase: 1.4 },
-          { de: [.22, .32], a: [.02, .28], r: .3, giro: .13, ritmo: 1.9, fase: .8 },
+          { de: [.74, .4], a: [.99, .4], r: .3, giro: .4, ritmo: 3.2 },
         ],
       },
       palmera(-.03, .22, .2, .1), palmera(.12, -.02, .2, .22), palmera(.24, -.12, .21, .28, true),

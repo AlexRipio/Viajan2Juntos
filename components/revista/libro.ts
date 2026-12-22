@@ -351,12 +351,14 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
 
   /* ---------- Dedo, ratón y teclado ---------- */
 
-  type Dedo = { id: number; x: number; y: number; desde: number; pagina: number; marcas: [number, number][]; arrastra: boolean }
+  type Dedo = { id: number; x: number; y: number; desde: number; pagina: number; marcas: [number, number][]; arrastra: boolean; encima: boolean }
   let dedo: Dedo | null = null
+  // El gesto vale en toda la mesa, no solo encima del papel; el toque suelto, solo en el libro.
+  const mesa = nodo.parentElement!
 
   const alPulsar = (evento: PointerEvent) => {
     if (evento.button || dedo) return
-    dedo = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, desde: posicion, pagina: Math.round(posicion), marcas: [], arrastra: false }
+    dedo = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, desde: posicion, pagina: Math.round(posicion), marcas: [], arrastra: false, encima: nodo.contains(evento.target as Node) }
   }
   const alMover = (evento: PointerEvent) => {
     if (!dedo || evento.pointerId !== dedo.id) return
@@ -366,7 +368,7 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
       dedo.arrastra = true
       dedo.x = evento.clientX
       dedo.desde = posicion
-      nodo.setPointerCapture(dedo.id)
+      mesa.setPointerCapture(dedo.id)
       detener()
       return
     }
@@ -379,10 +381,10 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
   }
   const alSoltar = (evento: PointerEvent) => {
     if (!dedo || evento.pointerId !== dedo.id) return
-    const { arrastra, marcas, pagina, x } = dedo
+    const { arrastra, marcas, pagina, x, encima } = dedo
     dedo = null
     if (!arrastra) {
-      if (evento.type === 'pointerup') tocar(evento.clientX)
+      if (encima && evento.type === 'pointerup') tocar(evento.clientX)
       return
     }
     if (quieto()) return irAPagina(pagina + Math.sign(x - evento.clientX))
@@ -399,10 +401,10 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
     if (destino === 0) return irAPagina(1)
     irAPagina(destino + (clientX > lomo ? 1 : -1))
   }
-  nodo.addEventListener('pointerdown', alPulsar)
-  nodo.addEventListener('pointermove', alMover)
-  nodo.addEventListener('pointerup', alSoltar)
-  nodo.addEventListener('pointercancel', alSoltar)
+  mesa.addEventListener('pointerdown', alPulsar)
+  mesa.addEventListener('pointermove', alMover)
+  mesa.addEventListener('pointerup', alSoltar)
+  mesa.addEventListener('pointercancel', alSoltar)
 
   const vigia = new ResizeObserver(() => {
     if (derecha.cara.offsetWidth !== ancho || derecha.cara.offsetHeight !== alto || nodo.parentElement?.clientWidth !== hueco || medio.matches !== doble) medir()
@@ -427,10 +429,10 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
       detener()
       window.clearTimeout(reposo)
       vigia.disconnect()
-      nodo.removeEventListener('pointerdown', alPulsar)
-      nodo.removeEventListener('pointermove', alMover)
-      nodo.removeEventListener('pointerup', alSoltar)
-      nodo.removeEventListener('pointercancel', alSoltar)
+      mesa.removeEventListener('pointerdown', alPulsar)
+      mesa.removeEventListener('pointermove', alMover)
+      mesa.removeEventListener('pointerup', alSoltar)
+      mesa.removeEventListener('pointercancel', alSoltar)
       copias.forEach((papel) => { papel.width = papel.height = 0 })
       copias.clear()
       nodo.replaceChildren()

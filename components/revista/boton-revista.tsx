@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useCarruseles } from './usar-carruseles'
 import type { Origen } from './revista-abierta'
 
 const cargar = () => import('./revista-abierta')
@@ -22,6 +23,7 @@ type Props = {
 export function BotonRevista({ slug, children, className, enlace, etiqueta, vuela }: Props) {
   const [abierta, setAbierta] = useState(false)
   const [desde, setDesde] = useState<Origen>()
+  const carrusel = useCarruseles().find((c) => c.slug === slug)
   const origen = useRef<HTMLElement | null>(null)
 
   const abrir = (evento: MouseEvent<HTMLElement>) => {
@@ -39,7 +41,7 @@ export function BotonRevista({ slug, children, className, enlace, etiqueta, vuel
   return (
     <>
       {enlace ? <a href={enlace} {...comunes}>{children}</a> : <button type="button" {...comunes}>{children}</button>}
-      {abierta && <RevistaAbierta slug={slug} desde={desde} alCerrar={() => { setAbierta(false); window.setTimeout(() => origen.current?.focus({ preventScroll: true }), 60) }} />}
+      {abierta && <RevistaAbierta slug={slug} desde={desde} carrusel={carrusel} alCerrar={() => { setAbierta(false); window.setTimeout(() => origen.current?.focus({ preventScroll: true }), 60) }} />}
     </>
   )
 }

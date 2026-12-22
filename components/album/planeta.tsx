@@ -1,11 +1,11 @@
 'use client'
 
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { trips } from '@/data/site'
 import { destinos } from '@/components/mundo/destinos'
 import type { Mundo } from '@/components/mundo/mundo'
+import { BotonRevista } from '@/components/revista/boton-revista'
 import { colorDe } from './colores'
 import { Dibujo } from './dibujos'
 
@@ -158,10 +158,10 @@ export function Planeta({ children }: { children: ReactNode }) {
         <div className="mundo-base" aria-hidden="true">{plano && <Dibujo slug={v.slug} key={v.slug} />}</div>
         <div className="planeta-mandos">
           <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Viaje anterior"><ArrowLeft /></button>
-          <Link className="planeta-ficha" href={`/viajes/${v.slug}`} key={v.slug}>
+          <BotonRevista slug={v.slug} enlace={`/viajes/${v.slug}`} className="planeta-ficha" etiqueta={`Abrir la revista de ${v.country}`} key={v.slug}>
             <strong>{v.title}</strong>
             <span>{v.subtitle}</span>
-          </Link>
+          </BotonRevista>
           <button type="button" className="redondo" onClick={() => mover(1)} aria-label="Viaje siguiente"><ArrowRight /></button>
         </div>
         <button type="button" className="redondo planeta-pausa" onClick={() => setAndando((x) => !x)} aria-label={andando ? 'Parar el planeta' : 'Hacer girar el planeta'}>
