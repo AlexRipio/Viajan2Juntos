@@ -1,6 +1,9 @@
+import { crearLibro } from './libro.js'
+
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
 const hoja = $('hoja')
+const panel = $('panel')
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
 
 const PESTANAS = [
@@ -18,7 +21,8 @@ let piezas = []
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
-let vigia
+let libro
+let rumbo = 0
 
 /** Crea un elemento. El texto siempre entra como texto, nunca como HTML. */
 function el(etiqueta, atributos = {}, ...hijos) {
@@ -104,47 +108,34 @@ function pintarLista() {
 
 /* ---------- Pieza ---------- */
 
-function irALamina(n) {
-  const destino = vista.querySelectorAll('.lamina')[n]
-  destino?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: sinMovimiento.matches ? 'auto' : 'smooth' })
+function abrirLibro(pieza, inicial) {
+  const total = pieza.laminas.length
+  const contador = el('output', { class: 'cuenta', 'aria-live': 'polite' })
+  const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onclick: () => libro.pasar(-1) }, icono(FLECHA.izquierda))
+  const siguiente = el('button', { class: 'flecha siguiente', type: 'button', 'aria-label': 'Página siguiente', onclick: () => libro.pasar(1) }, icono(FLECHA.derecha))
+  libro?.destruir()
+  libro = crearLibro({
+    inicial,
+    laminas: pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` })),
+    quieto: () => sinMovimiento.matches,
+    alCambiar({ visibles, avance, primera, final, cambia }) {
+      // La barca navega por la barra según se avanza en el libro.
+      vista.querySelector('.rumbo')?.style.setProperty('transform', `translateX(${avance * 100}%)`)
+      rumbo = avance
+      anterior.disabled = primera
+      siguiente.disabled = final
+      if (!cambia) return
+      lamina = visibles[0]
+      contador.textContent = `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+    },
+  })
+  return [anterior, el('div', { class: 'escena' }, libro.nodo), siguiente, contador]
 }
 
-function carrusel(pieza) {
-  const total = pieza.laminas.length
-  const contador = el('output', { 'aria-live': 'polite' })
-  const anterior = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Anterior', onclick: () => irALamina(lamina - 1) }, icono(FLECHA.izquierda))
-  const siguiente = el('button', { class: 'flecha', type: 'button', 'aria-label': 'Siguiente', onclick: () => irALamina(lamina + 1) }, icono(FLECHA.derecha))
-  const situar = (n) => {
-    lamina = n
-    contador.textContent = `${n + 1} de ${total}`
-    anterior.disabled = n === 0
-    siguiente.disabled = n === total - 1
-  }
-
-  const laminas = pieza.laminas.map(({ alt }, i) => {
-    const foto = el('img', { alt: alt || `Diapositiva ${i + 1}`, width: 1080, height: 1350, draggable: 'false' })
-    foto.addEventListener('load', () => { foto.dataset.lista = '' }, { once: true })
-    foto.src = imagen(pieza, i + 1)
-    if (foto.complete) foto.dataset.lista = ''
-    return el('div', { class: 'lamina', 'data-n': i }, foto)
-  })
-  const tira = el('div', {
-    class: 'tira', tabindex: 0, role: 'group', 'aria-label': 'Diapositivas',
-    onkeydown: (evento) => {
-      const paso = { ArrowLeft: -1, ArrowRight: 1 }[evento.key]
-      if (!paso) return
-      evento.preventDefault()
-      irALamina(Math.max(0, Math.min(total - 1, lamina + paso)))
-    },
-  }, ...laminas)
-
-  vigia?.disconnect()
-  vigia = new IntersectionObserver((entradas) => {
-    for (const entrada of entradas) if (entrada.isIntersecting) situar(Number(entrada.target.dataset.n))
-  }, { root: tira, rootMargin: '0px -49% 0px -49%' })
-  laminas.forEach((nodo) => vigia.observe(nodo))
-  situar(0)
-  return [el('div', { class: 'escena' }, tira), el('div', { class: 'paso' }, anterior, contador, siguiente)]
+function barcaDeRumbo() {
+  const nodo = el('div', { class: 'rumbo', 'aria-hidden': 'true' }, plantilla('t-barca'))
+  nodo.style.transform = `translateX(${rumbo * 100}%)`
+  return nodo
 }
 
 function barra(pieza, nuevo) {
@@ -163,7 +154,8 @@ function barra(pieza, nuevo) {
       el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(siguiente?.id ?? '') }, siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return el('div', { class: 'barra' }, plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
+  return el('div', { class: 'barra' },
+    barcaDeRumbo(), plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
 }
 
 function notaPegada({ de, texto, lamina: n }, nueva) {
@@ -171,28 +163,41 @@ function notaPegada({ de, texto, lamina: n }, nueva) {
   return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto)
 }
 
-/** La conversación sobre la pieza, como notas pegadas una debajo de otra. */
+/** La conversación vive en el panel. El botón de la cabecera avisa de que la hay. */
 function pintarHilo(pieza, nuevo) {
   const { hilo } = pieza
   $('pegado').replaceChildren(...(hilo.length ? [
     el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1))),
-    el('button', { class: 'enlace contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') },
-      hilo.at(-1).de === 'claude' ? 'contestar' : 'añadir algo más'),
+    el('button', { class: 'boton contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') }, icono(TRAZO.micro),
+      hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
   ] : []))
+  const boton = $('abrir-panel')
+  boton.textContent = hilo.length ? `NOTAS ${hilo.length}` : 'TEXTO'
+  boton.classList.toggle('lleno', hilo.at(-1)?.de === 'claude')
+  boton.classList.toggle('salta', Boolean(nuevo))
 }
 
-function pintarPieza(pieza) {
-  const [escena, paso] = carrusel(pieza)
-  vista.replaceChildren(el('article', { class: 'pieza' },
-    el('header', { class: 'encabezado' },
-      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
-      el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo)),
-    escena, paso,
+function pintarPanel(pieza) {
+  $('panel-titulo').textContent = pieza.titulo
+  $('panel-cuerpo').replaceChildren(
     el('p', { class: 'sub' }, pieza.subtitulo),
     el('div', { id: 'pegado' }),
-    pieza.datos.length > 0 && el('ul', { class: 'sellos' }, ...pieza.datos.map(({ valor, nota }) => el('li', {}, el('b', {}, valor), nota))),
-    el('section', { class: 'texto' }, plantilla('t-ola'), el('h2', {}, 'EL TEXTO'), el('p', {}, pieza.texto),
-      pieza.etiquetas && el('p', { class: 'etiquetas' }, pieza.etiquetas)),
+    ...(pieza.datos.length ? [el('ul', { class: 'sellos' }, ...pieza.datos.map(({ valor, nota }) => el('li', {}, el('b', {}, valor), nota)))] : []),
+    el('h3', {}, 'EL TEXTO'), el('p', { class: 'texto' }, pieza.texto),
+    ...(pieza.etiquetas ? [el('p', { class: 'etiquetas' }, pieza.etiquetas)] : []),
+  )
+}
+
+/** Todo cabe en una pantalla: el libro ocupa lo que dejan libre la cabecera y los botones. */
+function pintarPieza(pieza) {
+  const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
+  pintarPanel(pieza)
+  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id },
+    el('header', { class: 'encabezado' },
+      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
+      el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo),
+      el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } })),
+    ...abrirLibro(pieza, inicial),
     el('div', { id: 'decision' }),
   ))
   pintarDecision(pieza, false)
@@ -429,7 +434,12 @@ $('grabar').addEventListener('click', () => {
 hoja.addEventListener('close', cancelarVoz)
 
 $('cancelar').addEventListener('click', () => hoja.close())
-hoja.addEventListener('click', (evento) => { if (evento.target === hoja && evento.clientY < hoja.getBoundingClientRect().top) hoja.close() })
+$('cerrar-panel').addEventListener('click', () => panel.close())
+for (const dialogo of [hoja, panel]) {
+  dialogo.addEventListener('click', (evento) => {
+    if (evento.target === dialogo && evento.clientY < dialogo.getBoundingClientRect().top) dialogo.close()
+  })
+}
 $('cambios').addEventListener('submit', async (evento) => {
   evento.preventDefault()
   const nota = $('nota').value.trim()
@@ -467,15 +477,15 @@ function ir(id, origen) {
   let destino
   const transicion = document.startViewTransition(() => {
     cambiar()
-    destino = origen && vista.querySelector('.lamina img')
+    destino = origen && libro.portada()
     if (destino) destino.style.viewTransitionName = 'portada'
   })
   const limpiar = () => { if (destino) destino.style.viewTransitionName = '' }
   transicion.ready.catch(() => {}) // si el móvil gira a mitad, el cambio se hace igual, sin animación
-  transicion.finished.then(limpiar, limpiar)
+  transicion.finished.then(limpiar, limpiar).then(() => { if (id) libro.asomar() })
 }
 
-addEventListener('popstate', () => { if (hoja.open) hoja.close(); pintar() })
+addEventListener('popstate', () => { for (const dialogo of [hoja, panel]) if (dialogo.open) dialogo.close(); pintar() })
 
 /** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
 document.addEventListener('visibilitychange', async () => {
@@ -515,7 +525,7 @@ async function primeraPortada() {
 function descubrir() {
   vista.classList.add('estreno')
   entrada.classList.add('baja')
-  setTimeout(() => { entrada.remove(); vista.classList.remove('estreno') }, 1300)
+  setTimeout(() => { entrada.remove(); vista.classList.remove('estreno'); libro?.asomar() }, 1300)
 }
 
 try {

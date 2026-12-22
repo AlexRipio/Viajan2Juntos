@@ -11,7 +11,7 @@ const cabeza = `<!DOCTYPE html>
 <link rel="icon" href="/favicon-48.png">
 <link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/estudio/logo-grande.png" as="image">
+<link rel="preload" href="/estudio/logo-grande.png" as="image" crossorigin>
 <link rel="stylesheet" href="/estudio/estudio.css">
 </head>`
 
@@ -97,6 +97,10 @@ ${entrada(' llena')}
 </header>
 <main id="vista" tabindex="-1"></main>
 <p id="estado" class="oculto" role="status"></p>
+<dialog id="panel" aria-labelledby="panel-titulo">
+<div class="panel-cabeza"><h2 id="panel-titulo"></h2><button id="cerrar-panel" class="boton" type="button">CERRAR</button></div>
+<div id="panel-cuerpo"></div>
+</dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
 <h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2>
