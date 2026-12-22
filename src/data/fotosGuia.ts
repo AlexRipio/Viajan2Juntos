@@ -4,7 +4,7 @@ import { images, type TripImage } from './images'
  * Fotos de cada parada de Costa Rica. Las de banco son de Unsplash, con licencia de uso comercial, y solo se usan
  * si el autor indica ese lugar en la ficha (comprobado el 22/12/2026). La autoría sale en /creditos.
  */
-const banco = (id: string, pagina: string, author: string, location: string, alt: string): TripImage => ({
+export const banco = (id: string, pagina: string, author: string, location: string, alt: string): TripImage => ({
   id,
   url: `/fotos/${id}-1600.webp`,
   alt,

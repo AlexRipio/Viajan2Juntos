@@ -1,3 +1,4 @@
+import { fotosDestino } from '@/src/data/fotosViajes'
 import { images, type TripImage } from '@/src/data/images'
 
 export const brand = {
@@ -193,7 +194,7 @@ export const trips: Trip[] = [
     duration: 'Por completar',
     bases: 'Málaga',
     status: 'Historia vivida',
-    image: images.malagaMalagueta,
+    image: fotosDestino['malaga-atardecer'],
     hasPersonalPhotos: false,
     accent: '#2c989d',
     secondary: '#a56d2f',
@@ -239,7 +240,7 @@ export const trips: Trip[] = [
     duration: 'Por completar',
     bases: 'Asturias',
     status: 'Historia vivida',
-    image: images.asturiasCoast,
+    image: fotosDestino['asturias-silencio'],
     hasPersonalPhotos: false,
     accent: '#286e6a',
     secondary: '#173f3d',

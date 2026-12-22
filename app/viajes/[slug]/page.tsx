@@ -19,6 +19,8 @@ import { Foto } from '@/components/album/foto'
 import { Dibujo } from '@/components/album/dibujos'
 import { Portada } from '@/components/album/portada'
 import { colorDe } from '@/components/album/colores'
+import { FranjaFoto } from '@/components/album/foto-viaje'
+import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -27,6 +29,7 @@ import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
+import { fotosViajes } from '@/src/data/fotosViajes'
 import { travelJournals } from '@/src/data/travelJournals'
 import { contentUpdatedAt, defaultSocialImage, siteLaunchedAt, siteName, siteUrl } from '@/src/data/siteSeo'
 
@@ -69,6 +72,7 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
   const journal = travelJournals[slug]
   if (!trip || !journal) notFound()
 
+  const fotos = fotosViajes[trip.slug]
   const previous = trips[(tripIndex - 1 + trips.length) % trips.length]
   const next = trips[(tripIndex + 1) % trips.length]
   const hasRoute = journal.route.length > 0
@@ -146,6 +150,8 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         </div>
       </section>
 
+      <FranjaFoto image={fotos.franja} />
+
       <section className="journal-map-section" id="mapa">
         <div className="section-shell journal-map-grid">
           <Reveal className="journal-map-copy">
@@ -202,6 +208,8 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         </section>
       )}
 
+      <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
+
       <section className="journal-statement">
         <div className="section-shell">
           <LivingStatement {...journal.statement} />
@@ -250,28 +258,26 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         <div className="section-shell">
           <Reveal className="journal-section-heading">
             <span className="eyebrow">Diario visual</span>
-            <h2>{journal.gallery.length ? 'Las imágenes que ya forman parte del viaje.' : 'Aquí irán nuestras fotos, no imágenes de catálogo.'}</h2>
+            <h2>{trip.title}, en imágenes.</h2>
+            <p>Son fotos del lugar, no nuestras. Toca cualquiera para verla en grande.</p>
           </Reveal>
-          {journal.gallery.length ? (
-            <div className="journal-gallery-grid">
-              {journal.gallery.map((image, index) => (
-                <Reveal className={`journal-gallery-photo journal-gallery-photo-${index + 1}`} key={image.id}>
-                  <Foto image={image} loading="lazy" />
-                  <span><Camera /> {image.location}</span>
-                </Reveal>
-              ))}
-            </div>
-          ) : (
-            <div className="journal-photo-placeholders">
-              {journal.todoPhotos.map((item, index) => (
-                <Reveal className="journal-photo-placeholder" key={item}>
-                  <Camera /><span>Foto {String(index + 1).padStart(2, '0')}</span><p>{item.replace('TODO: ', '')}</p>
-                </Reveal>
-              ))}
-            </div>
-          )}
+        </div>
+        <GaleriaFotos forma="mosaico" fotos={fotos.galeria} etiqueta={`Fotos de ${trip.title}`} />
+        <div className="section-shell">
+          <Reveal className="journal-section-heading">
+            <h2>Aquí irán las nuestras.</h2>
+          </Reveal>
+          <div className="journal-photo-placeholders">
+            {journal.todoPhotos.map((item, index) => (
+              <Reveal className="journal-photo-placeholder" key={item}>
+                <Camera /><span>Foto {String(index + 1).padStart(2, '0')}</span><p>{item.replace('TODO: ', '')}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
+
+      <FranjaFoto image={fotos.cierre} />
 
       <section className="journal-pending">
         <div className="section-shell journal-pending-grid">
