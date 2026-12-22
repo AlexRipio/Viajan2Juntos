@@ -1,47 +1,43 @@
+import { join } from 'node:path'
+import { OfflineRecognizer } from 'sherpa-onnx-node'
+
 /**
- * Transcripción con AI Gateway de Vercel. En producción se identifica con el
- * token OIDC que Vercel añade a cada petición, así que no hace falta otra clave.
- * El audio pasa de largo: no se escribe en Redis ni en los registros.
+ * Transcripción en el propio servidor, con un modelo de voz en español. El audio
+ * no sale a ningún servicio externo ni se escribe en ningún sitio.
+ * Llega en PCM de 16 bits, mono y a 16 kHz: el navegador ya lo ha convertido.
  */
-const PUERTA = process.env.AI_GATEWAY_URL || 'https://ai-gateway.vercel.sh'
-const MODELO = 'openai/gpt-transcribe'
+const HERCIOS = 16_000
+const CARPETA = join(process.cwd(), 'modelo-voz')
+// El modelo se come la primera sílaba si el audio empieza de golpe.
+const SILENCIO = HERCIOS / 2
 
+export const TIPO_AUDIO = 'application/octet-stream'
 export const MAX_AUDIO = 4 * 1024 * 1024
-export const TIPOS_AUDIO = ['audio/mp4', 'audio/webm', 'audio/ogg']
 
-/** Fallo de la transcripción, con un motivo que se puede enseñar a quien ha entrado. */
-export class FalloVoz extends Error {}
+let reconocedor: OfflineRecognizer | undefined
 
-async function motivo(respuesta: Response) {
-  const cuerpo = (await respuesta.json().catch(() => null)) as { error?: { type?: unknown; message?: unknown } } | null
-  console.error('Transcripción:', respuesta.status, String(cuerpo?.error?.message ?? '').slice(0, 300))
-  return `${respuesta.status} ${String(cuerpo?.error?.type ?? '').replace(/[^\w-]/g, '').slice(0, 60)}`.trim()
+function cargar() {
+  return new OfflineRecognizer({
+    featConfig: { sampleRate: HERCIOS, featureDim: 80 },
+    modelConfig: {
+      nemoCtc: { model: join(CARPETA, 'model.int8.onnx') },
+      tokens: join(CARPETA, 'tokens.txt'),
+      numThreads: 2,
+      provider: 'cpu',
+      debug: 0,
+    },
+  })
 }
 
-export async function transcribir(request: Request, audio: Buffer, tipo: string) {
-  const oidc = request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN
-  const clave = process.env.AI_GATEWAY_API_KEY
-  const credencial = clave || oidc
-  if (!credencial) throw new FalloVoz('sin credencial')
+export function transcribir(audio: Buffer) {
+  reconocedor ??= cargar()
+  const total = Math.floor(audio.length / 2)
+  const samples = new Float32Array(total + SILENCIO * 2)
+  for (let i = 0; i < total; i++) samples[SILENCIO + i] = audio.readInt16LE(i * 2) / 32768
 
-  const respuesta = await fetch(`${PUERTA}/v4/ai/transcription-model`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${credencial}`,
-      'ai-gateway-auth-method': clave ? 'api-key' : 'oidc',
-      'ai-gateway-protocol-version': '0.0.1',
-      'ai-transcription-model-specification-version': '4',
-      'ai-model-id': MODELO,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      audio: audio.toString('base64'),
-      mediaType: tipo,
-      providerOptions: { openai: { languages: ['es'] } },
-    }),
-    signal: AbortSignal.timeout(45_000),
-  })
-  if (!respuesta.ok) throw new FalloVoz(await motivo(respuesta))
-  const { text } = (await respuesta.json()) as { text?: unknown }
-  return typeof text === 'string' ? text.trim() : ''
+  const flujo = reconocedor.createStream()
+  flujo.acceptWaveform({ samples, sampleRate: HERCIOS })
+  reconocedor.decode(flujo)
+  const texto = reconocedor.getResult(flujo).text.trim()
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
 }

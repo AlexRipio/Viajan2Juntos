@@ -2,6 +2,11 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // El reconocedor de voz es un binario: se copia tal cual junto a su modelo.
+  serverExternalPackages: ['sherpa-onnx-node'],
+  outputFileTracingIncludes: {
+    '/estudio/transcribir': ['./modelo-voz/*', './node_modules/sherpa-onnx-node/*', './node_modules/sherpa-onnx-linux-x64/*'],
+  },
   async headers() {
     return [
       {

@@ -293,7 +293,7 @@ function abrirHoja(pieza, nuevoModo) {
 
 /* ---------- Notas de voz ---------- */
 
-const MAX_SEGUNDOS = 180
+const MAX_SEGUNDOS = 120
 const FORMATO = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
 const hayMicro = Boolean(FORMATO && navigator.mediaDevices?.getUserMedia)
 const TEXTO_FASE = { lista: 'cuéntalo hablando', permiso: 'un momento', grabando: 'te escucho', pasando: 'pasándolo a texto' }
@@ -385,13 +385,27 @@ async function grabar() {
   }, 250)
 }
 
+/** Convierte la grabación, sea cual sea su formato, en PCM de 16 bits, mono y a 16 kHz. */
+async function aPcm(audio) {
+  const HERCIOS = 16000
+  const contexto = new OfflineAudioContext(1, 1, HERCIOS)
+  const grabado = await contexto.decodeAudioData(await audio.arrayBuffer())
+  const mezcla = new OfflineAudioContext(1, Math.ceil(grabado.duration * HERCIOS), HERCIOS)
+  const fuente = mezcla.createBufferSource()
+  fuente.buffer = grabado
+  fuente.connect(mezcla.destination)
+  fuente.start()
+  const muestras = (await mezcla.startRendering()).getChannelData(0)
+  return Int16Array.from(muestras, (m) => Math.max(-1, Math.min(1, m)) * 32767)
+}
+
 async function pasarATexto(actual, audio, duracion) {
   fase('pasando')
   let aviso = ''
   try {
     if (duracion < 700) throw Object.assign(new Error(), { corta: true })
     const { texto } = await pedir('/estudio/transcribir', {
-      method: 'POST', headers: { 'Content-Type': audio.type }, body: audio, signal: actual.aborto.signal,
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await aPcm(audio), signal: actual.aborto.signal,
     })
     if (toma !== actual) return
     const nota = $('nota')
@@ -476,12 +490,43 @@ document.addEventListener('visibilitychange', async () => {
 // Si ya había sesión, la llave del enlace sobra.
 if (location.hash.startsWith('#entrar=')) history.replaceState(null, '', location.pathname)
 
+/* ---------- Entrada ---------- */
+
+const entrada = $('entrada')
+const espera = (ms) => new Promise((listo) => setTimeout(listo, ms))
+
+/** Espera a que el logo se llene. Al recargar en la misma pestaña no se repite. */
+async function logoLleno() {
+  if (sinMovimiento.matches || sessionStorage.getItem('entrada')) return
+  sessionStorage.setItem('entrada', '1')
+  const llenado = entrada.getAnimations({ subtree: true }).filter(({ animationName }) => ['llena', 'bota'].includes(animationName))
+  await Promise.race([Promise.allSettled(llenado.map(({ finished }) => finished)), espera(1800)])
+}
+
+/** La portada se deja lista antes de descubrir la página, para que no aparezca a trozos. */
+async function primeraPortada() {
+  const pieza = abierta() ?? deEstado(pestana)[0]
+  if (!pieza) return
+  const foto = new Image()
+  foto.src = imagen(pieza, 1)
+  await Promise.race([foto.decode().catch(() => {}), espera(2500)])
+}
+
+function descubrir() {
+  vista.classList.add('estreno')
+  entrada.classList.add('baja')
+  setTimeout(() => { entrada.remove(); vista.classList.remove('estreno') }, 1300)
+}
+
 try {
+  const lleno = logoLleno()
   await cargar()
   const pendientes = deEstado('pendiente')
   if (!location.hash && pendientes.length === 1) history.replaceState(null, '', `#${pendientes[0].id}`)
+  await Promise.all([lleno, primeraPortada()])
   pintar()
 } catch {
   vista.replaceChildren(el('p', { class: 'aviso', role: 'alert' }, 'No se han podido cargar las publicaciones. Prueba otra vez.'),
     el('button', { class: 'boton', type: 'button', onclick: () => location.reload() }, 'REINTENTAR'))
 }
+descubrir()

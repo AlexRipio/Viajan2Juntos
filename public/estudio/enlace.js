@@ -3,6 +3,10 @@
 const llave = location.hash.match(/^#entrar=([\w-]{43})$/)?.[1]
 if (llave) {
   history.replaceState(null, '', location.pathname)
-  document.getElementById('clave').value = llave
-  document.querySelector('form').submit()
+  // Mientras entra se ve el logo, no el formulario.
+  document.documentElement.classList.add('con-enlace')
+  addEventListener('DOMContentLoaded', () => {
+    document.getElementById('clave').value = llave
+    document.querySelector('form').submit()
+  })
 }
