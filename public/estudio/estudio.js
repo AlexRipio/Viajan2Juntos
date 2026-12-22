@@ -42,7 +42,10 @@ let rejilla = []
 let limpia = localStorage.getItem('limpia') === '1'
 let modoLista = Object.hasOwn(LISTAS, localStorage.getItem('lista')) ? localStorage.getItem('lista') : 'grande'
 // Es una etiqueta para firmar, no una identificación: el enlace es el mismo para los dos.
-let quien = PERSONAS.find((nombre) => nombre === localStorage.getItem('quien'))
+// Se pregunta cada vez que se entra (navegador, dispositivo o pestaña nuevos), nunca se da por
+// hecho. Solo se recuerda mientras dure la pestaña, para que recargar no moleste.
+let quien = PERSONAS.find((nombre) => nombre === sessionStorage.getItem('quien'))
+localStorage.removeItem('quien')
 let modoVista = Object.hasOwn(VISTAS, localStorage.getItem('vista')) ? localStorage.getItem('vista') : 'revista'
 
 const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
@@ -66,12 +69,21 @@ const cargar = async () => { ({ piezas, dias } = await pedir('/estudio/piezas'))
 
 function firmarComo(nombre) {
   quien = nombre
-  localStorage.setItem('quien', nombre)
-  const otra = PERSONAS.find((persona) => persona !== nombre)
-  for (const boton of document.querySelectorAll('.firma')) {
-    boton.textContent = `soy ${nombre}`
-    boton.setAttribute('aria-label', `Firmas como ${nombre}. Cambiar a ${otra}`)
-  }
+  sessionStorage.setItem('quien', nombre)
+  document.querySelectorAll('.firma').forEach(rotularFirma)
+}
+
+function rotularFirma(boton) {
+  if (!quien) return
+  boton.textContent = `soy ${quien}`
+  boton.setAttribute('aria-label', `soy ${quien}. Cambiar a ${PERSONAS.find((persona) => persona !== quien)}`)
+}
+
+/** Dice quién eres y, al tocarla, cambia a la otra persona. */
+function firma() {
+  const boton = el('button', { class: 'enlace firma', type: 'button' })
+  rotularFirma(boton)
+  return boton
 }
 
 function pintarQuien() {
@@ -94,7 +106,7 @@ function titular(texto) {
 }
 
 function carta(pieza) {
-  const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350 })
+  const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
     portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
@@ -128,6 +140,29 @@ function contenidoPestana() {
   return el('div', { class: 'vacio' }, plantilla('t-barca'), el('h2', {}, vacio))
 }
 
+/** Las mismas portadas se mueven a su sitio nuevo: si se volvieran a crear, parpadearían. */
+function cambiarForma() {
+  const cartas = vista.querySelector('.cartas')
+  if (!cartas) return
+  const lista = [...cartas.querySelectorAll('img')]
+  const nombrar = (con) => lista.forEach((portada, i) => {
+    const { top, bottom, left, right } = portada.getBoundingClientRect()
+    const seVe = bottom > 0 && top < innerHeight && right > 0 && left < innerWidth
+    portada.style.viewTransitionName = con && seVe ? `portada-${i}` : ''
+  })
+  const cambiar = () => {
+    cartas.className = `cartas ${modoLista} puestas`
+    const hueco = el('div')
+    vista.lastElementChild.replaceWith(hueco)
+    hueco.replaceWith(modoLista === 'una' && lista.length > 1 ? conFlechas(cartas) : cartas)
+  }
+  if (!document.startViewTransition || sinMovimiento.matches) return cambiar()
+  nombrar(true)
+  const transicion = document.startViewTransition(() => { cambiar(); nombrar(true) })
+  transicion.ready.catch(() => {})
+  transicion.finished.catch(() => {}).then(() => nombrar(false))
+}
+
 function selectorDeLista() {
   const botones = Object.entries(LISTAS).map(([modo, [nombre, trazo]]) => el('button', {
     type: 'button', 'aria-label': nombre, 'aria-pressed': String(modo === modoLista),
@@ -135,7 +170,7 @@ function selectorDeLista() {
       modoLista = modo
       localStorage.setItem('lista', modo)
       for (const boton of botones) boton.setAttribute('aria-pressed', String(boton === evento.currentTarget))
-      conTransicion(() => vista.lastElementChild.replaceWith(contenidoPestana()))
+      cambiarForma()
     },
   }, icono(trazo)))
   return el('div', { class: 'formas', role: 'group', 'aria-label': 'Tamaño de las portadas' }, ...botones)
@@ -221,7 +256,7 @@ function crearVisor(pieza, inicial, alCambiar) {
       const antes = rejilla.indexOf(pieza.id)
       if (antes >= 0) rejilla[antes] = null
       rejilla[hueco] = pieza.id
-      conTransicion(() => (real.open ? pintarReal(pieza) : pintarPieza(pieza)), () => (real.open ? real : vista).querySelector('.esta'))
+      conTransicion(() => (real.open ? pintarReal(pieza) : cambiarVisor(pieza)), () => (real.open ? real : vista).querySelector('.esta'))
     },
   })
 }
@@ -257,7 +292,7 @@ function botonLimpiar(pieza) {
       limpia = !limpia
       localStorage.setItem('limpia', limpia ? '1' : '')
       conTransicion(() => {
-        if (real.open) { pintarReal(pieza); colocarReal() } else pintarPieza(pieza)
+        if (real.open) { pintarReal(pieza); colocarReal() } else cambiarVisor(pieza)
         ;(real.open ? real : vista).querySelector('.limpiar').focus({ preventScroll: true })
       })
     },
@@ -275,15 +310,13 @@ function pintarReal(pieza) {
 function selectorDeVista(pieza) {
   return el('nav', { class: 'vistas', 'aria-label': 'Cómo verlo' }, ...Object.entries(VISTAS).map(([modo, nombre]) => el('button', {
     type: 'button',
+    'data-modo': modo,
     'aria-pressed': String(modo === modoVista),
     onclick: () => {
       if (modo === modoVista) return
       modoVista = modo
       localStorage.setItem('vista', modo)
-      conTransicion(() => {
-        pintarPieza(pieza)
-        vista.querySelector('.vistas [aria-pressed=true]').focus({ preventScroll: true })
-      })
+      conTransicion(() => cambiarVisor(pieza))
     },
   }, nombre)))
 }
@@ -349,13 +382,25 @@ function pintarPanel(pieza) {
 }
 
 /** Todo cabe en una pantalla: el visor ocupa lo que dejan libre la cabecera y los botones. */
+/** Cambia solo el visor. El mar, la barca y el título siguen donde estaban, sin volver a empezar. */
+function cambiarVisor(pieza) {
+  const articulo = vista.querySelector('.pieza')
+  articulo.dataset.vista = modoVista
+  articulo.toggleAttribute('data-limpia', modoVista === 'publicacion' && limpia)
+  for (const boton of articulo.querySelectorAll('.vistas button')) boton.setAttribute('aria-pressed', String(boton.dataset.modo === modoVista))
+  for (const viejo of articulo.querySelectorAll(':scope > :is(.flecha, .escena, .cuenta)')) viejo.remove()
+  articulo.querySelector('.encabezado').after(...abrirVisor(pieza, lamina))
+  visor.colocar?.()
+  pintarDecision(pieza, false)
+}
+
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
   pintarPanel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
-      el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo),
+      el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       selectorDeVista(pieza)),
     ...abrirVisor(pieza, inicial),
@@ -602,10 +647,10 @@ real.addEventListener('close', () => {
   $('real-cuerpo').replaceChildren()
   if (abierta()) pintarPieza(abierta())
 })
-for (const boton of document.querySelectorAll('.firma')) {
-  boton.addEventListener('click', () => firmarComo(PERSONAS.find((nombre) => nombre !== quien)))
-}
-if (quien) firmarComo(quien)
+document.addEventListener('click', ({ target }) => {
+  if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+})
+document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
 for (const dialogo of [hoja, panel, $('dia')]) {
@@ -687,7 +732,11 @@ document.addEventListener('visibilitychange', async () => {
 })
 
 // Si ya había sesión, la llave del enlace sobra.
-if (location.hash.startsWith('#entrar=')) history.replaceState(null, '', location.pathname)
+if (location.hash.startsWith('#entrar=')) {
+  quien = undefined
+  sessionStorage.removeItem('quien')
+  history.replaceState(null, '', location.pathname)
+}
 
 /* ---------- Entrada ---------- */
 

@@ -65,7 +65,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const { estado } = una.decision
     const marca = una.plan?.programada ? 'nota' : estado === 'aprobada' ? 'si' : estado
     return el(etiqueta, { class: `mini ${estado}${una.id === elegida ? ' elegida' : ''}`, 'data-pieza': una.id, ...atributos },
-      el('img', { src: imagen(una, 1), alt: '', draggable: 'false' }), el('span', { class: `marca ${marca}` }, icono(TRAZO[marca])))
+      el('img', { src: imagen(una, 1), alt: '', draggable: 'false', decoding: 'sync' }), el('span', { class: `marca ${marca}` }, icono(TRAZO[marca])))
   }
 
   function celda(fecha) {
