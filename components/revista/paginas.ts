@@ -141,17 +141,22 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
     })
   }
 
-  function contratapa(trip: { slug: string }) {
+  function contratapa(trip: { slug: string }, alto = H) {
     poner(`Contraportada. ${brand.tagline}`, (p) => {
       const { fondo, letra } = tapaDe(trip.slug)
       p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
+      p.save()
+      // El lienzo siempre mide H: si el libro es más bajo, se compensa para no achatar las letras.
+      p.scale(1, H / alto)
+      p.translate(0, (alto - H) / 2)
       p.textAlign = 'center'
       p.fillStyle = letra
       p.font = titular(38)
       p.fillText(brand.name, W / 2, 235)
       p.font = mano(27)
       partir(brand.tagline, mano(27), 260).forEach((l, i) => p.fillText(l, W / 2, 270 + i * 29))
+      p.restore()
       p.fillStyle = 'rgba(40, 14, 4, .2)'
       p.fillRect(W - 13, 0, 13, H)
     })
@@ -370,12 +375,16 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
 
   // Con carrusel, la revista es el carrusel: cada lámina ocupa su página entera.
   if (carrusel) {
-    carrusel.laminas.forEach((alt, i) => poner(alt, (p, n) => {
+    // En un viaje hecho, el cierre de TikTok («Comenta…») deja su sitio al botón de la guía completa.
+    const cierre = viaje && /comenta/i.test(carrusel.laminas.at(-1) ?? '')
+    const suyas = cierre ? carrusel.laminas.slice(0, -1) : carrusel.laminas
+    suyas.forEach((alt, i) => poner(alt, (p, n) => {
       p.fillStyle = tapaDe(slug).fondo
       p.fillRect(0, 0, W, H)
       const img = imagen(rutaCarrusel(carrusel, i), n)
       if (img) p.drawImage(img, 0, 0, W, H)
     }))
+    if (cierre) contratapa({ slug }, W * 1.25)
     return paginas
   }
   if (viaje) {

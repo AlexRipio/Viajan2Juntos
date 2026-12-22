@@ -20,7 +20,7 @@ export function comoCarruseles(piezas: PiezaCompleta[]) {
   for (const { id, version, laminas, datos } of piezas) {
     const destino = destinos.find(({ nombre }) => id === nombre || id.startsWith(`${nombre}-`))
     if (!destino || carruseles.some(({ slug }) => slug === destino.slug)) continue
-    const precios = datos.find(({ nota }) => /precios vistos/i.test(nota))?.valor ?? ''
+    const precios = datos.find(({ nota }) => /precios? vistos?/i.test(nota))?.valor ?? ''
     carruseles.push({ slug: destino.slug, id, version, laminas: laminas.map(({ alt }) => alt), precios })
   }
   return carruseles
