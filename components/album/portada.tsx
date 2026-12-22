@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Dibujo } from './dibujos'
 import { colorDe } from './colores'
 
 /* El titular se dibuja letra a letra; los lectores de pantalla y buscadores leen el texto entero. */
@@ -19,24 +18,21 @@ export function Titular({ texto, className = '' }: { texto: string; className?: 
   )
 }
 
-/* Portada de álbum: color plano, titular enorme, ilustración y, si la hay, la foto del viaje. */
+/* Portada de cada guía: la foto del lugar a pantalla completa y el titular encima. */
 export function Portada({ slug, titulo, foto, children, antes }: {
   slug: string
   titulo: string
-  foto?: ReactNode
+  foto: ReactNode
   antes?: ReactNode
   children?: ReactNode
 }) {
   return (
     <section className="portada" style={{ '--fondo': colorDe(slug) } as CSSProperties}>
+      <div className="portada-foto">{foto}</div>
       <div className="portada-texto">
         {antes}
         <Titular texto={titulo} className={titulo.length > 16 ? 'titular-largo' : ''} />
         {children}
-      </div>
-      <div className="portada-lamina">
-        {foto && <div className="portada-foto">{foto}</div>}
-        <Dibujo slug={slug} />
       </div>
     </section>
   )

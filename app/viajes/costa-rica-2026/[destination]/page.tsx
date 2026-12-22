@@ -21,11 +21,11 @@ import {
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/json-ld'
-import { Foto } from '@/components/album/foto'
+import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
+import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
 import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
-import { ProtectedImage } from '@/components/protected-image'
 import { Reveal } from '@/components/reveal'
 import { LivingStatement } from '@/components/living-statement'
 import { DroneScrollStory } from '@/components/drone-scroll-story'
@@ -38,6 +38,7 @@ import { SiteHeader } from '@/components/site-header'
 import { costaRicaGuideBySlug, costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costaRicaGuideExtras'
 import { destinationExperiences } from '@/src/data/costaRicaExperience'
+import { fotosGuia } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
 import {
   contentUpdatedAt,
@@ -46,7 +47,6 @@ import {
   siteName,
   siteUrl,
 } from '@/src/data/siteSeo'
-import { initialTripData } from '@/src/data/tripData'
 
 type GuidePageProps = { params: Promise<{ destination: string }> }
 
@@ -116,8 +116,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   const { destination } = await params
   const guide = costaRicaGuideBySlug[destination]
   if (!guide) return {}
-  const destinationData = initialTripData.destinations.find((item) => item.id === guide.destinationId)
-  const image = destinationData ? images[destinationData.image] : undefined
+  const image = fotosGuia[guide.slug]?.portada
   const canonical = `/viajes/costa-rica-2026/${guide.slug}`
   const description = `${guide.title} por libre: qué ver, cuántos días dedicar, dónde dormir, cómo moverse, reservas y consejos prácticos para organizar la ruta.`
   return {
@@ -149,9 +148,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const experience = destinationExperiences[destination]
   if (!guide || !extra || !experience) notFound()
 
-  const destinationData = initialTripData.destinations.find((item) => item.id === guide.destinationId)
-  if (!destinationData) notFound()
-  const image = images[destinationData.image]
+  const fotos = fotosGuia[guide.slug]
+  const image = fotos.portada
   const momentImages =
     destination === 'santa-teresa'
       ? [null, images.personalSantaTeresaBeach, null]
@@ -177,7 +175,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         mainEntityOfPage: canonicalUrl,
         headline: `${guide.title}: guía práctica por libre`,
         description: guide.intro,
-        image: [image.url],
+        image: [new URL(image.url, siteUrl).href],
         datePublished: costaRicaGuidesPublishedAt,
         dateModified: contentUpdatedAt,
         inLanguage: 'es-ES',
@@ -229,9 +227,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <p className="nota">{extra.routePosition}</p>
           </>
         }
-        foto={image.id.startsWith('personal-')
-          ? <ProtectedImage src={image.url} alt={image.alt} fetchPriority="high" />
-          : <Foto image={image} fetchPriority="high" />}
+        foto={<FotoViaje image={image} sizes="100vw" fetchPriority="high" />}
       >
         <p className="portada-sub">{guide.subtitle}</p>
       </Portada>
@@ -242,6 +238,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         <a href="#que-ver">Qué hacer</a>
         <a href="#organizar">Organizar los días</a>
         <a href="#dormir">Dormir y comer</a>
+        {fotos.galeria.length > 0 && <a href="#fotos">Fotos</a>}
         <a href="#dudas">Dudas</a>
         <Link href="/viajes/costa-rica-2026/lugares-recomendados">Sitios guardados</Link>
         <Link href="/viajes/costa-rica-2026/maleta">Maleta</Link>
@@ -265,7 +262,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         </Reveal>
       </section>
 
-      {guide.slug === 'puerto-viejo' && <DroneScrollStory />}
+      {guide.slug === 'puerto-viejo' ? <DroneScrollStory /> : <FranjaFoto image={fotos.franja} />}
 
       <DestinationExperienceOpening experience={experience} momentImages={momentImages} />
 
@@ -324,14 +321,15 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           </Reveal>
           <div className="guide-essential-grid guide-essential-rich-grid">
             {guide.essentials.map((item, index) => {
-              const supportingImage = images[extra.photoKeys[index]]
+              const foto = fotos.motivos[index]
               return (
                 <Reveal key={item.title}>
-                  <article className={supportingImage.id.startsWith('personal-') ? 'personal-photo-frame' : undefined}>
-                    {supportingImage.id.startsWith('personal-') ? (
-                      <ProtectedImage src={supportingImage.url} alt={supportingImage.alt} loading="lazy" />
-                    ) : (
-                      <Foto image={supportingImage} loading="lazy" />
+                  <article>
+                    {foto && (
+                      <figure>
+                        <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
+                        <figcaption>{foto.location}</figcaption>
+                      </figure>
                     )}
                     <div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></div>
                   </article>
@@ -341,6 +339,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           </div>
         </div>
       </section>
+
+      <GaleriaFotos fotos={fotos.doble} forma="doble" etiqueta={`Dos fotos de ${guide.title}`} />
 
       <section className="guide-plan-section" id="organizar">
         <div className="section-shell">
@@ -357,6 +357,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           </div>
         </div>
       </section>
+
+      {guide.slug === 'puerto-viejo' && <FranjaFoto image={fotos.franja} />}
 
       <section className="guide-stay-section" id="dormir">
         <div className="section-shell">
@@ -435,14 +437,17 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         </Reveal>
       </section>
 
-      <figure className={`guide-photo-break guide-photo-only ${images[extra.photoKeys[1]].id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
-        {images[extra.photoKeys[1]].id.startsWith('personal-') ? (
-          <ProtectedImage src={images[extra.photoKeys[1]].url} alt={images[extra.photoKeys[1]].alt} loading="lazy" />
-        ) : (
-          <Foto image={images[extra.photoKeys[1]]} loading="lazy" />
-        )}
-        {images[extra.photoKeys[1]].id.startsWith('personal-') && <figcaption>{images[extra.photoKeys[1]].location}</figcaption>}
-      </figure>
+      {fotos.galeria.length > 0 && (
+        <section className="guia-galeria" id="fotos">
+          <Reveal className="section-shell guide-section-heading">
+            <span className="eyebrow">Más fotos</span>
+            <h2>{guide.title}, en imágenes.</h2>
+            <p>Toca cualquiera para verla en grande. Las que hicimos nosotros van marcadas como «foto nuestra».</p>
+          </Reveal>
+          <GaleriaFotos fotos={fotos.galeria} forma="mosaico" etiqueta={`Fotos de ${guide.title}`} />
+        </section>
+      )}
+      <FranjaFoto image={fotos.cierre} />
 
       <section className="guide-faq-section" id="dudas">
         <div className="section-shell guide-faq-layout">

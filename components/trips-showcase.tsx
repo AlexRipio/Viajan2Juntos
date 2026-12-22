@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Trip } from '@/data/site'
 import { colorDe } from './album/colores'
-import { Dibujo } from './album/dibujos'
+import { FondoVideo } from './album/fondo-video'
 import { Foto } from './album/foto'
 import { Biblioteca } from './biblioteca'
 
@@ -18,7 +18,6 @@ const normalize = (value: string) =>
 
 function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
   const panelRef = useRef<HTMLElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
   const prefiereCalma = useReducedMotion()
   // El servidor no sabe la preferencia: se aplica tras montar para no romper la hidratación.
   const [montado, setMontado] = useState(false)
@@ -28,28 +27,8 @@ function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
     target: panelRef,
     offset: ['start end', 'end start'],
   })
-  const mediaY = useTransform(scrollYProgress, [0, 1], ['-6%', '6%'])
-  const copyY = useTransform(scrollYProgress, [0, 1], [26, -26])
-
-  useEffect(() => {
-    const video = videoRef.current
-    const panel = panelRef.current
-    if (!video || !panel || reduceMotion) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          void video.play().catch(() => undefined)
-        } else {
-          video.pause()
-        }
-      },
-      { threshold: 0.2 },
-    )
-
-    observer.observe(panel)
-    return () => observer.disconnect()
-  }, [reduceMotion])
+  const mediaY = useTransform(scrollYProgress, [0, 1], ['-5%', '5%'])
+  const copyY = useTransform(scrollYProgress, [0, 1], [34, -34])
 
   return (
     <motion.article
@@ -63,6 +42,15 @@ function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       layout
     >
+      {trip.heroVideo ? (
+        <FondoVideo video={trip.heroVideo} y={reduceMotion ? undefined : mediaY} prioridad={index < 1} />
+      ) : (
+        <div className="viaje-ventana">
+          <motion.div className="viaje-media" style={reduceMotion ? undefined : { y: mediaY }}>
+            <Foto image={trip.image} alt="" loading="lazy" sizes="100vw" draggable={false} />
+          </motion.div>
+        </div>
+      )}
       <Link className="viaje-enlace" href={`/viajes/${trip.slug}`} aria-label={`Entrar en el viaje a ${trip.title}`}>
         <motion.div className="viaje-texto" style={reduceMotion ? undefined : { y: copyY }}>
           <span className="nota">{trip.territory} · {trip.year}</span>
@@ -71,19 +59,6 @@ function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
           <p className="viaje-datos"><span>{trip.duration}</span><span>{trip.status}</span></p>
           <span className="button">Entrar en el viaje <ArrowRight size={20} /></span>
         </motion.div>
-        <div className="viaje-lamina">
-          <div className="viaje-foto">
-            <motion.div className="viaje-media" style={reduceMotion ? undefined : { y: mediaY }}>
-              {trip.heroVideo && !reduceMotion ? (
-                <video ref={videoRef} muted loop playsInline preload="none" poster={trip.heroVideo.poster}>
-                  <source media="(max-width: 720px)" src={trip.heroVideo.mobile} type="video/mp4" />
-                  <source src={trip.heroVideo.desktop} type="video/mp4" />
-                </video>
-              ) : <Foto image={trip.image} alt="" loading={index < 1 ? 'eager' : 'lazy'} draggable={false} />}
-            </motion.div>
-          </div>
-          <Dibujo slug={trip.slug} />
-        </div>
       </Link>
     </motion.article>
   )

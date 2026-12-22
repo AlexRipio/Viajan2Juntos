@@ -60,7 +60,7 @@ export const trips: Trip[] = [
     available: true,
     heroVideo: {
       desktop: '/media/playa-negra-drone.mp4',
-      mobile: '/media/playa-negra-drone-mobile.mp4',
+      mobile: '/media/playa-negra-drone-ligero.mp4',
       poster: '/media/playa-negra-drone-poster.jpg',
     },
   },

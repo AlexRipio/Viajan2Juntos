@@ -107,7 +107,7 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         slug={trip.slug}
         titulo={trip.title}
         antes={<p className="nota">{journal.kicker}</p>}
-        foto={<Foto image={trip.image} fetchPriority="high" />}
+        foto={<Foto image={trip.image} sizes="100vw" fetchPriority="high" />}
       >
         <p className="portada-sub">{trip.subtitle}</p>
         <div className="portada-botones">

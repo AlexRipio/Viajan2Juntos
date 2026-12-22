@@ -7,6 +7,7 @@ import { rutaLamina } from '@/components/album/dibujos'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { fotosLocales } from '@/src/data/fotosLocales'
 import { images, type TripImage } from '@/src/data/images'
+import { fotosBanco } from '@/src/data/fotosGuia'
 import { laminas } from '@/src/data/laminas'
 import { travelJournals } from '@/src/data/travelJournals'
 import { porVisitar, type DestinoPorVisitar } from '@/src/data/porVisitar'
@@ -314,12 +315,12 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
       ...costaRicaGuides.map((guia): Bloque => ({ tipo: 'dato', etiqueta: guia.stay, texto: guia.title })),
     ])
     const fotos: Record<string, TripImage[]> = {
-      'alajuela-bajos-del-toro': [],
-      'la-fortuna-arenal': [images.fortuna],
-      monteverde: [images.monteverde],
+      'alajuela-bajos-del-toro': [fotosBanco.laPazCascada],
+      'la-fortuna-arenal': [fotosBanco.fortunaCatarata],
+      monteverde: [images.personalSenderismoMonteverde],
       'santa-teresa': [images.personalSantaTeresaBeach],
       'manuel-antonio': [images.personalMonkeyManuelAntonio, images.personalManuelAntonioSunset],
-      'puerto-viejo': [images.puertoViejo, images.puntaUva],
+      'puerto-viejo': [fotosBanco.puertoViejoAire, images.puntaUva],
     }
     for (const guia of costaRicaGuides) {
       const zona = guia.slug

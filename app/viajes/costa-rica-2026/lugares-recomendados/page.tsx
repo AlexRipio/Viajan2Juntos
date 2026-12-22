@@ -2,9 +2,12 @@ import type { Metadata } from 'next'
 import { ArrowLeft, ArrowUpRight, BedDouble, Binoculars, MapPinned, Utensils } from 'lucide-react'
 import Link from 'next/link'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
+import { FotoViaje } from '@/components/album/foto-viaje'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { fotosBanco } from '@/src/data/fotosGuia'
+import { images, type TripImage } from '@/src/data/images'
 import { costaRicaPlaceCategories, costaRicaSavedPlaces } from '@/src/data/costaRicaSavedPlaces'
 
 export const metadata: Metadata = {
@@ -19,43 +22,46 @@ const categoryIcons = {
   'Ver y hacer': Binoculars,
 }
 
-const placeLandscapePhotos = {
-  mountain: {
-    src: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Bosque tropical de montaña en Costa Rica',
-  },
-  arenal: {
-    src: 'https://images.unsplash.com/photo-1639417443882-8d710bccf8b2?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Volcán Arenal entre la vegetación de Costa Rica',
-  },
-  cloudForest: {
-    src: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Bosque verde y húmedo',
-  },
-  pacific: {
-    src: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Costa tropical del Pacífico',
-  },
-  caribbean: {
-    src: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Vegetación y costa del Caribe',
-  },
-  rainforest: {
-    src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=82',
-    alt: 'Paisaje de selva tropical',
-  },
-} as const
+/* Si el sitio no tiene foto propia se enseñan las de su zona, por turnos, y el pie dice qué lugar es. */
+const f = fotosBanco
+const fotosDeZona: Array<[string, TripImage[]]> = [
+  ['fortuna', [f.arenalTarde, f.fortunaPoza, f.arenalPrado, f.fortunaPuente, f.fortunaTermas, f.arenalReflejo, f.fortunaRana, f.arenalAmanecer, f.fortunaPerezoso]],
+  ['bijagua', [f.rioCeleste]],
+  ['monteverde', [f.monteverdeMirador, f.monteverdePuenteRojo, f.monteverdeColibri, f.monteverdePasarela, f.monteverdePuenteVerde, f.monteverdeAtardecer, f.monteverdeSelvatura]],
+  ['santa teresa', [f.santaTeresaMonte, f.santaTeresaSurf, images.santaTeresa, f.santaTeresaColumpio]],
+  ['nicoya', [f.montezumaCosta]],
+  ['manuel antonio', [f.manuelAntonioVista, f.manuelAntonioRocas, f.manuelAntonioPlaya, f.manuelAntonioCapuchino, f.manuelAntonioAire, f.manuelAntonioOrilla, f.manuelAntonioBahia, f.manuelAntonioPunta]],
+  ['uvita', [f.uvitaAtardecer]],
+  ['osa', [images.corcovadoSirena]],
+  ['puerto viejo', [f.puertoViejoAire, f.puertoViejoColumpio, f.cahuitaPerezoso, f.manzanilloPlaya, images.puntaUva, f.puertoViejoCosta, f.cahuitaTucan, images.cahuita, f.manzanilloRefugio]],
+  ['caribe norte', [f.tortugueroPlaya]],
+  ['alajuela', [f.poasCrater, f.laPazCascada, images.poasNubes, images.poasPanoramica]],
+  ['bajos del toro', [f.laPazCascada]],
+]
 
-function getPlacePhoto(place: (typeof costaRicaSavedPlaces)[number]) {
-  if (place.image) return { src: place.image, alt: place.name }
+const fotoPorSitio = new Map<(typeof costaRicaSavedPlaces)[number], TripImage>()
+const turno = new Map<string, number>()
+for (const place of costaRicaSavedPlaces) {
+  if (place.image) continue
+  const zona = place.zone.toLowerCase()
+  const encontrada = fotosDeZona.find(([nombre]) => zona.includes(nombre))
+  if (!encontrada) continue
+  const [nombre, fotos] = encontrada
+  const vez = turno.get(nombre) ?? 0
+  fotoPorSitio.set(place, fotos[vez % fotos.length])
+  turno.set(nombre, vez + 1)
+}
 
-  const zone = place.zone.toLowerCase()
-  if (zone.includes('fortuna') || zone.includes('arenal') || zone.includes('bijagua') || zone.includes('poás')) return placeLandscapePhotos.arenal
-  if (zone.includes('monteverde') || zone.includes('dota')) return placeLandscapePhotos.cloudForest
-  if (zone.includes('santa teresa') || zone.includes('nicoya') || zone.includes('manuel antonio') || zone.includes('quepos') || zone.includes('uvita') || zone.includes('osa')) return placeLandscapePhotos.pacific
-  if (zone.includes('puerto viejo') || zone.includes('caribe') || zone.includes('tortuguero')) return placeLandscapePhotos.caribbean
-  if (zone.includes('alajuela') || zone.includes('bajos del toro')) return placeLandscapePhotos.mountain
-  return placeLandscapePhotos.rainforest
+function FotoDelSitio({ place }: { place: (typeof costaRicaSavedPlaces)[number] }) {
+  if (place.image) return <span className="saved-place-image"><img src={place.image} alt={place.name} loading="lazy" /></span>
+  const foto = fotoPorSitio.get(place)
+  if (!foto) return null
+  return (
+    <span className="saved-place-image">
+      <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
+      <small>{foto.location}</small>
+    </span>
+  )
 }
 
 export default function CostaRicaSavedPlacesPage() {
@@ -108,14 +114,7 @@ export default function CostaRicaSavedPlacesPage() {
                 {places.map((place, index) => (
                   <Reveal delay={(index % 3) * 0.04} key={`${place.category}-${place.name}`}>
                     <a className="saved-place-card saved-place-card-with-image" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
-                      {(() => {
-                        const photo = getPlacePhoto(place)
-                        return (
-                          <span className="saved-place-image">
-                            <img src={photo.src} alt={photo.alt} loading="lazy" />
-                          </span>
-                        )
-                      })()}
+                      <FotoDelSitio place={place} />
                       <span className="saved-place-body">
                         <span className="saved-place-meta"><span className={`saved-place-status status-${place.status.toLowerCase().replaceAll(' ', '-')}`}>{place.status}</span><small>{place.zone}</small></span>
                         <h3>{place.name}</h3>

@@ -126,7 +126,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       }}
     >
       <div className="revista-alto">
-        {visitado ? <Link className="button" href={`/viajes/${slug}`}>Leer la guía completa</Link> : <span className="revista-aviso">Por visitar</span>}
+        {visitado ? !final && <Link className="button" href={`/viajes/${slug}`}>Leer la guía completa</Link> : <span className="revista-aviso">Por visitar</span>}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
       <div className={`revista-mesa ${paginas.length ? (desde ? 'sale-del-estante' : 'sale') : 'aun-no'}`} ref={mesa} onPointerDown={() => setTocado(true)}>
@@ -135,11 +135,15 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       </div>
       <div className="revista-bajo">
         <button type="button" className="redondo" onClick={() => pasar(-1)} aria-disabled={primera} aria-label="Página anterior"><ArrowLeft /></button>
-        <div className="revista-marcha">
-          <span aria-hidden="true">{primera && !tocado ? 'Desliza para abrirla' : `${numero} / ${paginas.length || 1}`}</span>
-          {carrusel?.precios && <small>Precios vistos el {carrusel.precios}</small>}
-          <i aria-hidden="true"><b style={{ transform: `scaleX(${avance})` }} /></i>
-        </div>
+        {final && visitado ? (
+          <Link className="button revista-guia" href={`/viajes/${slug}`}>Ver la guía completa <ArrowRight size={20} /></Link>
+        ) : (
+          <div className="revista-marcha">
+            <span aria-hidden="true">{primera && !tocado ? 'Desliza para abrirla' : `${numero} / ${paginas.length || 1}`}</span>
+            {carrusel?.precios && <small>Precios vistos el {carrusel.precios}</small>}
+            <i aria-hidden="true"><b style={{ transform: `scaleX(${avance})` }} /></i>
+          </div>
+        )}
         <button type="button" className="redondo" onClick={() => pasar(1)} aria-disabled={final} aria-label="Página siguiente"><ArrowRight /></button>
       </div>
       <p className="solo-lectores" aria-live="polite">

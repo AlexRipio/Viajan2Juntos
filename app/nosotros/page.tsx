@@ -37,15 +37,12 @@ export default function AboutPage() {
       />
       <SiteHeader overlay />
       <section className="about-hero">
+        <div className="portada-foto"><img src="/about/barco-costa-rica-1152.webp" srcSet="/about/barco-costa-rica.webp 900w, /about/barco-costa-rica-1152.webp 1152w" sizes="100vw" width="1152" height="1536" fetchPriority="high" alt="Andrea y Alejandro navegando junto a la costa de Costa Rica" /></div>
         <Reveal className="about-hero-copy">
           <span>Andrea & Alejandro</span>
           <h1>Dos personas,<br />una misma forma<br />de mirar el mundo.</h1>
           <p>Viajan2Juntos es el lugar en el que guardamos todo lo que un viaje nos deja cuando ya hemos vuelto.</p>
         </Reveal>
-        <div className="about-hero-lamina">
-          <div className="cuadro"><img src="/about/barco-costa-rica.webp" width="900" height="1200" fetchPriority="high" alt="Andrea y Alejandro navegando junto a la costa de Costa Rica" /></div>
-          <Dibujo slug="filipinas-2024" />
-        </div>
       </section>
 
       <section className="about-story-section">

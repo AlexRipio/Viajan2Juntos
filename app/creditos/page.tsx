@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { ExternalLink } from 'lucide-react'
 import { LegalDocument } from '@/components/legal-document'
+import { Foto } from '@/components/album/foto'
+import { fotosBanco } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
 import { laminas } from '@/src/data/laminas'
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 const personalImages = Object.values(images).filter((image) => image.id.startsWith('personal-'))
-const creditedImages = Object.values(images).filter(
+const creditedImages = [...Object.values(images), ...Object.values(fotosBanco)].filter(
   (image) => !image.id.startsWith('hotel-') && !image.id.startsWith('personal-'),
 )
 
@@ -44,7 +46,7 @@ export default function CreditsPage() {
         <div className="image-credit-list">
           {creditedImages.map((image) => (
             <article key={image.id}>
-              <img src={image.url} alt="" loading="lazy" />
+              <Foto image={image} alt="" loading="lazy" sizes="240px" />
               <div>
                 <h3>{image.alt}</h3>
                 <p><strong>Autor:</strong> {image.author}</p>
