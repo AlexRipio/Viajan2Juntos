@@ -33,7 +33,7 @@ export default function BioPage() {
       <section className="bio-shell">
         <header className="bio-header">
           <div className="bio-topline">
-            <Link className="bio-home-mark" href="/" aria-label="Ir al inicio de Viajan2Juntos">V2</Link>
+            <Link className="bio-home-mark" href="/" aria-label="Ir al inicio de Viajan2Juntos"><span className="logo-mark" aria-hidden="true" /></Link>
             <BioShareButton />
           </div>
           <Image className="bio-avatar" src="/brand/logo-v2.svg" alt="Logo de Viajan2Juntos" width={170} height={121} priority unoptimized />
