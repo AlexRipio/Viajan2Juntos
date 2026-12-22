@@ -599,3 +599,4 @@ dialog .aviso { margin-bottom: 12px; }
   .cabecera { gap: 6px; } .cabecera .firma { font-size: clamp(16px, 4.9vw, 21px); }
 }
 @media (prefers-reduced-motion: reduce) { .cargando::after { animation: none; } }
+.web:has(.cargando, .web-fallo) .web-barra { visibility: hidden; }
