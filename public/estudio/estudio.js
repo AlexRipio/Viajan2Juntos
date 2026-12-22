@@ -58,7 +58,11 @@ const anunciar = (texto) => { $('estado').textContent = texto }
 
 async function pedir(ruta, opciones) {
   const respuesta = await fetch(ruta, { cache: 'no-store', ...opciones })
-  if (respuesta.status === 401) location.reload()
+  // Recargar el enlace renueva la sesión; una sola vez, por si el navegador no guarda cookies.
+  if (respuesta.status === 401 && !sessionStorage.getItem('renovada')) {
+    sessionStorage.setItem('renovada', '1')
+    location.reload()
+  } else if (respuesta.ok) sessionStorage.removeItem('renovada')
   const datos = await respuesta.json().catch(() => ({}))
   if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status })
   return datos
@@ -788,12 +792,12 @@ document.addEventListener('visibilitychange', async () => {
   } catch { /* se conserva lo que ya había en pantalla */ }
 })
 
-// Si ya había sesión, la llave del enlace sobra.
-if (location.hash.startsWith('#entrar=')) {
+// Abrir el enlace es una entrada nueva y vuelve a preguntar quién es; recargar, no.
+if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   quien = undefined
   sessionStorage.removeItem('quien')
-  history.replaceState(null, '', location.pathname)
 }
+document.querySelector('.salida').addEventListener('submit', () => localStorage.removeItem('enlace'))
 
 /* ---------- Entrada ---------- */
 

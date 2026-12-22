@@ -1,6 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
-import { credencialesRedis } from '@/data/redis-env'
 
 export const estudioCookie = 'v2j_estudio'
 export const SESION_SEGUNDOS = 60 * 60 * 24 * 90
@@ -16,7 +15,7 @@ const tieneHuella = (valor: string, esperada: string) => iguales(huella(valor).t
 
 export const enlaceCorrecto = (valor: string) => tieneHuella(valor, HUELLA_ENLACE)
 
-/** Clave propia si existe; si no, la misma que ya se usa en /actualizar. */
+/** Ya no abre nada: solo entra en la firma, para no cerrar las sesiones abiertas. */
 const clave = () => process.env.ESTUDIO_CLAVE || process.env.EDITOR_PASSWORD || ''
 
 /** La firma incluye la clave: al cambiarla se cierran todas las sesiones abiertas. */
@@ -29,20 +28,6 @@ function firma(caduca: number) {
 }
 
 export const accesoConfigurado = () => Boolean(firma(0))
-
-/** Nombres (nunca valores) de lo que falta por configurar para poder entrar. */
-export function configuracionPendiente() {
-  const env = process.env
-  const faltan: string[] = []
-  if (!clave()) faltan.push('EDITOR_PASSWORD')
-  if (!env.AUTH_SECRET) faltan.push('AUTH_SECRET')
-  if (!credencialesRedis()) faltan.push('KV_REST_API_URL', 'KV_REST_API_TOKEN')
-  return faltan
-}
-
-export function claveCorrecta(valor: string) {
-  return Boolean(clave()) && iguales(valor, clave())
-}
 
 export function nuevaSesion() {
   const caduca = Math.floor(Date.now() / 1000) + SESION_SEGUNDOS
