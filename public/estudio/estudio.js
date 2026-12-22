@@ -2,6 +2,7 @@ import { crearCalendario, cuando } from './calendario.js'
 import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
+import { escuchar, grabacionAPcm } from './voz.js'
 
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
@@ -42,7 +43,10 @@ let rejilla = []
 let limpia = localStorage.getItem('limpia') === '1'
 let modoLista = Object.hasOwn(LISTAS, localStorage.getItem('lista')) ? localStorage.getItem('lista') : 'grande'
 // Es una etiqueta para firmar, no una identificación: el enlace es el mismo para los dos.
-let quien = PERSONAS.find((nombre) => nombre === localStorage.getItem('quien'))
+// Se pregunta cada vez que se entra (navegador, dispositivo o pestaña nuevos), nunca se da por
+// hecho. Solo se recuerda mientras dure la pestaña, para que recargar no moleste.
+let quien = PERSONAS.find((nombre) => nombre === sessionStorage.getItem('quien'))
+localStorage.removeItem('quien')
 let modoVista = Object.hasOwn(VISTAS, localStorage.getItem('vista')) ? localStorage.getItem('vista') : 'revista'
 
 const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
@@ -66,12 +70,21 @@ const cargar = async () => { ({ piezas, dias } = await pedir('/estudio/piezas'))
 
 function firmarComo(nombre) {
   quien = nombre
-  localStorage.setItem('quien', nombre)
-  const otra = PERSONAS.find((persona) => persona !== nombre)
-  for (const boton of document.querySelectorAll('.firma')) {
-    boton.textContent = `soy ${nombre}`
-    boton.setAttribute('aria-label', `Firmas como ${nombre}. Cambiar a ${otra}`)
-  }
+  sessionStorage.setItem('quien', nombre)
+  document.querySelectorAll('.firma').forEach(rotularFirma)
+}
+
+function rotularFirma(boton) {
+  if (!quien) return
+  boton.textContent = `soy ${quien}`
+  boton.setAttribute('aria-label', `soy ${quien}. Cambiar a ${PERSONAS.find((persona) => persona !== quien)}`)
+}
+
+/** Dice quién eres y, al tocarla, cambia a la otra persona. */
+function firma() {
+  const boton = el('button', { class: 'enlace firma', type: 'button' })
+  rotularFirma(boton)
+  return boton
 }
 
 function pintarQuien() {
@@ -94,7 +107,7 @@ function titular(texto) {
 }
 
 function carta(pieza) {
-  const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350 })
+  const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
     portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
@@ -128,6 +141,29 @@ function contenidoPestana() {
   return el('div', { class: 'vacio' }, plantilla('t-barca'), el('h2', {}, vacio))
 }
 
+/** Las mismas portadas se mueven a su sitio nuevo: si se volvieran a crear, parpadearían. */
+function cambiarForma() {
+  const cartas = vista.querySelector('.cartas')
+  if (!cartas) return
+  const lista = [...cartas.querySelectorAll('img')]
+  const nombrar = (con) => lista.forEach((portada, i) => {
+    const { top, bottom, left, right } = portada.getBoundingClientRect()
+    const seVe = bottom > 0 && top < innerHeight && right > 0 && left < innerWidth
+    portada.style.viewTransitionName = con && seVe ? `portada-${i}` : ''
+  })
+  const cambiar = () => {
+    cartas.className = `cartas ${modoLista} puestas`
+    const hueco = el('div')
+    vista.lastElementChild.replaceWith(hueco)
+    hueco.replaceWith(modoLista === 'una' && lista.length > 1 ? conFlechas(cartas) : cartas)
+  }
+  if (!document.startViewTransition || sinMovimiento.matches) return cambiar()
+  nombrar(true)
+  const transicion = document.startViewTransition(() => { cambiar(); nombrar(true) })
+  transicion.ready.catch(() => {})
+  transicion.finished.catch(() => {}).then(() => nombrar(false))
+}
+
 function selectorDeLista() {
   const botones = Object.entries(LISTAS).map(([modo, [nombre, trazo]]) => el('button', {
     type: 'button', 'aria-label': nombre, 'aria-pressed': String(modo === modoLista),
@@ -135,7 +171,7 @@ function selectorDeLista() {
       modoLista = modo
       localStorage.setItem('lista', modo)
       for (const boton of botones) boton.setAttribute('aria-pressed', String(boton === evento.currentTarget))
-      conTransicion(() => vista.lastElementChild.replaceWith(contenidoPestana()))
+      cambiarForma()
     },
   }, icono(trazo)))
   return el('div', { class: 'formas', role: 'group', 'aria-label': 'Tamaño de las portadas' }, ...botones)
@@ -221,7 +257,7 @@ function crearVisor(pieza, inicial, alCambiar) {
       const antes = rejilla.indexOf(pieza.id)
       if (antes >= 0) rejilla[antes] = null
       rejilla[hueco] = pieza.id
-      conTransicion(() => (real.open ? pintarReal(pieza) : pintarPieza(pieza)), () => (real.open ? real : vista).querySelector('.esta'))
+      conTransicion(() => (real.open ? pintarReal(pieza) : cambiarVisor(pieza)), () => (real.open ? real : vista).querySelector('.esta'))
     },
   })
 }
@@ -257,7 +293,7 @@ function botonLimpiar(pieza) {
       limpia = !limpia
       localStorage.setItem('limpia', limpia ? '1' : '')
       conTransicion(() => {
-        if (real.open) { pintarReal(pieza); colocarReal() } else pintarPieza(pieza)
+        if (real.open) { pintarReal(pieza); colocarReal() } else cambiarVisor(pieza)
         ;(real.open ? real : vista).querySelector('.limpiar').focus({ preventScroll: true })
       })
     },
@@ -275,15 +311,13 @@ function pintarReal(pieza) {
 function selectorDeVista(pieza) {
   return el('nav', { class: 'vistas', 'aria-label': 'Cómo verlo' }, ...Object.entries(VISTAS).map(([modo, nombre]) => el('button', {
     type: 'button',
+    'data-modo': modo,
     'aria-pressed': String(modo === modoVista),
     onclick: () => {
       if (modo === modoVista) return
       modoVista = modo
       localStorage.setItem('vista', modo)
-      conTransicion(() => {
-        pintarPieza(pieza)
-        vista.querySelector('.vistas [aria-pressed=true]').focus({ preventScroll: true })
-      })
+      conTransicion(() => cambiarVisor(pieza))
     },
   }, nombre)))
 }
@@ -307,7 +341,7 @@ function barra(pieza, nuevo) {
     const ponerFecha = estado === 'aprobada' && !pieza.plan
     fila.append(
       el('p', { class: 'hecho' }, el('b', {}, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS'),
-        autor && `por ${autor} · `,
+        estado === 'cambios' && pieza.hilo.at(-1)?.de === 'claude' ? 'Claude ha contestado · ' : estado === 'cambios' ? 'nota recibida · ' : autor && `por ${autor} · `,
         el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, 'deshacer')),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? '')) },
         ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
@@ -328,6 +362,7 @@ function pintarHilo(pieza, nuevo) {
   const { hilo } = pieza
   $('pegado').replaceChildren(...(hilo.length ? [
     el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1))),
+    hilo.at(-1).de !== 'claude' && el('p', { class: 'recibida' }, icono(TRAZO.si), 'Recibida. Claude te contesta aquí.'),
     el('button', { class: 'boton contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') }, icono(TRAZO.micro),
       hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
   ] : []))
@@ -349,13 +384,25 @@ function pintarPanel(pieza) {
 }
 
 /** Todo cabe en una pantalla: el visor ocupa lo que dejan libre la cabecera y los botones. */
+/** Cambia solo el visor. El mar, la barca y el título siguen donde estaban, sin volver a empezar. */
+function cambiarVisor(pieza) {
+  const articulo = vista.querySelector('.pieza')
+  articulo.dataset.vista = modoVista
+  articulo.toggleAttribute('data-limpia', modoVista === 'publicacion' && limpia)
+  for (const boton of articulo.querySelectorAll('.vistas button')) boton.setAttribute('aria-pressed', String(boton.dataset.modo === modoVista))
+  for (const viejo of articulo.querySelectorAll(':scope > :is(.flecha, .escena, .cuenta)')) viejo.remove()
+  articulo.querySelector('.encabezado').after(...abrirVisor(pieza, lamina))
+  visor.colocar?.()
+  pintarDecision(pieza, false)
+}
+
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
   pintarPanel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
-      el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo),
+      el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       selectorDeVista(pieza)),
     ...abrirVisor(pieza, inicial),
@@ -454,6 +501,8 @@ function abrirHoja(pieza, nuevoModo) {
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
   hoja.showModal()
+  // Arrancar el reconocedor tarda unos segundos: se hace ya, mientras se piensa qué decir.
+  if (hayMicro) fetch('/estudio/transcribir').catch(() => {})
   // Con micrófono no se enfoca el texto: el teclado taparía el botón de grabar.
   ;(hayMicro ? $('grabar') : $('nota')).focus()
 }
@@ -475,16 +524,22 @@ function fase(nombre) {
   $('enviar').disabled = nombre !== 'lista'
 }
 
-/** La marea sube con la voz. Es un adorno: si falla, se graba igual. */
+/** Escucha en directo: va sacando el texto y mueve la marea. Si falla, se graba igual. */
 function seguirVoz(actual) {
-  if (sinMovimiento.matches) return
   try {
     const audio = new AudioContext()
     audio.resume().catch(() => {}) // en iPhone puede nacer en pausa
+    actual.audio = audio
+    const fuente = audio.createMediaStreamSource(actual.canal)
+    actual.oido = escuchar(audio, fuente, {
+      transcribir: (pcm) => mandarVoz(pcm, actual.aborto.signal),
+      alTexto: (texto) => { if (toma === actual) escribir(actual, texto) },
+    })
+    actual.oido.catch(() => {})
+    if (sinMovimiento.matches) return
     const medidor = audio.createAnalyser()
     medidor.fftSize = 512
-    audio.createMediaStreamSource(actual.canal).connect(medidor)
-    actual.audio = audio
+    fuente.connect(medidor)
     const muestras = new Uint8Array(medidor.fftSize)
     let nivel = 0
     const medir = () => {
@@ -499,6 +554,13 @@ function seguirVoz(actual) {
     }
     medir()
   } catch { /* sin marea */ }
+}
+
+/** El texto aparece debajo de lo que ya hubiera escrito. */
+function escribir(actual, texto) {
+  const nota = $('nota')
+  nota.value = [actual.previo, texto].filter(Boolean).join('\n')
+  nota.scrollTop = nota.scrollHeight
 }
 
 function soltarMicro(actual) {
@@ -517,7 +579,7 @@ function cancelarVoz() {
 }
 
 async function grabar() {
-  const actual = { aborto: new AbortController() }
+  const actual = { aborto: new AbortController(), previo: $('nota').value.trim() }
   toma = actual
   $('hoja-aviso').textContent = ''
   fase('permiso')
@@ -539,8 +601,10 @@ async function grabar() {
   actual.grabadora = new MediaRecorder(actual.canal, { mimeType: FORMATO, audioBitsPerSecond: 48000 })
   actual.grabadora.addEventListener('dataavailable', ({ data }) => trozos.push(data))
   actual.grabadora.addEventListener('stop', () => {
-    soltarMicro(actual)
-    if (toma === actual) pasarATexto(actual, new Blob(trozos, { type: FORMATO }), Date.now() - inicio)
+    const duracion = Date.now() - inicio
+    clearInterval(actual.reloj)
+    if (toma === actual) pasarATexto(actual, new Blob(trozos, { type: FORMATO }), duracion).finally(() => soltarMicro(actual))
+    else soltarMicro(actual)
   })
   actual.grabadora.start()
   fase('grabando')
@@ -552,34 +616,22 @@ async function grabar() {
   }, 250)
 }
 
-/** Convierte la grabación, sea cual sea su formato, en PCM de 16 bits, mono y a 16 kHz. */
-async function aPcm(audio) {
-  const HERCIOS = 16000
-  const contexto = new OfflineAudioContext(1, 1, HERCIOS)
-  const grabado = await contexto.decodeAudioData(await audio.arrayBuffer())
-  const mezcla = new OfflineAudioContext(1, Math.ceil(grabado.duration * HERCIOS), HERCIOS)
-  const fuente = mezcla.createBufferSource()
-  fuente.buffer = grabado
-  fuente.connect(mezcla.destination)
-  fuente.start()
-  const muestras = (await mezcla.startRendering()).getChannelData(0)
-  return Int16Array.from(muestras, (m) => Math.max(-1, Math.min(1, m)) * 32767)
-}
+const mandarVoz = (pcm, signal) => pedir('/estudio/transcribir', {
+  method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: pcm, signal,
+}).then(({ texto }) => texto)
 
 async function pasarATexto(actual, audio, duracion) {
   fase('pasando')
   let aviso = ''
   try {
     if (duracion < 700) throw Object.assign(new Error(), { corta: true })
-    const { texto } = await pedir('/estudio/transcribir', {
-      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await aPcm(audio), signal: actual.aborto.signal,
-    })
+    const enDirecto = actual.oido?.then((oido) => oido.terminar(duracion / 1000)) ?? Promise.reject(new Error('sin audio'))
+    enDirecto.catch(() => {}).then(() => actual.canal.getTracks().forEach((pista) => pista.stop()))
+    const texto = await enDirecto.catch(async () => mandarVoz(await grabacionAPcm(audio), actual.aborto.signal))
     if (toma !== actual) return
-    const nota = $('nota')
-    if (texto) nota.value = [nota.value.trim(), texto].filter(Boolean).join('\n')
+    escribir(actual, texto)
     aviso = texto ? '' : 'No te he oído. Prueba más cerca del micrófono.'
     if (texto) anunciar('Transcrito. Puedes corregirlo antes de enviar.')
-    nota.scrollTop = nota.scrollHeight
   } catch (error) {
     if (toma !== actual) return
     aviso = error.corta ? 'Muy corto. Toca, habla y vuelve a tocar.' : 'No he podido pasarlo a texto. Prueba otra vez o escríbelo.'
@@ -602,10 +654,10 @@ real.addEventListener('close', () => {
   $('real-cuerpo').replaceChildren()
   if (abierta()) pintarPieza(abierta())
 })
-for (const boton of document.querySelectorAll('.firma')) {
-  boton.addEventListener('click', () => firmarComo(PERSONAS.find((nombre) => nombre !== quien)))
-}
-if (quien) firmarComo(quien)
+document.addEventListener('click', ({ target }) => {
+  if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+})
+document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
 for (const dialogo of [hoja, panel, $('dia')]) {
@@ -687,7 +739,11 @@ document.addEventListener('visibilitychange', async () => {
 })
 
 // Si ya había sesión, la llave del enlace sobra.
-if (location.hash.startsWith('#entrar=')) history.replaceState(null, '', location.pathname)
+if (location.hash.startsWith('#entrar=')) {
+  quien = undefined
+  sessionStorage.removeItem('quien')
+  history.replaceState(null, '', location.pathname)
+}
 
 /* ---------- Entrada ---------- */
 
