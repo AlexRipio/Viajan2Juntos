@@ -26,7 +26,7 @@ const TRAZO = {
 
 const avatar = () => el('img', { class: 'tt-avatar', src: '/estudio/logo.png', alt: '' })
 
-export function crearPublicacion({ laminas, inicial = 0, texto, etiquetas, alCambiar, quieto }) {
+export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiquetas, alCambiar, quieto }) {
   const ultima = laminas.length - 1
   let actual
 
@@ -42,7 +42,7 @@ export function crearPublicacion({ laminas, inicial = 0, texto, etiquetas, alCam
     pie.scrollTop = 0
   })
 
-  const nodo = el('div', { class: 'pantalla feed' }, tira,
+  const nodo = el('div', { class: limpia ? 'pantalla feed limpia' : 'pantalla feed' }, tira,
     el('div', { class: 'tt-arriba', 'aria-hidden': 'true' }, el('span', {}, 'Siguiendo'), el('b', {}, 'Para ti'), icono(TRAZO.lupa)),
     el('div', { class: 'tt-lado', 'aria-hidden': 'true' }, avatar(),
       ...['corazon', 'comentario', 'guardar', 'compartir'].map((nombre) => icono(TRAZO[nombre])), el('span', { class: 'tt-disco' })),
