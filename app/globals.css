@@ -3395,8 +3395,8 @@ img {
   height: 100%;
   display: block;
   background: currentColor;
-  -webkit-mask: url("/brand/v2-logo-white.png") center / 84px 84px no-repeat;
-  mask: url("/brand/v2-logo-white.png") center / 84px 84px no-repeat;
+  -webkit-mask: url("/brand/logo-v2.svg") center / contain no-repeat;
+  mask: url("/brand/logo-v2.svg") center / contain no-repeat;
 }
 
 .site-header {
@@ -7393,11 +7393,6 @@ img {
     flex: 0 0 39px;
   }
 
-  .logo-symbol {
-    -webkit-mask-size: 71px 71px;
-    mask-size: 71px 71px;
-  }
-
   .nav-shell {
     width: calc(100% - 24px);
   }
@@ -8125,7 +8120,7 @@ img {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(80vh, 790px);
+  width: min(63vh, 620px);
   max-width: none;
   height: auto;
   opacity: .52;
@@ -8903,11 +8898,6 @@ img {
     width: 39px;
     height: 32px;
     flex: 0 0 39px;
-  }
-
-  .logo-symbol {
-    -webkit-mask-size: 71px 71px;
-    mask-size: 71px 71px;
   }
 
   .nav-shell {
@@ -10421,8 +10411,6 @@ img {
     width: 39px;
     height: 32px;
     flex-basis: 39px;
-    -webkit-mask-size: 71px 71px;
-    mask-size: 71px 71px;
   }
 
   .parent-private-label {
