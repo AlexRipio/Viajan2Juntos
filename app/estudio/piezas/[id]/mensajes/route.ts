@@ -1,6 +1,6 @@
 import { haySesion, mismoOrigen } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noAutorizado, noEncontrado, numeroLamina, texto } from '@/data/estudio-http'
-import { anadirMensaje, idValido, leerHilo, leerPieza } from '@/data/estudio-store'
+import { anadirMensaje, idValido, leerAutor, leerHilo, leerPieza } from '@/data/estudio-store'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await haySesion()) || !mismoOrigen(request)) return noAutorizado()
@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return conAlmacen(async () => {
     const pieza = await leerPieza(id)
     if (!pieza) return noEncontrado()
-    await anadirMensaje(id, { de: 'equipo', texto: nota, lamina: numeroLamina(cuerpo?.lamina, pieza.laminas.length) })
+    await anadirMensaje(id, { de: 'equipo', texto: nota, lamina: numeroLamina(cuerpo?.lamina, pieza.laminas.length), autor: leerAutor(cuerpo?.autor) })
     return json({ hilo: await leerHilo(id) })
   })
 }

@@ -93,7 +93,7 @@ export function paginaRevision() {
 ${entrada(' llena')}
 <header class="cabecera">
 <img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="52" height="40">
-<form action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
+<div class="cuenta-de"><button class="enlace firma" type="button"></button><form action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form></div>
 </header>
 <main id="vista" tabindex="-1"></main>
 <p id="estado" class="oculto" role="status"></p>
@@ -103,7 +103,7 @@ ${entrada(' llena')}
 </dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
-<h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2>
+<div class="hoja-cabeza"><h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2><button class="enlace firma" type="button"></button></div>
 <div id="voz" class="voz" data-fase="lista" hidden>
 <div id="marea" class="marea">${ola('frente')}</div>
 <button id="grabar" class="micro" type="button" aria-label="Grabar una nota de voz" aria-describedby="voz-texto">
@@ -119,6 +119,10 @@ ${entrada(' llena')}
 <p id="hoja-aviso" class="aviso" role="alert"></p>
 <div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button id="enviar" class="boton lleno" type="submit">ENVIAR</button></div>
 </form>
+</dialog>
+<dialog id="real" aria-label="A pantalla completa">
+<div id="real-cuerpo"></div>
+<button id="cerrar-real" class="flecha" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 </dialog>
 <template id="t-barca">${barca}</template>
 <template id="t-ola">${ola('frente')}</template>
