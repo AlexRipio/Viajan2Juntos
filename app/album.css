@@ -448,7 +448,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album .about-candid-photo { rotate: 1.6deg; width: min(100%, 300px); border: 0; background: none; } .album .about-candid-photo figcaption { margin-top: 18px; font: 700 1.6rem/1 var(--mano); }
 .album .about-trip-years { display: grid; gap: 16px; border: 0; } .album .about-trip-years a { display: grid; grid-template-columns: 96px 1fr 92px; align-items: center; gap: 18px; padding: 12px 20px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--fondo); color: var(--crema); box-shadow: 0 6px 0 var(--tinta); transition: transform 240ms var(--rebota); } .album .about-trip-years a:hover { transform: translateX(10px) rotate(-.6deg); } .album .about-trip-years a > span { font: 700 1.4rem/1 var(--mano); color: var(--crema); } .album .about-trip-years h3 { font-size: 1.8rem; } .album .about-trip-years > * { border: 0; }
 .album .about-final-cta { border: 0; } .album .about-final-cta p { font: 900 2.2rem/1 var(--titular); }
-.album > .packing-guide-hero { --fondo: #ab3560; padding: 128px 0 90px; } .album .packing-guide-hero > .section-shell { position: relative; padding-right: 46%; } .packing-guide-hero > .cuadro { position: absolute; z-index: 1; right: max(5vw, calc(50vw - 600px)); top: 120px; width: min(38vw, 460px); } .packing-guide-hero > .cuadro img { aspect-ratio: 1; object-fit: cover; } .album .packing-guide-hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+.album > .packing-guide-hero { --fondo: #ab3560; padding: 128px 0 90px; } .album .packing-guide-hero > .section-shell { position: relative; padding-right: min(46%, 540px); } .packing-guide-hero > .cuadro { position: absolute; z-index: 1; right: max(5vw, calc(50vw - 600px)); top: 120px; width: min(38vw, 460px); } .packing-guide-hero > .cuadro img { aspect-ratio: 1; object-fit: cover; } .album .packing-guide-hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
 .album .packing-guide-hero span { font: 700 1.8rem/1 var(--mano); }
 .album :where(.packing-progress-card, .packing-email-card, .packing-category-grid > section) { padding: 24px; } .album .packing-progress-track { height: 18px; border: 3px solid var(--tinta); background: #fffdf7; } .album .packing-progress-track i { background: #c8492f; } .album .packing-progress-card strong { font: 900 3rem/1 var(--titular); } .album .packing-category-grid h2 { font-size: 2rem; } .album .packing-item { border-color: rgb(58 26 14 / .25); background: none; } .album .packing-item button { min-height: 44px; font-size: 1.1rem; padding: 4px 12px 6px; } .album .packing-item button[aria-pressed=true] { background: #2f6b3c; color: var(--crema); }
 .album:is(.insurance-page) .site-header { --barra: #1d4e89; } .album > .insurance-hero { --fondo: #1d4e89; --acento: var(--sol); } .album .insurance-hero h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); } .album .insurance-hero-card { padding: 30px; background: var(--sol); } .album .insurance-hero-card > strong { font: 900 8rem/.9 var(--titular); color: var(--tinta); } .album .insurance-how ol { display: grid; gap: 16px; } .album .insurance-how ol li { padding: 16px 22px; } .album .insurance-how ol li span { font: 900 2rem/1 var(--titular); color: #a83a1f; } .album > .insurance-closing { text-align: center; } .album .insurance-closing h2 { margin-inline: auto; }
@@ -704,3 +704,10 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .album .destination-photo { aspect-ratio: 5/4; }
 }
 .album .revista-guia { flex: 0 1 auto; justify-content: center; animation: letra 520ms var(--rebota); }
+
+/* En pantalla ancha las caras quedan enteras a la izquierda y el texto pasa a la derecha. */
+@media (min-width: 1000px) and (min-aspect-ratio: 4/3) {
+  .album .about-hero .portada-foto img { object-position: 50% 66%; }
+  .album > .about-hero { justify-content: flex-end; }
+  .album > .about-hero > .about-hero-copy { width: min(40vw, 600px); }
+}

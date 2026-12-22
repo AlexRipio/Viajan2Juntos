@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ArrowLeft, ArrowUpRight, BedDouble, Binoculars, MapPinned, Utensils } from 'lucide-react'
 import Link from 'next/link'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
+import { FotoHotel } from '@/components/album/foto-hotel'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
@@ -42,7 +43,8 @@ const fotosDeZona: Array<[string, TripImage[]]> = [
 const fotoPorSitio = new Map<(typeof costaRicaSavedPlaces)[number], TripImage>()
 const turno = new Map<string, number>()
 for (const place of costaRicaSavedPlaces) {
-  if (place.image) continue
+  // Las que se enlazan de la web del hotel también llevan foto de zona, por si fallan.
+  if (place.image?.startsWith('/')) continue
   const zona = place.zone.toLowerCase()
   const encontrada = fotosDeZona.find(([nombre]) => zona.includes(nombre))
   if (!encontrada) continue
@@ -53,15 +55,14 @@ for (const place of costaRicaSavedPlaces) {
 }
 
 function FotoDelSitio({ place }: { place: (typeof costaRicaSavedPlaces)[number] }) {
-  if (place.image) return <span className="saved-place-image"><img src={place.image} alt={place.name} loading="lazy" /></span>
   const foto = fotoPorSitio.get(place)
-  if (!foto) return null
-  return (
+  const deZona = foto ? (
     <span className="saved-place-image">
       <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
       <small>{foto.location}</small>
     </span>
-  )
+  ) : null
+  return place.image ? <FotoHotel src={place.image} alt={place.name} reserva={deZona} /> : deZona
 }
 
 export default function CostaRicaSavedPlacesPage() {

@@ -58,6 +58,7 @@ export function CostaRicaPlacesMap({ showListLink = true }: { showListLink?: boo
       : costaRicaSavedPlaces.filter((place) => place.category === category),
     [category],
   )
+  const [fotosRotas, setFotosRotas] = useState<string[]>([])
   const selectedPlace = costaRicaSavedPlaces.find((place) => place.name === selectedName)
 
   useEffect(() => {
@@ -198,8 +199,10 @@ export function CostaRicaPlacesMap({ showListLink = true }: { showListLink?: boo
         </button>
         {locationState === 'error' && <span className="costa-places-location-error">Activa la ubicación del navegador para encontrarte en el mapa.</span>}
         {selectedPlace && (
-          <div className={`costa-places-map-current ${selectedPlace.image ? 'has-image' : ''}`}>
-            {selectedPlace.image && <img src={selectedPlace.image} alt={`Foto de ${selectedPlace.name}`} />}
+          <div className={`costa-places-map-current ${selectedPlace.image && !fotosRotas.includes(selectedPlace.image) ? 'has-image' : ''}`}>
+            {selectedPlace.image && !fotosRotas.includes(selectedPlace.image) && (
+              <img key={selectedPlace.image} src={selectedPlace.image} alt={`Foto de ${selectedPlace.name}`} onError={() => setFotosRotas((rotas) => [...rotas, selectedPlace.image!])} />
+            )}
             <div className="costa-places-map-current-body">
               <button type="button" onClick={() => setSelectedName('')} aria-label="Cerrar ficha"><X /></button>
               <small>{selectedDetail?.category ?? selectedPlace.category} · {selectedPlace.zone}{selectedPlace.coordinatesApproximate ? ' · Zona orientativa' : ''}</small>
