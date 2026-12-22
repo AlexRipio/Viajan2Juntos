@@ -29,6 +29,11 @@ function cargar() {
   })
 }
 
+/** Carga el modelo antes de que haga falta. */
+export function calentar() {
+  reconocedor ??= cargar()
+}
+
 export function transcribir(audio: Buffer) {
   reconocedor ??= cargar()
   const total = Math.floor(audio.length / 2)

@@ -2,6 +2,7 @@ import { crearCalendario, cuando } from './calendario.js'
 import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
+import { escuchar, grabacionAPcm } from './voz.js'
 
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
@@ -340,7 +341,7 @@ function barra(pieza, nuevo) {
     const ponerFecha = estado === 'aprobada' && !pieza.plan
     fila.append(
       el('p', { class: 'hecho' }, el('b', {}, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS'),
-        autor && `por ${autor} · `,
+        estado === 'cambios' && pieza.hilo.at(-1)?.de === 'claude' ? 'Claude ha contestado · ' : estado === 'cambios' ? 'nota recibida · ' : autor && `por ${autor} · `,
         el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, 'deshacer')),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? '')) },
         ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
@@ -361,6 +362,7 @@ function pintarHilo(pieza, nuevo) {
   const { hilo } = pieza
   $('pegado').replaceChildren(...(hilo.length ? [
     el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1))),
+    hilo.at(-1).de !== 'claude' && el('p', { class: 'recibida' }, icono(TRAZO.si), 'Recibida. Claude te contesta aquí.'),
     el('button', { class: 'boton contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') }, icono(TRAZO.micro),
       hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
   ] : []))
@@ -499,6 +501,8 @@ function abrirHoja(pieza, nuevoModo) {
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
   hoja.showModal()
+  // Arrancar el reconocedor tarda unos segundos: se hace ya, mientras se piensa qué decir.
+  if (hayMicro) fetch('/estudio/transcribir').catch(() => {})
   // Con micrófono no se enfoca el texto: el teclado taparía el botón de grabar.
   ;(hayMicro ? $('grabar') : $('nota')).focus()
 }
@@ -520,16 +524,22 @@ function fase(nombre) {
   $('enviar').disabled = nombre !== 'lista'
 }
 
-/** La marea sube con la voz. Es un adorno: si falla, se graba igual. */
+/** Escucha en directo: va sacando el texto y mueve la marea. Si falla, se graba igual. */
 function seguirVoz(actual) {
-  if (sinMovimiento.matches) return
   try {
     const audio = new AudioContext()
     audio.resume().catch(() => {}) // en iPhone puede nacer en pausa
+    actual.audio = audio
+    const fuente = audio.createMediaStreamSource(actual.canal)
+    actual.oido = escuchar(audio, fuente, {
+      transcribir: (pcm) => mandarVoz(pcm, actual.aborto.signal),
+      alTexto: (texto) => { if (toma === actual) escribir(actual, texto) },
+    })
+    actual.oido.catch(() => {})
+    if (sinMovimiento.matches) return
     const medidor = audio.createAnalyser()
     medidor.fftSize = 512
-    audio.createMediaStreamSource(actual.canal).connect(medidor)
-    actual.audio = audio
+    fuente.connect(medidor)
     const muestras = new Uint8Array(medidor.fftSize)
     let nivel = 0
     const medir = () => {
@@ -544,6 +554,13 @@ function seguirVoz(actual) {
     }
     medir()
   } catch { /* sin marea */ }
+}
+
+/** El texto aparece debajo de lo que ya hubiera escrito. */
+function escribir(actual, texto) {
+  const nota = $('nota')
+  nota.value = [actual.previo, texto].filter(Boolean).join('\n')
+  nota.scrollTop = nota.scrollHeight
 }
 
 function soltarMicro(actual) {
@@ -562,7 +579,7 @@ function cancelarVoz() {
 }
 
 async function grabar() {
-  const actual = { aborto: new AbortController() }
+  const actual = { aborto: new AbortController(), previo: $('nota').value.trim() }
   toma = actual
   $('hoja-aviso').textContent = ''
   fase('permiso')
@@ -584,8 +601,10 @@ async function grabar() {
   actual.grabadora = new MediaRecorder(actual.canal, { mimeType: FORMATO, audioBitsPerSecond: 48000 })
   actual.grabadora.addEventListener('dataavailable', ({ data }) => trozos.push(data))
   actual.grabadora.addEventListener('stop', () => {
-    soltarMicro(actual)
-    if (toma === actual) pasarATexto(actual, new Blob(trozos, { type: FORMATO }), Date.now() - inicio)
+    const duracion = Date.now() - inicio
+    clearInterval(actual.reloj)
+    if (toma === actual) pasarATexto(actual, new Blob(trozos, { type: FORMATO }), duracion).finally(() => soltarMicro(actual))
+    else soltarMicro(actual)
   })
   actual.grabadora.start()
   fase('grabando')
@@ -597,34 +616,22 @@ async function grabar() {
   }, 250)
 }
 
-/** Convierte la grabación, sea cual sea su formato, en PCM de 16 bits, mono y a 16 kHz. */
-async function aPcm(audio) {
-  const HERCIOS = 16000
-  const contexto = new OfflineAudioContext(1, 1, HERCIOS)
-  const grabado = await contexto.decodeAudioData(await audio.arrayBuffer())
-  const mezcla = new OfflineAudioContext(1, Math.ceil(grabado.duration * HERCIOS), HERCIOS)
-  const fuente = mezcla.createBufferSource()
-  fuente.buffer = grabado
-  fuente.connect(mezcla.destination)
-  fuente.start()
-  const muestras = (await mezcla.startRendering()).getChannelData(0)
-  return Int16Array.from(muestras, (m) => Math.max(-1, Math.min(1, m)) * 32767)
-}
+const mandarVoz = (pcm, signal) => pedir('/estudio/transcribir', {
+  method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: pcm, signal,
+}).then(({ texto }) => texto)
 
 async function pasarATexto(actual, audio, duracion) {
   fase('pasando')
   let aviso = ''
   try {
     if (duracion < 700) throw Object.assign(new Error(), { corta: true })
-    const { texto } = await pedir('/estudio/transcribir', {
-      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await aPcm(audio), signal: actual.aborto.signal,
-    })
+    const enDirecto = actual.oido?.then((oido) => oido.terminar(duracion / 1000)) ?? Promise.reject(new Error('sin audio'))
+    enDirecto.catch(() => {}).then(() => actual.canal.getTracks().forEach((pista) => pista.stop()))
+    const texto = await enDirecto.catch(async () => mandarVoz(await grabacionAPcm(audio), actual.aborto.signal))
     if (toma !== actual) return
-    const nota = $('nota')
-    if (texto) nota.value = [nota.value.trim(), texto].filter(Boolean).join('\n')
+    escribir(actual, texto)
     aviso = texto ? '' : 'No te he oído. Prueba más cerca del micrófono.'
     if (texto) anunciar('Transcrito. Puedes corregirlo antes de enviar.')
-    nota.scrollTop = nota.scrollHeight
   } catch (error) {
     if (toma !== actual) return
     aviso = error.corta ? 'Muy corto. Toca, habla y vuelve a tocar.' : 'No he podido pasarlo a texto. Prueba otra vez o escríbelo.'

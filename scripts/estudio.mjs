@@ -3,6 +3,7 @@
 //
 //   node scripts/estudio.mjs subir <carpeta>   sube o actualiza una pieza
 //   node scripts/estudio.mjs estado            muestra decisiones, comentarios y fechas en JSON
+//   node scripts/estudio.mjs pendientes        solo las notas del equipo que nadie ha contestado
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
@@ -58,10 +59,19 @@ async function estado() {
   console.log(JSON.stringify(piezas.map(({ id, titulo, decision, hilo, plan }) => ({ id, titulo, ...decision, plan, hilo })), null, 2))
 }
 
+async function pendientes() {
+  const { piezas } = await pedir('')
+  for (const { id, titulo, decision, hilo } of piezas) {
+    const nuevas = hilo.slice(hilo.findLastIndex(({ de }) => de === 'claude') + 1)
+    if (nuevas.length) console.log(JSON.stringify({ id, titulo, estado: decision.estado, notas: nuevas }, null, 2))
+  }
+}
+
 const [accion, valor, ...resto] = process.argv.slice(2)
 if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
+else if (accion === 'pendientes') await pendientes()
 else if (accion === 'responder' && valor && resto.length) {
   await pedir(`/${valor}/mensajes`, {
     method: 'POST',
@@ -69,4 +79,4 @@ else if (accion === 'responder' && valor && resto.length) {
     tipo: 'application/json',
   })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | responder <id> <texto> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | borrar <id>')

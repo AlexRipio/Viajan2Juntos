@@ -343,6 +343,7 @@ main:focus { outline: none; }
 .golpe { animation: golpe 300ms var(--sale) 110ms; }
 @keyframes golpe { 35% { transform: scale(.975) rotate(-.6deg); } }
 .hilo { display: grid; gap: 26px; width: min(100%, 460px); margin: 22px auto 0; padding: 0; list-style: none; }
+.recibida { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 4px; } .recibida svg { width: 20px; height: 20px; }
 .contestar { display: flex; margin: 22px auto 0; }
 .nota { position: relative; width: 94%; padding: 30px 22px 20px; background: #fffdf7; color: var(--teja); rotate: -1.6deg; box-shadow: 0 12px 24px rgb(70 22 8 / .3); white-space: pre-line; overflow-wrap: anywhere; }
 .nota::before { content: ''; position: absolute; top: -14px; left: 50%; width: 110px; height: 30px; background: #ffe7b8; rotate: 3deg; translate: -50% 0; opacity: .92; }
