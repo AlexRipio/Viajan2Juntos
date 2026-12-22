@@ -659,7 +659,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .libreria { padding-inline: 16px; } .balda { --aire: 16px; } .balda li { flex-basis: 50%; padding-top: 30px; } .tomo { --g: 26px; width: 78%; }
   .balda li:nth-child(odd) { --izq: 1; } .balda li:nth-child(even) { --der: 1; }
   .balda li:nth-child(-n + 2) { --estante: #f5b526; } .balda li:nth-child(n + 3) { --estante: #14a594; } .balda li:nth-child(n + 5) { --estante: #b795ea; } .balda li:nth-child(n + 7) { --estante: #2f6bd0; } .balda li:nth-child(n + 9) { --estante: #ee5a92; }
-  .balda-futura li:nth-child(n) { --estante: #f2743c; } .balda li.balda-hueco { flex: 1; padding-inline: 4px 24px; } .album .balda-hueco p { font-size: 1.5rem; }
+  .balda-futura li:nth-child(n) { --estante: #f2743c; } .balda li.balda-hueco { flex: 1; min-height: 150px; padding-inline: 34px 24px; } .album .balda-hueco p { font-size: 1.5rem; }
   .mar-vivo { height: 220px; }
 }
 
