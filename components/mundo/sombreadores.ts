@@ -67,7 +67,7 @@ export const planoFS = `uniform vec4 uColor; out vec4 o; void main(){ o = vec4(u
 
 /* Láminas: una rejilla que se dobla por articulaciones, para que la lámina mueva alas, aletas o cuello. */
 export const figuraVS = `${comun}
-layout(location=0) in vec2 aP; uniform vec3 uPie, uDer, uArr; uniform vec2 uTam; uniform vec4 uTrozo, uHueso[6]; uniform vec2 uGiro[6]; out vec2 vUV;
+layout(location=0) in vec2 aP; uniform vec3 uPie, uDer, uArr; uniform vec2 uTam; uniform vec4 uHueso[6]; uniform vec2 uGiro[6]; out vec2 vUV;
 void main(){
   float asp = uTam.x / uTam.y; vec2 p = vec2(aP.x * asp, aP.y), q = p;
   for(int i = 0; i < 6; i++){
@@ -76,17 +76,11 @@ void main(){
     float lejos = length(p - a - d * clamp(s, 0., 1.)), w = smoothstep(r.x, r.x * .45, lejos) * smoothstep(-.05, .55, s), g = r.y * w;
     vec2 v = q - a; q = a + vec2(v.x * cos(g) - v.y * sin(g), v.x * sin(g) + v.y * cos(g));
   }
-  vUV = uTrozo.xy + aP * uTrozo.zw;
+  vUV = aP;
   gl_Position = uCam * vec4(uPie + uDer * (q.x / asp - .5) * uTam.x + uArr * (1. - q.y) * uTam.y, 1.);
 }`
-export const figuraFS = `uniform sampler2D uTex; uniform float uT, uAlfa, uCorre; in vec2 vUV; out vec4 o;
-void main(){
-  vec4 c = texture(uTex, vUV); if(c.a * uAlfa < .04) discard;
-  if(uCorre > 0.){ vec3 s = c.rgb / max(c.a, .01); float agua = smoothstep(.12, .3, min(s.g, s.b) - s.r);
-    float caida = uCorre > 1.5 ? 0. : step(vUV.y, .885), f = caida > .5 ? sin((vUV.y * 60. - uT * 9.) + sin(vUV.x * 90.) * 2.) : sin(vUV.x * 70. + sin(vUV.y * 160. - uT * 2.) * 2. + uT * 2.5);
-    c.rgb = mix(c.rgb, vec3(.95, .98, .95) * c.a, agua * smoothstep(.35, .8, f) * .6); }
-  o = c * uAlfa;
-}`
+export const figuraFS = `uniform sampler2D uTex; uniform float uAlfa; in vec2 vUV; out vec4 o;
+void main(){ vec4 c = texture(uTex, vUV); if(c.a * uAlfa < .04) discard; o = c * uAlfa; }`
 
 /* Volúmenes: montes, cipreses, nubes y humo, sombreados con rayado de grabado. uFunda dibuja el contorno a tinta. */
 export const bultoVS = `${comun}
@@ -115,3 +109,63 @@ layout(location=0) in vec2 aP; uniform vec3 uPie, uDer, uAtras; uniform vec2 uTa
 void main(){ vP = aP * 2. - 1.; vec3 q = uPie + uDer * vP.x * uTam.x + uAtras * vP.y * uTam.y; gl_Position = uCam * vec4(q, 1.); }`
 export const sombraFS = `${ruido} uniform vec4 uColor; uniform float uAro; in vec2 vP; out vec4 o;
 void main(){ float d = length(vP); if(d > 1.) discard; float a = uAro > 0. ? uColor.a * smoothstep(1. - uAro, 1. - uAro * .7, d) * smoothstep(1., .96, d) : uColor.a * smoothstep(1., .82, d) * (.35 + .65 * raya((vP.x + vP.y * .7) * 5., .5)); o = vec4(uColor.rgb * a, a); }`
+
+/* Modelos 3D. uM coloca; uFunda dibuja el contorno a tinta con la misma malla algo hinchada. */
+const luces = `uniform float uFunda; uniform vec3 uTinta, uOjo; const vec3 SOL = vec3(-.55, .62, .56);`
+export const bichoVS = `${comun}
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in vec4 aH; layout(location=4) in vec4 aW;
+uniform vec4 uHuesos[159]; uniform mat4 uM; uniform float uAmp, uFunda; out vec3 vN, vC, vP;
+void main(){
+  vec4 p = vec4(aP * uAmp, 1.); vec3 q = vec3(0.), n = vec3(0.);
+  for(int i = 0; i < 4; i++){ int h = int(aH[i] + .5) * 3; float w = aW[i]; if(w <= 0.) continue;
+    q += w * vec3(dot(uHuesos[h], p), dot(uHuesos[h + 1], p), dot(uHuesos[h + 2], p));
+    n += w * vec3(dot(uHuesos[h].xyz, aN), dot(uHuesos[h + 1].xyz, aN), dot(uHuesos[h + 2].xyz, aN)); }
+  vN = normalize(mat3(uM) * n); vC = aC; vP = (uM * vec4(q, 1.)).xyz + vN * uFunda;
+  gl_Position = uCam * vec4(vP, 1.);
+}`
+export const bichoFS = `${luces} in vec3 vN, vC, vP; out vec4 o;
+void main(){
+  if(uFunda > 0.){ o = vec4(uTinta, 1.); return; }
+  vec3 n = normalize(vN); float luz = dot(n, normalize(SOL)), borde = pow(1. - max(dot(n, normalize(uOjo - vP)), 0.), 3.);
+  vec3 c = (vC * 1.06 + .035) * mix(vec3(.66, .61, .68), vec3(1.14, 1.1, 1.02), smoothstep(-.35, .5, luz));
+  o = vec4(c + borde * .16 * smoothstep(-.2, .6, n.y), 1.);
+}`
+
+export const avionVS = `${comun}
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uM; uniform float uAmp, uFunda; out vec3 vN, vP, vL, vNL;
+void main(){
+  vL = aP * uAmp; vNL = aN;
+  // El modelo trae letras en relieve en el costado: ahí la normal es la del cilindro liso.
+  float lado = abs(vL.z); if(lado > .05 && lado < .125 && vL.y > -.02 && vL.y < .12 && vL.x > -.6 && vL.x < .74) vNL = normalize(vec3(0., vL.y - .015, vL.z));
+  vN = normalize(mat3(uM) * vNL); vP = (uM * vec4(vL, 1.)).xyz + vN * uFunda; gl_Position = uCam * vec4(vP, 1.); }`
+/* La pintura va en coordenadas del avión (1 = medio fuselaje): así las ventanillas salen nítidas a cualquier tamaño. */
+export const avionFS = `${luces} in vec3 vN, vP, vL, vNL; out vec4 o;
+float caja(vec2 p, vec2 m, float r){ vec2 d = abs(p) - m + r; float f = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; return 1. - smoothstep(-fwidth(f), fwidth(f), f); }
+void main(){
+  if(uFunda > 0.){ o = vec4(uTinta, 1.); return; }
+  vec3 n = normalize(vN), v = normalize(uOjo - vP), crema = vec3(.985, .955, .885), teja = vec3(.79, .27, .17), sol = vec3(.96, .69, .23), c = crema;
+  float lado = abs(vL.z), brillo = .5, ancho = fwidth(vL.y) + 1e-5;
+  bool motor = vL.y < -.075 && lado > .22, cola = vL.x < -.5 && vL.y > .125 && lado < .06, ala = !motor && !cola && (lado > .125 || (vL.x < -.62 && lado > .07 && abs(vNL.y) > .6));
+  if(cola){ float d = vL.x + vL.y * .9; c = mix(teja, sol, smoothstep(-.44, -.436, d) * smoothstep(-.375, -.379, d)); c = mix(c, crema, smoothstep(-.36, -.356, d)); }
+  else if(motor){ c = teja; }
+  else if(ala){ c = vec3(.80, .81, .80); brillo = .7; }
+  else {
+    float baja = smoothstep(-.03 + ancho, -.03 - ancho, vL.y); c = mix(c, teja, baja);
+    c = mix(c, sol, smoothstep(-.03 - ancho, -.03 + ancho, vL.y) * smoothstep(-.016 + ancho, -.016 - ancho, vL.y));
+    float ven = 0.;
+    if(lado > .05){
+      vec2 p = vec2(fract(vL.x / .026) - .5, 0.) * .026;
+      if(vL.x > -.66 && vL.x < .8) ven = caja(vec2(p.x, vL.y - .024), vec2(.0068, .0098), .005);
+      if(vL.x > .46 && vL.x < .7) ven = max(ven, caja(vec2(p.x, vL.y - .094), vec2(.0068, .0088), .005));
+    }
+    float cab = caja(vec2(vL.x - .795 + (vL.y - .1) * .55, vL.y - .098), vec2(.034, .0125), .004) * step(.012, lado);
+    ven = max(ven, cab); c = mix(c, vec3(.10, .15, .21), ven); brillo = mix(brillo, 1.2, ven);
+  }
+  float luz = dot(n, normalize(SOL)), cielo = n.y * .5 + .5;
+  c *= mix(vec3(.47, .47, .56), vec3(1.06, 1.03, .98), smoothstep(-.45, .65, luz)) * mix(.86, 1.04, cielo);
+  vec3 h = normalize(normalize(SOL) + v); float f = pow(1. - max(dot(n, v), 0.), 4.);
+  o = vec4(min(c + brillo * (.55 * pow(max(dot(n, h), 0.), 48.) + .2 * f * cielo), 1.), 1.);
+}`
+
+export const estelaVS = `${comun} layout(location=0) in vec4 aP; layout(location=1) in float aL; out vec2 vE; void main(){ vE = vec2(aP.w, aL); gl_Position = uCam * vec4(aP.xyz, 1.); }`
+export const estelaFS = `uniform vec4 uColor; in vec2 vE; out vec4 o; void main(){ float a = uColor.a * vE.x * smoothstep(1., .35, abs(vE.y)); o = vec4(uColor.rgb * a, a); }`

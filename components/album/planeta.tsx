@@ -67,7 +67,7 @@ export function Planeta({ children }: { children: ReactNode }) {
       // Si el móvil no llega, menos resolución antes que tirones.
       const dt = t - previo; previo = t
       if (dt > 24 && dt < 200) lentos++; else if (lentos) lentos -= .5
-      if (lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide() }
+      if (lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide(); m.pinta(t) /* cambiar de tamaño borra el lienzo */ }
       if (visible && !document.hidden && !m.quieto) marco = requestAnimationFrame(pinta)
     }
     pide.current = () => { if (!marco) marco = requestAnimationFrame(pinta) }
@@ -172,15 +172,7 @@ export function Planeta({ children }: { children: ReactNode }) {
   )
 }
 
-export function Avion({ className = '' }: { className?: string }) {
-  return (
-    <svg className={`avion ${className}`} viewBox="0 0 200 110" aria-hidden="true">
-      <path d="M22 18 50 56l-26 8Z" fill="#c8492f" />
-      <path d="M20 62c30-22 96-30 142-14 22 8 30 20 26 28-6 12-40 16-76 14-40 0-84-8-92-28Z" fill="#f6e9d2" />
-      <path d="M22 66c32 10 110 14 166 8-6 14-40 18-76 16-40 0-82-6-90-24Z" fill="#c8492f" />
-      <path d="M146 45c18 4 30 10 36 18h-32c-6-6-8-12-4-18Z" fill="#8fcbe0" />
-      <path d="M92 70c-18 14-32 26-42 38h26c20-10 36-22 50-36Z" fill="#efb23e" />
-      <g fill="#3a1a0e"><circle cx="70" cy="58" r="5" /><circle cx="90" cy="55" r="5" /><circle cx="110" cy="53" r="5" /><circle cx="130" cy="53" r="5" /></g>
-    </svg>
-  )
+/** El mismo avión del planeta, en imagen, para el resto de la portada. */
+export function Avion() {
+  return <img className="avion" src="/album/avion.webp" width={813} height={332} alt="" loading="lazy" draggable={false} />
 }

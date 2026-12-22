@@ -75,6 +75,14 @@ export default function CreditsPage() {
         </div>
       </section>
       <section>
+        <h2>Modelos 3D del planeta</h2>
+        <p>Los hemos adaptado y pintado para Viajan2Juntos. La NASA no patrocina ni respalda esta web.</p>
+        <ul>
+          <li><strong>Avión:</strong> Boeing 747SP del observatorio SOFIA, NASA 3D Resources, sin derechos de autor. <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noreferrer">Consultar el original <ExternalLink /></a></li>
+          <li><strong>Animales:</strong> Quaternius, licencia CC0 1.0. <a href="https://quaternius.com" target="_blank" rel="noreferrer">Consultar el autor <ExternalLink /></a></li>
+        </ul>
+      </section>
+      <section>
         <h2>Imágenes de alojamientos</h2>
         <p>Las tarjetas públicas de alojamientos utilizan imágenes oficiales del propio hotel o de sus plataformas de reserva, se muestran como referencia editorial del establecimiento y pertenecen a sus respectivos titulares. No usamos fotografías genéricas para representar hoteles. Si un titular desea solicitar una corrección o retirada puede escribir a <a href="mailto:hola@viajan2juntos.com">hola@viajan2juntos.com</a>.</p>
       </section>
