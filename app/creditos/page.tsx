@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ExternalLink } from 'lucide-react'
 import { LegalDocument } from '@/components/legal-document'
 import { images } from '@/src/data/images'
+import { laminas } from '@/src/data/laminas'
 
 export const metadata: Metadata = {
   title: 'Créditos de imágenes',
@@ -49,6 +50,22 @@ export default function CreditsPage() {
                 <p><strong>Autor:</strong> {image.author}</p>
                 <p><strong>Licencia:</strong> {image.license}</p>
                 <a href={image.source} target="_blank" rel="license noreferrer">Consultar archivo, autoría y licencia <ExternalLink /></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Láminas de los destinos</h2>
+        <p>Son grabados y litografías originales de los siglos XVIII y XIX, en dominio público o cedidos con licencia CC0. Las hemos recortado y ajustado de color para las portadas.</p>
+        <div className="image-credit-list">
+          {Object.entries(laminas).map(([slug, lamina]) => (
+            <article key={slug}>
+              <img src={`/album/laminas/${slug}-360.webp`} alt="" loading="lazy" width={lamina.medidas[0]} height={lamina.medidas[1]} />
+              <div>
+                <h3>{lamina.nombre}</h3>
+                <p><strong>Obra:</strong> {lamina.obra}, {lamina.fecha}</p>
+                <a href={lamina.fuente} target="_blank" rel="noreferrer">Consultar el original <ExternalLink /></a>
               </div>
             </article>
           ))}

@@ -9,7 +9,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="pie-mar" aria-hidden="true">
-        <div className="pie-barco"><Dibujo slug="calpe-barco" /></div>
+        <div className="pie-barco"><Dibujo slug="filipinas-2024" /></div>
         <i className="pie-ola pie-ola-fondo" /><i className="pie-ola" />
       </div>
       <div className="footer-top">

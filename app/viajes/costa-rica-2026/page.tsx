@@ -26,6 +26,7 @@ import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
+import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { LivingStatement } from '@/components/living-statement'
@@ -208,7 +209,10 @@ export default function CostaRicaPage() {
         foto={<Foto image={images.arenal} fetchPriority="high" />}
       >
         <p className="portada-sub">Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.</p>
-        <a className="button" href="#empezar">Empezar a preparar <ArrowDown size={20} /></a>
+        <div className="portada-botones">
+          <a className="button" href="#empezar">Empezar a preparar <ArrowDown size={20} /></a>
+          <BotonRevista slug="costa-rica-2026" className="button button-crema">Hojear la revista <BookOpen size={20} /></BotonRevista>
+        </div>
         <ul className="portada-datos">
           <li><strong>15–20</strong> días ideales</li>
           <li><strong>4×4</strong> recomendado</li>

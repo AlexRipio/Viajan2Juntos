@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
   ArrowDown,
-  ArrowRight,
+  ArrowRight, BookOpen,
   CalendarDays,
   Camera,
   Check,
@@ -19,6 +19,7 @@ import { Foto } from '@/components/album/foto'
 import { Dibujo } from '@/components/album/dibujos'
 import { Portada } from '@/components/album/portada'
 import { colorDe } from '@/components/album/colores'
+import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { LivingStatement } from '@/components/living-statement'
@@ -109,7 +110,10 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         foto={<Foto image={trip.image} fetchPriority="high" />}
       >
         <p className="portada-sub">{trip.subtitle}</p>
-        <a className="button" href="#historia">Abrir la guía <ArrowDown size={20} /></a>
+        <div className="portada-botones">
+          <a className="button" href="#historia">Abrir la guía <ArrowDown size={20} /></a>
+          <BotonRevista slug={trip.slug} className="button button-crema">Hojear la revista <BookOpen size={20} /></BotonRevista>
+        </div>
         <p className="portada-estado"><strong>Guía del destino</strong> {trip.status}</p>
       </Portada>
 

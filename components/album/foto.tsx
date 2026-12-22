@@ -7,7 +7,13 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & { image: TripIma
 /* Sirve la copia optimizada de la foto si existe; si no, la original de siempre. */
 export function Foto({ image, sizes = '(max-width: 760px) 92vw, 50vw', alt, ...resto }: Props) {
   const local = fotosLocales[image.id]
-  if (!local) return <img src={image.url} alt={alt ?? image.alt} decoding="async" {...resto} />
+  if (!local) {
+    // Commons sirve la misma foto en varios anchos: al móvil le basta con una mucho más ligera.
+    const srcSet = image.url.includes('width=2600')
+      ? [960, 1280, 1920].map((ancho) => `${image.url.replace('width=2600', `width=${ancho}`)} ${ancho}w`).join(', ')
+      : undefined
+    return <img src={image.url} srcSet={srcSet} sizes={srcSet && sizes} alt={alt ?? image.alt} decoding="async" {...resto} />
+  }
   return (
     <img
       src={`/fotos/${image.id}-1600.webp`}

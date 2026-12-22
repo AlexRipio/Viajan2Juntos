@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 import { motion, useMotionValue, useTransform } from 'motion/react'
 import type { MotionStyle, MotionValue } from 'motion/react'
 import Link from 'next/link'
@@ -8,11 +8,12 @@ import { useEffect, useRef, useState } from 'react'
 import { colorDe } from './album/colores'
 import { Dibujo } from './album/dibujos'
 import { Foto } from './album/foto'
+import { BotonRevista } from './revista/boton-revista'
 import { trips } from '@/data/site'
 
 const cardRanges = [
   { input: [0, .2, .36], opacity: [1, 1, 0], scale: [1, 1, .9], y: [0, 0, -55], tapa: [.02, .15] },
-  { input: [.22, .45, .67], opacity: [0, 1, 0], scale: [.88, 1, .92], y: [70, 0, -45], tapa: [.36, .52] },
+  { input: [.24, .37, .58, .68], opacity: [0, 1, 1, 0], scale: [.9, 1, 1, .92], y: [70, 0, 0, -45], tapa: [.36, .5] },
   { input: [.56, .8, 1], opacity: [0, 1, 1], scale: [.9, 1, 1], y: [70, 0, 0], tapa: [.7, .86] },
 ]
 
@@ -43,9 +44,9 @@ function TravelChapterCard({
     <motion.article
       className={`travel-chapter-card travel-chapter-card-${index + 1}`}
       style={{ ...(desktop ? { opacity, scale, y } : {}), '--fondo': colorDe(trip.slug) } as MotionStyle}
-      aria-hidden={desktop && !active}
+      inert={desktop && !active}
     >
-      <Link href={`/viajes/${trip.slug}`} tabIndex={desktop && !active ? -1 : 0}>
+      <Link href={`/viajes/${trip.slug}`}>
 <span className="travel-chapter-photo"><Foto image={trip.image} loading="lazy" /></span>
         <div className="travel-chapter-copy">
           <small>{trip.status}</small>
@@ -59,6 +60,7 @@ function TravelChapterCard({
           <Dibujo slug={trip.slug} />
         </motion.div>
       </Link>
+      <BotonRevista slug={trip.slug} className="button travel-chapter-revista">Hojear la revista <BookOpen size={20} /></BotonRevista>
     </motion.article>
   )
 }
