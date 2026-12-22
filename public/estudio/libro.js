@@ -1,11 +1,15 @@
 // Libro que se abre: la primera lámina es la tapa y la última, la contratapa.
 // En reposo se ven imágenes normales. Mientras una hoja gira se dibuja en un
 // lienzo, columna a columna, y por eso puede curvarse como el papel.
+//
+// Con sitio se abre a doble página. En vertical, la página pasada se queda a la
+// izquierda, inclinada hacia quien mira: así cabe entera y el álbum se ve abierto.
 
 const COLUMNAS = 46
 const PAPEL = '#f3e6cd'
 const RIGIDEZ = 62 // muelle con el que la hoja termina de caer
 const FRENO = 15
+const MARGEN = 14
 const DOBLE = matchMedia('(min-width: 700px) and (min-aspect-ratio: 1/1)')
 
 const limitar = (valor, min, max) => Math.max(min, Math.min(max, valor))
@@ -37,6 +41,9 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
   const pincel = lienzo.getContext('2d')
 
   let doble, ancho, alto, escala, hojas, ultima
+  let distancia // de quien mira al libro
+  let inclinacion // de la página izquierda en reposo; 0 es plana
+  let apertura // lo que se aparta el libro al abrirse
   let posicion = 0 // 2.4 es la tercera hoja girada al 40 %
   let destino = 0
   let velocidad = 0
@@ -46,7 +53,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
   const copias = new Map()
 
   const frente = (hoja) => (doble ? hoja * 2 : hoja)
-  const reverso = (hoja) => (doble ? hoja * 2 + 1 : -1)
+  const reverso = (hoja) => (doble ? hoja * 2 + 1 : hoja)
   const existe = (n) => n >= 0 && n < total
   const abiertas = (p) => (doble ? [reverso(p - 1), frente(p)] : [frente(p)]).filter(existe)
   const paginaDe = (n) => (doble ? Math.ceil(n / 2) : n)
@@ -62,6 +69,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     ancho = derecha.cara.offsetWidth
     alto = derecha.cara.offsetHeight
     if (!ancho) return
+    inclinar()
     escala = Math.min(devicePixelRatio, 2)
     // La hoja se acerca al girar: el lienzo es más alto que el libro para que quepa.
     lienzo.width = Math.round(ancho * 2.5 * escala)
@@ -74,6 +82,27 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     detener()
     posicion = destino = limitar(paginaDe(actual), 0, ultima)
     pintar()
+  }
+
+  /** Busca el ángulo con el que la página izquierda ocupa justo el hueco que queda. */
+  function inclinar() {
+    distancia = ancho * (doble ? 4 : 7)
+    inclinacion = 0
+    apertura = 0
+    const hueco = nodo.parentElement.clientWidth - ancho - MARGEN * 2
+    const proyecta = (angulo) => (ancho * Math.cos(angulo) * distancia) / (distancia - ancho * Math.sin(angulo))
+    if (!doble) {
+      let max = 1.45
+      const visible = limitar(hueco, 0, ancho)
+      for (let i = 0; i < 24; i++) {
+        const medio = (inclinacion + max) / 2
+        if (proyecta(medio) > visible) inclinacion = medio
+        else max = medio
+      }
+      apertura = Math.max(0, Math.min(proyecta(inclinacion), hueco)) / 2
+    }
+    izquierda.cara.style.transform = doble ? '' : `perspective(${distancia}px) rotateY(${inclinacion}rad)`
+    izquierda.cara.style.setProperty('--sombra', doble ? 0 : 0.26 * Math.sin(inclinacion))
   }
 
   /** Cada lámina se reduce una sola vez: así girar la hoja cuesta muy poco. */
@@ -105,7 +134,6 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     const curva = tapa ? 0.08 : 0.55 // las tapas son de cartón; las páginas, de papel
     const caras = [copia(frente(hoja)), copia(reverso(hoja))]
     const paso = ancho / COLUMNAS
-    const lejos = ancho * 4
     pincel.setTransform(escala, 0, 0, escala, lienzo.width / 2, lienzo.height / 2)
     pincel.clearRect(-ancho * 1.25, -alto * 0.7, ancho * 2.5, alto * 1.4)
 
@@ -117,10 +145,10 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
       // El borde exterior va por delante y el lomo lo sigue: de ahí sale la curva.
       const u = (i + 0.5) / COLUMNAS
       const q = limitar((1 + curva) * giro - curva * (1 - u), 0, 1)
-      const angulo = Math.PI * q
+      const angulo = (Math.PI - inclinacion) * q
       x += Math.cos(angulo) * paso
       z += Math.sin(angulo) * paso
-      const cerca = lejos / (lejos - z)
+      const cerca = distancia / (distancia - z)
       columnas.push({ i, desde: borde, hasta: x * cerca, cerca, angulo })
       borde = x * cerca
     }
@@ -181,7 +209,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     lado.cara.classList.toggle('vacia', !existe(n))
     lado.fotos.forEach((foto, i) => {
       foto.classList.toggle('visible', i === n)
-      foto.toggleAttribute('aria-hidden', i !== n)
+      foto.setAttribute('aria-hidden', i !== n)
     })
   }
 
@@ -193,11 +221,10 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
     if (girando) dibujarHoja(hoja, giro)
     mostrar(izquierda, reverso(hoja - 1))
     mostrar(derecha, frente(girando ? hoja + 1 : hoja))
-    // Con una sola página, la hoja ya pasada se va por la izquierda y se desvanece.
-    lienzo.style.opacity = !girando ? 0 : doble ? 1 : limitar((1 - giro) / 0.22, 0, 1)
+    lienzo.style.opacity = girando ? 1 : 0
 
     // Cerrado, el libro está centrado; al abrirse deja sitio a la otra página.
-    let mover = (posicion - p) * ancho * -0.12
+    let mover = (posicion - p) * ancho * -0.12 + apertura * Math.min(1, p)
     if (doble) {
       if (p < 1) mover -= (ancho / 2) * (1 - p)
       if (ultima === hojas && p > hojas - 1) mover += (ancho / 2) * (p - hojas + 1)
@@ -305,7 +332,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
   function tocar({ clientX }) {
     const { left, width } = nodo.getBoundingClientRect()
     const lomo = left + width * (doble ? 0.5 : 0.3)
-    if (doble && destino === 0) return irAPagina(1)
+    if (destino === 0) return irAPagina(1)
     irAPagina(destino + (clientX > lomo ? 1 : -1))
   }
 
@@ -317,8 +344,12 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
   })
 
   const vigia = new ResizeObserver(() => {
-    if (derecha.cara.offsetWidth !== ancho || derecha.cara.offsetHeight !== alto || DOBLE.matches !== doble) medir()
+    if (derecha.cara.offsetWidth !== ancho || derecha.cara.offsetHeight !== alto || nodo.parentElement.clientWidth !== hueco || DOBLE.matches !== doble) {
+      hueco = nodo.parentElement.clientWidth
+      medir()
+    }
   })
+  let hueco
   vigia.observe(derecha.cara)
 
   return {

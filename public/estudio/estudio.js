@@ -19,6 +19,12 @@ const TRAZO = {
   micro: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
 }
 const AMPLIAR = 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'
+const OJO = 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+const LISTAS = {
+  grande: ['En grande', 'M5 3h14v18H5z'],
+  una: ['De una en una', 'M8 4h8v16H8zM4 7v10M20 7v10'],
+  columnas: ['En columnas', 'M4 4h4v7H4zM10 4h4v7h-4zM16 4h4v7h-4zM4 13h4v7H4zM10 13h4v7h-4zM16 13h4v7h-4z'],
+}
 const VISTAS = { revista: 'REVISTA', publicacion: 'PUBLICACIÓN', perfil: 'PERFIL' }
 const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
@@ -30,6 +36,8 @@ let ocupado = false
 let visor
 let rumbo = 0
 let rejilla = []
+let limpia = localStorage.getItem('limpia') === '1'
+let modoLista = Object.hasOwn(LISTAS, localStorage.getItem('lista')) ? localStorage.getItem('lista') : 'grande'
 // Es una etiqueta para firmar, no una identificación: el enlace es el mismo para los dos.
 let quien = PERSONAS.find((nombre) => nombre === localStorage.getItem('quien'))
 let modoVista = Object.hasOwn(VISTAS, localStorage.getItem('vista')) ? localStorage.getItem('vista') : 'revista'
@@ -90,11 +98,44 @@ function carta(pieza) {
   return el('li', {}, boton)
 }
 
+/** De una en una: se pasa con el dedo o con las flechas. */
+function conFlechas(cartas) {
+  const flecha = (paso, nombre, trazo) => el('button', {
+    class: 'flecha', type: 'button', 'aria-label': nombre,
+    onclick: () => cartas.scrollBy({ left: paso * cartas.clientWidth, behavior: sinMovimiento.matches ? 'instant' : 'smooth' }),
+  }, icono(trazo))
+  const antes = flecha(-1, 'Anterior', FLECHA.izquierda)
+  const despues = flecha(1, 'Siguiente', FLECHA.derecha)
+  const revisar = () => {
+    antes.disabled = cartas.scrollLeft < 5
+    despues.disabled = cartas.scrollLeft > cartas.scrollWidth - cartas.clientWidth - 5
+  }
+  cartas.addEventListener('scroll', revisar, { passive: true })
+  antes.disabled = true
+  return el('div', { class: 'turno' }, antes, cartas, despues)
+}
+
 function contenidoPestana() {
   const lista = deEstado(pestana)
-  if (lista.length) return el('ul', { class: 'cartas' }, ...lista.map(carta))
+  if (lista.length) {
+    const cartas = el('ul', { class: `cartas ${modoLista}` }, ...lista.map(carta))
+    return modoLista === 'una' && lista.length > 1 ? conFlechas(cartas) : cartas
+  }
   const { vacio } = PESTANAS.find((p) => p.estado === pestana)
   return el('div', { class: 'vacio' }, plantilla('t-barca'), el('h2', {}, vacio))
+}
+
+function selectorDeLista() {
+  const botones = Object.entries(LISTAS).map(([modo, [nombre, trazo]]) => el('button', {
+    type: 'button', 'aria-label': nombre, 'aria-pressed': String(modo === modoLista),
+    onclick: (evento) => {
+      modoLista = modo
+      localStorage.setItem('lista', modo)
+      for (const boton of botones) boton.setAttribute('aria-pressed', String(boton === evento.currentTarget))
+      conTransicion(() => vista.lastElementChild.replaceWith(contenidoPestana()))
+    },
+  }, icono(trazo)))
+  return el('div', { class: 'formas', role: 'group', 'aria-label': 'Tamaño de las portadas' }, ...botones)
 }
 
 function pintarLista() {
@@ -113,7 +154,7 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), el('p', { class: 'sub' }, 'Toca una, pasa las fotos y di si te gusta.'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), selectorDeLista(), contenidoPestana())
 }
 
 /* ---------- Pieza ---------- */
@@ -128,7 +169,7 @@ function prepararRejilla() {
 function crearVisor(pieza, inicial, alCambiar) {
   const laminas = pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` }))
   const quieto = () => sinMovimiento.matches
-  if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
+  if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, limpia, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
   if (modoVista === 'revista') return crearLibro({ laminas, inicial, alCambiar, quieto })
   prepararRejilla()
   return crearPerfil({
@@ -165,7 +206,23 @@ function abrirVisor(pieza, inicial) {
   const ampliar = modoVista !== 'revista' && el('button', {
     class: 'flecha ampliar', type: 'button', 'aria-label': 'Ver a pantalla completa', onclick: () => { pintarReal(pieza); real.showModal(); colocarReal() },
   }, icono(AMPLIAR))
-  return [anterior, el('div', { class: 'escena' }, visor.nodo, ampliar), siguiente, contador]
+  return [anterior, el('div', { class: 'escena' }, visor.nodo, ampliar, botonLimpiar(pieza)), siguiente, contador]
+}
+
+/** Quita la interfaz de TikTok para ver solo la foto, y la vuelve a poner. */
+function botonLimpiar(pieza) {
+  if (modoVista !== 'publicacion') return null
+  return el('button', {
+    class: 'flecha limpiar', type: 'button', 'aria-pressed': String(limpia), 'aria-label': 'Ver solo la foto, sin los botones de TikTok',
+    onclick: () => {
+      limpia = !limpia
+      localStorage.setItem('limpia', limpia ? '1' : '')
+      conTransicion(() => {
+        if (real.open) { pintarReal(pieza); colocarReal() } else pintarPieza(pieza)
+        ;(real.open ? real : vista).querySelector('.limpiar').focus({ preventScroll: true })
+      })
+    },
+  }, icono(OJO))
 }
 
 /** La misma vista a pantalla completa: en el móvil se ve al tamaño que tendrá en TikTok. */
@@ -173,7 +230,7 @@ let colocarReal
 function pintarReal(pieza) {
   const copia = crearVisor(pieza, lamina, ({ visibles, cambia }) => { if (cambia) lamina = visibles[0] })
   colocarReal = copia.colocar
-  $('real-cuerpo').replaceChildren(copia.nodo)
+  $('real-cuerpo').replaceChildren(copia.nodo, ...[botonLimpiar(pieza)].filter(Boolean))
 }
 
 function selectorDeVista(pieza) {
@@ -254,7 +311,7 @@ function pintarPanel(pieza) {
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
   pintarPanel(pieza)
-  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista },
+  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
       el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo),
