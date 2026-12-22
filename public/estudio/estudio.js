@@ -109,7 +109,7 @@ function titular(texto) {
 function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const contestada = pieza.hilo.at(-1)?.de === 'claude'
-  const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
+  const boton = el('button', { class: 'carta', type: 'button', onpointerdown: () => pieza.laminas.forEach((_, i) => adelantar(pieza, i + 1)), onclick: () => ir(pieza.id, portada) },
     portada, el('h2', {}, pieza.titulo), borrador(pieza.id) ? 'nota sin enviar' : contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
   return el('li', {}, boton)
 }
@@ -808,13 +808,30 @@ async function logoLleno() {
   await Promise.race([Promise.allSettled(llenado.map(({ finished }) => finished)), espera(1800)])
 }
 
+const adelantadas = new Map() // se guardan para que el navegador no las suelte
+
+function adelantar(pieza, n) {
+  const src = imagen(pieza, n)
+  if (adelantadas.has(src)) return adelantadas.get(src).lista
+  const foto = new Image()
+  foto.src = src
+  const lista = foto.decode().catch(() => {})
+  adelantadas.set(src, { foto, lista })
+  return lista
+}
+
+/** Trae las fotos antes de que hagan falta: primero el álbum que toca y luego las portadas. */
+async function adelantarFotos() {
+  const primera = abierta() ?? deEstado('pendiente')[0]
+  if (primera) await Promise.all(primera.laminas.map((_, i) => adelantar(primera, i + 1)))
+  for (const pieza of piezas.slice(0, 24)) await adelantar(pieza, 1)
+}
+
 /** La portada se deja lista antes de descubrir la página, para que no aparezca a trozos. */
 async function primeraPortada() {
   const pieza = abierta() ?? deEstado(pestana)[0]
   if (!pieza) return
-  const foto = new Image()
-  foto.src = imagen(pieza, 1)
-  await Promise.race([foto.decode().catch(() => {}), espera(2500)])
+  await Promise.race([adelantar(pieza, 1), espera(2500)])
 }
 
 function descubrir() {
@@ -829,6 +846,7 @@ try {
   const pendientes = deEstado('pendiente')
   if (!location.hash && pendientes.length === 1) history.replaceState(null, '', `#${pendientes[0].id}`)
   await Promise.all([lleno, primeraPortada()])
+  adelantarFotos()
   pintar()
 } catch {
   vista.replaceChildren(el('p', { class: 'aviso', role: 'alert' }, 'No se han podido cargar las publicaciones. Prueba otra vez.'),

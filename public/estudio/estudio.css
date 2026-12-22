@@ -497,6 +497,7 @@ dialog .aviso { margin-bottom: 12px; }
 /* La portada de la lista se convierte en la primera lámina */
 ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: var(--mueve); }
 ::view-transition-group(portada) { animation-duration: 420ms; animation-timing-function: var(--mueve); }
+::view-transition-old(portada), ::view-transition-new(portada) { height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--sale); }
 
 @media (hover: hover) and (pointer: fine) {
