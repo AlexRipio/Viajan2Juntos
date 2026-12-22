@@ -1,3 +1,4 @@
+import { crearArrastre } from './arrastre.js'
 import { el, icono } from './dom.js'
 
 /**
@@ -33,6 +34,7 @@ const sumarMes = (mes, paso) => {
   return aTexto(new Date(Date.UTC(a, m - 1 + paso, 1, 12))).slice(0, 7)
 }
 const largo = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
+const corto = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).replace(',', '').toUpperCase()
 const estilo = (fecha) => ESTILOS[(((aFecha(fecha) - INICIO_ESTILOS) / DIA | 0) % 3 + 3) % 3]
 const porHora = (a, b) => a.plan.hora.localeCompare(b.plan.hora)
 
@@ -48,6 +50,9 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   let elegida = null
   let conEstilos = localStorage.getItem('estilos') === '1'
   let aviso = ''
+  let fallo = ''
+  let ultimo = null // { id, plan } de antes del último cambio, para deshacerlo
+  let cola = Promise.resolve()
 
   const pieza = (id) => datos().piezas.find((una) => una.id === id)
   const delDia = (fecha) => datos().piezas.filter(({ plan }) => plan?.fecha === fecha).sort(porHora)
@@ -72,7 +77,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const suyas = delDia(fecha)
     const pasado = fecha < hoy()
     const listo = fecha in datos().dias
-    const clases = ['dia', fecha === hoy() && 'hoy', pasado && 'pasado', listo && 'listo', suyas.length > 1 && 'varias', elegida && !pasado && suyas.length < MAX_POR_DIA && 'libre']
+    const clases = ['dia', fecha === hoy() && 'hoy', pasado && 'pasado', listo && 'listo', suyas.length > 1 && 'varias', !pasado && suyas.length < MAX_POR_DIA && 'cabe']
     const voz = [largo(fecha), SENALADAS[fecha], suyas.length ? suyas.map(({ titulo, plan }) => `${titulo} a las ${plan.hora}`).join(', ') : 'sin publicaciones', listo && 'día listo']
     return el('button', { type: 'button', class: clases.filter(Boolean).join(' '), 'data-fecha': fecha, 'aria-label': voz.filter(Boolean).join('. '), onclick: () => tocarDia(fecha) },
       el('span', { class: 'numero' }, String(Number(fecha.slice(8)))),
@@ -107,17 +112,33 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function cajon() {
     const lista = sinFecha()
     const movida = elegida && pieza(elegida)
-    const texto = movida ? `¿Qué día sale ${movida.titulo}?` : lista.length ? 'Arrastra, o toca el álbum y luego el día.' : 'Todo tiene fecha.'
+    const hueco = movida && proximoHueco()
+    const guia = movida ? `O toca el día para ${movida.titulo}.` : lista.length ? 'Arrastra un álbum a su día, o tócalo.' : 'Todo tiene fecha.'
+    const sueltas = el('div', { class: 'sueltas' }, ...lista.map((una) => mini(una, 'button', {
+      type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}`, onclick: () => elegir(una.id === elegida ? null : una.id),
+    })))
     return el('section', { class: 'cajon', 'aria-label': 'Sin fecha' }, barca(),
-      el('div', { class: 'cajon-cabeza' }, el('h2', {}, movida ? 'TOCA UN DÍA' : `SIN FECHA ${lista.length || ''}`),
-        movida ? el('button', { class: 'enlace', type: 'button', onclick: () => elegir(null) }, 'cancelar') : el('button', {
+      el('div', { class: 'cajon-cabeza' }, ...(movida ? [
+        el('button', { class: 'boton lleno proximo', type: 'button', onclick: () => poner(movida.id, hueco) }, 'DÍA LIBRE', el('span', {}, `${corto(hueco)}${hueco.slice(0, 7) === mes ? '' : ` ${MESES[hueco.slice(5, 7) - 1].slice(0, 3)}`}`)),
+        el('button', { class: 'enlace', type: 'button', onclick: () => elegir(null) }, 'cancelar'),
+      ] : [
+        el('h2', {}, `SIN FECHA ${lista.length || ''}`),
+        el('button', {
           class: 'enlace abc', type: 'button', 'aria-pressed': String(conEstilos), 'aria-label': 'Ver qué estilo de portada toca cada día: A, B o C',
           onclick: () => { conEstilos = !conEstilos; localStorage.setItem('estilos', conEstilos ? '1' : ''); pintar(); nodo.querySelector('.abc').focus() },
-        }, conEstilos ? 'quitar estilos' : 'estilos A, B, C')),
-      el('p', { class: aviso ? 'guia-cajon aviso' : 'guia-cajon', role: 'status' }, aviso || texto),
-      el('div', { class: 'sueltas' }, ...lista.map((una) => mini(una, 'button', {
-        type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}`, onclick: () => elegir(una.id === elegida ? null : una.id),
-      }))))
+        }, conEstilos ? 'quitar estilos' : 'estilos A, B, C'),
+      ])),
+      el('p', { class: 'guia-cajon' }, el('span', { class: fallo && 'aviso', role: 'status' }, fallo || aviso || guia),
+        ultimo && !movida && el('button', { class: 'enlace deshacer', type: 'button', onclick: deshacer }, 'deshacer')),
+      sueltas)
+  }
+
+  /** El primer día sin nada, a partir de mañana. */
+  function proximoHueco() {
+    const dia = aFecha(hoy())
+    do dia.setUTCDate(dia.getUTCDate() + 1)
+    while (delDia(aTexto(dia)).length)
+    return aTexto(dia)
   }
 
   function cabecera() {
@@ -130,8 +151,23 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function pintar() {
     const lugar = nodo.querySelector('.sueltas')?.scrollLeft
     nodo.replaceChildren(cabecera(), el('div', { class: 'pared' }, hojaDelMes()), cajon())
-    if (lugar) nodo.querySelector('.sueltas').scrollLeft = lugar
+    nodo.classList.toggle('eligiendo', Boolean(elegida))
+    const sueltas = nodo.querySelector('.sueltas')
+    if (lugar) sueltas.scrollLeft = lugar
+    medirCajon()
   }
+
+  /** Si los álbumes no caben, el cajón se desplaza: de lado en vertical y hacia abajo en horizontal. */
+  function medirCajon() {
+    const sueltas = nodo.querySelector('.sueltas')
+    if (!sueltas) return
+    const cajonera = sueltas.parentNode
+    delete sueltas.dataset.desliza
+    delete cajonera.dataset.desliza
+    if (getComputedStyle(sueltas).flexWrap === 'nowrap') { if (sueltas.scrollWidth > sueltas.clientWidth + 1) sueltas.dataset.desliza = 'x' }
+    else if (cajonera.scrollHeight > cajonera.clientHeight + 1) cajonera.dataset.desliza = 'y'
+  }
+  new ResizeObserver(medirCajon).observe(nodo)
 
   /* ---------- Cambios ---------- */
 
@@ -139,13 +175,14 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function pasarMes(paso) {
     const siguiente = sumarMes(mes, paso)
     if (siguiente < PRIMER_MES) return
-    const vieja = nodo.querySelector('.almanaque')
+    const vieja = nodo.querySelector('.almanaque:not(.vuela)')
     mes = siguiente
-    pintar()
+    const nueva = hojaDelMes()
+    vieja.replaceWith(nueva)
+    nodo.querySelector('.mes').replaceWith(cabecera())
     anunciar(nodo.querySelector('h1').textContent)
-    nodo.querySelector(`[data-paso="${paso}"]`).focus({ preventScroll: true })
+    if (!arrastre.activo()) nodo.querySelector(`[data-paso="${paso}"]`).focus({ preventScroll: true })
     if (quieto()) return
-    const nueva = nodo.querySelector('.almanaque')
     vieja.classList.add('vuela')
     vieja.setAttribute('aria-hidden', 'true')
     vieja.inert = true
@@ -160,12 +197,14 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     }
   }
 
+  function callar() { aviso = fallo = ''; ultimo = null }
+
   function elegir(id) {
     elegida = id
-    aviso = ''
+    callar()
     if (dialogo.open) dialogo.close()
     pintar()
-    if (id) nodo.querySelector('.sueltas .elegida, .cajon .enlace')?.focus({ preventScroll: true })
+    if (id) nodo.querySelector('.proximo')?.focus({ preventScroll: true })
   }
 
   /** Busca hora: la que tenía, o la primera buena que quede libre ese día. */
@@ -175,40 +214,52 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     return HORAS.find((hora) => !usadas.includes(hora)) ?? HORAS[0]
   }
 
-  async function guardar(una, plan, animar) {
+  function deshacer() {
+    const { id, plan } = ultimo
+    ultimo = null
+    const una = pieza(id)
+    if (una) guardar(una, plan, { deshace: true })
+  }
+
+  /** Devuelve la portada en su sitio nuevo, sin esperar a que se guarde. */
+  function guardar(una, plan, { arrastrada, deshace } = {}) {
     const antes = una.plan
     const diasAntes = { ...datos().dias }
     una.plan = plan
     if (antes?.fecha !== plan?.fecha || antes?.hora !== plan?.hora) for (const p of [antes, plan]) if (p) delete datos().dias[p.fecha]
     elegida = null
-    aviso = antes?.programada && !plan?.programada && antes.fecha !== plan?.fecha ? 'En TikTok sigue con la fecha de antes. Cámbiala allí también.' : ''
+    fallo = ''
+    aviso = antes?.programada && !plan?.programada && antes.fecha !== plan?.fecha ? 'En TikTok sigue con la fecha de antes. Cámbiala allí también.'
+      : plan ? `${una.titulo}, el ${corto(plan.fecha).toLowerCase()} a las ${plan.hora}.` : `${una.titulo}, sin fecha.`
+    ultimo = deshace ? null : { id: una.id, plan: antes }
+    if (plan) mes = plan.fecha.slice(0, 7)
     const lugar = () => nodo.querySelector(`[data-pieza="${una.id}"]`)
-    if (animar) conTransicion(pintar, lugar)
-    else { pintar(); lugar()?.classList.add('cae') }
+    if (arrastrada || dialogo.open) pintar()
+    else conTransicion(pintar, lugar)
     if (dialogo.open) pintarDia(dialogo.dataset.fecha)
-    try {
-      await guardarPlan(una, plan)
-      anunciar(plan ? `${una.titulo}, ${largo(plan.fecha)} a las ${plan.hora}` : `${una.titulo}, sin fecha`)
-    } catch (error) {
+    // De uno en uno: si se deshace enseguida, no se adelanta al cambio anterior.
+    cola = cola.then(() => guardarPlan(una, plan)).catch((error) => {
       una.plan = antes
       Object.assign(datos().dias, diasAntes)
-      aviso = error.message
+      ultimo = null
+      fallo = error.message
       pintar()
       if (dialogo.open) pintarDia(dialogo.dataset.fecha)
-    }
+    })
+    return arrastrada ? lugar() : null
   }
 
-  function poner(id, fecha, animar) {
+  function poner(id, fecha, arrastrada) {
     const una = pieza(id)
-    if (!una || una.plan?.fecha === fecha) return elegir(null)
+    if (!una || una.plan?.fecha === fecha) { elegir(null); return nodo.querySelector(`[data-pieza="${id}"]`) }
     const problema = fecha < hoy() ? 'Ese día ya ha pasado.' : delDia(fecha).length >= MAX_POR_DIA ? `Ese día ya tiene ${MAX_POR_DIA}.` : ''
-    if (problema) { aviso = problema; return pintar() }
-    return guardar(una, { fecha, hora: horaPara(una, fecha), programada: false }, animar)
+    if (problema) { fallo = problema; pintar(); return null }
+    return guardar(una, { fecha, hora: horaPara(una, fecha), programada: false }, { arrastrada })
   }
 
   function tocarDia(fecha) {
-    if (elegida) return poner(elegida, fecha, true)
-    aviso = ''
+    if (elegida) return poner(elegida, fecha)
+    callar()
     pintarDia(fecha)
     dialogo.showModal()
     dialogo.scrollTop = 0
@@ -248,7 +299,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
         el('div', { class: 'sueltas' }, ...sueltas.map((una) => mini(una, 'button', { type: 'button', 'aria-label': `Añadir ${una.titulo}`, onclick: () => poner(una.id, fecha) })))),
       !pasado && suyas.length > 0 && el('button', { class: listo === undefined ? 'boton ancho' : 'boton lleno ancho', type: 'button', 'aria-pressed': String(listo !== undefined), onclick: () => marcar(fecha, listo === undefined) },
         listo !== undefined && icono(TRAZO.si), listo === undefined ? 'MARCAR DÍA LISTO' : listo ? `DÍA LISTO, POR ${listo.toUpperCase()}` : 'DÍA LISTO'),
-      aviso && el('p', { class: 'aviso', role: 'alert' }, aviso),
+      fallo && el('p', { class: 'aviso', role: 'alert' }, fallo),
       !pasado && suyas.length > 0 && el('a', { class: 'enlace tiktok', href: 'https://www.tiktok.com/tiktokstudio/content', target: '_blank', rel: 'noopener noreferrer' }, 'abrir TikTok Studio'),
     ].filter(Boolean))
   }
@@ -257,13 +308,13 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const { dias } = datos()
     const antes = dias[fecha]
     try {
-      aviso = ''
+      callar()
       dias[fecha] = await guardarDia(fecha, listo)
       if (!listo) delete dias[fecha]
     } catch (error) {
       if (antes === undefined) delete dias[fecha]
       else dias[fecha] = antes
-      aviso = error.message
+      fallo = error.message
     }
     pintar()
     pintarDia(fecha)
@@ -271,108 +322,71 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
 
   /* ---------- Arrastrar ---------- */
 
-  let dedo = null
-  let recienSoltada = false
+  const distancia = ({ left, right, top, bottom }, x, y) => Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom))
+  const dentro = (elemento, x, y) => elemento && distancia(elemento.getBoundingClientRect(), x, y) === 0
 
-  const sobre = ({ clientX, clientY }) => document.elementFromPoint(clientX, clientY)
-  function soltarTodo() {
-    clearTimeout(dedo?.espera)
-    dedo?.copia?.remove()
-    dedo = null
-    nodo.classList.remove('moviendo')
-    for (const marcado of nodo.querySelectorAll('.encima, .hueco')) marcado.classList.remove('encima', 'hueco')
+  /** El cajón, o el día con sitio más cercano: no hace falta acertar justo en la casilla. */
+  function buscar(x, y, id) {
+    const cajonera = nodo.querySelector('.cajon')
+    if (dentro(cajonera, x, y)) return { nodo: cajonera, texto: 'SIN FECHA' }
+    if (dentro(nodo.querySelector('.mes'), x, y)) return null
+    let mejor = null
+    let cerca = 48
+    for (const dia of nodo.querySelectorAll('.almanaque:not(.vuela) .dia')) {
+      const lejos = distancia(dia.getBoundingClientRect(), x, y)
+      const suyo = pieza(id)?.plan?.fecha === dia.dataset.fecha
+      const cabe = suyo || dia.classList.contains('cabe')
+      if (!lejos && !cabe) return null // justo encima de un día pasado o lleno: vuelve y se explica
+      if (lejos < cerca && cabe) { cerca = lejos; mejor = dia }
+    }
+    return mejor && { nodo: mejor, texto: corto(mejor.dataset.fecha) }
   }
 
-  nodo.addEventListener('pointerdown', (evento) => {
-    if (evento.button || dedo) return
-    recienSoltada = false
-    const origen = evento.target.closest('[data-pieza]')
-    const una = origen && pieza(origen.dataset.pieza)
-    const fija = !una || (una.plan && una.plan.fecha < hoy())
-    if (fija && !evento.target.closest('.dias')) return
-    dedo = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, origen, una: fija ? null : una, giro: 0, antes: evento.clientX }
+  /** Encima de una flecha o pegado al borde de la pantalla, pasa de mes. */
+  function borde(x, y) {
+    const flecha = [...nodo.querySelectorAll('.mes .flecha:not(:disabled)')].find((una) => distancia(una.getBoundingClientRect(), x, y) < 12)
+    if (flecha) return Number(flecha.dataset.paso)
+    const { top, bottom } = nodo.querySelector('.pared').getBoundingClientRect()
+    if (y < top || y > bottom) return 0
+    return x < 9 && mes > PRIMER_MES ? -1 : x > innerWidth - 9 ? 1 : 0
+  }
+
+  const arrastre = crearArrastre({
+    zonas: [nodo, dialogo],
+    quieto,
+    buscar,
+    borde,
+    pasar: pasarMes,
+    coger(id) {
+      const una = pieza(id)
+      if (!una || (una.plan && una.plan.fecha < hoy())) return false
+      if (dialogo.open) dialogo.close()
+      if (elegida) { elegida = null; nodo.classList.remove('eligiendo') }
+      return true
+    },
+    soltar(id, destino, x, y) {
+      const una = pieza(id)
+      if (destino?.nodo.dataset.fecha) return poner(id, destino.nodo.dataset.fecha, true)
+      if (destino && una.plan) return guardar(una, null, { arrastrada: true })
+      const dia = [...nodo.querySelectorAll('.dia')].find((otro) => dentro(otro, x, y))
+      callar()
+      if (!destino && dia) fallo = dia.classList.contains('pasado') ? 'Ese día ya ha pasado.' : `Ese día ya tiene ${MAX_POR_DIA}.`
+      pintar()
+      return nodo.querySelector(`[data-pieza="${id}"]`)
+    },
   })
 
-  addEventListener('pointermove', mover)
-  addEventListener('pointerup', soltar)
-  addEventListener('pointercancel', cancelar)
+  // Con el dedo, deslizar la hoja hacia un lado cambia de mes.
+  let toque = null
+  nodo.addEventListener('pointerdown', ({ target, pointerType, clientX, clientY }) => {
+    toque = pointerType === 'touch' && target.closest('.dias') && !target.closest('[data-pieza]') ? [clientX, clientY] : null
+  })
+  nodo.addEventListener('pointerup', ({ clientX, clientY }) => {
+    if (!toque) return
+    const [dx, dy] = [clientX - toque[0], clientY - toque[1]]
+    toque = null
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) pasarMes(dx < 0 ? 1 : -1)
+  })
 
-  function mover(evento) {
-    if (evento.pointerId !== dedo?.id) return
-    const dx = evento.clientX - dedo.x
-    const dy = evento.clientY - dedo.y
-    if (!dedo.una) return
-    if (!dedo.copia) {
-      if (Math.hypot(dx, dy) < 8) return
-      const { left, top, width } = dedo.origen.getBoundingClientRect()
-      dedo.copia = dedo.origen.cloneNode(true)
-      dedo.copia.classList.add('volando')
-      dedo.copia.removeAttribute('data-pieza')
-      dedo.copia.style.width = `${Math.max(width, 56)}px`
-      dedo.dentro = [dedo.x - left, dedo.y - top]
-      dedo.origen.classList.add('hueco')
-      nodo.classList.add('moviendo')
-      nodo.append(dedo.copia)
-    }
-    dedo.giro += ((evento.clientX - dedo.antes) * 1.4 - dedo.giro) * 0.25
-    dedo.antes = evento.clientX
-    // En el móvil la portada va por encima del dedo, para que no la tape.
-    const alza = evento.pointerType === 'touch' ? 44 : 0
-    dedo.copia.style.transform = `translate(${evento.clientX - 28}px, ${evento.clientY - 35 - alza}px) rotate(${Math.max(-16, Math.min(16, dedo.giro))}deg)`
-    const debajo = sobre({ clientX: evento.clientX, clientY: evento.clientY - alza / 2 })
-    const destino = debajo?.closest('.dia:not(.pasado), .cajon')
-    if (destino !== dedo.destino) {
-      dedo.destino?.classList.remove('encima')
-      destino?.classList.add('encima')
-      dedo.destino = destino
-    }
-    // Al parar encima de una flecha se cambia de mes sin soltar.
-    const flecha = debajo?.closest('.mes .flecha')
-    if (flecha?.dataset.paso !== dedo.flecha) {
-      clearTimeout(dedo.espera)
-      dedo.flecha = flecha?.dataset.paso
-      if (flecha) dedo.espera = setTimeout(() => {
-        const { copia } = dedo
-        dedo.flecha = undefined
-        pasarMes(Number(flecha.dataset.paso))
-        nodo.append(copia)
-      }, 550)
-    }
-  }
-
-  function soltar(evento) {
-    if (evento.pointerId !== dedo?.id) return
-    const { copia, destino, una, x, y } = dedo
-    soltarTodo()
-    if (!copia) {
-      // Un gesto lateral sobre la hoja cambia de mes.
-      const dx = evento.clientX - x
-      if (!una && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(evento.clientY - y)) { recienSoltada = true; pasarMes(dx < 0 ? 1 : -1) }
-      return
-    }
-    recienSoltada = true
-    if (destino?.dataset.fecha) poner(una.id, destino.dataset.fecha)
-    else if (destino && una.plan) guardar(una, null)
-  }
-
-  function cancelar(evento) { if (evento.pointerId === dedo?.id) soltarTodo() }
-
-  // Al soltar después de arrastrar, el navegador puede mandar un toque: se ignora.
-  nodo.addEventListener('click', (evento) => {
-    if (!recienSoltada) return
-    recienSoltada = false
-    evento.stopPropagation()
-  }, true)
-
-  return {
-    nodo,
-    pintar,
-    elegir,
-    destruir() {
-      soltarTodo()
-      removeEventListener('pointermove', mover)
-      removeEventListener('pointerup', soltar)
-      removeEventListener('pointercancel', cancelar)
-    },
-  }
+  return { nodo, pintar, elegir }
 }
