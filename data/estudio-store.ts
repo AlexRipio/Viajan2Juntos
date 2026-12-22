@@ -202,6 +202,16 @@ export async function retirarUltimoMensaje(id: string, mensaje: string) {
   if (mensaje && ultimo?.id === mensaje) await redis().lrem(claves.hilo(id), -1, ultimo)
 }
 
+/** Quita mensajes concretos. Si la decisión salió de uno de ellos, la pieza vuelve a estar por revisar. */
+export async function retirarMensajes(id: string, mensajes: string[]) {
+  const cliente = redis()
+  const sobran = (await leerHilo(id)).filter((mensaje) => mensajes.includes(mensaje.id))
+  for (const mensaje of sobran) await cliente.lrem(claves.hilo(id), 1, mensaje)
+  const decision = await cliente.hget<Decision>(claves.decisiones, id)
+  if (decision && sobran.some((mensaje) => mensaje.id === decision.mensaje)) await cliente.hdel(claves.decisiones, id)
+  return sobran.length
+}
+
 export async function guardarLamina(
   id: string,
   version: string,

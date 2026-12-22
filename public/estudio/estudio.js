@@ -110,7 +110,7 @@ function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
-    portada, el('h2', {}, pieza.titulo), contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
+    portada, el('h2', {}, pieza.titulo), borrador(pieza.id) ? 'nota sin enviar' : contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
   return el('li', {}, boton)
 }
 
@@ -328,12 +328,14 @@ function barcaDeRumbo() {
   return nodo
 }
 
+const rotuloCambio = (pieza) => (borrador(pieza.id) ? 'SEGUIR NOTA' : 'CAMBIAR ALGO')
+
 function barra(pieza, nuevo) {
   const { estado, autor } = pieza.decision
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
-      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, icono(TRAZO.micro), 'CAMBIAR ALGO'),
+      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, icono(TRAZO.micro), el('span', { id: 'pedir-cambio' }, rotuloCambio(pieza))),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, icono(TRAZO.si), 'SÍ, ME GUSTA'),
     )
   } else {
@@ -404,10 +406,12 @@ function pintarPieza(pieza) {
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
+      document.querySelector('.cabecera .inicio').cloneNode(true),
       selectorDeVista(pieza)),
     ...abrirVisor(pieza, inicial),
     el('div', { id: 'decision' }),
   ))
+  vista.querySelector('h1').style.setProperty('--letras', Math.max(...pieza.titulo.split(/\s+/).map(({ length }) => length)))
   visor.colocar?.()
   pintarDecision(pieza, false)
 }
@@ -490,9 +494,22 @@ async function decidir(pieza, decision) {
 /* ---------- Hoja de cambios ---------- */
 
 let modo = 'cambios'
+let notaDe // la pieza de la que se está escribiendo
+
+/** Lo escrito sin enviar se queda en su pieza mientras dure la pestaña. */
+function borrador(id) { return sessionStorage.getItem(`nota:${id}`) ?? '' }
+
+function guardarBorrador() {
+  const nota = $('nota').value.trim()
+  if (nota) sessionStorage.setItem(`nota:${notaDe.id}`, nota)
+  else sessionStorage.removeItem(`nota:${notaDe.id}`)
+  if ($('pedir-cambio') && abierta() === notaDe) $('pedir-cambio').textContent = rotuloCambio(notaDe)
+}
 
 function abrirHoja(pieza, nuevoModo) {
   modo = nuevoModo
+  notaDe = pieza
+  $('nota').value = borrador(pieza.id)
   $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
   const opcion = (valor, texto) => el('label', {},
     el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === (modo === 'cambios' ? lamina + 1 : 0) }), el('span', {}, texto))
@@ -645,7 +662,17 @@ $('grabar').addEventListener('click', () => {
   if (toma?.grabadora?.state === 'recording') toma.grabadora.stop()
   else if (!toma) grabar()
 })
-hoja.addEventListener('close', cancelarVoz)
+hoja.addEventListener('close', () => { cancelarVoz(); guardarBorrador() })
+
+/** Con una grabación en marcha la hoja no se cierra por un toque fuera: se perdería. */
+function sigueLaVoz() {
+  if (!toma) return false
+  $('hoja-aviso').textContent = toma.grabadora?.state === 'recording'
+    ? 'Estás grabando. Toca el micrófono para terminar o CANCELAR para salir.'
+    : 'Un momento, estoy terminando con tu nota.'
+  return true
+}
+hoja.addEventListener('cancel', (evento) => { if (sigueLaVoz()) evento.preventDefault() })
 
 $('cancelar').addEventListener('click', () => hoja.close())
 $('cerrar-panel').addEventListener('click', () => panel.close())
@@ -655,6 +682,7 @@ real.addEventListener('close', () => {
   if (abierta()) pintarPieza(abierta())
 })
 document.addEventListener('click', ({ target }) => {
+  if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
@@ -662,7 +690,10 @@ for (const boton of document.querySelectorAll('.secciones button')) boton.addEve
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
 for (const dialogo of [hoja, panel, $('dia')]) {
   dialogo.addEventListener('click', (evento) => {
-    if (evento.target === dialogo && evento.clientY < dialogo.getBoundingClientRect().top) dialogo.close()
+    if (evento.target !== dialogo || evento.clientY >= dialogo.getBoundingClientRect().top) return
+    if (dialogo === hoja && sigueLaVoz()) return
+    dialogo.close()
+    if (tocaElLogo(evento)) irAlInicio()
   })
 }
 $('cambios').addEventListener('submit', async (evento) => {
@@ -678,7 +709,10 @@ $('cambios').addEventListener('submit', async (evento) => {
   const enviada = modo === 'cambios'
     ? await decidir(abierta(), { estado: 'cambios', nota, lamina: donde })
     : await contestar(abierta(), { nota, lamina: donde })
-  if (enviada) $('nota').value = ''
+  if (enviada) {
+    $('nota').value = ''
+    guardarBorrador()
+  }
 })
 
 /* ---------- Navegación ---------- */
@@ -724,6 +758,22 @@ function ir(id, origen) {
   const limpiar = () => { if (destino) destino.style.viewTransitionName = '' }
   transicion.ready.catch(() => {}) // si el móvil gira a mitad, el cambio se hace igual, sin animación
   transicion.finished.then(limpiar, limpiar).then(() => { if (abierta()) visor.asomar() })
+}
+
+/** El logo lleva siempre a los álbumes por ver, desde cualquier sitio. */
+function irAlInicio() {
+  const yaEstaba = !location.hash && pestana === PESTANAS[0].estado
+  pestana = PESTANAS[0].estado
+  if (yaEstaba) scrollTo({ top: 0, behavior: sinMovimiento.matches ? 'instant' : 'smooth' })
+  else if (location.hash) ir('')
+  else conTransicion(pintar)
+}
+
+/** Con un panel abierto el logo queda detrás, pero se sigue viendo: tocarlo también vale. */
+function tocaElLogo({ clientX, clientY }) {
+  const logo = [...document.querySelectorAll('.inicio')].find((boton) => boton.offsetParent)
+  const { left, right, top, bottom } = logo?.getBoundingClientRect() ?? {}
+  return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom
 }
 
 addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia')]) if (dialogo.open) dialogo.close(); pintar() })

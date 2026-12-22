@@ -113,7 +113,7 @@ main:focus { outline: none; }
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: min(100%, 1080px); margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) var(--margen) 0; }
 #vista { width: min(100%, 1080px); margin: 0 auto; padding: 18px var(--margen) 60px; }
 #vista .titular { margin-bottom: 14px; font-size: clamp(48px, 15.6vw, 110px); }
-@media (max-width: 350px) { .barra .boton svg { display: none; } .pieza .encabezado h1 { font-size: 30px; } .encabezado .vistas button { padding: 0 8px 2px; font-size: 19px; } }
+@media (max-width: 350px) { .barra .boton svg { display: none; } .pieza .encabezado h1 { --tope: 30px; } .encabezado .vistas button { padding: 0 8px 2px; font-size: 19px; } }
 .pestanas { display: flex; flex-wrap: wrap; gap: 12px 8px; margin: 18px 0 14px; }
 .pestanas button { --canto: 4px; flex: 0 1 auto; min-height: 46px; padding: 0 clamp(8px, 2.6vw, 18px) 2px; border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: var(--teja); color: var(--crema); font-size: clamp(18px, 4.9vw, 26px); }
 .pestanas button[aria-pressed=true] { background: var(--crema); color: var(--teja); }
@@ -154,13 +154,20 @@ main:focus { outline: none; }
 .revision:has(.pieza) .cabecera { display: none; }
 .revision:has(.pieza) #vista { width: 100%; padding: 0; }
 .encabezado { display: flex; align-items: center; gap: 14px; }
-.rotulo { flex: 1; min-width: 0; }
+.rotulo { flex: 1; min-width: 0; container-type: inline-size; }
 .rotulo .firma { position: relative; min-height: 24px; padding: 0 0 0 3px; font-size: 21px; line-height: 1; }
 .rotulo .firma::after { content: ''; position: absolute; inset: -4px -14px -12px; }
 .encabezado .boton { min-height: 44px; padding: 0 12px 2px; font-size: 20px; }
 .salta { animation: bota 420ms var(--sale); }
-.pieza h1 { font-size: clamp(34px, min(12.5vw, 9svh), 76px); line-height: .9; overflow-wrap: anywhere; transform: rotate(-2deg); transform-origin: left; }
-.pieza h1.largo { font-size: clamp(30px, 8.6vw, 60px); }
+/* --letras: las de la palabra más larga, para que nunca se parta */
+.pieza h1 { --tope: clamp(34px, min(12.5vw, 9svh), 76px); font-size: min(var(--tope), 100cqw / (var(--letras) * .52)); line-height: .9; overflow-wrap: anywhere; transform: rotate(-2deg); transform-origin: left; }
+.pieza h1.largo { --tope: clamp(30px, 8.6vw, 60px); }
+/* El logo es el botón de inicio, siempre arriba a la derecha */
+.inicio { flex: none; display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; transition: transform 140ms var(--sale); }
+.inicio img { display: block; width: 48px; height: auto; }
+.inicio:active { transform: scale(.92) rotate(-4deg); }
+.encabezado .inicio { order: 3; }
+@media (max-width: 700px) { .encabezado { column-gap: 10px; } .encabezado #abrir-panel { padding: 0 10px 2px; } }
 /* Álbumes o calendario */
 .secciones { display: flex; gap: 2px; margin-right: auto; }
 .secciones button { min-height: 44px; padding: 0 10px 2px; border: 3px solid transparent; border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: none; font: 900 clamp(17px, 5vw, 24px)/1 Londrina, Impact, sans-serif; }
@@ -518,7 +525,7 @@ dialog .aviso { margin-bottom: 12px; }
 /* Móvil tumbado: los botones se van a un lado y el libro usa todo el alto. */
 @media (max-height: 480px) and (min-width: 560px) {
   .pieza { grid-template: auto 1fr auto / auto 1fr auto 236px; grid-template-areas: 'anterior escena siguiente cabeza' 'anterior escena siguiente barra' 'anterior escena siguiente cuenta'; padding-bottom: 8px; }
-  .encabezado { flex-wrap: wrap; padding-left: 0; } .encabezado .rotulo { order: 3; flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; } .encabezado h1 { font-size: 36px; } .rotulo .firma { flex: none; } .encabezado .boton { margin-left: auto; }
+  .encabezado { flex-wrap: wrap; padding-left: 0; } .encabezado .rotulo { order: 3; flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; } .encabezado h1 { --tope: 36px; } .encabezado .inicio { order: 0; } .rotulo .firma { flex: none; } .encabezado .boton { margin-left: auto; }
   .pieza:is([data-vista=publicacion], [data-vista=perfil]) { grid-template: auto 1fr / auto 1fr auto 236px; grid-template-areas: 'anterior escena siguiente cabeza' 'anterior escena siguiente barra'; }
   .pieza[data-vista=perfil] .escena { grid-column: 1 / 4; }
   .encabezado .vistas { justify-content: flex-start; gap: 0; } .encabezado .vistas button { padding: 0 5px 2px; font-size: 16px; }
@@ -559,5 +566,5 @@ dialog .aviso { margin-bottom: 12px; }
   .mes { padding-top: 0; } .mes h1 { font-size: 30px; } .pared { padding-bottom: 14px; } .semana { display: none; } .almanaque { grid-template-rows: minmax(0, 1fr); }
   .cajon { margin: 0 14px 14px 0; }
 }
-@media (max-width: 350px) { .cabecera .logo { display: none; } .guia-cajon { font-size: 19px; } }
+@media (max-width: 350px) { .cabecera .inicio { display: none; } .guia-cajon { font-size: 19px; } }
 @media (max-height: 520px) and (min-width: 560px) { .cajon-cabeza { gap: 0; } .boton.proximo { padding: 0 8px 2px; gap: 6px; font-size: 18px; } .cajon-cabeza, .guia-cajon, .cajon .sueltas { padding-inline: 14px; } .guia-cajon { flex-wrap: wrap; } }
