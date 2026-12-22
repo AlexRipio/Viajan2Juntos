@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     url: siteUrl,
     siteName,
-    images: [{ url: defaultSocialImage, width: 1200, height: 630, alt: 'Logo de Viajan2Juntos' }],
+    images: [{ url: defaultSocialImage, width: 2400, height: 1260, alt: 'Logo de Viajan2Juntos' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -48,12 +48,13 @@ export const metadata: Metadata = {
   verification: { google: 'v8NCp-2SF9WZhMmesZWCd-Co1xJ774qluerAnT5afUw' },
   icons: {
     icon: [
-      { url: '/favicon-48.png', type: 'image/png', sizes: '48x48' },
-      { url: '/favicon-96.png', type: 'image/png', sizes: '96x96' },
-      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+      { url: '/brand/icono-v2.svg', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/favicon-48.png?v=2', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon-96.png?v=2', type: 'image/png', sizes: '96x96' },
+      { url: '/icon.png?v=2', type: 'image/png', sizes: '512x512' },
     ],
-    shortcut: '/favicon-48.png',
-    apple: [{ url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }],
+    shortcut: '/favicon-48.png?v=2',
+    apple: [{ url: '/apple-icon.png?v=2', type: 'image/png', sizes: '180x180' }],
   },
 }
 
