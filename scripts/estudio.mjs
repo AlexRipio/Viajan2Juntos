@@ -5,6 +5,7 @@
 //   node scripts/estudio.mjs estado            muestra decisiones, comentarios y fechas en JSON
 //   node scripts/estudio.mjs pendientes        solo las notas del equipo que nadie ha contestado
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
+//   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
@@ -78,5 +79,12 @@ else if (accion === 'responder' && valor && resto.length) {
     body: JSON.stringify({ texto: resto.join(' ') }),
     tipo: 'application/json',
   })
+} else if (accion === 'retirar' && valor && resto.length) {
+  const { retirados } = await pedir(`/${valor}/mensajes`, {
+    method: 'DELETE',
+    body: JSON.stringify({ mensajes: resto }),
+    tipo: 'application/json',
+  })
+  console.log(`Mensajes retirados: ${retirados}`)
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | retirar <id> <mensaje...> | borrar <id>')

@@ -92,9 +92,9 @@ export function paginaRevision() {
 <body class="revision">
 ${entrada(' llena')}
 <header class="cabecera">
-<img class="logo" src="/estudio/logo.png" alt="Viajan2Juntos" width="52" height="40">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="calendario">CALENDARIO</button></nav>
 <button class="enlace firma" type="button"></button>
+<button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.png" alt="" width="52" height="40"></button>
 </header>
 <main id="vista" tabindex="-1"></main>
 <form class="salida" action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
