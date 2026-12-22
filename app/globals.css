@@ -17522,7 +17522,7 @@ main small:not(.album *) {
 .bio-topline { width: 100%; min-height: 38px; display: flex; justify-content: space-between; align-items: center; }
 .bio-home-mark, .bio-share-button { width: 35px; height: 35px; display: grid; place-items: center; color: #182b26; background: transparent; border: 0; border-radius: 50%; font-family: var(--ui); font-size: .72rem; font-weight: 900; text-decoration: none; cursor: pointer; transition: background .2s ease, transform .2s ease; }
 .bio-header > .bio-home-mark { width: 35px; display: grid; }
-.bio-home-mark { letter-spacing: -.08em; }
+.bio-home-mark .logo-symbol { width: 28px; height: 20px; }
 .bio-share-button:hover, .bio-home-mark:hover { background: rgba(24, 43, 38, .07); transform: translateY(-1px); }
 .bio-share-button svg { width: 18px; height: 18px; }
 .bio-header .bio-avatar { width: 88px; height: 88px; margin-top: .8rem; display: block; object-fit: cover; background: #143c32; border: 3px solid #fffefa; border-radius: 50%; box-shadow: 0 8px 26px rgba(24, 43, 38, .18); }
