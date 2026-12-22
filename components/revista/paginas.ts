@@ -120,7 +120,8 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
       p.fillText(brand.name, W / 2 + 5, 42)
       const { px, lineas } = ajustar(trip.country.toLocaleUpperCase('es'), W - 56, 180, 112, 40, 0.86)
       p.font = titular(px)
-      let y = 50
+      // Una tilde en la primera línea necesita aire para no tocar la firma.
+      let y = /[ÁÉÍÓÚ]/.test(lineas[0]) ? 50 + px * 0.16 : 50
       for (const linea of lineas) { y += px * 0.86; p.fillText(linea, W / 2 + 5, y) }
       if (/^\d{4}$/.test(trip.year)) {
         p.font = titular(34)
