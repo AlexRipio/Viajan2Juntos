@@ -27,6 +27,7 @@ import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affilia
 import { LivingStatement } from '@/components/living-statement'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
+import { TripSectionNav } from '@/components/trip-section-nav'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
 import { fotosViajes } from '@/src/data/fotosViajes'
@@ -121,15 +122,18 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         <p className="portada-estado"><strong>Guía del destino</strong> {trip.status}</p>
       </Portada>
 
-      <nav className="trip-section-nav journal-section-nav" aria-label={`Secciones del viaje a ${trip.title}`}>
-        <a href="#historia">La guía</a>
-        <a href="#mapa">Mapa</a>
-        {hasRoute && <a href="#ruta">Ruta</a>}
-        {hasPlaces && <a href="#lugares">Lugares</a>}
-        {hasNotes && <a href="#notas">Notas</a>}
-        <a href="#seguro">Seguro</a>
-        <a href="#fotos">Fotos</a>
-      </nav>
+      <TripSectionNav
+        ariaLabel={`Secciones del viaje a ${trip.title}`}
+        items={[
+          { href: '#historia', label: 'La guía' },
+          { href: '#mapa', label: 'Mapa' },
+          ...(hasRoute ? [{ href: '#ruta', label: 'Ruta' }] : []),
+          ...(hasPlaces ? [{ href: '#lugares', label: 'Lugares' }] : []),
+          ...(hasNotes ? [{ href: '#notas', label: 'Notas' }] : []),
+          { href: '#seguro', label: 'Seguro' },
+          { href: '#fotos', label: 'Fotos' },
+        ]}
+      />
 
       <section className="journal-intro" id="historia">
         <div className="section-shell journal-intro-grid">

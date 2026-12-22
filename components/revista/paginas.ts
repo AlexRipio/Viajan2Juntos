@@ -66,7 +66,7 @@ function ajustar(texto: string, ancho: number, alto: number, max: number, min: n
 export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel?: Carrusel): Pagina[] {
   const viaje = trips.find((trip) => trip.slug === slug)
   const futuro = porVisitar.find((d) => d.slug === slug)
-  if (!viaje && !futuro) return []
+  if (!viaje && !futuro && !carrusel) return []
   const paginas: Pagina[] = []
   const imagenes = new Map<string, HTMLImageElement>()
 
@@ -79,7 +79,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
       img.src = ruta
       imagenes.set(ruta, img)
     }
-    if (!img.complete) img.addEventListener('load', () => avisar(n), { once: true })
+    if (!img.complete) for (const aviso of ['load', 'error']) img.addEventListener(aviso, () => avisar(n), { once: true })
     return img.complete && img.naturalWidth ? img : null
   }
 
@@ -142,22 +142,17 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
     })
   }
 
-  function contratapa(trip: { slug: string }, alto = H) {
+  function contratapa(trip: { slug: string }) {
     poner(`Contraportada. ${brand.tagline}`, (p) => {
       const { fondo, letra } = tapaDe(trip.slug)
       p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
-      p.save()
-      // El lienzo siempre mide H: si el libro es más bajo, se compensa para no achatar las letras.
-      p.scale(1, H / alto)
-      p.translate(0, (alto - H) / 2)
       p.textAlign = 'center'
       p.fillStyle = letra
       p.font = titular(38)
       p.fillText(brand.name, W / 2, 235)
       p.font = mano(27)
       partir(brand.tagline, mano(27), 260).forEach((l, i) => p.fillText(l, W / 2, 270 + i * 29))
-      p.restore()
       p.fillStyle = 'rgba(40, 14, 4, .2)'
       p.fillRect(W - 13, 0, 13, H)
     })
@@ -376,16 +371,24 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
 
   // Con carrusel, la revista es el carrusel: cada lámina ocupa su página entera.
   if (carrusel) {
-    // En un viaje hecho, el cierre de TikTok («Comenta…») deja su sitio al botón de la guía completa.
-    const cierre = viaje && /comenta/i.test(carrusel.laminas.at(-1) ?? '')
-    const suyas = cierre ? carrusel.laminas.slice(0, -1) : carrusel.laminas
-    suyas.forEach((alt, i) => poner(alt, (p, n) => {
-      p.fillStyle = tapaDe(slug).fondo
-      p.fillRect(0, 0, W, H)
-      const img = imagen(rutaCarrusel(carrusel, i), n)
-      if (img) p.drawImage(img, 0, 0, W, H)
-    }))
-    if (cierre) contratapa({ slug }, W * 1.25)
+    const alto = W * 1.25
+    carrusel.laminas.forEach((alt, i) => {
+      const ruta = rutaCarrusel(carrusel, i)
+      poner(alt, (p, n) => {
+        const img = imagen(ruta, n)
+        if (img) return p.drawImage(img, 0, 0, W, H)
+        // Mientras llega, o si no llega, la página dice lo mismo con letras: nunca queda en blanco.
+        p.fillStyle = colorDe(slug)
+        p.fillRect(0, 0, W, H)
+        const { px, lineas } = ajustar(imagenes.get(ruta)?.complete ? alt : 'Un momento…', W - 2 * M, alto - 2 * M, 40, 20, 1.04)
+        p.scale(1, H / alto)
+        p.fillStyle = CREMA
+        p.font = titular(px)
+        lineas.forEach((l, k) => p.fillText(l, M, (alto - lineas.length * px * 1.04) / 2 + (k + 0.8) * px * 1.04))
+      })
+      // Se piden todas al abrir: al pasar la página ya están.
+      imagen(ruta, i)
+    })
     return paginas
   }
   if (viaje) {
@@ -396,8 +399,8 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
     tapa({ ...futuro, year: '' })
     pendientes(futuro)
   }
-  // La contraportada cierra el libro: si falta una página, hace de guarda.
-  if (paginas.length % 2 === 0) poner('', (p) => { p.fillStyle = colorDe(slug); p.fillRect(0, 0, W, H) })
+  // La contraportada va siempre detrás de una hoja: si falta una página, la llena la lámina del destino.
+  if (paginas.length % 2 === 0) laminaSuelta(slug, (viaje ?? futuro)!.country)
   contratapa({ slug })
   return paginas
 }

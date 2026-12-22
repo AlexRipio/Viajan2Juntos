@@ -6,6 +6,7 @@ import { FotoHotel } from '@/components/album/foto-hotel'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
+import { TripSectionNav } from '@/components/trip-section-nav'
 import { SiteHeader } from '@/components/site-header'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { images, type TripImage } from '@/src/data/images'
@@ -86,10 +87,13 @@ export default function CostaRicaSavedPlacesPage() {
         </Reveal>
       </section>
 
-      <nav className="saved-places-nav" aria-label="Categorías de lugares recomendados">
-        <a href="#mapa-completo">Mapa completo</a>
-        {costaRicaPlaceCategories.map((category) => <a href={`#${category.toLowerCase().replaceAll(' ', '-').replace('y-', '')}`} key={category}>{category}</a>)}
-      </nav>
+      <TripSectionNav
+        ariaLabel="Categorías de lugares recomendados"
+        items={[
+          { href: '#mapa-completo', label: 'Mapa completo' },
+          ...costaRicaPlaceCategories.map((category) => ({ href: `#${category.toLowerCase().replaceAll(' ', '-').replace('y-', '')}`, label: category })),
+        ]}
+      />
 
       <section className="saved-places-map-section section-shell" id="mapa-completo">
         <Reveal className="saved-places-map-intro">

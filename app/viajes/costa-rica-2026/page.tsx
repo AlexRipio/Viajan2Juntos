@@ -87,16 +87,16 @@ const contents = [
 ]
 
 const tripSectionNavItems = [
-  { href: '#empezar', label: 'La guía', main: true },
-  { href: '#itinerarios', label: 'Itinerarios', main: true },
-  { href: '#mapa-ruta', label: 'Mapa', main: true },
-  { href: '#destinos', label: 'Lugares', main: true },
+  { href: '#empezar', label: 'La guía' },
+  { href: '#itinerarios', label: 'Itinerarios' },
+  { href: '#mapa-ruta', label: 'Mapa' },
+  { href: '#destinos', label: 'Lugares' },
   { href: '#extras', label: 'Extras' },
-  { href: '#preparar', label: 'Preparar', main: true },
-  { href: '#experiencia', label: 'Experiencia real', main: true },
-  { href: '#diario-visual', label: 'Diario visual', main: true },
+  { href: '#preparar', label: 'Preparar' },
+  { href: '#experiencia', label: 'Experiencia real' },
+  { href: '#seguro', label: 'Seguro' },
+  { href: '#diario-visual', label: 'Diario visual' },
   { href: '#galeria-fotos', label: 'Galería' },
-  { href: '#seguro', label: 'Seguro', main: true },
   { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
 ]

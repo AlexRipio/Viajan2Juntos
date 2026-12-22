@@ -1,7 +1,7 @@
 import { haySesion } from '@/data/estudio-auth'
 import { conAlmacen, noEncontrado } from '@/data/estudio-http'
 import { idValido, leerLamina, versionValida } from '@/data/estudio-store'
-import { carruselesPublicos } from '@/data/revistas'
+import { carruselesPublicos, esVistaPrevia } from '@/data/revistas'
 
 type Contexto = { params: Promise<{ id: string; version: string; n: string }> }
 
@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: Contexto) {
       headers: {
         'Content-Type': lamina.tipo,
         // Caduca pronto para que una retirada se note.
-        'Cache-Control': publica ? 'public, max-age=300, s-maxage=300' : 'private, no-store',
+        'Cache-Control': esVistaPrevia ? 'private, max-age=3600' : publica ? 'public, max-age=300, s-maxage=300' : 'private, no-store',
       },
     })
   })

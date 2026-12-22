@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
+import { GuiasEnTexto } from '@/components/guias-en-texto'
 import { JsonLd } from '@/components/json-ld'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { TripsShowcase } from '@/components/trips-showcase'
 import { trips } from '@/data/site'
 import { siteName, siteUrl } from '@/src/data/siteSeo'
+
+/** Las guías nuevas salen al llegar su fecha: la página se rehace cada cinco minutos. */
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Guías de viaje, rutas e itinerarios',
@@ -38,6 +42,7 @@ export default function TripsPage() {
       />
       <SiteHeader />
       <TripsShowcase trips={trips} />
+      <GuiasEnTexto />
       <SiteFooter />
     </main>
   )

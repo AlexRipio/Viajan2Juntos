@@ -19,7 +19,27 @@ export const coloresDestino: Record<string, string> = {
   albania: '#2b5f75',
 }
 
-export const colorDe = (slug: string) => coloresDestino[slug] ?? '#1d4e89'
+/* Un destino nuevo toma los colores de su propia portada en cuanto se carga. */
+const aprendidos = new Map<string, { fondo: string; letra: string }>()
+
+const luz = (rgb: number[]) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0)
+const LUZ_CREMA = luz([246, 233, 210])
+
+/** Lee el color plano de la portada y lo oscurece lo justo para que la letra crema llegue a 4,5:1. */
+export function aprenderColor(slug: string, portada: HTMLImageElement) {
+  if (coloresDestino[slug] || aprendidos.has(slug)) return false
+  const lienzo = document.createElement('canvas')
+  lienzo.width = lienzo.height = 1
+  const pincel = lienzo.getContext('2d')
+  if (!pincel) return false
+  pincel.drawImage(portada, portada.naturalWidth * 0.02, portada.naturalHeight * 0.3, 4, 4, 0, 0, 1, 1)
+  let rgb = [...pincel.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  while ((LUZ_CREMA + 0.05) / (luz(rgb) + 0.05) < 4.6) rgb = rgb.map((v) => v * 0.94)
+  aprendidos.set(slug, { fondo: `rgb(${rgb.map(Math.round).join(' ')})`, letra: '#f6e9d2' })
+  return true
+}
+
+export const colorDe = (slug: string) => coloresDestino[slug] ?? aprendidos.get(slug)?.fondo ?? '#1d4e89'
 
 /* Las tapas llevan su propia pareja: un fondo vivo y una letra que contrasta al menos 3:1 (titular grande). */
 const tapas: Record<string, { fondo: string; letra: string }> = {
@@ -36,4 +56,4 @@ const tapas: Record<string, { fondo: string; letra: string }> = {
   albania: { fondo: '#184b85', letra: '#f6e9d2' },
 }
 
-export const tapaDe = (slug: string) => tapas[slug] ?? { fondo: colorDe(slug), letra: '#f6e9d2' }
+export const tapaDe = (slug: string) => tapas[slug] ?? aprendidos.get(slug) ?? { fondo: colorDe(slug), letra: '#f6e9d2' }

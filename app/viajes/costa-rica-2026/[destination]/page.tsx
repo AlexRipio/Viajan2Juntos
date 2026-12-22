@@ -34,6 +34,7 @@ import {
   DestinationExperiencePractical,
 } from '@/components/destination-experience'
 import { SiteFooter } from '@/components/site-footer'
+import { TripSectionNav } from '@/components/trip-section-nav'
 import { SiteHeader } from '@/components/site-header'
 import { costaRicaGuideBySlug, costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costaRicaGuideExtras'
@@ -232,17 +233,20 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         <p className="portada-sub">{guide.subtitle}</p>
       </Portada>
 
-      <nav className="guide-section-nav" aria-label={`Secciones de ${guide.title}`}>
-        <a href="#entender">Entender la zona</a>
-        <a href="#nuestra-experiencia">Nuestra experiencia</a>
-        <a href="#que-ver">Qué hacer</a>
-        <a href="#organizar">Organizar los días</a>
-        <a href="#dormir">Dormir y comer</a>
-        {fotos.galeria.length > 0 && <a href="#fotos">Fotos</a>}
-        <a href="#dudas">Dudas</a>
-        <Link href="/viajes/costa-rica-2026/lugares-recomendados">Sitios guardados</Link>
-        <Link href="/viajes/costa-rica-2026/maleta">Maleta</Link>
-      </nav>
+      <TripSectionNav
+        ariaLabel={`Secciones de ${guide.title}`}
+        items={[
+          { href: '#entender', label: 'Entender la zona' },
+          { href: '#nuestra-experiencia', label: 'Nuestra experiencia' },
+          { href: '#que-ver', label: 'Qué hacer' },
+          { href: '#organizar', label: 'Organizar los días' },
+          { href: '#dormir', label: 'Dormir y comer' },
+          ...(fotos.galeria.length > 0 ? [{ href: '#fotos', label: 'Fotos' }] : []),
+          { href: '#dudas', label: 'Dudas' },
+          { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
+          { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
+        ]}
+      />
 
       <section className="guide-intro guide-personal-intro">
         <Reveal className="section-shell guide-intro-grid">

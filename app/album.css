@@ -88,7 +88,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album > :where(section:nth-of-type(10n+2)), .album > :where(section:nth-of-type(10n+7)) { --acento: #fff3d9; }
 
 /* ───────── Botones de cómic ───────── */
-.album .button, .album .text-arrow, .album :where(.travel-chapter-tabs button, .filtros button, .map-expand-button, .saved-places-nav a, .iati-primary-cta, .journal-map-copy a, .guide-location-copy > a, .guide-list-card > a, .prepare-article > a, .extra-stop-links a, .holafly-affiliate-card > a, .iati-sidebar-card > a, .costa-prices-panel > a, .public-packing-list button, .trip-update-fields button, .iati-widget-fallback, .insurance-text-link, .viajes-vacio button, .bio-share, .bio-topline button, .story-map-selection a, .place-category-filter button) , .redondo, .cookie-choice {
+.album .button, .album .text-arrow, .album :where(.filtros button, .map-expand-button, .saved-places-nav a, .iati-primary-cta, .journal-map-copy a, .guide-location-copy > a, .guide-list-card > a, .prepare-article > a, .extra-stop-links a, .holafly-affiliate-card > a, .iati-sidebar-card > a, .costa-prices-panel > a, .public-packing-list button, .trip-update-fields button, .iati-widget-fallback, .insurance-text-link, .viajes-vacio button, .bio-share, .bio-topline button, .story-map-selection a, .place-category-filter button) , .redondo, .cookie-choice {
   --canto: 5px;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: fit-content; min-height: 50px; margin-bottom: 5px; padding: 6px 20px 8px;
   border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: #8e3323; box-shadow: 0 var(--canto) 0 var(--tinta);
@@ -227,13 +227,6 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album .scroll-story-kicker { color: var(--crema); font: 700 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--mano); }
 .album .scroll-story-index { font: 900 1.3rem/1 var(--titular); color: var(--crema); }
 
-.album > .travel-chapters { padding: 0; --fondo: #1d4e89; --texto: var(--crema); --acento: var(--sol); }
-.album .travel-chapters-sticky { background: none; }
-.album .travel-chapters-sticky::before, .album .travel-chapters-sticky::after { content: none; }
-.album .travel-chapters-intro h2 { font-size: clamp(2.6rem, 5vw, 4.8rem); }
-.album .travel-chapter-tabs button { background: #173f70; color: var(--crema); }
-.album .travel-chapter-tabs button.is-active { background: var(--sol); color: var(--tinta); }
-.album .travel-chapter-tabs button span { color: inherit; font: inherit; }
 
 .album .map-intro { margin-bottom: 34px; }
 .album .world-map-card { overflow: hidden; background: var(--crema); }
@@ -335,11 +328,13 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album .guide-breadcrumbs { display: flex; flex-wrap: wrap; justify-content: flex-start; width: auto; max-width: none; gap: 4px 10px; margin: 0 0 20px; font-size: 1.05rem; } .album .guide-breadcrumbs a { padding: 4px 0; }
 
 /* Índice pegajoso */
-.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) { position: sticky; top: 0; z-index: 25; display: flex; justify-content: flex-start; gap: 4px; margin: 0; width: 100%; max-width: none; padding: 9px max(14px, calc(50vw - 640px)); overflow-x: auto; scrollbar-width: none; border: 0; border-block: 4px solid var(--tinta); border-radius: 0; background: var(--crema); color: var(--tinta); box-shadow: none; backdrop-filter: none; }
+.album .trip-section-nav { position: sticky; top: 0; z-index: 25; display: flex; justify-content: flex-start; gap: 4px; margin: 0; width: 100%; max-width: none; padding: 9px max(14px, calc(50vw - 640px)); overflow-x: auto; scrollbar-width: none; border: 0; border-block: 4px solid var(--tinta); border-radius: 0; background: var(--crema); color: var(--tinta); box-shadow: none; backdrop-filter: none; }
 .album .trip-section-nav-active::before { content: none; }
-.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a { flex: none; display: inline-flex; align-items: center; min-height: 44px; width: auto; margin: 0; padding: 4px 14px 6px; border: 3px solid transparent; border-radius: var(--mano-1); background: none; color: var(--tinta); box-shadow: none; font: 900 1.24rem/1 var(--titular); text-decoration: none; opacity: 1; }
-.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a::after { content: none; }
-.album :where(.trip-section-nav, .guide-section-nav, .saved-places-nav) a:is(:hover, [aria-current=true]) { background: var(--sol); border-color: var(--tinta); }
+.album .trip-section-nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; width: auto; margin: 0; padding: 4px 14px 6px; border: 3px solid transparent; border-radius: var(--mano-1); background: none; color: var(--tinta); box-shadow: none; font: 900 1.24rem/1 var(--titular); text-decoration: none; opacity: 1; }
+.album .trip-section-nav a::after { content: none; }
+.album .trip-section-nav a[aria-current=true] { background: var(--sol); border-color: var(--tinta); }
+@media (hover: hover) { .album .trip-section-nav a:hover:not([aria-current=true]) { background: color-mix(in srgb, var(--tinta) 12%, transparent); } }
+.album section[tabindex="-1"]:focus { outline: none; }
 .album [id] { scroll-margin-top: 96px; }
 
 /* ───────── Frases vivas ───────── */
@@ -484,7 +479,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .revista-alto, .revista-bajo { z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(760px, 100%); margin: 0 auto; padding: 12px 16px; }
 .revista-bajo { min-height: 82px; padding: 6px 16px 16px; }
 .album .revista .button { min-height: 52px; margin: 0; font-size: 1.35rem; }
-.revista .redondo { margin: 0; touch-action: manipulation; } .revista .redondo[aria-disabled=true] { opacity: .45; }
+.revista-alto > .redondo { margin-left: auto !important; } .revista .redondo { margin: 0; touch-action: manipulation; } .revista .redondo[aria-disabled=true] { opacity: .45; }
 .revista-marcha { flex: 1; min-width: 0; display: grid; gap: 9px; text-align: center; } .album .revista-marcha span { font: 700 1.7rem/1 var(--mano); white-space: nowrap; }
 .album .revista-marcha small { font: 700 1.25rem/1 var(--mano); } .revista-marcha i { display: block; height: 7px; border-radius: 9px; background: rgb(246 233 210 / .28); overflow: hidden; } .revista-marcha b { display: block; height: 100%; border-radius: 9px; background: var(--sol); transform-origin: 0 50%; }
 .revista-mesa { container-type: size; display: grid; place-items: center; min-height: 0; overflow: visible; }
@@ -513,7 +508,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .cara.vacia { visibility: hidden; }
 .cara::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to right, rgb(40 14 4 / .4), rgb(40 14 4 / .12) 3%, rgb(255 255 255 / .12) 5.5%, rgb(40 14 4 / .05) 11%, transparent 17%); pointer-events: none; }
 .cara.izq::after { background: linear-gradient(rgb(40 14 4 / var(--sombra, 0)) 0 0), linear-gradient(to left, rgb(40 14 4 / .4), rgb(40 14 4 / .12) 3%, rgb(255 255 255 / .12) 5.5%, rgb(40 14 4 / .05) 11%, transparent 17%); }
-.cara canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.cara > :is(canvas, img) { max-width: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 .hoja-que-gira { position: absolute; z-index: 1; max-width: none; pointer-events: none; opacity: 0; }
 
 /* Móvil tumbado: los botones se van a los lados y la revista usa todo el alto. */
@@ -555,22 +550,39 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 @media (hover: hover) and (pointer: fine) { .tomo:hover .tomo-libro { transform: translate3d(4%, -5%, 90px) rotateY(44deg); } .tomo:hover .lomo b { opacity: 1; } .tomo:hover .dibujo * { animation-play-state: running; } .tomo:hover::before { opacity: .5; } }
 .tomo:focus-visible .tomo-libro { transform: translate3d(4%, -5%, 90px) rotateY(44deg); } .tomo:focus-visible .lomo b { opacity: 1; }
 .tomo:active .tomo-libro { transform: translate3d(0, -4%, 60px) rotateY(34deg); transition-duration: .12s; }
-.tomo[data-fuera] .tomo-libro, .tomo[data-fuera]::before, .abanico [data-fuera] .ejemplar-tapa { opacity: 0; transition: none; }
+.tomo[data-fuera] .tomo-libro, .tomo[data-fuera]::before { opacity: 0; transition: none; }
 .balda li.balda-hueco { --der: 1; flex: 1; align-items: center; justify-content: flex-start; padding-inline: clamp(8px, 4vw, 50px) 30px; } .album .balda-hueco p { max-width: 22ch; margin: 0; font: 700 clamp(1.6rem, 3vw, 2.6rem)/1.02 var(--mano); color: var(--tinta); }
 
-/* ───────── Tres revistas en abanico ───────── */
-.abanico { position: relative; display: grid; justify-items: center; gap: 18px; min-width: 0; }
-.abanico-mesa { --w: min(27vw, 42svh, 370px); position: relative; width: 100%; height: calc(var(--w) * 1.4 + 26px); perspective: 1600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.ejemplar { position: absolute; left: 50%; top: 10px; width: var(--w); margin-left: calc(var(--w) / -2); aspect-ratio: 1 / var(--r, 1.4); z-index: 3; transform: translate3d(calc(var(--p) * 62%), 0, 0) rotate(calc(var(--p) * 7deg)) scale(.8); transition: transform .7s cubic-bezier(.2, .9, .25, 1.08), filter .5s; }
-.ejemplar[data-puesto='0'] { z-index: 5; transform: none; } .ejemplar[data-puesto='2'], .ejemplar[data-puesto='-2'] { z-index: 1; transform: translate3d(calc(var(--p) * 42%), 6%, 0) rotate(calc(var(--p) * 6deg)) scale(.68); } .ejemplar:not([data-puesto='0']) { filter: brightness(.72); }
-.ejemplar > :is(a, button) { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--crema); text-decoration: none; cursor: pointer; perspective: 1400px; -webkit-tap-highlight-color: transparent; border-radius: 4px 9px 9px 4px; }
-/* Debajo de la tapa hay papel: al acercarte se entreabre. */
-.ejemplar > :is(a, button)::before { content: ''; position: absolute; inset: 0; border-radius: 3px 8px 8px 3px; background: linear-gradient(to right, rgb(40 14 4 / .3), transparent 16%), #f6ead2; box-shadow: 1.6px 1px 0 #b99d70, 3.2px 2px 0 #efe0c4, 4.8px 3px 0 #b99d70, 6.4px 4px 0 #efe0c4, 8px 5px 0 #b99d70, 8px 22px 30px rgb(20 6 2 / .42); }
-.ejemplar-tapa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7% 6% 6% 10%; border-radius: 3px 8px 8px 3px; background: linear-gradient(to right, rgb(40 14 4 / .24) 13px, rgb(255 244 220 / .16) 13px 15px, transparent 15px), var(--fondo); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.2, .9, .25, 1); }
-.ejemplar[data-puesto='0'] > a:is(:hover, :focus-visible) .ejemplar-tapa { transform: rotateY(-24deg); } .ejemplar[data-puesto='0'] > a:active .ejemplar-tapa { transform: rotateY(-34deg); }
-.ejemplar-tapa { color: var(--letra); } .ejemplar-tapa i { font: 700 1.7rem/1 var(--mano); } .album .ejemplar-tapa b { text-transform: uppercase; font: 900 calc(var(--w) * .25)/.86 var(--titular); text-align: center; } .album .ejemplar-tapa .dibujo { width: 82%; flex: 0 1 auto; min-height: 0; } .album .ejemplar-tapa .dibujo img { width: 100%; height: 100%; object-fit: contain; }
-.abanico-fichas { display: grid; width: 100%; text-align: center; } .abanico-ficha { grid-area: 1 / 1; transition: opacity .35s, transform .45s var(--sale); } .abanico-ficha[inert] { opacity: 0; visibility: hidden; transform: translateY(14px); }
-.album .abanico-ficha small { font: 700 1.5rem/1 var(--mano); color: var(--sol); } .album .abanico-ficha h3 { margin: 2px 0; font-size: clamp(1.9rem, 3vw, 2.6rem); } .album .abanico-ficha p { margin: 0 auto 10px; } .abanico-ficha .botones { justify-content: center; }
+/* Las láminas, escritas */
+.album > .guias-texto { --texto: var(--crema); padding: 70px max(20px, calc(50vw - 480px)) 110px; background: #4a2f7d; color: var(--crema); } .album .guias-texto h2 { margin: 0 0 22px; font-size: clamp(2rem, 4vw, 3.2rem); }
+.guias-texto details { border-top: 3px solid rgb(246 233 210 / .35); } .album .guias-texto summary { padding: 14px 0; font: 900 1.5rem/1.1 var(--titular); cursor: pointer; } .guias-texto ul { margin: 0 0 14px; padding-left: 1.2em; list-style: disc; } .guias-texto li { margin-bottom: 8px; }
+
+/* ───────── El expositor giratorio ───────── */
+.album > .expositor { --texto: var(--crema); --acento: var(--sol); display: grid; grid-template-columns: minmax(290px, 4fr) 8fr; align-items: center; gap: clamp(24px, 3vw, 50px); padding: 64px max(24px, calc(50vw - 640px)); background: var(--fondo); color: var(--crema); overflow: hidden; transition: background-color .7s; }
+.album .expositor h2 { margin: 6px 0 14px; font-size: clamp(2.8rem, 5.4vw, 5.2rem); } .album .expositor-texto p { max-width: 34ch; margin: 0 0 22px; font-size: clamp(1.12rem, 1.4vw, 1.3rem); }
+.album .expositor .filtros button { min-height: 48px; } .album .expositor .filtros button[aria-pressed=true] { background: var(--sol); color: var(--tinta); } .album .filtros button > span { font: inherit; }
+.expositor-mueble { display: grid; gap: 18px; min-width: 0; }
+.expositor-escena { position: relative; height: clamp(520px, 86svh, 860px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .expositor-escena:active { cursor: grabbing; }
+.expositor-escena ul { margin: 0; padding: 0; list-style: none; }
+.expositor-cuerpo { position: absolute; left: 50%; top: 50%; width: var(--cuerpo, 60%); height: calc(var(--alto, 80%) + 30px); transform: translate(-50%, -50%); background: #2a1109; border-radius: 14px; }
+.expositor-cuerpo::before, .expositor-cuerpo::after { content: ''; position: absolute; left: -4%; right: -4%; height: 22px; border: 4px solid var(--tinta); border-radius: 14px; background: var(--sol); } .expositor-cuerpo::before { top: -8px; } .expositor-cuerpo::after { bottom: -8px; }
+.expositor-pieza { position: absolute; left: 50%; top: 50%; width: var(--w, 200px); margin: 0; will-change: transform; }
+.album .expositor-revista, .album .expositor-revista * { text-decoration: none; } .expositor-revista { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+.expositor-tapa { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; aspect-ratio: 4 / 5; padding: 9% 7% 7%; border-radius: 3px 9px 9px 3px; background: var(--tapa); color: var(--letra); box-shadow: 0 0 0 3px var(--crema); transform: rotate(var(--vaiven, 0deg)); transform-origin: 50% 0; transition: translate .35s cubic-bezier(.2, .9, .25, 1.2); }
+.expositor-tapa::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to right, rgb(40 14 4 / .3), rgb(255 244 220 / .16) 5%, transparent 9%), rgb(20 6 2 / var(--sombra, 0)); pointer-events: none; }
+.album .expositor-tapa b { text-transform: uppercase; text-align: center; font: 900 calc(var(--w) * min(.27, 1.55 / var(--l, 6)))/.88 var(--titular); } .expositor-tapa .dibujo { width: 88%; min-height: 0; } .expositor-tapa .dibujo img { width: 100%; height: 100%; object-fit: contain; }
+.expositor-cartel { position: relative; display: grid; align-content: center; justify-items: center; height: 46px; margin: -4px -4% 8px; border: 3px solid var(--tinta); border-radius: 9px; background: var(--crema); color: var(--tinta); }
+.album .expositor-cartel strong { font: 900 1.16rem/1 var(--titular); white-space: nowrap; } .album .expositor-cartel small { font: 700 1.12rem/.85 var(--mano); white-space: nowrap; } .expositor-cartel.es-futuro { background: var(--sol); }
+.es-hueco .expositor-tapa { justify-content: center; background: none; box-shadow: inset 0 0 0 3px rgb(246 233 210 / .4); color: var(--crema); font: 700 1.5rem/1 var(--mano); text-align: center; } .es-hueco .expositor-tapa::after { content: none; }
+@media (hover: hover) { .expositor-revista:hover .expositor-tapa { translate: 0 -12px; } }
+.expositor-revista:active .expositor-tapa { translate: 0 -6px; } .album .expositor-revista:focus-visible { outline: 4px solid var(--sol); outline-offset: 5px; border-radius: 8px; } .expositor-revista[data-fuera] .expositor-tapa { opacity: 0; transition: none; }
+.expositor-mandos { display: flex; align-items: center; justify-content: center; gap: 16px; } .album .expositor-mandos .button { margin: 0; }
+@media (max-width: 899px) {
+  .album > .expositor { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 60px 14px 84px; } .expositor-texto { padding-inline: 4px; }
+  .expositor-escena { height: clamp(410px, min(132vw, 82svh), 660px); }
+  .album .expositor .filtros { flex-wrap: nowrap; gap: 7px; } .album .expositor .filtros button { flex: 1 1 auto; padding-inline: 8px; font-size: clamp(1rem, 4.4vw, 1.2rem); white-space: nowrap; }
+}
+@media (max-width: 370px) { .album .expositor .filtros { flex-wrap: wrap; } .album .expositor-mandos .button { padding-inline: 14px; font-size: 1.1rem; white-space: nowrap; } }
 
 /* ───────── El mar del pie ───────── */
 .mar-vivo { position: absolute; z-index: 3; left: 0; bottom: calc(100% - 50px); width: 100%; height: 250px; pointer-events: none; }
@@ -595,7 +607,6 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .planeta-mandos { bottom: 16px; gap: 8px; width: calc(100% - 24px); align-items: flex-end; } .planeta-pausa { bottom: 92px; right: 14px; width: 48px; min-height: 48px; } .album .planeta-ficha { padding: 9px 8px 11px; } .album .planeta-ficha strong { font-size: 1.4rem; } .planeta-ficha span { display: block; font-size: 1.18rem; line-height: .98; text-wrap: balance; }
   .album .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; } .album .stat-item > span { font-size: 1.45rem; }
   .album > .packing-guide-hero { display: block; padding-top: 104px; }
-  .album > .travel-chapters, .album .travel-chapters-sticky { height: auto; min-height: 0; } .album .travel-chapters-sticky { padding-bottom: 90px; }
   .trio { grid-template-columns: 1fr 1fr; } .trio > :first-child { grid-column: 1 / -1; }
   .album .editorial-destination-grid { grid-template-columns: 1fr; }
   .album .next-trip-banner { flex-direction: column; align-items: flex-start; }
@@ -649,8 +660,6 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .balda li:nth-child(odd) { --izq: 1; } .balda li:nth-child(even) { --der: 1; }
   .balda li:nth-child(-n + 2) { --estante: #f5b526; } .balda li:nth-child(n + 3) { --estante: #14a594; } .balda li:nth-child(n + 5) { --estante: #b795ea; } .balda li:nth-child(n + 7) { --estante: #2f6bd0; } .balda li:nth-child(n + 9) { --estante: #ee5a92; }
   .balda-futura li:nth-child(n) { --estante: #f2743c; } .balda li.balda-hueco { flex: 1; padding-inline: 4px 24px; } .album .balda-hueco p { font-size: 1.5rem; }
-  .abanico-mesa { --w: min(60vw, 40svh, 290px); } .album .travel-chapter-tabs { display: none; }
-  .album .abanico-ficha .button { min-height: 50px; padding-inline: 13px; font-size: 1.15rem; white-space: nowrap; }
   .mar-vivo { height: 220px; }
 }
 

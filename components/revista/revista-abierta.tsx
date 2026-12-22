@@ -24,7 +24,7 @@ export type Origen = { x: number; y: number; alto: number }
 export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { slug: string; desde?: Origen; carrusel?: Carrusel; alCerrar: () => void }) {
   const visitado = trips.find((trip) => trip.slug === slug)
   const viaje = visitado ?? porVisitar.find((d) => d.slug === slug)
-  const nombre = viaje?.country
+  const nombre = viaje?.country ?? carrusel?.nombre
   const mesa = useRef<HTMLDivElement>(null)
   const dialogo = useRef<HTMLDialogElement>(null)
   const hueco = useRef<HTMLDivElement>(null)
@@ -34,6 +34,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
   const [paginas, setPaginas] = useState<Pagina[]>([])
   const [estado, setEstado] = useState<EstadoLibro>({ visibles: [0], avance: 0, primera: true, final: false })
   const [tocado, setTocado] = useState(false)
+  const [posada, setPosada] = useState(false)
 
   /* Mientras está abierta, la web de detrás no se mueve y el botón «atrás» del móvil la cierra. */
   useEffect(() => {
@@ -102,7 +103,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
   }, [])
   const pasar = (n: number) => { setTocado(true); libro.current?.pasar(n) }
 
-  if (!viaje) return null
+  if (!nombre) return null
   const { visibles, avance, primera, final } = estado
   const numero = visibles.map((n) => n + 1).join('-')
 
@@ -111,9 +112,9 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       className="revista"
       tabIndex={-1}
       ref={dialogo}
-      aria-label={`Revista de ${viaje.title}`}
+      aria-label={`Revista de ${viaje?.title ?? nombre}`}
       style={{ '--fondo': colorDe(slug), '--tapa': tapaDe(slug).fondo, '--letra': tapaDe(slug).letra, ...(carrusel && { '--r': 1.25 }) } as CSSProperties}
-      // En React, los gestos de un portal suben a quien lo abrió: sin esto, pasar página movía también el abanico.
+      // En React, los gestos de un portal suben a quien lo abrió: sin esto, pasar página movía también el expositor.
       onPointerDown={parar}
       onPointerMove={parar}
       onPointerUp={parar}
@@ -126,17 +127,27 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       }}
     >
       <div className="revista-alto">
-        {visitado ? !final && <Link className="button" href={`/viajes/${slug}`}>Leer la guía completa</Link> : <span className="revista-aviso">Por visitar</span>}
+        {visitado ? !final && <Link className="button" href={`/viajes/${slug}`}>Ver el viaje en detalle</Link> : <span className="revista-aviso">Por visitar</span>}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
-      <div className={`revista-mesa ${paginas.length ? (desde ? 'sale-del-estante' : 'sale') : 'aun-no'}`} ref={mesa} onPointerDown={() => setTocado(true)}>
+      <div
+        className={`revista-mesa ${!paginas.length ? 'aun-no' : posada ? '' : desde ? 'sale-del-estante' : 'sale'}`}
+        ref={mesa}
+        onPointerDown={() => setTocado(true)}
+        onAnimationEnd={(evento) => {
+          // Ya de frente no hace falta el 3D de la salida, que en Safari da fallos al pasar página.
+          if (evento.target !== mesa.current) return
+          hueco.current?.querySelector('.libro-lomo')?.remove()
+          setPosada(true)
+        }}
+      >
         <div className="libro" ref={hueco} />
         {!paginas.length && <p className="revista-espera" role="status">Abriendo la revista…</p>}
       </div>
       <div className="revista-bajo">
         <button type="button" className="redondo" onClick={() => pasar(-1)} aria-disabled={primera} aria-label="Página anterior"><ArrowLeft /></button>
         {final && visitado ? (
-          <Link className="button revista-guia" href={`/viajes/${slug}`}>Ver la guía completa <ArrowRight size={20} /></Link>
+          <Link className="button revista-guia" href={`/viajes/${slug}`}>Ver el detalle <ArrowRight size={20} /></Link>
         ) : (
           <div className="revista-marcha">
             <span aria-hidden="true">{primera && !tocado ? 'Desliza para abrirla' : `${numero} / ${paginas.length || 1}`}</span>

@@ -37,11 +37,10 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
   const crearCara = (lado: 'izq' | 'der') => {
     const cara = document.createElement('div')
     cara.className = `cara ${lado}`
-    const hoja = document.createElement('canvas')
-    cara.append(hoja)
     nodo.append(cara)
-    return { cara, hoja, pagina: -2 }
+    return { cara, puesta: null as HTMLCanvasElement | null }
   }
+  type Lado = ReturnType<typeof crearCara>
   const izquierda = crearCara('izq')
   const derecha = crearCara('der')
   const lienzo = document.createElement('canvas')
@@ -69,6 +68,7 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
   let visibles: number[] = []
   let ultimoAviso = ''
   const copias = new Map<number, HTMLCanvasElement>()
+  const fotos = new WeakMap<HTMLCanvasElement, HTMLImageElement>()
 
   const frente = (hoja: number) => (doble ? hoja * 2 : hoja)
   const reverso = (hoja: number) => (doble ? hoja * 2 + 1 : hoja)
@@ -101,11 +101,8 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
       left: `${(doble ? ancho : 0) - ancho * 1.25}px`,
       top: `${alto * -0.2}px`,
     })
-    for (const lado of [izquierda, derecha]) {
-      lado.hoja.width = Math.round(ancho * nitidez)
-      lado.hoja.height = Math.round(alto * nitidez)
-      lado.pagina = -2
-    }
+    const viejas = [...copias.values()]
+    window.setTimeout(() => viejas.forEach(liberar), 600)
     copias.clear()
     // Un cambio de tamaño no interrumpe la hoja que está girando; pasar a doble página, sí.
     if (cambia) {
@@ -136,6 +133,14 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
     izquierda.cara.style.setProperty('--sombra', String(doble ? 0 : 0.26 * Math.sin(inclinacion)))
   }
 
+  /** Safari solo devuelve la memoria de un lienzo al dejarlo a cero. */
+  function liberar(papel: HTMLCanvasElement) {
+    const foto = fotos.get(papel)
+    if (foto) URL.revokeObjectURL(foto.src)
+    papel.remove()
+    papel.width = papel.height = 0
+  }
+
   /** Cada página se pinta una sola vez: así girar la hoja cuesta muy poco. */
   function copia(n: number) {
     if (!existe(n)) return null
@@ -150,6 +155,17 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
     lapiz.fillRect(0, 0, 360, 504)
     paginas[n].pintar(lapiz)
     copias.set(n, papel)
+    papel.toBlob((datos) => {
+      if (!datos || copias.get(n) !== papel) return
+      const foto = new Image()
+      foto.draggable = false
+      foto.src = URL.createObjectURL(datos)
+      foto.decode().then(() => {
+        if (copias.get(n) !== papel) return URL.revokeObjectURL(foto.src)
+        fotos.set(papel, foto)
+        for (const lado of [izquierda, derecha]) if (lado.puesta === papel) poner(lado, foto)
+      }, () => URL.revokeObjectURL(foto.src))
+    }, 'image/jpeg', 0.93)
     return papel
   }
 
@@ -161,7 +177,7 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
       const centro = visibles[0] ?? 0
       for (const [n, papel] of copias) {
         if (Math.abs(n - centro) > CERCA + 2) {
-          papel.width = papel.height = 0 // Safari solo devuelve la memoria así
+          liberar(papel)
           copias.delete(n)
         }
       }
@@ -257,11 +273,22 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
     pincel.fill()
   }
 
-  function mostrar(lado: typeof izquierda, n: number) {
-    lado.cara.classList.toggle('vacia', !existe(n))
-    if (lado.pagina === n || !existe(n)) return
-    lado.pagina = n
-    lado.hoja.getContext('2d')!.drawImage(copia(n)!, 0, 0)
+  /** Pone la hoja encima de la anterior, que se retira cuando la nueva ya está a la vista. */
+  function poner({ cara }: Lado, hoja: HTMLElement) {
+    if (cara.lastElementChild === hoja) return
+    const viejas = [...cara.children].filter((otra) => otra !== hoja)
+    cara.append(hoja)
+    window.setTimeout(() => { if (cara.lastElementChild === hoja) viejas.forEach((vieja) => vieja.remove()) }, 90)
+  }
+
+  /* Lo que se ve en reposo es una imagen, no un lienzo: Safari no siempre presenta un lienzo que se pintó
+     antes de ponerlo en la página, y la hoja salía en blanco. El lienzo solo cubre mientras la imagen llega. */
+  function mostrar(lado: Lado, n: number) {
+    const papel = copia(n)
+    lado.cara.classList.toggle('vacia', !papel)
+    if (!papel || lado.puesta === papel) return
+    lado.puesta = papel
+    poner(lado, fotos.get(papel) ?? papel)
   }
 
   function pintar() {
@@ -421,9 +448,11 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
     irAlPrincipio: () => irAPagina(0),
     /** Repinta una página cuya foto acaba de llegar. */
     refrescar: (n: number) => {
-      if (!copias.delete(n)) return
-      for (const lado of [izquierda, derecha]) if (lado.pagina === n) lado.pagina = -2
-      if (!cuadro && !dedo) pintar()
+      const vieja = copias.get(n)
+      if (!vieja) return
+      copias.delete(n)
+      pintar()
+      window.setTimeout(() => liberar(vieja), 600)
     },
     destruir: () => {
       detener()
@@ -433,7 +462,7 @@ export function crearLibro(nodo: HTMLElement, { paginas, alCambiar, alPosarse }:
       mesa.removeEventListener('pointermove', alMover)
       mesa.removeEventListener('pointerup', alSoltar)
       mesa.removeEventListener('pointercancel', alSoltar)
-      copias.forEach((papel) => { papel.width = papel.height = 0 })
+      copias.forEach(liberar)
       copias.clear()
       nodo.replaceChildren()
     },

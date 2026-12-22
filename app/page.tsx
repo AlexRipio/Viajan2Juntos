@@ -2,11 +2,11 @@ import { ArrowRight, Map, MoveUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { AnimatedNumber } from '@/components/animated-number'
 import { Avion, Planeta } from '@/components/album/planeta'
+import { Expositor } from '@/components/expositor'
 import { KineticWords, Reveal } from '@/components/reveal'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { TravelChapters } from '@/components/travel-chapters'
 import { WorldTravelMap } from '@/components/world-travel-map'
 import { travelStats } from '@/data/site'
 import { defaultSocialImage } from '@/src/data/siteSeo'
@@ -46,7 +46,7 @@ export default function HomePage() {
 
       <ScrollStory />
 
-      <TravelChapters />
+      <Expositor />
 
       <section className="world-section" id="mapa">
         <div className="section-shell">
