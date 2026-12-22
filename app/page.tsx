@@ -38,7 +38,7 @@ export default function HomePage() {
           <figure><img src="/about/atardecer-playa.jpeg" alt="Andrea y Alejandro frente a un atardecer en la playa" /><figcaption>Playa Santa Teresa</figcaption></figure>
         </div>
         <div className="hero-year-mark" aria-hidden="true">
-          <img src="/brand/viajan2juntos-wordmark-glow.png" alt="" />
+          <img src="/brand/nombre.svg" alt="" />
         </div>
       </section>
 
