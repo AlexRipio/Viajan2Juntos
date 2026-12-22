@@ -105,7 +105,7 @@ ${entrada(' llena')}
 </dialog>
 <dialog id="dia" aria-labelledby="dia-titulo">
 <div class="panel-cabeza"><h2 id="dia-titulo"></h2><button id="cerrar-dia" class="boton" type="button">CERRAR</button></div>
-<div class="cuerpo"></div>
+<div class="cuerpo" data-desliza="nativo"></div>
 </dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
