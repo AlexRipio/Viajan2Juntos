@@ -383,7 +383,7 @@ function pintarPanel(pieza) {
   $('panel-cuerpo').replaceChildren(
     el('p', { class: 'sub' }, pieza.subtitulo),
     el('div', { id: 'pegado' }),
-    ...(pieza.datos.length ? [el('ul', { class: 'sellos' }, ...pieza.datos.map(({ valor, nota }) => el('li', {}, el('b', {}, valor), nota)))] : []),
+    ...(pieza.datos.length ? [el('ul', { class: 'sellos' }, ...pieza.datos.map(({ valor, nota }) => el('li', {}, el('b', { class: valor.length > 7 && 'largo' }, valor), nota)))] : []),
     el('h3', {}, 'EL TEXTO'), el('p', { class: 'texto' }, pieza.texto),
     ...(pieza.etiquetas ? [el('p', { class: 'etiquetas' }, pieza.etiquetas)] : []),
   )

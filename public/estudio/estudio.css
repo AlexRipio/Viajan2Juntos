@@ -310,6 +310,7 @@ main:focus { outline: none; }
 .sellos li { display: grid; place-content: center; flex: 0 1 calc((100% - 24px) / 3); max-width: 136px; aspect-ratio: 1; padding: 6px; border-radius: 50%; background: var(--crema); color: var(--teja); text-align: center; font-size: 18px; line-height: .95; box-shadow: 0 8px 18px rgb(70 22 8 / .28); }
 .sellos li:nth-child(odd) { rotate: -7deg; } .sellos li:nth-child(even) { rotate: 5deg; }
 .sellos b { display: block; font: 900 clamp(28px, 8.6vw, 38px)/1 Londrina, Impact, sans-serif; }
+.sellos b.largo { font-size: clamp(16px, 5vw, 24px); }
 
 .texto, .etiquetas { white-space: pre-line; overflow-wrap: anywhere; font-size: 27px; }
 .etiquetas { margin-top: 14px; color: #ffe7b8; }
