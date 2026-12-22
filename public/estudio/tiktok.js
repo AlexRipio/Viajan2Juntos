@@ -31,7 +31,7 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
   let actual
 
   const tira = el('div', { class: 'tt-tira', tabindex: '0', role: 'group', 'aria-roledescription': 'carrusel', 'aria-label': 'Fotos de la publicación' },
-    ...laminas.map(({ src, alt }) => el('div', { class: 'tt-foto' }, el('img', { src, alt, draggable: 'false' }))))
+    ...laminas.map(({ src, alt }) => el('div', { class: 'tt-foto' }, el('img', { src, alt, draggable: 'false', decoding: 'sync' }))))
   const puntos = el('div', { class: 'tt-puntos', 'aria-hidden': 'true' }, ...laminas.map(() => el('i')))
   const pie = el('button', { class: 'tt-texto', type: 'button', 'aria-expanded': 'false' },
     el('span', {}, texto, etiquetas && el('b', {}, ` ${etiquetas}`)), el('em', {}, 'más'))
@@ -66,7 +66,7 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
     colocar() { llevar(inicial, 'instant'); avisar() },
     pasar: (paso) => llevar(Math.min(ultima, Math.max(0, actual + paso)), quieto() ? 'instant' : 'smooth'),
     asomar() {},
-    portada: () => tira.querySelector('img'),
+    portada: () => tira.children[actual ?? 0].firstChild,
     destruir() {},
   }
 }
@@ -79,7 +79,7 @@ export function crearPerfil({ rejilla, actual, alMover }) {
       return el('button', { class: 'tt-hueco', type: 'button', 'aria-label': donde, onclick: () => alMover(i) })
     }
     return el('div', { class: `tt-celda${pieza.id === actual ? ' esta' : ''}` },
-      el('img', { src: pieza.src, alt: `Portada de ${pieza.titulo}`, draggable: 'false' }), icono(TRAZO.ver))
+      el('img', { src: pieza.src, alt: `Portada de ${pieza.titulo}`, draggable: 'false', decoding: 'sync' }), icono(TRAZO.ver))
   }
   const nodo = el('div', { class: 'pantalla perfil' },
     el('div', { class: 'tt-ficha' }, avatar(), el('b', {}, `@${CUENTA}`),
