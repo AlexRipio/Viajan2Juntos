@@ -1,14 +1,14 @@
 'use client'
 
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { ArrowDown, ArrowLeft, ArrowRight, ChevronDown, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ChevronDown, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Trip } from '@/data/site'
 import { colorDe } from './album/colores'
 import { Dibujo } from './album/dibujos'
 import { Foto } from './album/foto'
-import { BotonRevista } from './revista/boton-revista'
+import { Biblioteca } from './biblioteca'
 
 const continents = ['Todos', 'América', 'Europa', 'Asia', 'África'] as const
 type ContinentFilter = (typeof continents)[number]
@@ -94,17 +94,6 @@ export function TripsShowcase({ trips }: { trips: Trip[] }) {
   const [query, setQuery] = useState('')
   const [jumpTarget, setJumpTarget] = useState('')
 
-  const estante = useRef<HTMLUListElement>(null)
-  const [tapa, setTapa] = useState(0)
-
-  /* Tras la última vuelve la primera. */
-  const moverEstante = (paso: number) => {
-    const lista = estante.current
-    if (!lista) return
-    const siguiente = (tapa + paso + trips.length) % trips.length
-    lista.scrollTo({ left: siguiente * lista.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }
-
   const visibleTrips = useMemo(() => {
     const normalizedQuery = normalize(query.trim())
     return trips.filter((trip) => {
@@ -139,24 +128,7 @@ export function TripsShowcase({ trips }: { trips: Trip[] }) {
           <p>Recorre nuestro mapa de historias. Diez viajes, cuatro continentes y una guía construida desde lo que vivimos de verdad.</p>
           <a className="button" href="#explorar-destinos">Descubrir destinos <ArrowDown size={20} /></a>
         </div>
-        <ul className="estanteria" ref={estante} onScroll={(event) => {
-          const { scrollLeft, clientWidth } = event.currentTarget
-          setTapa(Math.min(trips.length - 1, Math.round(scrollLeft / Math.max(clientWidth, 1))))
-        }}>
-          {trips.map((trip, index) => (
-            <li key={trip.slug} style={{ '--fondo': colorDe(trip.slug), '--n': index } as CSSProperties}>
-              <BotonRevista slug={trip.slug} enlace={`/viajes/${trip.slug}`} etiqueta={`Abrir la revista de ${trip.country}`}>
-                <span className="lomo" aria-hidden="true">{trip.country}</span>
-                <span className="tapa" aria-hidden="true"><b>{trip.country}</b><Dibujo slug={trip.slug} sizes="(max-width: 760px) 60vw, 250px" /></span>
-              </BotonRevista>
-            </li>
-          ))}
-        </ul>
-        <div className="estanteria-mandos">
-          <button type="button" className="redondo" onClick={() => moverEstante(-1)} aria-label="Revista anterior"><ArrowLeft /></button>
-          <span aria-live="polite">{tapa + 1} de {trips.length}</span>
-          <button type="button" className="redondo" onClick={() => moverEstante(1)} aria-label="Revista siguiente"><ArrowRight /></button>
-        </div>
+        <Biblioteca trips={trips} />
       </section>
 
       <section className="explorador" id="explorar-destinos" aria-label="Buscar y filtrar destinos">

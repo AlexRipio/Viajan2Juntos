@@ -2,92 +2,169 @@
 
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { trips } from '@/data/site'
+import { destinos } from '@/components/mundo/destinos'
+import type { Mundo } from '@/components/mundo/mundo'
 import { colorDe } from './colores'
 import { Dibujo } from './dibujos'
 
-const paso = 360 / trips.length
+const n = destinos.length
+const vuelta = (v: number) => ((v % n) + n) % n
+const viajes = destinos.map((d) => trips.find((t) => t.slug === d.slug)!)
+const ESPERA = 6500
 
-/* El planeta gira un viaje cada pocos segundos y el cielo toma el color de su portada. */
+/* Un planeta de verdad: las costas son reales y cada destino vive en su sitio.
+   Los textos y botones son HTML normal; el lienzo solo pone la imagen. */
 export function Planeta({ children }: { children: ReactNode }) {
-  const [giro, setGiro] = useState(0)
+  const [actual, setActual] = useState(0)
   const [andando, setAndando] = useState(true)
+  const [listo, setListo] = useState(false)
+  const [plano, setPlano] = useState(false)
   const seccion = useRef<HTMLElement>(null)
+  const escena = useRef<HTMLDivElement>(null)
+  const lienzo = useRef<HTMLCanvasElement>(null)
+  const mundo = useRef<Mundo | null>(null)
+  const viaje = useRef<{ de: number; a: number; t0: number; dura: number } | null>(null)
+  const meta = useRef(0)
   const quieto = useRef(false)
-  const arrastre = useRef<number | null>(null)
-  const actual = ((giro % trips.length) + trips.length) % trips.length
-  const viaje = trips[actual]
+  const pide = useRef(() => {})
+  const dedo = useRef<{ x: number; y: number; pos: number; v: number; ux: number; ut: number; movido: boolean } | null>(null)
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setAndando(false)
+  const irA = useCallback((a: number, dura?: number) => {
+    const m = mundo.current
+    meta.current = a
+    setActual(vuelta(Math.round(a)))
+    if (!m) return
+    if (m.quieto) m.pos = a
+    else viaje.current = { de: m.pos, a, t0: performance.now(), dura: dura ?? 2300 }
+    pide.current()
   }, [])
 
   useEffect(() => {
-    if (!andando || !seccion.current) return
-    let visible = true
-    const vigia = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
-    vigia.observe(seccion.current)
+    const seccionEl = seccion.current, escenaEl = escena.current, lienzoEl = lienzo.current
+    if (!seccionEl || !escenaEl || !lienzoEl) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reduce.matches) setAndando(false)
+    let vivo = true, visible = true, marco = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), lentos = 0, previo = 0
+    const mide = () => {
+      const m = mundo.current; if (!m) return
+      const s = seccionEl.getBoundingClientRect(), e = escenaEl.getBoundingClientRect()
+      const estrecho = s.width < 700, figura = estrecho ? 1.12 : 1
+      const escala = Math.min(estrecho ? s.width * .92 : s.width * .5, 660, (e.height - 40) / (estrecho ? .9 : .74))
+      m.coloca({ ancho: s.width, alto: s.height, dpr, x: s.width / 2, y: e.top - s.top + escala * .42 * figura, escala, figura })
+    }
+    const pinta = (t: number) => {
+      marco = 0
+      const m = mundo.current; if (!m || !vivo) return
+      const v = viaje.current
+      if (v) {
+        const k = Math.min(1, (t - v.t0) / v.dura), s = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
+        m.pos = v.de + (v.a - v.de) * Math.max(0, s)
+        if (k >= 1) viaje.current = null
+      }
+      m.pinta(t)
+      // Si el móvil no llega, menos resolución antes que tirones.
+      const dt = t - previo; previo = t
+      if (dt > 24 && dt < 200) lentos++; else if (lentos) lentos -= .5
+      if (lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide() }
+      if (visible && !document.hidden && !m.quieto) marco = requestAnimationFrame(pinta)
+    }
+    pide.current = () => { if (!marco) marco = requestAnimationFrame(pinta) }
+
+    const arranca = async () => {
+      try {
+        const { Mundo } = await import('@/components/mundo/mundo')
+        if (!vivo) return
+        const m = new Mundo(lienzoEl, () => pide.current())
+        m.quieto = reduce.matches
+        mundo.current = m
+        mide(); pide.current()
+        await m.carga('/album/planeta/tierra.bin')
+        if (vivo) setListo(true)
+      } catch { if (vivo) setPlano(true) /* Sin WebGL queda el planeta plano, con los mismos textos y botones. */ }
+    }
+    const ocio = window.requestIdleCallback ? window.requestIdleCallback(arranca, { timeout: 1200 }) : window.setTimeout(arranca, 200)
+    const vigia = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) pide.current() })
+    vigia.observe(seccionEl)
+    const talla = new ResizeObserver(() => { mide(); pide.current() })
+    talla.observe(seccionEl); talla.observe(escenaEl)
+    const vuelve = () => { if (!document.hidden) pide.current() }
+    const cambia = () => { if (mundo.current) { mundo.current.quieto = reduce.matches; pide.current() } }
+    document.addEventListener('visibilitychange', vuelve)
+    reduce.addEventListener('change', cambia)
+    return () => {
+      vivo = false
+      if (window.cancelIdleCallback) window.cancelIdleCallback(ocio); else window.clearTimeout(ocio)
+      cancelAnimationFrame(marco); vigia.disconnect(); talla.disconnect()
+      document.removeEventListener('visibilitychange', vuelve); reduce.removeEventListener('change', cambia)
+      mundo.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!andando || !listo) return
     const reloj = window.setInterval(() => {
-      if (visible && !quieto.current && !document.hidden) setGiro((v) => v + 1)
-    }, 3600)
-    return () => { vigia.disconnect(); window.clearInterval(reloj) }
-  }, [andando])
+      const r = seccion.current?.getBoundingClientRect()
+      if (!quieto.current && !dedo.current && !document.hidden && r && r.bottom > 200) irA(Math.round(meta.current) + 1)
+    }, ESPERA)
+    return () => window.clearInterval(reloj)
+  }, [andando, listo, irA])
 
-  const mover = (n: number) => { setAndando(false); setGiro((v) => v + n) }
+  const mover = (d: number) => { setAndando(false); irA(Math.round(meta.current) + d) }
 
+  const baja = (e: PointerEvent) => {
+    if (!mundo.current || (e.target as HTMLElement).closest('a,button')) return
+    dedo.current = { x: e.clientX, y: e.clientY, pos: mundo.current.pos, v: 0, ux: e.clientX, ut: e.timeStamp, movido: false }
+  }
+  const sigue = (e: PointerEvent) => {
+    const d = dedo.current, m = mundo.current; if (!d || !m) return
+    const dx = e.clientX - d.x
+    if (!d.movido) {
+      if (Math.abs(dx) < 7) return
+      d.movido = true; d.x = e.clientX; viaje.current = null; d.pos = m.pos; setAndando(false)
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    d.v = d.v * .6 + .4 * (e.clientX - d.ux) / Math.max(1, e.timeStamp - d.ut); d.ux = e.clientX; d.ut = e.timeStamp
+    if (!m.quieto) { m.pos = d.pos - dx / Math.min(520, window.innerWidth * .95); setActual(vuelta(Math.round(m.pos))); pide.current() }
+  }
+  const suelta = (e: PointerEvent) => {
+    const d = dedo.current, m = mundo.current; dedo.current = null
+    if (!d || !m) return
+    if (!d.movido) { const r = lienzo.current!.getBoundingClientRect(); m.toca(e.clientX - r.left, e.clientY - r.top); return }
+    const dx = e.clientX - d.x, empuje = Math.abs(d.v) > .25 ? -Math.sign(d.v) : Math.abs(dx) > 70 ? -Math.sign(dx) : 0
+    const a = empuje > 0 ? Math.floor(d.pos + .001) + 1 : empuje < 0 ? Math.ceil(d.pos - .001) - 1 : Math.round(d.pos)
+    irA(a, 500 + 1100 * Math.min(1, Math.abs(a - m.pos)))
+  }
+
+  const v = viajes[actual]
   return (
-    <section className="planeta-hero" ref={seccion} style={{ '--fondo': colorDe(viaje.slug) } as CSSProperties}>
-      <div className="cielo" aria-hidden="true">
-        <svg className="nube nube-1" viewBox="0 0 160 70"><path d="M18 66C-6 62-2 34 22 36 24 8 62 2 74 24c18-14 42-2 40 18 28-6 44 22 18 24Z" /></svg>
-        <svg className="nube nube-2" viewBox="0 0 160 70"><path d="M18 66C-6 62-2 34 22 36 24 8 62 2 74 24c18-14 42-2 40 18 28-6 44 22 18 24Z" /></svg>
-        <Avion className="avion-hero" />
-      </div>
+    <section className={`planeta-hero ${listo ? 'mundo-listo' : ''}`} ref={seccion} style={{ '--fondo': colorDe(v.slug) } as CSSProperties}>
+      <canvas className="mundo" ref={lienzo} aria-hidden="true" />
       <div className="planeta-texto">{children}</div>
       <div
         className="planeta-escena"
+        ref={escena}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') quieto.current = true }}
-        onPointerLeave={() => { quieto.current = false; arrastre.current = null }}
-        onPointerDown={(e) => { arrastre.current = e.clientX }}
-        onPointerUp={(e) => {
-          const d = arrastre.current === null ? 0 : e.clientX - arrastre.current
-          arrastre.current = null
-          if (Math.abs(d) > 36) mover(d < 0 ? 1 : -1)
-        }}
-        onPointerCancel={() => { arrastre.current = null }}
+        onPointerLeave={() => { quieto.current = false }}
+        onPointerDown={baja}
+        onPointerMove={sigue}
+        onPointerUp={suelta}
+        onPointerCancel={() => { const m = mundo.current; if (dedo.current?.movido && m) irA(Math.round(m.pos), 700); dedo.current = null }}
         onFocus={() => { quieto.current = true }}
         onBlur={() => { quieto.current = false }}
       >
-        <div className="planeta" aria-hidden="true" style={{ transform: `rotate(${-giro * paso}deg)` }}>
-          <svg className="planeta-tierra" viewBox="0 0 1000 1000">
-            <circle cx="500" cy="500" r="500" fill="#3bb3b0" />
-            <circle cx="500" cy="500" r="452" fill="#2f9d9b" />
-            <g fill="#efb23e">
-              <path d="M392 12c70-16 150-14 214 2 10 36-26 48-34 82-12 46-62 40-90 16-34-24-100-40-90-100Z" />
-              <path d="M836 130c56 48 96 108 124 172-24 26-66 8-86-18-36-10-84-20-86-66 2-36 18-62 48-88Z" />
-              <path d="M992 470c8 70-4 150-26 208-36 12-58-24-52-62-34-40-8-122 78-146Z" />
-              <path d="M850 858c-44 46-100 82-160 106-28-20-16-60 16-74 20-46 100-78 144-32Z" />
-              <path d="M560 996c-70 8-150-2-206-20-6-34 30-50 62-44 40-32 130-10 144 64Z" />
-              <path d="M172 878c-50-42-90-92-118-148 16-30 58-28 78 2 44 12 78 88 40 146Z" />
-              <path d="M6 580c-10-64-6-126 10-186 34-8 56 24 48 58 32 40 14 112-58 128Z" />
-              <path d="M66 246c30-56 74-108 126-148 34 8 34 48 8 72-6 48-76 96-134 76Z" />
-            </g>
-          </svg>
-          {trips.map((t, i) => (
-            <div className={`parada ${i === actual ? 'parada-activa' : ''}`} style={{ transform: `rotate(${i * paso}deg)` }} key={t.slug}>
-              <Dibujo slug={t.slug} />
-            </div>
-          ))}
-        </div>
+        <div className="mundo-base" aria-hidden="true">{plano && <Dibujo slug={v.slug} key={v.slug} />}</div>
         <div className="planeta-mandos">
           <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Viaje anterior"><ArrowLeft /></button>
-          <Link className="planeta-ficha" href={`/viajes/${viaje.slug}`} key={viaje.slug}>
-            <strong>{viaje.title}</strong>
-            <span>{viaje.subtitle}</span>
+          <Link className="planeta-ficha" href={`/viajes/${v.slug}`} key={v.slug}>
+            <strong>{v.title}</strong>
+            <span>{v.subtitle}</span>
           </Link>
           <button type="button" className="redondo" onClick={() => mover(1)} aria-label="Viaje siguiente"><ArrowRight /></button>
         </div>
-        <button type="button" className="redondo planeta-pausa" onClick={() => setAndando((v) => !v)} aria-label={andando ? 'Parar el planeta' : 'Hacer girar el planeta'}>
+        <button type="button" className="redondo planeta-pausa" onClick={() => setAndando((x) => !x)} aria-label={andando ? 'Parar el planeta' : 'Hacer girar el planeta'}>
           {andando ? <Pause /> : <Play />}
         </button>
       </div>

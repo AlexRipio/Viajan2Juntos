@@ -8,6 +8,7 @@ import { fotosLocales } from '@/src/data/fotosLocales'
 import { images, type TripImage } from '@/src/data/images'
 import { laminas } from '@/src/data/laminas'
 import { travelJournals } from '@/src/data/travelJournals'
+import { porVisitar, type DestinoPorVisitar } from '@/src/data/porVisitar'
 import type { Pagina } from './libro'
 
 const W = 360
@@ -62,7 +63,8 @@ function ajustar(texto: string, ancho: number, alto: number, max: number, min: n
 
 export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[] {
   const viaje = trips.find((trip) => trip.slug === slug)
-  if (!viaje) return []
+  const futuro = porVisitar.find((d) => d.slug === slug)
+  if (!viaje && !futuro) return []
   const paginas: Pagina[] = []
   const imagenes = new Map<string, HTMLImageElement>()
   /** Páginas con lámina: su compañera de doble página no la repite. */
@@ -107,9 +109,9 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     paginas.push({ texto, pintar: (p) => { p.save(); pintar(p, n); p.restore() } })
   }
 
-  function tapa(trip: Trip) {
+  function tapa(trip: Pick<Trip, 'slug' | 'country' | 'subtitle' | 'year'>) {
     const fondo = colorDe(trip.slug)
-    poner(`Portada. ${trip.country}. ${trip.subtitle}`, (p, n) => {
+    poner(`Portada. ${trip.country}. ${futuro ? 'Por visitar. ' : ''}${trip.subtitle}`, (p, n) => {
       p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
       p.textAlign = 'center'
@@ -126,6 +128,11 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
         p.textAlign = 'right'
         y += 38
         p.fillText(trip.year, W - 32, y)
+      } else if (futuro) {
+        p.fillStyle = SOL
+        p.font = mano(34)
+        y += 36
+        p.fillText('Por visitar', W / 2 + 5, y)
       }
       estampar(p, trip.slug, n, 32, y + 14, W - 56, H - y - 42, 0.6)
       // Doblez de la tapa junto al lomo.
@@ -136,7 +143,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     })
   }
 
-  function contratapa(trip: Trip) {
+  function contratapa(trip: { slug: string }) {
     poner(`Contraportada. ${brand.tagline}`, (p, n) => {
       p.fillStyle = colorDe(trip.slug)
       p.fillRect(0, 0, W, H)
@@ -368,10 +375,25 @@ export function crearPaginas(slug: string, avisar: (n: number) => void): Pagina[
     }
   }
 
-  tapa(viaje)
-  if (slug === 'costa-rica-2026') costaRica(viaje)
-  else diario(viaje)
-  if (paginas.length % 2 === 0) laminaSuelta(slug, viaje.country) // la contraportada cierra el libro
-  contratapa(viaje)
+  function pendientes(d: DestinoPorVisitar) {
+    laminaSuelta(slug, d.country)
+    texto([{ tipo: 'nota', texto: 'Guía por visitar' }, { tipo: 'titulo', texto: d.subtitle }, { tipo: 'entrada', texto: d.aviso }])
+    const fichas = (f: DestinoPorVisitar['ver']) => f.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
+    texto([{ tipo: 'titulo', texto: 'Qué queremos ver' }, ...fichas(d.ver)])
+    texto([{ tipo: 'titulo', texto: 'Antes de ir' }, ...fichas(d.antes)])
+    texto([{ tipo: 'titulo', texto: 'De dónde sale' }, ...d.fuentes.map((f): Bloque => ({ tipo: 'punto', texto: `${f.nombre}. Consultado el ${f.consulta}.` })), { tipo: 'texto', texto: 'Los requisitos cambian: míralos otra vez antes de comprar el vuelo.' }])
+  }
+
+  if (viaje) {
+    tapa(viaje)
+    if (slug === 'costa-rica-2026') costaRica(viaje)
+    else diario(viaje)
+  } else if (futuro) {
+    tapa({ ...futuro, year: '' })
+    pendientes(futuro)
+  }
+  const pais = (viaje ?? futuro)!.country
+  if (paginas.length % 2 === 0) laminaSuelta(slug, pais) // la contraportada cierra el libro
+  contratapa({ slug })
   return paginas
 }

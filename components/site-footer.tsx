@@ -1,17 +1,14 @@
 import Link from 'next/link'
 import { ArrowUpRight, Mail, Play } from 'lucide-react'
 import { tiktokUrl } from '@/src/data/siteSeo'
-import { Dibujo } from './album/dibujos'
+import { MarVivo } from './album/mar-vivo'
 import { Logo } from './logo'
 import { CookieSettingsButton } from './analytics-consent'
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="pie-mar" aria-hidden="true">
-        <div className="pie-barco"><Dibujo slug="filipinas-2024" /></div>
-        <i className="pie-ola pie-ola-fondo" /><i className="pie-ola" />
-      </div>
+      <MarVivo />
       <div className="footer-top">
         <div>
           <Logo light />

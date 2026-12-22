@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom'
 import { colorDe } from '@/components/album/colores'
 import { trips } from '@/data/site'
+import { porVisitar } from '@/src/data/porVisitar'
 import { crearLibro, type EstadoLibro, type Libro, type Pagina } from './libro'
 import { crearPaginas } from './paginas'
 
@@ -15,8 +16,12 @@ const letras = () => Promise.race([
   new Promise((listo) => window.setTimeout(listo, 2500)),
 ])
 
-export default function RevistaAbierta({ slug, alCerrar }: { slug: string; alCerrar: () => void }) {
-  const viaje = trips.find((trip) => trip.slug === slug)
+export type Origen = { x: number; y: number; alto: number }
+
+export default function RevistaAbierta({ slug, desde, alCerrar }: { slug: string; desde?: Origen; alCerrar: () => void }) {
+  const visitado = trips.find((trip) => trip.slug === slug)
+  const viaje = visitado ?? porVisitar.find((d) => d.slug === slug)
+  const mesa = useRef<HTMLDivElement>(null)
   const dialogo = useRef<HTMLDialogElement>(null)
   const hueco = useRef<HTMLDivElement>(null)
   const libro = useRef<Libro | null>(null)
@@ -54,8 +59,16 @@ export default function RevistaAbierta({ slug, alCerrar }: { slug: string; alCer
         alCambiar: setEstado,
         alPosarse: () => navigator.vibrate?.(6), // solo Android; el iPhone no lo permite en la web
       })
+      // La revista sale del sitio exacto de la estantería donde estaba.
+      const caja = hueco.current.getBoundingClientRect()
+      if (desde && mesa.current) {
+        const pon = (k: string, v: string) => mesa.current!.style.setProperty(k, v)
+        pon('--dx', `${desde.x - (caja.left + caja.width / 2)}px`)
+        pon('--dy', `${desde.y - (caja.top + caja.height / 2)}px`)
+        pon('--k', String(desde.alto / caja.height))
+      }
       setPaginas(hojas)
-      aviso = window.setTimeout(() => libro.current?.asomar(), 750)
+      aviso = window.setTimeout(() => libro.current?.asomar(), desde ? 1250 : 750)
     })
     return () => {
       viva = false
@@ -63,7 +76,7 @@ export default function RevistaAbierta({ slug, alCerrar }: { slug: string; alCer
       libro.current?.destruir()
       libro.current = null
     }
-  }, [slug])
+  }, [slug, desde])
 
   const salir = useCallback(() => {
     if (window.history.state?.revista) window.history.back()
@@ -89,10 +102,10 @@ export default function RevistaAbierta({ slug, alCerrar }: { slug: string; alCer
       }}
     >
       <div className="revista-alto">
-        <Link className="button" href={`/viajes/${slug}`}>Entrar en el viaje</Link>
+        {visitado ? <Link className="button" href={`/viajes/${slug}`}>Entrar en el viaje</Link> : <span className="revista-aviso">Por visitar</span>}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
-      <div className="revista-mesa" onPointerDown={() => setTocado(true)}>
+      <div className={`revista-mesa ${paginas.length ? (desde ? 'sale-del-estante' : 'sale') : 'aun-no'}`} ref={mesa} onPointerDown={() => setTocado(true)}>
         <div className="libro" ref={hueco} />
         {!paginas.length && <p className="revista-espera" role="status">Abriendo la revista…</p>}
       </div>

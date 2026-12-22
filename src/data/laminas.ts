@@ -26,4 +26,5 @@ export const laminas: Record<string, Lamina> = {
   'santa-teresa': { gesto: 'mece', medidas: [866, 1100], nombre: 'Cocotero', obra: 'Franz Eugen Köhler, Köhler’s Medizinal-Pflanzen', fecha: '1898', fuente: 'https://www.biodiversitylibrary.org/item/10838' },
   'manuel-antonio': { gesto: 'camina', medidas: [1100, 820], nombre: 'Mono capuchino', obra: 'Dictionnaire universel d’histoire naturelle, atlas de Charles d’Orbigny', fecha: '1849', fuente: 'https://www.biodiversitylibrary.org/item/64173' },
   'puerto-viejo': { gesto: 'columpia', medidas: [1072, 1100], nombre: 'Perezoso', obra: 'Dictionnaire universel d’histoire naturelle, atlas de Charles d’Orbigny', fecha: '1849', fuente: 'https://www.biodiversitylibrary.org/item/64173' },
+  'albania': { gesto: 'asiente', medidas: [1012, 1200], nombre: 'Pelícano', obra: 'Dictionnaire universel d’histoire naturelle, atlas de Charles d’Orbigny', fecha: '1849', fuente: 'https://www.biodiversitylibrary.org/item/64173' },
 }

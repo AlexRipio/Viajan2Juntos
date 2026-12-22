@@ -16,6 +16,7 @@ export const coloresDestino: Record<string, string> = {
   'santa-teresa': '#b04427',
   'manuel-antonio': '#2f6b3c',
   'puerto-viejo': '#6b2e55',
+  albania: '#2b5f75',
 }
 
 export const colorDe = (slug: string) => coloresDestino[slug] ?? '#1d4e89'
