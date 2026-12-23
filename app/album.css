@@ -601,7 +601,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 @media (max-width: 760px) {
   .album > .planeta-hero { --radio: 330px; --icono: min(46vw, 24svh, 200px); min-height: max(100svh, 640px); padding-top: 88px; }
   .album .portada-datos { gap: 10px 20px; } .album .portada-datos strong { font-size: 2.1rem; } .album .portada-datos li { font-size: 1.3rem; }
-  .album .planeta-texto h1 { font-size: clamp(3rem, 15.4vw, 4.4rem); }
+  .planeta-texto { width: calc(100% - 28px); } .album .planeta-texto h1 { font-size: min(13.2vw, 4.4rem); }
   .planeta-texto .planeta-intro { margin: 12px auto 14px; font-size: 1.05rem; line-height: 1.45; } .botones { gap: 10px; flex-wrap: nowrap; } .album .botones .button { min-height: 50px; padding-inline: 13px; gap: 6px; font-size: clamp(1.05rem, 5vw, 1.24rem); white-space: nowrap; }
   .planeta-escena { min-height: calc(var(--icono) + 160px); margin-top: calc(var(--icono) * .14); }
   .planeta-mandos { bottom: 16px; gap: 8px; width: calc(100% - 24px); align-items: flex-end; } .planeta-pausa { bottom: 92px; right: 14px; width: 48px; min-height: 48px; } .album .planeta-ficha { padding: 9px 8px 11px; } .album .planeta-ficha strong { font-size: 1.4rem; } .planeta-ficha span { display: block; font-size: 1.18rem; line-height: .98; text-wrap: balance; }
@@ -719,3 +719,85 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .album > .about-hero { justify-content: flex-end; }
   .album > .about-hero > .about-hero-copy { width: min(40vw, 600px); }
 }
+
+/* ───────── Carriles e índice: en ancho, la rejilla de siempre ───────── */
+.carril-mandos, .album .trip-section-nav .indice-abrir { display: none; }
+.album .saved-places-zona + .saved-places-zona { margin-top: 56px; }
+.album .saved-places-zona-nombre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 18px; font-size: 2.1rem; } .album .saved-places-zona-nombre span { font: 700 1.5rem/1 var(--mano); color: #a83a1f; }
+/* Que no empiecen todas las zonas por el mismo color */
+.album .saved-places-zona:nth-child(3n) .saved-places-grid > :nth-child(3n+1) { --papel: var(--cielo); } .album .saved-places-zona:nth-child(3n) .saved-places-grid > :nth-child(3n+2) { --papel: var(--rosa); } .album .saved-places-zona:nth-child(3n) .saved-places-grid > :nth-child(3n) { --papel: var(--sol); }
+.album .saved-places-zona:nth-child(3n+1) .saved-places-grid > :nth-child(3n+1) { --papel: var(--menta); } .album .saved-places-zona:nth-child(3n+1) .saved-places-grid > :nth-child(3n+2) { --papel: var(--sol); } .album .saved-places-zona:nth-child(3n+1) .saved-places-grid > :nth-child(3n) { --papel: var(--cielo); }
+.album .saved-place-nombre { margin: 12px 0 8px; font: 900 1.7rem/1.05 var(--titular); }
+.indice { width: 100%; max-width: none; height: fit-content; max-height: 86dvh; margin: auto 0 0; padding: 0; border: 0; background: none; color: var(--tinta); overflow: visible; }
+.indice::backdrop { background: rgb(29 14 8 / .62); }
+.indice[open] { animation: sube 300ms cubic-bezier(.2, .9, .25, 1); } @keyframes sube { from { transform: translateY(60%); opacity: 0; } }
+.indice-hoja { max-height: 86dvh; padding: 16px 18px max(20px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; border: 4px solid var(--tinta); border-bottom: 0; border-radius: 26px 22px 0 0; background: var(--crema); }
+.indice-hoja header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; } .album .indice-hoja header strong { font: 900 1.8rem/1 var(--titular); }
+.indice-hoja header button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--sol); color: var(--tinta); }
+.album .indice-hoja header button:focus-visible { border-radius: 50%; }
+.indice-hoja ol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0 0 6px; list-style: none; }
+.album .indice-hoja a { display: flex; align-items: center; gap: 10px; height: 100%; min-height: 56px; padding: 8px 12px 10px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--papel); color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); font: 900 1.2rem/1.05 var(--titular); text-decoration: none; }
+.indice-hoja li:nth-child(4n+1) { --papel: var(--cielo); } .indice-hoja li:nth-child(4n+2) { --papel: var(--rosa); } .indice-hoja li:nth-child(4n+3) { --papel: var(--menta); } .indice-hoja li:nth-child(4n) { --papel: #ffe2a3; }
+.album .indice-hoja a[aria-current=true] { background: var(--sol); } .album .indice-hoja a span { flex: none; min-width: 1.1em; font: 900 1.5rem/1 var(--titular); color: #8a2616; }
+
+@media (max-width: 760px) {
+  /* Índice de secciones, siempre a mano */
+  .album .trip-section-nav { padding: 8px 14px 8px 0; scroll-padding-left: 130px; overscroll-behavior-x: contain; }
+  .album .trip-section-nav .indice-abrir { position: sticky; left: 0; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: 0; padding: 4px 14px 6px; border: 0; border-right: 3px solid var(--tinta); border-radius: 0; background: var(--crema); color: #8a2616; font: 900 1.24rem/1 var(--titular); }
+  .indice-abrir svg { width: 21px; height: 21px; stroke-width: 2.6; }
+
+  /* Carriles: una tarjeta entera y la siguiente asomando */
+  .album .carril-fila:where(.honest-facts-grid, .extra-stops-grid, .prepare-article-grid, .costa-lessons-grid, .editorial-destination-grid, .experience-moment-grid, .guide-essential-grid, .saved-places-grid, .guide-plan-grid, .guide-practical-grid) { display: flex; align-items: stretch; gap: 14px; margin-inline: -20px; padding: 4px 20px 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .carril-fila { position: relative; } .carril-fila::-webkit-scrollbar { display: none; }
+  .album .carril-fila > * { flex: 0 0 min(86%, 340px); min-width: 0; height: auto; margin: 0; scroll-snap-align: center; }
+  .album .carril-fila > :only-child { flex-basis: 100%; }
+  .album .carril-fila > .v2-reveal { opacity: 1 !important; transform: none !important; }
+  .carril-mandos:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 12px; }
+  .carril-mandos span { min-width: 5.2em; text-align: center; font: 700 1.5rem/1 var(--mano); } .carril-mandos strong { font: 900 1.7rem/1 var(--titular); }
+  .carril-mandos button { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--sol); color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); transition: transform 120ms; }
+  .carril-mandos button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tinta); } .carril-mandos button:disabled { opacity: .35; }
+
+  /* Tarjetas sin huecos: el icono y el rótulo comparten línea */
+  .album > section { padding: 62px 0 72px; }
+  .album :where(.honest-facts-grid > *, .prepare-article, .extra-stop-card, .costa-lessons-grid article, .experience-moment-card, .guide-plan-grid article) { padding: 20px 20px 24px; }
+  .album .extra-stop-card { padding: 20px; } .album .extra-stop-foto { margin: -20px -20px 16px; }
+  .album .prepare-article { min-height: 0; display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; column-gap: 12px; } .album .prepare-article > * { grid-column: 1 / -1; } .album .prepare-article > svg { grid-column: 1; margin: 0; } .album .prepare-article > span { grid-column: 2; margin: 0; } .album .prepare-article h3 { margin: 14px 0 8px; } .album .prepare-article > a { justify-self: start; margin-top: 16px; }
+  .album .costa-lessons-grid article { display: block; } .album .costa-lessons-grid article > b { display: block; margin: 12px 0 10px; }
+  .album .experience-moment-card { display: block; } .album .experience-moment-card > p { margin: 14px 0 0; } .album .experience-moment-card h3 { margin: 4px 0 8px; }
+  .album .experience-moment-card-photo > img { width: calc(100% + 40px); height: 78vw; max-height: 340px; margin: -20px -20px 16px; }
+  .album .extra-stop-card { display: flex; flex-direction: column; } .album .extra-stop-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .album .extra-stop-links a { flex: 1 1 auto; justify-content: center; min-height: 46px; margin: 0; padding-inline: 12px; white-space: nowrap; }
+  .album .extra-stop-fit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; padding: 12px 0; } .album .extra-stop-fit > span { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-height: 0; margin: 0; padding: 0; border: 0; } .album .extra-stop-fit strong { font: 900 1.2rem/1.1 var(--titular); }
+  .album .editorial-destination-grid .destination-story-copy { padding: 16px 18px 20px; }
+  .album .guide-essential-grid article figure img { aspect-ratio: 1; }
+  .album .saved-places-group { padding-top: 0; } .album .saved-places-group + .saved-places-group { margin-top: 64px; } .album .saved-places-zona + .saved-places-zona { margin-top: 40px; } .album .saved-places-zona-nombre { font-size: 1.8rem; margin-bottom: 12px; }
+
+  /* Datos y guías */
+  .album .guide-quick-facts { gap: 12px; } .album .guide-quick-facts > * { padding: 12px 16px; }
+  .album :where(.guide-stay-card, .experience-lodging-card, .experience-food-card, .experience-price-card, .guide-mobility-card, .guide-list-card) { min-height: 0; padding: 20px; }
+  .album .guide-practical-grid.carril-fila { align-items: flex-start; } .album .guide-practical-grid article > svg { margin: 0; }
+  .album .guide-practical-grid article > :is(.eyebrow, .guide-card-kicker) { margin-top: 10px; } .album .guide-practical-grid :is(h2, h3) { margin: 8px 0 12px; }
+  .album .guide-price-note { margin-top: 26px; } .album .guide-list-title { font-size: 1.05rem; } .album .guide-place-map { font-size: 1rem; min-height: 44px; } .album :is(.experience-lodging-card, .experience-food-card) h3 a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .album .saved-places-hero-copy > a, .album .packing-guide-hero a { display: inline-flex; align-items: center; min-height: 44px; }
+  .album .google-ad-space { margin-block: 14px; min-height: 110px; } .album > .section-shell:has(> .google-ad-space) { padding: 16px 20px 40px; }
+
+  /* Maleta: nombre a la izquierda y botones a la derecha */
+  .album .packing-item em { display: none; } .album .packing-item:has(em) button { white-space: nowrap; }
+  .album .packing-item:has(em) { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+
+  /* Avisos por correo: el campo entero, no un trozo */
+  .album .trip-update-fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  /* Pie: enlaces en dos columnas */
+  .album .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+}
+/* iPhone con las barras de Safari a la vista: la ficha del planeta cabe en la primera pantalla */
+@media (max-width: 760px) and (max-height: 720px) {
+  .album > .planeta-hero { --icono: clamp(104px, 19svh, 140px); min-height: max(100svh, 560px); padding-top: 74px; }
+  .planeta-texto .planeta-intro { margin: 8px auto 12px; font-size: 1rem; line-height: 1.38; } .planeta-escena { min-height: calc(var(--icono) + 128px); margin-top: 6px; }
+  .planeta-mandos { bottom: 14px; } .planeta-pausa { bottom: 84px; }
+}
+@media (max-width: 359px) { .indice-hoja ol { grid-template-columns: 1fr; } }
+@media (max-width: 359px) { .album .bio-header { min-width: 0; } .album .bio-header h1 { font-size: 13vw; } }
+.album .bio-social { min-height: 44px; }
+.album .insurance-hero-grid > * { min-width: 0; } .album .insurance-disclosure { max-width: min(690px, 100%); overflow-wrap: anywhere; }

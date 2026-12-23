@@ -32,6 +32,7 @@ import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affilia
 import { LivingStatement } from '@/components/living-statement'
 import { GoogleRouteCard } from '@/components/google-route-card'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -291,12 +292,12 @@ export default function CostaRicaPage() {
             <span className="eyebrow eyebrow-light">Lo primero que debes saber</span>
             <h2>Costa Rica es una pasada. Pero no siempre es fácil.</h2>
           </Reveal>
-          <div className="honest-facts-grid">
+          <Carril className="honest-facts-grid" etiqueta="Lo esencial del viaje">
             <Reveal><Car /><h3>Waze nos salvó tiempo</h3><p>En carreteras de un carril, un accidente puede bloquear la ruta. Waze reflejó mejor los atascos que Google Maps durante nuestro viaje.</p></Reveal>
             <Reveal><WalletCards /><h3>El efectivo sigue haciendo falta</h3><p>Pagamos casi todo con tarjeta, pero sodas, souvenirs y un hotel exigieron cash. Con 400 USD fuimos tranquilos.</p></Reveal>
             <Reveal><CloudRain /><h3>La lluvia no nos paró</h3><p>Nos mojamos en senderos y cataratas. Chubasquero, muda seca y flexibilidad funcionaron mejor que esperar un día perfecto.</p></Reveal>
             <Reveal><ShieldCheck /><h3>El 4×4 nos dio tranquilidad</h3><p>No fue necesario en cada carretera, pero sí muy útil en baches, accesos de tierra y el regreso nocturno desde Montezuma.</p></Reveal>
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -334,7 +335,7 @@ export default function CostaRicaPage() {
             <h2>Seis paradas que no se parecen entre sí.</h2>
             <p>Cada guía explica dónde está el lugar, cómo llegar, qué merece la pena y cómo encajarlo en la ruta.</p>
           </Reveal>
-          <div className="editorial-destination-grid">
+          <Carril className="editorial-destination-grid" etiqueta="Paradas de la ruta">
             {trip.destinations.map((destination, index) => {
               const guide = costaRicaGuides.find((item) => item.destinationId === destination.id)
               const image = fotosGuia[guide?.slug ?? ''].portada
@@ -358,7 +359,7 @@ export default function CostaRicaPage() {
                 </Reveal>
               )
             })}
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -384,7 +385,7 @@ export default function CostaRicaPage() {
               recurrente en rutas de viajeros y que hemos contrastado con la información oficial de los parques.
             </p>
           </Reveal>
-          <div className="extra-stops-grid">
+          <Carril className="extra-stops-grid" etiqueta="Lugares fuera de nuestra ruta">
             {extraStops.map((stop, index) => (
               <Reveal className={`extra-stop-card ${index === 0 ? 'extra-stop-featured' : ''}`} delay={index * 0.04} key={stop.name}>
                 <figure className="extra-stop-foto">
@@ -409,7 +410,7 @@ export default function CostaRicaPage() {
                 </div>
               </Reveal>
             ))}
-          </div>
+          </Carril>
           <Reveal className="extra-stops-note">
             <strong>Una ruta no mejora por tener más puntos.</strong>
             <p>Corcovado o Tortuguero pueden ser lo mejor del viaje, pero solo si les das tiempo. Para incluirlos, quitaríamos otra etapa antes de encadenar más horas de coche.</p>
@@ -427,7 +428,7 @@ export default function CostaRicaPage() {
             <p>Respuestas directas, con lo importante en negrita y sin esconder la información útil entre párrafos eternos.</p>
           </Reveal>
 
-          <div className="prepare-article-grid">
+          <Carril className="prepare-article-grid" etiqueta="Preparar el viaje">
             <Reveal className="prepare-article">
               <CalendarDays />
               <span>Cuándo ir</span>
@@ -495,7 +496,7 @@ export default function CostaRicaPage() {
               <p>Hemos separado la lista completa para que puedas abrirla mientras preparas el equipaje y no mezclarla con la ruta.</p>
               <Link href="/viajes/costa-rica-2026/maleta">Abrir la guía de equipaje <ArrowRight /></Link>
             </Reveal>
-          </div>
+          </Carril>
         </div>
       </section>
 

@@ -1,7 +1,8 @@
 'use client'
 
+import { ListTree, X } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 type TripSectionNavItem = {
   href: string
@@ -16,6 +17,8 @@ type TripSectionNavProps = {
 export function TripSectionNav({ ariaLabel, items }: TripSectionNavProps) {
   const [activa, setActiva] = useState(items.find(({ href }) => href.startsWith('#'))?.href ?? '')
   const barra = useRef<HTMLElement>(null)
+  /** Índice completo, para el móvil: en la barra solo caben tres o cuatro secciones. */
+  const indice = useRef<HTMLDialogElement>(null)
   /** Sección a la que se está viajando tras pulsar un botón. */
   const viaje = useRef<HTMLElement | null>(null)
   const anclas = items.map(({ href }) => href).filter((href) => href.startsWith('#')).join()
@@ -79,7 +82,8 @@ export function TripSectionNav({ ariaLabel, items }: TripSectionNavProps) {
     if (!nav || !boton) return
     const { left, width } = boton.getBoundingClientRect()
     const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    nav.scrollBy({ left: left + width / 2 - nav.clientWidth / 2, behavior: calma ? 'instant' : 'smooth' })
+    const tapa = nav.querySelector<HTMLElement>('.indice-abrir')?.offsetWidth ?? 0
+    nav.scrollTo({ left: nav.scrollLeft + left + width / 2 - (nav.clientWidth + tapa) / 2, behavior: calma ? 'instant' : 'smooth' })
   }, [activa])
 
   const ir = (href: string) => {
@@ -97,23 +101,53 @@ export function TripSectionNav({ ariaLabel, items }: TripSectionNavProps) {
     return true
   }
 
+  const enlace = ({ href, label }: TripSectionNavItem, dentro: ReactNode = label) => href.startsWith('#') ? (
+    <a
+      aria-current={activa === href ? 'true' : undefined}
+      href={href}
+      key={href}
+      onClick={(evento) => {
+        if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return
+        indice.current?.close()
+        if (ir(href)) evento.preventDefault()
+      }}
+    >
+      {dentro}
+    </a>
+  ) : (
+    <Link href={href} key={href} onClick={() => indice.current?.close()}>{dentro}</Link>
+  )
+
   return (
-    <nav className="trip-section-nav trip-section-nav-active" aria-label={ariaLabel} ref={barra}>
-      {items.map(({ href, label }) => href.startsWith('#') ? (
-        <a
-          aria-current={activa === href ? 'true' : undefined}
-          href={href}
-          key={href}
-          onClick={(evento) => {
-            if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return
-            if (ir(href)) evento.preventDefault()
-          }}
+    <>
+      <nav className="trip-section-nav trip-section-nav-active" aria-label={ariaLabel} ref={barra}>
+        {items.length > 4 && (
+          <button type="button" className="indice-abrir" aria-haspopup="dialog" onClick={() => indice.current?.showModal()}>
+            <ListTree aria-hidden="true" /> Índice
+          </button>
+        )}
+        {items.map((item) => enlace(item))}
+      </nav>
+      {items.length > 4 && (
+        <dialog
+          className="indice"
+          ref={indice}
+          aria-label={ariaLabel}
+          onClick={(evento) => { if (evento.target === evento.currentTarget) evento.currentTarget.close() }}
         >
-          {label}
-        </a>
-      ) : (
-        <Link href={href} key={href}>{label}</Link>
-      ))}
-    </nav>
+          <div className="indice-hoja">
+            <header>
+              <strong>¿A dónde vamos?</strong>
+              <button type="button" onClick={() => indice.current?.close()} aria-label="Cerrar el índice"><X aria-hidden="true" /></button>
+            </header>
+            <ol>
+              {items.map((item, orden) => (
+                <li key={item.href}>{enlace(item, <><span aria-hidden="true">{orden + 1}</span>{item.label}</>)}</li>
+              ))}
+            </ol>
+          </div>
+        </dialog>
+      )}
+    </>
   )
 }

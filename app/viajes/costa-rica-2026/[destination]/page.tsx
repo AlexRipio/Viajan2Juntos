@@ -26,6 +26,7 @@ import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
 import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { LivingStatement } from '@/components/living-statement'
 import { DroneScrollStory } from '@/components/drone-scroll-story'
@@ -236,8 +237,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
       <TripSectionNav
         ariaLabel={`Secciones de ${guide.title}`}
         items={[
-          { href: '#entender', label: 'Entender la zona' },
           { href: '#nuestra-experiencia', label: 'Nuestra experiencia' },
+          { href: '#entender', label: 'Entender la zona' },
           { href: '#que-ver', label: 'Qué hacer' },
           { href: '#organizar', label: 'Organizar los días' },
           { href: '#dormir', label: 'Dormir y comer' },
@@ -323,7 +324,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <h2>Tres buenos motivos para parar aquí.</h2>
             <p>No son casillas para tachar. Elige según el tiempo, el clima y lo que más te apetezca.</p>
           </Reveal>
-          <div className="guide-essential-grid guide-essential-rich-grid">
+          <Carril className="guide-essential-grid guide-essential-rich-grid" etiqueta="Motivos para parar aquí">
             {guide.essentials.map((item, index) => {
               const foto = fotos.motivos[index]
               return (
@@ -340,7 +341,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
                 </Reveal>
               )
             })}
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -352,13 +353,13 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <span className="eyebrow">Una ruta sencilla</span>
             <h2>Cómo repartir los días sin correr.</h2>
           </Reveal>
-          <div className="guide-plan-grid">
+          <Carril className="guide-plan-grid" etiqueta="Reparto de los días">
             {guide.simplePlan.map((step, index) => (
               <Reveal key={step.title} delay={index * 0.06}>
                 <article><span>{step.label}</span><h3>{step.title}</h3><p>{step.text}</p></article>
               </Reveal>
             ))}
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -421,7 +422,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
       <div className="section-shell"><AdSpace /></div>
 
       <section className="guide-practical-section">
-        <Reveal className="section-shell guide-practical-grid">
+        <Reveal className="section-shell">
+          <Carril className="guide-practical-grid" etiqueta="Moverse, llevar y evitar">
           <article className="guide-mobility-card">
             <span className="guide-card-display-word" aria-hidden="true">MOVERSE</span>
             <Car /><span className="eyebrow eyebrow-light">Cómo moverse</span>
@@ -438,6 +440,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <Ban /><span className="guide-card-kicker">Para no perder el día</span><h3>Lo que evitaríamos</h3>
             <ul>{guide.avoid.map((item) => <li key={item}>{item}</li>)}</ul>
           </article>
+          </Carril>
         </Reveal>
       </section>
 

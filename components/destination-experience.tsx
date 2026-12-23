@@ -1,6 +1,7 @@
 import { BadgeDollarSign, BedDouble, Check, ExternalLink, Utensils } from 'lucide-react'
 import { LivingStatement } from '@/components/living-statement'
 import { ProtectedImage } from '@/components/protected-image'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import type { DestinationExperience } from '@/src/data/costaRicaExperience'
 import type { TripImage } from '@/src/data/images'
@@ -28,7 +29,7 @@ export function DestinationExperienceOpening({
             <h2>Lo que vivimos de verdad en esta parada.</h2>
             <p>{experience.lead}</p>
           </Reveal>
-          <div className="experience-moment-grid">
+          <Carril className="experience-moment-grid" etiqueta="Nuestros momentos">
             {experience.moments.map((moment, index) => (
               <Reveal delay={index * 0.05} key={moment.title}>
                 <article className={`experience-moment-card ${momentImages[index] ? 'experience-moment-card-photo personal-photo-frame' : ''}`}>
@@ -51,7 +52,7 @@ export function DestinationExperienceOpening({
                 </article>
               </Reveal>
             ))}
-          </div>
+          </Carril>
           <Reveal className="experience-reality-panel">
             <div>
               <span className="eyebrow eyebrow-light">Lo que no se ve en una lista</span>
@@ -87,7 +88,7 @@ export function DestinationExperiencePractical({
           <h2>Dormir, comer y decidir con datos reales.</h2>
           <p>Son precios y sensaciones de nuestro viaje, no tarifas garantizadas para hoy.</p>
         </Reveal>
-        <div className="experience-practical-grid">
+        <Carril className="experience-practical-grid" etiqueta="Dormir, comer y precios">
           {experience.lodging && (
             <Reveal className="experience-lodging-card">
               <BedDouble />
@@ -115,7 +116,7 @@ export function DestinationExperiencePractical({
               ))}
             </div>
           </Reveal>
-        </div>
+        </Carril>
       </div>
     </section>
   )

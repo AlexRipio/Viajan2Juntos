@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
 import { FotoHotel } from '@/components/album/foto-hotel'
 import { FotoViaje } from '@/components/album/foto-viaje'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { TripSectionNav } from '@/components/trip-section-nav'
@@ -53,6 +54,27 @@ for (const place of costaRicaSavedPlaces) {
   const vez = turno.get(nombre) ?? 0
   fotoPorSitio.set(place, fotos[vez % fotos.length])
   turno.set(nombre, vez + 1)
+}
+
+/* Dormir y comer se reparten por zonas, en el orden de la lista: dentro de cada una van primero los que probamos. */
+const nombresDeZona: Array<[string, string]> = [
+  ['fortuna', 'La Fortuna'],
+  ['monteverde', 'Monteverde'],
+  ['santa teresa', 'Santa Teresa'],
+  ['manuel antonio', 'Manuel Antonio y Quepos'],
+  ['puerto viejo', 'Puerto Viejo'],
+  ['alajuela', 'Alajuela y Bajos del Toro'],
+  ['bajos del toro', 'Alajuela y Bajos del Toro'],
+]
+
+function porZonas(places: typeof costaRicaSavedPlaces) {
+  const zonas = new Map<string, typeof costaRicaSavedPlaces>()
+  for (const place of places) {
+    const nombre = nombresDeZona.find(([clave]) => place.zone.toLowerCase().includes(clave))?.[1] ?? place.zone
+    zonas.set(nombre, [...(zonas.get(nombre) ?? []), place])
+  }
+  // Si casi todas las zonas tienen un solo sitio, repartirlos solo estorba.
+  return zonas.size > places.length / 2 ? [['', places] as const] : [...zonas]
 }
 
 function FotoDelSitio({ place }: { place: (typeof costaRicaSavedPlaces)[number] }) {
@@ -115,21 +137,26 @@ export default function CostaRicaSavedPlacesPage() {
                 <Icon />
                 <div><span className="eyebrow">{places.length} lugares</span><h2>{category}</h2></div>
               </Reveal>
-              <div className="saved-places-grid">
-                {places.map((place, index) => (
-                  <Reveal delay={(index % 3) * 0.04} key={`${place.category}-${place.name}`}>
-                    <a className="saved-place-card saved-place-card-with-image" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
-                      <FotoDelSitio place={place} />
-                      <span className="saved-place-body">
-                        <span className="saved-place-meta"><span className={`saved-place-status status-${place.status.toLowerCase().replaceAll(' ', '-')}`}>{place.status}</span><small>{place.zone}</small></span>
-                        <h3>{place.name}</h3>
-                        <p>{place.note}</p>
-                        <strong>Ver ficha en Google Maps <ArrowUpRight /></strong>
-                      </span>
-                    </a>
-                  </Reveal>
-                ))}
-              </div>
+              {porZonas(places).map(([zona, sitios]) => (
+                <div className="saved-places-zona" key={zona || category}>
+                  {zona && <h3 className="saved-places-zona-nombre">{zona} <span>{sitios.length === 1 ? '1 sitio' : `${sitios.length} sitios`}</span></h3>}
+                  <Carril className="saved-places-grid" etiqueta={zona ? `${category} en ${zona}` : category}>
+                    {sitios.map((place, index) => (
+                      <Reveal delay={(index % 3) * 0.04} key={`${place.category}-${place.name}`}>
+                        <a className="saved-place-card saved-place-card-with-image" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+                          <FotoDelSitio place={place} />
+                          <span className="saved-place-body">
+                            <span className="saved-place-meta"><span className={`saved-place-status status-${place.status.toLowerCase().replaceAll(' ', '-')}`}>{place.status}</span><small>{place.zone}</small></span>
+                            {zona ? <h4 className="saved-place-nombre">{place.name}</h4> : <h3>{place.name}</h3>}
+                            <p>{place.note}</p>
+                            <strong>Ver ficha en Google Maps <ArrowUpRight /></strong>
+                          </span>
+                        </a>
+                      </Reveal>
+                    ))}
+                  </Carril>
+                </div>
+              ))}
             </div>
           )
         })}

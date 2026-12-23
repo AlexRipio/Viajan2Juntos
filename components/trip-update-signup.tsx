@@ -42,7 +42,7 @@ export function TripUpdateSignup() {
       </div>
       <div className="trip-update-fields">
         <label>
-          <span className="sr-only">Tu correo</span>
+          <span className="solo-lectores">Tu correo</span>
           <Mail aria-hidden="true" />
           <input
             type="email"
