@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ExternalLink } from 'lucide-react'
 import { LegalDocument } from '@/components/legal-document'
 import { Foto } from '@/components/album/foto'
+import { fotosAlbania } from '@/src/data/albania'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { fotosDestino } from '@/src/data/fotosViajes'
 import { images } from '@/src/data/images'
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 const personalImages = Object.values(images).filter((image) => image.id.startsWith('personal-'))
-const creditedImages = [...Object.values(images), ...Object.values(fotosBanco), ...Object.values(fotosDestino)].filter(
+const creditedImages = [...Object.values(images), ...Object.values(fotosBanco), ...Object.values(fotosDestino), ...Object.values(fotosAlbania)].filter(
   (image) => !image.id.startsWith('hotel-') && !image.id.startsWith('personal-'),
 )
 

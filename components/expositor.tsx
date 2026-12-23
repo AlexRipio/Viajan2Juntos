@@ -268,14 +268,14 @@ export function Expositor() {
           <span className="expositor-cuerpo" aria-hidden="true" />
           <ul aria-label="Revistas">
             {revistas.map((revista, i) => {
-              const { slug, nombre, visitado } = revista
+              const { slug, nombre, visitado, enlace } = revista
               return (
                 <li className="expositor-pieza" data-cara={Math.floor(i / pisos)} data-piso={i % pisos} style={{ '--tapa': tapaDe(slug).fondo, '--letra': tapaDe(slug).letra } as CSSProperties} key={slug}>
                   <BotonRevista
                     slug={slug}
                     vuela
                     className="expositor-revista"
-                    enlace={visitado ? `/viajes/${slug}` : undefined}
+                    enlace={enlace}
                     etiqueta={`${nombre}. ${visitado ? 'Hemos estado' : 'Por visitar'}. Abrir la revista`}
                   >
                     <span className="expositor-tapa" data-libro><Portada revista={revista} alAprender={alAprender} /></span>

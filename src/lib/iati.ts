@@ -33,6 +33,12 @@ const destinationEditorial: Record<string, Partial<InsuranceEditorial>> = {
       'Entre carreteras largas, zonas con poca cobertura, selva, surf y actividades de aventura, viajamos mucho más tranquilos llevando la asistencia resuelta. Nosotros elegimos IATI, pero no contrataríamos cualquier modalidad sin mirar: es importante comprobar que las actividades reales de la ruta están cubiertas y leer sus límites y exclusiones.',
     checks: ['Actividades como surf, tirolina o senderismo', 'Asistencia en zonas alejadas', 'Traslados, equipaje y posibles demoras'],
   },
+  albania: {
+    title: 'En Albania la tarjeta sanitaria europea no te cubre.',
+    body:
+      'El país no tiene convenio sanitario con España, así que un médico o un traslado corren de tu cuenta. En nuestros viajes usamos IATI. Antes de contratar, mira los límites médicos, si cubre la repatriación y qué pasa con el barco y las excursiones.',
+    checks: ['Asistencia médica sin convenio con España', 'Repatriación y traslados', 'Equipaje, demoras y excursiones en barco'],
+  },
   'sri-lanka-2025': {
     title: 'En una ruta larga por Sri Lanka, no viajaríamos sin seguro.',
     body:

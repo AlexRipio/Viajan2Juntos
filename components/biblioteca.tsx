@@ -39,7 +39,7 @@ export function Biblioteca({ trips }: { trips: Trip[] }) {
       </ul>
       <h2>Por visitar</h2>
       <ul className="balda balda-futura">
-        {futuras.map(({ slug, nombre }, i) => <Tomo slug={slug} country={nombre} n={i} nuevo key={slug} />)}
+        {futuras.map(({ slug, nombre, enlace }, i) => <Tomo slug={slug} country={nombre} n={i} enlace={enlace} nuevo key={slug} />)}
         <li className="balda-hueco"><p>Los que nos faltan. A la vuelta, suben de balda.</p></li>
       </ul>
     </div>

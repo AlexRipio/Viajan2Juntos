@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { contentUpdatedAt, siteUrl } from '@/src/data/siteSeo'
+import { publicada } from '@/src/data/albania'
 import { trips } from '@/data/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -26,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: path.includes('costa-rica') ? ('monthly' as const) : ('yearly' as const),
       priority,
     })),
+    { url: `${siteUrl}/viajes/albania`, lastModified: new Date(`${publicada}T12:00:00+01:00`), changeFrequency: 'monthly' as const, priority: 0.85 },
     ...costaRicaGuides.map((guide) => ({
       url: `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`,
       lastModified: modified,

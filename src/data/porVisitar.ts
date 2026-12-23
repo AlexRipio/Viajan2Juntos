@@ -6,6 +6,8 @@ export type DestinoPorVisitar = {
   title: string
   subtitle: string
   aviso: string
+  /** Ya tiene su propia guía completa, aunque no hayamos ido. */
+  guia?: true
   ver: { titulo: string; texto: string }[]
   antes: { titulo: string; texto: string }[]
   fuentes: { nombre: string; url: string; consulta: string }[]
@@ -14,6 +16,7 @@ export type DestinoPorVisitar = {
 export const porVisitar: DestinoPorVisitar[] = [
   {
     slug: 'albania',
+    guia: true,
     country: 'Albania',
     title: 'Albania',
     subtitle: 'Ciudades otomanas, ruinas griegas y un lago compartido',

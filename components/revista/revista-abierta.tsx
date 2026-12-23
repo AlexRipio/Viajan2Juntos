@@ -23,7 +23,9 @@ export type Origen = { x: number; y: number; alto: number }
 
 export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { slug: string; desde?: Origen; carrusel?: Carrusel; alCerrar: () => void }) {
   const visitado = trips.find((trip) => trip.slug === slug)
-  const viaje = visitado ?? porVisitar.find((d) => d.slug === slug)
+  const futuro = porVisitar.find((d) => d.slug === slug)
+  const viaje = visitado ?? futuro
+  const detalle = visitado ? 'Ver el viaje en detalle' : futuro?.guia && 'Ver la guía completa'
   const nombre = viaje?.country ?? carrusel?.nombre
   const mesa = useRef<HTMLDivElement>(null)
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -101,6 +103,8 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
     if (window.history.state?.revista) window.history.back()
     else cerrar.current()
   }, [])
+  /** Si ya estamos en esa guía, el botón solo tiene que cerrar la revista. */
+  const alDetalle = (evento: SyntheticEvent) => { if (window.location.pathname === `/viajes/${slug}`) { evento.preventDefault(); salir() } }
   const pasar = (n: number) => { setTocado(true); libro.current?.pasar(n) }
 
   if (!nombre) return null
@@ -127,7 +131,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       }}
     >
       <div className="revista-alto">
-        {visitado ? !final && <Link className="button" href={`/viajes/${slug}`}>Ver el viaje en detalle</Link> : <span className="revista-aviso">Por visitar</span>}
+        {detalle ? !final && <Link className="button" href={`/viajes/${slug}`} onClick={alDetalle}>{detalle}</Link> : <span className="revista-aviso">Por visitar</span>}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
       <div
@@ -146,8 +150,8 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       </div>
       <div className="revista-bajo">
         <button type="button" className="redondo" onClick={() => pasar(-1)} aria-disabled={primera} aria-label="Página anterior"><ArrowLeft /></button>
-        {final && visitado ? (
-          <Link className="button revista-guia" href={`/viajes/${slug}`}>Ver el detalle <ArrowRight size={20} /></Link>
+        {final && detalle ? (
+          <Link className="button revista-guia" href={`/viajes/${slug}`} onClick={alDetalle}>Ver el detalle <ArrowRight size={20} /></Link>
         ) : (
           <div className="revista-marcha">
             <span aria-hidden="true">{primera && !tocado ? 'Desliza para abrirla' : `${numero} / ${paginas.length || 1}`}</span>

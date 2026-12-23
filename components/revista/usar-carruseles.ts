@@ -19,7 +19,7 @@ export function useCarruseles() {
   return carruseles
 }
 
-export type Revista = { slug: string; nombre: string; subtitulo: string; visitado: boolean; carrusel?: Carrusel }
+export type Revista = { slug: string; nombre: string; subtitulo: string; visitado: boolean; enlace?: string; carrusel?: Carrusel }
 
 /* Todas las guías: los viajes hechos y los que faltan. Un carrusel nuevo sin viaje entra solo en «Por visitar». */
 export function useRevistas(): Revista[] {
@@ -27,8 +27,8 @@ export function useRevistas(): Revista[] {
   return useMemo(() => {
     const de = (slug: string) => carruseles.find((c) => c.slug === slug)
     const fijas = [
-      ...trips.map((t) => ({ slug: t.slug, nombre: t.country, subtitulo: t.subtitle, visitado: true, carrusel: de(t.slug) })),
-      ...porVisitar.map((d) => ({ slug: d.slug, nombre: d.country, subtitulo: d.subtitle, visitado: false, carrusel: de(d.slug) })),
+      ...trips.map((t) => ({ slug: t.slug, nombre: t.country, subtitulo: t.subtitle, visitado: true, enlace: `/viajes/${t.slug}`, carrusel: de(t.slug) })),
+      ...porVisitar.map((d) => ({ slug: d.slug, nombre: d.country, subtitulo: d.subtitle, visitado: false, enlace: d.guia && `/viajes/${d.slug}`, carrusel: de(d.slug) })),
     ]
     const nuevas = carruseles
       .filter((c) => !fijas.some(({ slug }) => slug === c.slug))
