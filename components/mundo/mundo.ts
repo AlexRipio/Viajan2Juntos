@@ -1,13 +1,19 @@
 import { cruz, entre, malla, mezcla, por, programa, punto, rgb, suave, suma, torno, unidad, type Programa, type V3 } from './gl'
-import { destinos, nubes, type Destino, type Figura } from './destinos'
-import { ejes, orbita, pintaModelo, posa, rumbo, traeModelo, type Modelo } from './modelos'
+import { destinos, nubes, type Bicho, type Destino, type Figura } from './destinos'
+import { altura, escribe, ESPECIES, sitio, traza, type Guion } from './guion'
+import { ejes, orbita, pintaModelo, pintaSilueta, posa, rumbo, traeModelo, type Modelo, type Pose } from './modelos'
 import * as S from './sombreadores'
 
 const ALTO = .017 // grosor de la tierra sobre el mar
-const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', VISITADO = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab')
+const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', VISITADO = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab'), HONDO = rgb('#145e66')
 const ELEV = 34 * Math.PI / 180, DIST = 3.4
 const MAX = 90 // volúmenes por tipo
 const TRAMOS = 34 // puntos de cada estela del avión
+const SALUDO = 4.6 // segundos que un animal te dedica si lo tocas
+
+/* Montes, árboles y animales crecen del suelo a la vez que gira el planeta, atados al dedo: unos antes y otros después,
+   sin saltos y sin depender de cuándo se cargó cada cosa. */
+const nace = (pres: number, [e, n]: readonly [number, number, ...unknown[]]) => { const r = .3 * Math.abs(Math.sin(e * 37 + n * 61)); return suave(r, r + .7, pres) }
 
 const geo = ([lon, lat]: [number, number]): V3 => { const a = lon * Math.PI / 180, b = lat * Math.PI / 180; return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)] }
 const base = (c: V3) => { const e = unidad(cruz([0, 0, 1], c)); return { c, e, n: cruz(c, e) } }
@@ -26,6 +32,26 @@ const arco = (a: V3, b: V3, s: number): V3 => { const w = Math.acos(entre(punto(
 /* Los pájaros no se mecen: giran la cabeza de golpe, se quedan mirando y vuelven. */
 const golpe = (v: number) => { const i = Math.floor(v), s = (n: number) => Math.sin(n * 12.9898) , k = suave(0, .13, v - i); return mezcla(s(i - 1), s(i), k) }
 
+/* Reparte una malla del globo en parcelas de 12 grados, ordenadas para dibujar varias seguidas de una vez. */
+type Parcela = { c: V3; r: number; desde: number; n: number }
+function parcela(ind: ArrayLike<number>, grupo: number, lee: (i: number) => V3) {
+  const cajas = new Map<number, number[]>()
+  for (let i = 0; i < ind.length; i += grupo) {
+    const p = unidad(lee(ind[i])), lon = Math.floor((Math.atan2(p[1], p[0]) / Math.PI + 1) * 15), lat = Math.floor((Math.asin(entre(p[2], -1, 1)) / Math.PI + .5) * 15), k = lon * 16 + lat
+    let c = cajas.get(k); if (!c) cajas.set(k, c = [])
+    for (let j = 0; j < grupo; j++) c.push(ind[i + j])
+  }
+  const sal: number[] = [], parcelas: Parcela[] = []
+  for (const k of [...cajas.keys()].sort((a, b) => a - b)) {
+    const l = cajas.get(k)!, pts = l.map((i) => unidad(lee(i)))
+    let m: V3 = [0, 0, 0]; for (const p of pts) m = suma(m, p)
+    const c = unidad(m); let min = 1; for (const p of pts) min = Math.min(min, punto(p, c))
+    parcelas.push({ c, r: Math.acos(entre(min, -1, 1)) + .02, desde: sal.length, n: l.length })
+    for (const i of l) sal.push(i)
+  }
+  return { ind: sal, parcelas }
+}
+
 type Pop = { x: number; v: number; susto: number }
 type Zona = { x: number; y: number; w: number; h: number; pop: Pop }
 type Gota = { p: V3; v: V3; r: number; vida: number; color: V3 }
@@ -39,6 +65,7 @@ export class Mundo {
   private pr: Record<'mar' | 'tierra' | 'cinta' | 'figura' | 'bulto' | 'sombra' | 'bicho' | 'avion' | 'estela', Programa>
   private vao: Record<string, WebGLVertexArrayObject> = {}
   private cuenta: Record<string, number> = {}
+  private parcelas: Record<string, Parcela[]> = {}
   private solidos: Record<string, { vao: WebGLVertexArrayObject; n: number; copias: WebGLBuffer; datos: Float32Array; hay: number }> = {}
   private tex = new Map<string, { t: WebGLTexture; asp: number } | null>()
   private pops = new Map<object, Pop>()
@@ -48,6 +75,10 @@ export class Mundo {
   private vista: Vista = { ancho: 1, alto: 1, dpr: 1, x: 0, y: 0, escala: 1, figura: 1 }
   private pasa: [number, number] = [0, 0]
   private antes: V3 | null = null
+  private llegadas = new Map<string, number>()
+  private relojes = new Map<object, Reloj>()
+  private guiones = new Map<Bicho, Guion>()
+  private pendientes = 0
   private cam = new Float32Array(16)
   private ojo: V3 = [0, 1 + DIST * Math.sin(ELEV), DIST * Math.cos(ELEV)]
   private centros = destinos.map((d) => base(geo(d.lugar)))
@@ -110,7 +141,8 @@ export class Mundo {
     let o = 16
     const lee = <T>(C: new (b: ArrayBuffer, o: number, n: number) => T, n: number, bytes: number) => { const v = new C(bin, o, n); o += Math.ceil(n * bytes / 4) * 4; return v }
     const pos = lee(Int16Array, nv * 3, 2), ind = lee(Uint16Array, ni, 2), clase = lee(Uint8Array, nv, 1), cab = lee(Uint16Array, nl * 2, 2), pts = lee(Int16Array, np * 3, 2)
-    this.vao.tierra = malla(gl, [{ datos: pos, n: 3, tipo: gl.SHORT, norma: true }, { datos: clase, n: 1, tipo: gl.UNSIGNED_BYTE }], ind); this.cuenta.tierra = ni
+    const tierra = parcela(ind, 3, (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]])
+    this.vao.tierra = malla(gl, [{ datos: pos, n: 3, tipo: gl.SHORT, norma: true }, { datos: clase, n: 1, tipo: gl.UNSIGNED_BYTE }], new Uint16Array(tierra.ind)); this.parcelas.tierra = tierra.parcelas
     // Cada punto de costa se duplica (un lado y otro) y lleva a sus vecinos para calcular la esquina.
     const v = new Int16Array(np * 2 * 12), ii: number[] = []
     let k = 0, q = 0
@@ -124,37 +156,55 @@ export class Mundo {
       }
       q += n
     }
+    const cinta = parcela(ii, 6, (i) => [v[i * 12], v[i * 12 + 1], v[i * 12 + 2]])
     const at = (desde: number, n = 3, norma = true) => ({ datos: v, n, tipo: gl.SHORT, norma, paso: 24, desde })
-    this.vao.cinta = malla(gl, [at(0), at(6), at(12), at(18, 2, false)], new Uint32Array(ii)); this.cuenta.cinta = ii.length
+    this.vao.cinta = malla(gl, [at(0), at(6), at(12), at(18, 2, false)], new Uint32Array(cinta.ind)); this.parcelas.cinta = cinta.parcelas
     this.alCargar()
   }
 
   private modelo(nombre: string) {
     if (!this.modelos.has(nombre)) {
       this.modelos.set(nombre, null)
-      traeModelo(this.gl, nombre).then((m) => { this.modelos.set(nombre, m); this.alCargar() }, () => { /* Sin el modelo, la escena sigue igual. */ })
+      this.pendientes++
+      traeModelo(this.gl, nombre).then((m) => { this.modelos.set(nombre, m); this.llegadas.set(nombre, this.ultimo) }, () => { /* Sin el modelo, la escena sigue igual. */ }).finally(() => { this.pendientes--; this.alCargar() })
     }
     return this.modelos.get(nombre)
   }
 
   private textura(nombre: string) {
-    if (this.tex.has(nombre)) return this.tex.get(nombre)
-    this.tex.set(nombre, null)
-    const img = new Image()
-    img.decoding = 'async'
-    img.onload = () => {
-      const gl = this.gl, t = gl.createTexture()!
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      this.tex.set(nombre, { t, asp: img.width / img.height })
-      this.alCargar()
+    if (!this.tex.has(nombre)) {
+      this.tex.set(nombre, null); this.pendientes++
+      this.traeTextura(nombre).catch(() => { /* Sin la lámina, el resto de la escena sigue. */ }).finally(() => { this.pendientes--; this.alCargar() })
     }
-    img.src = `/album/laminas/${nombre}-720.webp`
-    return null
+    return this.tex.get(nombre)
+  }
+  private async traeTextura(nombre: string) {
+    const ruta = `/album/laminas/${nombre}-720.webp`, gl = this.gl
+    let img: ImageBitmap | HTMLImageElement
+    // Se descomprime fuera del hilo principal: así cargar un destino no da un tirón.
+    try { img = await createImageBitmap(await (await fetch(ruta)).blob(), { premultiplyAlpha: 'premultiply' }) }
+    catch { img = new Image(); img.src = ruta; await img.decode() }
+    const t = gl.createTexture()!
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, img instanceof HTMLImageElement)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    this.tex.set(nombre, { t, asp: img.width / img.height }); this.llegadas.set(nombre, this.ultimo)
+    if ('close' in img) img.close()
+  }
+  /** Lo que llega tarde por la red crece despacio en su sitio; lo que ya estaba, está. */
+  private llego(nombre: string) { return this.quieto ? 1 : suave(0, .9, this.ultimo - (this.llegadas.get(nombre) ?? Infinity)) }
+  /* Con el planeta parado y nada a medias, trae lo del destino siguiente y el anterior: al girar ya está todo. */
+  private prepara(i: number) {
+    if (this.pendientes) return
+    const n = destinos.length
+    for (const j of [i, i + 1, i - 1]) {
+      const d = destinos[(j % n + n) % n]
+      for (const f of d.figuras) if (!this.tex.has(f.lamina)) { this.textura(f.lamina); return }
+      for (const f of d.bichos ?? []) if (!this.modelos.has(f.modelo)) { this.modelo(f.modelo); return }
+    }
   }
 
   coloca(v: Vista) {
@@ -188,7 +238,7 @@ export class Mundo {
     for (let i = 0; i < n && this.gotas.length < 60; i++) { const a = i * 2.4 + this.ultimo; this.gotas.push({ p, v: [Math.cos(a) * .16, .42 + .2 * Math.sin(i * 7.1), Math.sin(a) * .16], r: .007 + .004 * Math.sin(i * 3.3), vida: .8, color }) }
   }
 
-  private pop(llave: object) { let p = this.pops.get(llave); if (!p) this.pops.set(llave, p = { x: 0, v: 0, susto: 0 }); return p }
+  private pop(llave: object) { let p = this.pops.get(llave); if (!p) this.pops.set(llave, p = { x: 1, v: 0, susto: 0 }); return p }
   private muelle(p: Pop, meta: number, dt: number) {
     if (this.quieto) { p.x = meta; p.v = 0; p.susto = 0; return p.x }
     for (let r = dt; r > 0; r -= 1 / 120) { const h = Math.min(r, 1 / 120); p.v += ((meta - p.x) * 110 - p.v * 11) * h; p.x += p.v * h }
@@ -220,8 +270,9 @@ export class Mundo {
     this.camara(1 - .16 * viaje)
     if (this.antes) { const d = suma(b.c, this.antes, -1); this.pasa[0] = (this.pasa[0] + punto(d, b.e) * k) % 1000; this.pasa[1] = (this.pasa[1] + punto(d, b.n) * k) % 1000 }
     this.antes = b.c
+    if (s < .02 || s > .98) this.prepara(Math.round(this.pos))
 
-    const presentes: [Destino, number, number][] = [[A, a, 1 - suave(.04, .34, s)], [Z, z, suave(.7, .97, s)]]
+    const presentes: [Destino, number, number][] = [[A, a, entre(1 - (s - .04) / .5)], [Z, z, entre((s - .46) / .5)]]
     for (const x of Object.values(this.solidos)) x.hay = 0
     this.zonas = []
 
@@ -230,7 +281,20 @@ export class Mundo {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-    const dibujo = (v: string) => { gl.bindVertexArray(this.vao[v]); gl.drawElements(gl.TRIANGLES, this.cuenta[v], v === 'cinta' ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0) }
+    // De cerca, casi todo el mundo queda detrás: solo se dibujan las parcelas que se pueden ver.
+    const alcance = 2 * Math.atan(1.75 / k), tandas: Record<string, [number, number][]> = {}
+    for (const [v, lista] of Object.entries(this.parcelas)) {
+      const l: [number, number][] = tandas[v] = []
+      for (const q of lista) {
+        if (Math.acos(entre(punto(q.c, b.c), -1, 1)) > alcance + q.r) continue
+        const u = l[l.length - 1]; if (u && u[0] + u[1] === q.desde) u[1] += q.n; else l.push([q.desde, q.n])
+      }
+    }
+    const dibujo = (v: string) => {
+      gl.bindVertexArray(this.vao[v])
+      if (tandas[v]) for (const [desde, cuantos] of tandas[v]) gl.drawElements(gl.TRIANGLES, cuantos, v === 'cinta' ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, desde * (v === 'cinta' ? 4 : 2))
+      else gl.drawElements(gl.TRIANGLES, this.cuenta[v], gl.UNSIGNED_SHORT, 0)
+    }
 
     let u = this.usa('mar', b, k, t)
     gl.uniform3fv(u.uAgua, AGUA); gl.uniform2fv(u.uPasa, this.pasa); dibujo('mar')
@@ -238,6 +302,8 @@ export class Mundo {
     // Lo que va por el agua se ve también por debajo, a media tinta.
     const figuras = this.escena(presentes, b, k, t, dt)
     for (const f of figuras) if (f.bajo) this.figura(f, b, k, t, true)
+    const bichos = this.manada(presentes, b, k, t, dt)
+    this.bichos(bichos.filter((o) => o.mar), b, k, t, true)
 
     if (this.vao.tierra) {
       u = this.usa('cinta', b, k, t)
@@ -253,16 +319,15 @@ export class Mundo {
       cinta(0, TINTA, 1)
       u = this.usa('tierra', b, k, t)
       const suelos = [RESTO, ...Array(6).fill(VISITADO)].map(rgb)
-      for (const [d, , pres] of presentes) suelos[d.pais] = suelos[d.pais].map((v, j) => mezcla(v, rgb(d.suelo)[j], pres)) as V3
+      for (const [d, , pres] of presentes) suelos[d.pais] = suelos[d.pais].map((v, j) => mezcla(v, rgb(d.suelo)[j], suave(0, 1, pres))) as V3
       gl.uniform3fv(u.uSuelos, suelos.flat()); gl.uniform1f(u.uAlto, ALTO); dibujo('tierra')
       u = this.usa('cinta', b, k, t)
       cinta(1, TINTA, 1, .0042)
     }
 
-    const bichos = this.manada(presentes, b, k, t, dt)
     this.vuela(dt)
     this.sombras(figuras, bichos, b, k, t)
-    this.volumenes(b, k, t, dt)
+    this.volumenes(b, k, t, dt, viaje)
     this.bichos(bichos, b, k, t)
     figuras.sort((x, y) => x.pie[2] - y.pie[2])
     for (const f of figuras) this.figura(f, b, k, t, false)
@@ -273,9 +338,9 @@ export class Mundo {
     const sal: Puesta[] = []
     for (const [d, i, pres] of presentes) {
       const c = this.centros[i], en = (e: number, n: number) => aEscena(alGlobo(e, n, d.lupa, c), k, b)
-      const talla = Math.min(1, k / d.lupa + .15)
+      const talla = Math.min(1, k / d.lupa)
       for (const v of d.bultos) {
-        const p = this.pop(v), x = this.muelle(p, pres > .02 ? 1 : 0, dt); if (x < .01) continue
+        const p = this.pop(v), x = this.muelle(p, 1, dt) * nace(pres, v.en); if (x < .01) continue
         const q = en(...v.en), alto = v.alto * x * talla, ancho = v.ancho * Math.min(1, x) * talla
         if (v.tipo === 'arbol') {
           const copa = por(q, 1 + ALTO + alto * .66), pant = this.aPantalla(copa), e = this.vista.escala
@@ -297,7 +362,7 @@ export class Mundo {
       }
       for (const f of d.figuras) {
         const tx = this.textura(f.lamina), p = this.pop(f)
-        const x = this.muelle(p, tx && pres > .02 + (f.retraso ?? 0) * .6 ? 1 : 0, dt); if (!tx || x < .01) continue
+        const x = this.muelle(p, 1, dt) * nace(pres, f.en) * this.llego(f.lamina); if (!tx || x < .01) continue
         const alto = f.alto * this.vista.figura * talla, ancho = alto * tx.asp
         const o: Puesta = { f, tex: tx.t, pie: [0, 0, 0], der: [1, 0, 0], arr: [0, 1, 0], tam: [ancho, alto], pop: p, x: entre(x, 0, 1.3), suelo: [0, 1, 0], bajo: false, brio: 1 + p.susto * 2.2 }
         const fase = (f.retraso ?? 0) * 20, ruta = f.ruta ?? [0, 0]
@@ -352,20 +417,20 @@ export class Mundo {
       if (o.f.modo === 'nada') this.disco(u, o.suelo, 1.012, [o.tam[0] * .56 * Math.max(.3, Math.abs(o.der[0])) * (1 + .03 * Math.sin(t * 2)), o.tam[1] * .2], CREMA, .75 * x, .13)
       else this.disco(u, unidad(suma(o.suelo, [.02, 0, -.012])), 1 + ALTO + .003, [o.tam[0] * .46 * x, o.tam[0] * .15 * x], TINTA, .5 * x)
     }
-    for (const o of bichos) if (o.sombra > 0) this.disco(u, o.suelo, 1 + ALTO + .003, [o.talla * .42, o.talla * .2], TINTA, .5 * o.sombra)
+    for (const o of bichos) if (o.sombra > 0) this.disco(u, o.suelo, (o.mar ? 1 : 1 + ALTO) + .003, [o.talla * .42, o.talla * .2], TINTA, .5 * o.sombra)
     if (this.modelos.get('avion')) { const p = orbita(this.giroAvion, this.anillo()); if (p[2] > -.35) this.disco(u, unidad(p), 1 + ALTO + .004, [.1, .035], TINTA, .32) }
     this.aros = this.aros.filter((a) => t - a.t < 1.5 && t >= a.t)
     for (const a of this.aros) for (const r of [0, .3]) { const f = (t - a.t - r) / 1.2; if (f > 0 && f < 1) this.disco(u, a.p, 1.01, [a.r * f * 1.4 + .01, a.r * f * 1.4 + .01], CREMA, 1 - f, .16) }
     gl.depthMask(true)
   }
 
-  private volumenes(b: Base, k: number, t: number, dt: number) {
+  private volumenes(b: Base, k: number, t: number, dt: number, viaje: number) {
     const gl = this.gl
     for (const [i, c] of nubes.entries()) {
       const x = ((c.en[0] + t * .012 * (1 + i * .2) + this.pasa[0] * -.12 + 1.5) % 3 + 3) % 3 - 1.5
       for (const [dx, dy, r] of [[-.9, 0, .62], [0, .28, .9], [.85, .02, .68], [.2, -.12, .72]]) this.bulto('esfera', [x + dx * c.tam, c.en[1] + dy * c.tam + .01 * Math.sin(t * .7 + i), c.en[2]], [r * c.tam, r * c.tam * .8, r * c.tam * .7], CREMA, 0)
     }
-    this.gotas = this.gotas.filter((g) => (g.vida -= dt) > 0)
+    this.gotas = this.gotas.filter((g) => (g.vida -= dt * (1 + 9 * viaje)) > 0)
     for (const g of this.gotas) { g.v[1] -= 1.7 * dt; g.p = suma(g.p, g.v, dt); this.bulto('esfera', g.p, [g.r, g.r, g.r], g.color, 0) }
     const u = this.usa('bulto', b, k, t)
     gl.enable(gl.CULL_FACE)
@@ -378,57 +443,98 @@ export class Mundo {
     gl.disable(gl.CULL_FACE)
   }
 
-  /* Los animales van por la escena a su aire: andan, se paran a pastar, saltan. Todo sale del reloj, sin azar. */
+  private guion(f: Bicho, d: Destino): Guion {
+    let g = this.guiones.get(f)
+    if (!g) this.guiones.set(f, g = traza(f.ruta, f.modelo, f.largo, f.modo === 'tierra', f.sigue !== undefined && f.modo === 'tierra' ? this.guion(d.bichos![f.sigue], d) : undefined))
+    return g
+  }
+
+  /* Cada animal sigue su guion (guion.ts): va a un sitio, hace lo suyo, sigue. Su reloj solo corre mientras se le ve. */
   private manada(presentes: [Destino, number, number][], b: Base, k: number, t: number, dt: number) {
     const sal: Suelto[] = []
-    for (const [d, i, pres] of presentes) for (const f of d.bichos ?? []) {
-      const m = this.modelo(f.modelo), p = this.pop(f), x = this.muelle(p, m && pres > .02 + (f.retraso ?? 0) * .5 ? 1 : 0, dt)
-      if (!m || x < .01) continue
-      const c = this.centros[i], talla = f.largo * this.vista.figura * Math.min(1, k / d.lupa + .15) * entre(x, 0, 1.2), [rx, ry] = f.ruta
-      const en = (e: number, n: number) => aEscena(alGlobo(e, n, d.lupa, c), k, b), reloj = t + (f.retraso ?? 0) * 31
-      const o: Suelto = { m, talla, pie: [0, 0, 0], ejes: ejes([0, 1, 0], [1, 0, 0]), fases: [0, 0], peso: 1, suelo: [0, 1, 0], sombra: 0 }
-      if (f.modo === 'pasea' || f.modo === 'brinca') {
-        const salto = f.modo === 'brinca', anda = salto ? m.clips[0].dura : 6.5, para = f.para ?? (salto ? 1.9 : 6), ciclo = anda + para, vez = Math.floor(reloj / ciclo), u = reloj - vez * ciclo
-        const radio = (rx + ry) / 2, paso = salto ? .75 / radio * f.largo * 1.5 : f.largo * .82 / m.clips[0].dura / radio
-        // Arranca y frena poco a poco: la zancada sigue a la distancia recorrida y las patas no patinan.
-        const hecho = salto ? suave(.18, .8, u / anda) : u < .8 ? u * u / 1.6 : u < anda - .8 ? u - .4 : u < anda ? anda - .8 - (anda - u) ** 2 / 1.6 : anda - .8
-        const tramo = salto ? paso : paso * (anda - .8), a = vez * tramo + (salto ? hecho * paso : hecho * paso) + (f.retraso ?? 0) * 9
-        const q = en(f.en[0] + rx * Math.cos(a), f.en[1] + ry * Math.sin(a)), g = en(f.en[0] + rx * Math.cos(a + .06), f.en[1] + ry * Math.sin(a + .06))
-        const alza = salto && u < anda ? f.largo * .55 * Math.max(0, Math.sin(Math.PI * entre((u / anda - .18) / .62))) : 0
-        o.suelo = q; o.pie = por(q, 1 + ALTO + alza); o.ejes = ejes(q, suma(g, q, -1))
-        o.peso = salto ? (u < anda ? 1 : 1 - suave(0, .15, u - anda)) : suave(0, .7, u) * (1 - suave(anda - .7, anda + .1, u))
-        o.fases = [salto ? Math.min(.999, u / anda) : a * radio / (f.largo * .82), reloj / m.clips[1].dura]
-        o.sombra = Math.min(1, x)
-      } else {
-        const lento = f.modo === 'asoma', ciclo = lento ? 11 : 5.2, dura = lento ? 6 : 1.35, w = (reloj % ciclo) / dura
-        if (w > 1 || this.quieto) continue
-        const de = en(f.en[0] - rx / 2, f.en[1] - ry / 2), a = en(f.en[0] + rx / 2, f.en[1] + ry / 2), avance = suma(a, de, -1), q = unidad(suma(de, avance, w))
-        const cima = lento ? f.largo * .13 : f.largo * .95, hondo = lento ? f.largo * .3 : f.largo * .55
-        const sube = -hondo + (cima + hondo) * 4 * w * (1 - w), cae = (cima + hondo) * 4 * (1 - 2 * w) * (lento ? .3 : 1)
-        const frente = suma(avance, q, cae), arriba = suma(q, avance, 0)
-        o.pie = por(q, 1 + sube); o.suelo = q; o.ejes = ejes(arriba, frente); o.fases = [reloj / m.clips[0].dura * (lento ? 1 : 1.6), 0]
-        const antes = ((t - dt + (f.retraso ?? 0) * 31) % ciclo) / dura
-        const corta = lento ? [.12, .88] : [.16, .84]
-        for (const c1 of corta) if (antes < c1 && w >= c1) { this.onda(q, f.largo * .8); this.salpica(q, lento ? 5 : 10) }
-        // El soplo de la ballena.
-        if (lento && w > .34 && w < .5) this.gotas.length < 50 && this.gotas.push({ p: suma(o.pie, suma(por(o.ejes[2], talla * .3), q, talla * .2)), v: [Math.sin(t * 91) * .05, .5 + .08 * Math.sin(t * 57), Math.cos(t * 77) * .05], r: .0065, vida: .7, color: CREMA })
+    for (const [d, i, pres] of presentes) {
+      const c = this.centros[i], en = (e: number, n: number) => aEscena(alGlobo(e, n, d.lupa, c), k, b), vistos = new Set<object>()
+      for (const f of d.bichos ?? []) {
+        const m = this.modelo(f.modelo), E = ESPECIES[f.modelo], p = this.pop(f), llave = f.sigue === undefined ? f : d.bichos![f.sigue]
+        const x = nace(pres, f.ruta[0]) * this.llego(f.modelo)
+        const g = this.guion(f, d)
+        let r = this.relojes.get(llave); if (!r) this.relojes.set(llave, r = { t: 0, brio: 1, saluda: 99, h: {} })
+        if (!m || x < .01) continue
+        this.muelle(p, 1, dt)
+        if (p.susto > .95 && r.saluda > 6) { r.saluda = 0; p.susto = .9 }
+        if (!vistos.has(llave)) {
+          vistos.add(llave)
+          // Si lo tocas, un animal de tierra se para, te saluda y luego sigue por donde iba.
+          const para = f.modo === 'tierra' && r.saluda < SALUDO
+          r.brio = this.quieto ? 1 : entre(r.brio + dt * (para ? -2.6 : 1.8)); r.t += dt * r.brio; r.saluda += dt
+        }
+        const talla = f.largo * this.vista.figura * Math.min(1, k / d.lupa) * x, reloj = (this.quieto ? f.foto ?? 1 : r.t) + ((f.modo === 'tierra' && f.sigue !== undefined ? d.bichos![f.sigue] : f).retraso ?? 0)
+        const o: Suelto = { m, talla, pie: [0, 0, 0], ejes: ejes([0, 1, 0], [1, 0, 0]), pose: [], suelo: [0, 1, 0], sombra: 0, mar: f.modo === 'mar', x }
+        const dura = (n: number) => m.clips[n]?.dura || 1
+        if (f.modo === 'tierra') {
+          const q = escribe(g, reloj), [e, n] = sitio(g, q.s), dl = f.largo * .3, [e1, n1] = sitio(g, q.s + dl), [e0, n0] = sitio(g, q.s - dl)
+          // Casi siempre de perfil a quien mira: de espaldas o de frente, un animal en cuesta parece encabritado.
+          const s0 = en(e, n), va = suma(en(e1, n1), en(e0, n0), -1), cara: V3 = [va[0], va[1], va[2] * .28], frente = suma(cara, s0, -punto(cara, s0)), w = q.anda * r.brio, K = E.clips, corre = q.corre && K.corre !== undefined
+          const v = f.largo * (corre ? E.trote! : E.paso), zancada = corre ? K.corre : K.anda
+          const saludo = r.saluda < SALUDO && E.saluda ? suave(0, .5, r.saluda) * suave(SALUDO, SALUDO - .6, r.saluda) * (1 - w) : 0
+          let alza = 0
+          if (f.modelo === 'rana') {
+            // La rana va a saltos: cada salto es un ciclo entero de la animación.
+            const u = q.s / (f.largo * 1.5), j = u - Math.floor(u); alza = q.anda * f.largo * .5 * Math.max(0, Math.sin(Math.PI * entre((j - .18) / .62)))
+            o.pose = [[0, j, w], [1, reloj / dura(1), 1 - w]]
+          } else {
+            const hace = K[q.hace] ?? K.quieto
+            o.pose = [[zancada, (q.s - (g.tramos.find((c) => c.s1 >= q.s)?.s0 ?? 0)) / (v * dura(zancada)), w], [K.quieto, reloj / dura(K.quieto), (1 - w) * (1 - q.gesto) * (1 - saludo) + 1e-4], [hace, q.desde / dura(hace), (1 - w) * q.gesto * (1 - saludo)]]
+            if (saludo) o.pose.push([K[E.saluda!], Math.min(.999, r.saluda / Math.max(dura(K[E.saluda!]), SALUDO)), saludo])
+          }
+          o.suelo = s0; o.pie = por(s0, 1 + ALTO + alza); o.ejes = ejes(s0, frente); o.sombra = Math.min(1, x)
+          // El elefante sopla agua mientras tiene la trompa en alto.
+          const chorro = f.modelo === 'elefante' ? (q.hace === 'ducha' && r.brio > .9 ? q.desde / dura(4) % 1 : saludo > .5 ? r.saluda / Math.max(dura(4), SALUDO) : 0) : 0
+          if (x > .98 && chorro > .46 && chorro < .82 && !this.quieto && this.gotas.length < 70) {
+            const [lado, alto, morro] = o.ejes, boca = suma(suma(o.pie, morro, talla * .62), alto, talla * .74)
+            for (let j = 0; j < 2; j++) { const z = Math.sin(t * 91 + j * 7), y = Math.sin(t * 57 + j * 3); this.gotas.push({ p: boca, v: suma(suma(por(alto, .34 + .07 * y), morro, -.07 + .09 * z), lado, .06 * Math.sin(t * 77 + j)), r: .0045 + .002 * y, vida: .62, color: j ? CREMA : ORILLA }) }
+          }
+        } else {
+          const v = f.largo * E.paso, s = reloj * v, dl = f.largo * .35, [e, n] = sitio(g, s), [e1, n1] = sitio(g, s + dl), [e0, n0] = sitio(g, s - dl)
+          const q = en(e, n), avance = suma(en(e1, n1), en(e0, n0), -1), paso = Math.hypot(...avance) || 1
+          if (f.modo === 'mar') {
+            const brinco = r.saluda < 1.6 ? .9 * f.largo * Math.sin(Math.PI * r.saluda / 1.6) ** 2 : 0, h = Math.max(altura(g, s, f.largo), -.34 * f.largo + brinco * 1.3)
+            const dh = r.saluda < 1.6 ? .9 * Math.sin(2 * Math.PI * r.saluda / 1.6) : (altura(g, s + dl, f.largo) - altura(g, s - dl, f.largo)) / (2 * dl)
+            const esc = f.largo ? talla / f.largo : 1, cabeceo = entre(dh, -1.3, 1.3) * (f.modelo === 'ballena' ? .8 : .85)
+            o.pie = por(q, 1 + h * esc); o.suelo = q; o.ejes = ejes(q, suma(por(avance, 1 / paso), q, cabeceo)); o.pose = [[0, reloj / dura(0) * (f.modelo === 'delfin' ? 1.5 : 1), 1]]
+            // Al cruzar la superficie, salpica.
+            const antes = r.h[f.retraso ?? 0], filo = h + f.largo * .12
+            if (antes !== undefined && antes * filo < 0 && dt > 0 && x > .6) { this.onda(q, talla * .8); this.salpica(q, f.modelo === 'delfin' ? 7 : 4) }
+            r.h[f.retraso ?? 0] = filo
+            if (f.modelo === 'ballena' && x > .98 && h > f.largo * .06 && this.gotas.length < 60) this.gotas.push({ p: suma(suma(o.pie, o.ejes[2], talla * .3), q, talla * .2), v: suma(por(q, .42 + .07 * Math.sin(t * 57)), [Math.sin(t * 91) * .05, 0, Math.cos(t * 77) * .05]), r: .0065, vida: .7, color: CREMA })
+          } else {
+            const [e2, n2] = sitio(g, s + dl * 3), giro = suma(en(e2, n2), en(e1, n1), -1), gira = punto(cruz(unidad(avance), unidad(giro)), q)
+            const alto = (f.alto ?? .3) + .02 * Math.sin(s * 9) + .03 * p.susto, planea = suave(-.2, .5, Math.sin(s * 11 + (f.retraso ?? 0))) * (1 - p.susto)
+            const frente = suma(por(avance, 1 / paso), q, .16 * Math.cos(s * 9)), ala = unidad(cruz(q, frente))
+            o.pie = por(q, 1 + ALTO + alto * Math.min(1, k / d.lupa)); o.suelo = q; o.ejes = ejes(unidad(suma(q, ala, entre(gira * 1.6, -.7, .7))), frente)
+            o.pose = [[0, reloj * 1.5 / dura(0), 1 - planea], [1, reloj / dura(1), planea]]; o.sombra = .5 * x
+          }
+        }
+        const m2 = this.aPantalla(suma(o.pie, o.ejes[1], talla * .35)), esc = this.vista.escala
+        this.zonas.push({ x: m2[0], y: m2[1], w: Math.max(48, talla * esc), h: Math.max(48, talla * esc * .8), pop: p })
+        sal.push(o)
       }
-      const m2 = this.aPantalla(suma(o.pie, o.ejes[1], talla * .35)), esc = this.vista.escala
-      this.zonas.push({ x: m2[0], y: m2[1], w: Math.max(48, talla * esc), h: Math.max(48, talla * esc * .8), pop: p })
-      if (p.susto > .02 && f.modo !== 'asoma') o.pie = suma(o.pie, o.suelo, talla * .35 * p.susto * Math.abs(Math.sin(p.susto * 12)))
-      sal.push(o)
     }
     return sal
   }
 
-  private bichos(todos: Suelto[], b: Base, k: number, t: number) {
+  private bichos(todos: Suelto[], b: Base, k: number, t: number, bajo = false) {
     if (!todos.length) return
-    const u = this.usa('bicho', b, k, t)
+    const gl = this.gl, u = this.usa('bicho', b, k, t)
+    // Lo que va bajo el agua se ve como una silueta que pasa: nadie desaparece al zambullirse.
+    if (bajo) { gl.depthFunc(gl.GREATER); gl.depthMask(false) }
     for (const o of todos) {
-      posa(o.m, o.fases, o.peso, this.huesos)
-      this.gl.uniform4fv(u.uHuesos, this.huesos)
-      pintaModelo(this.gl, u, o.m, o.ejes, o.pie, o.talla, .0028)
+      posa(o.m, o.pose, this.huesos)
+      gl.uniform4fv(u.uHuesos, this.huesos, 0, o.m.huesos * 12)
+      gl.uniform4f(u.uHondo, ...HONDO, bajo ? .62 * Math.min(1, o.x) : 0)
+      if (bajo) pintaSilueta(gl, u, o.m, o.ejes, o.pie, o.talla); else pintaModelo(gl, u, o.m, o.ejes, o.pie, o.talla, .0028)
     }
+    gl.depthFunc(gl.LEQUAL); gl.depthMask(true)
   }
 
   /* En móvil el anillo se estrecha para que el avión no pase medio vuelo fuera de la pantalla. */
@@ -470,4 +576,6 @@ export class Mundo {
 }
 
 type Puesta = { f: Figura; tex: WebGLTexture; pie: V3; der: V3; arr: V3; tam: [number, number]; pop: Pop; x: number; suelo: V3; bajo: boolean; brio: number }
-type Suelto = { m: Modelo; talla: number; pie: V3; ejes: [V3, V3, V3]; fases: [number, number]; peso: number; suelo: V3; sombra: number }
+type Suelto = { m: Modelo; talla: number; pie: V3; ejes: [V3, V3, V3]; pose: Pose[]; suelo: V3; sombra: number; mar: boolean; x: number }
+/** Reloj propio de un animal, o de un grupo que va junto. */
+type Reloj = { t: number; brio: number; saluda: number; h: Record<number, number> }

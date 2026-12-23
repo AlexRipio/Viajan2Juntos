@@ -79,7 +79,8 @@ export default function CreditsPage() {
         <p>Los hemos adaptado y pintado para Viajan2Juntos. La NASA no patrocina ni respalda esta web.</p>
         <ul>
           <li><strong>Avión:</strong> Boeing 747SP del observatorio SOFIA, NASA 3D Resources, sin derechos de autor. <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noreferrer">Consultar el original <ExternalLink /></a></li>
-          <li><strong>Animales:</strong> Quaternius, licencia CC0 1.0. <a href="https://quaternius.com" target="_blank" rel="noreferrer">Consultar el autor <ExternalLink /></a></li>
+          <li><strong>Elefantes, camellos, cabras, pavo real, cocodrilo, halcón y gaviotas:</strong> Wildfire Games, del juego 0 A.D., licencia Creative Commons Atribución-CompartirIgual 3.0. Hemos simplificado los modelos, cambiado los colores y preparado sus movimientos; los archivos adaptados se comparten con la misma licencia. <a href="https://www.wildfiregames.com/" target="_blank" rel="noreferrer">Consultar el autor <ExternalLink /></a> <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">Ver la licencia <ExternalLink /></a></li>
+          <li><strong>El resto de animales:</strong> Quaternius, licencia CC0 1.0. <a href="https://quaternius.com" target="_blank" rel="noreferrer">Consultar el autor <ExternalLink /></a></li>
         </ul>
       </section>
       <section>

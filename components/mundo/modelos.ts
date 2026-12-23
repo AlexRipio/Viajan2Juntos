@@ -1,8 +1,12 @@
 import { cruz, malla, por, suma, unidad, type Programa, type V3 } from './gl'
 
-/* Modelos 3D del planeta. Los animales son de Quaternius (CC0) y el avión, un Boeing 747SP de la NASA.
+/* Modelos 3D del planeta. Los animales son de Quaternius (CC0) y de 0 A.D., de Wildfire Games (CC BY-SA 3.0);
+   el avión, un Boeing 747SP de la NASA.
    Formato propio (.bin): vértices en enteros y, en los animales, los huesos ya calculados por fotograma. */
 export type Modelo = { vao: WebGLVertexArrayObject; n: number; amplitud: number; huesos: number; clips: { marcos: number; dura: number; datos: Float32Array }[] }
+
+/** Movimiento, momento (0-1) y peso. */
+export type Pose = [clip: number, fase: number, peso: number]
 
 export async function traeModelo(gl: WebGL2RenderingContext, nombre: string): Promise<Modelo> {
   const r = await fetch(`/album/planeta/${nombre}.bin`)
@@ -26,16 +30,18 @@ export async function traeModelo(gl: WebGL2RenderingContext, nombre: string): Pr
   return { vao, n, amplitud: ver.getFloat32(16, true), huesos, clips }
 }
 
-/** Mezcla fotogramas vecinos y dos movimientos (andar y parar), para que nunca haya un salto. */
-export function posa(m: Modelo, fases: [number, number], peso: number, sal: Float32Array) {
+/** Mezcla fotogramas vecinos y varios movimientos a la vez (andar, parar, comer…), para que nunca haya un salto. */
+export function posa(m: Modelo, mezcla: Pose[], sal: Float32Array) {
   const total = m.huesos * 12
+  let suma = 0
+  for (const [, , w] of mezcla) suma += w
   sal.fill(0, 0, total)
-  m.clips.slice(0, 2).forEach((c, i) => {
-    const w = m.clips.length < 2 ? 1 : i ? 1 - peso : peso
-    if (w < .001) return
-    const f = (((fases[i] % 1) + 1) % 1) * c.marcos, a = Math.floor(f) % c.marcos, b = (a + 1) % c.marcos, k = f - Math.floor(f)
-    for (let j = 0; j < total; j++) sal[j] += w * (c.datos[a * total + j] * (1 - k) + c.datos[b * total + j] * k)
-  })
+  for (const [i, fase, peso] of mezcla) {
+    const w = peso / (suma || 1), c = m.clips[i]
+    if (w < .001 || !c) continue
+    const f = (((fase % 1) + 1) % 1) * c.marcos, a = Math.floor(f) % c.marcos, b = (a + 1) % c.marcos, k = f - Math.floor(f), wa = w * (1 - k), wb = w * k
+    for (let j = 0; j < total; j++) sal[j] += wa * c.datos[a * total + j] + wb * c.datos[b * total + j]
+  }
 }
 
 export const ejes = (arriba: V3, frente: V3): [V3, V3, V3] => {
@@ -52,6 +58,15 @@ export function pintaModelo(gl: WebGL2RenderingContext, u: Programa['u'], m: Mod
   gl.disable(gl.CULL_FACE)
 }
 
-/* Órbita del avión: un anillo inclinado que pasa por delante del destino y por detrás de sus montes. */
-export const orbita = (a: number, rx: number): V3 => [rx * Math.cos(a), 1.14 + .2 * Math.sin(a), .68 * Math.sin(a) - .12]
+/** Solo la forma, sin contorno: para lo que va bajo el agua. */
+export function pintaSilueta(gl: WebGL2RenderingContext, u: Programa['u'], m: Modelo, [x, y, z]: [V3, V3, V3], pie: V3, talla: number) {
+  gl.uniformMatrix4fv(u.uM, false, [...por(x, talla), 0, ...por(y, talla), 0, ...por(z, talla), 0, ...pie, 1])
+  gl.uniform1f(u.uAmp, m.amplitud); gl.uniform1f(u.uFunda, 0)
+  gl.bindVertexArray(m.vao); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK)
+  gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0)
+  gl.disable(gl.CULL_FACE)
+}
+
+/* Órbita del avión: por delante cruza más abajo que la escena, sin taparla, y por detrás asoma entre los montes. */
+export const orbita = (a: number, rx: number): V3 => [rx * Math.cos(a), 1.1, .8 * Math.sin(a) - .1]
 export const rumbo = (a: number, rx: number): V3 => unidad(suma(orbita(a - .01, rx), orbita(a + .01, rx), -1))

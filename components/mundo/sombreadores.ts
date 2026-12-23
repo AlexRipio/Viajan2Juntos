@@ -88,7 +88,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2)
 uniform float uFunda; out vec3 vN, vL; out vec4 vC;
 void main(){
   vec3 y = normalize(iPos.xyz), x = normalize(vec3(y.y, -y.x, 0.)), z = cross(x, y);
-  vec3 l = aP * iEsc.xyz, n = normalize(aN / iEsc.xyz); l += n * uFunda;
+  vec3 l = aP * iEsc.xyz, n = normalize(aN / iEsc.xyz); l += n * uFunda * smoothstep(.002, .022, iEsc.x + iEsc.y);
   mat3 m = mat3(x, y, z); vN = m * n; vL = aP * vec3(1., 1., 1.); vC = vec4(iCol.rgb, iEsc.w);
   gl_Position = uCam * vec4(iPos.xyz + m * l, 1.);
   if(iPos.w <= 0.) gl_Position = vec4(2., 2., 2., 1.);
@@ -123,9 +123,11 @@ void main(){
   vN = normalize(mat3(uM) * n); vC = aC; vP = (uM * vec4(q, 1.)).xyz + vN * uFunda;
   gl_Position = uCam * vec4(vP, 1.);
 }`
-export const bichoFS = `${luces} in vec3 vN, vC, vP; out vec4 o;
+export const bichoFS = `${luces} uniform vec4 uHondo; in vec3 vN, vC, vP; out vec4 o;
 void main(){
   if(uFunda > 0.){ o = vec4(uTinta, 1.); return; }
+  // Bajo el agua solo queda su silueta, más tenue cuanto más hondo.
+  if(uHondo.a > 0.){ float a = uHondo.a * smoothstep(.80, .96, length(vP)); o = vec4(mix(uHondo.rgb, vC, .42) * a, a); return; }
   vec3 n = normalize(vN); float luz = dot(n, normalize(SOL)), borde = pow(1. - max(dot(n, normalize(uOjo - vP)), 0.), 3.);
   vec3 c = (vC * 1.06 + .035) * mix(vec3(.66, .61, .68), vec3(1.14, 1.1, 1.02), smoothstep(-.35, .5, luz));
   o = vec4(c + borde * .16 * smoothstep(-.2, .6, n.y), 1.);

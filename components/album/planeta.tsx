@@ -12,7 +12,7 @@ import { Dibujo } from './dibujos'
 const n = destinos.length
 const vuelta = (v: number) => ((v % n) + n) % n
 const viajes = destinos.map((d) => trips.find((t) => t.slug === d.slug)!)
-const ESPERA = 6500
+const ESPERA = 11000 // da tiempo a ver qué hacen los animales
 
 /* Un planeta de verdad: las costas son reales y cada destino vive en su sitio.
    Los textos y botones son HTML normal; el lienzo solo pone la imagen. */
@@ -46,7 +46,7 @@ export function Planeta({ children }: { children: ReactNode }) {
     if (!seccionEl || !escenaEl || !lienzoEl) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (reduce.matches) setAndando(false)
-    let vivo = true, visible = true, marco = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), lentos = 0, previo = 0
+    let vivo = true, visible = true, marco = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), lentos = 0, previo = 0, sitio = 0
     const mide = () => {
       const m = mundo.current; if (!m) return
       const s = seccionEl.getBoundingClientRect(), e = escenaEl.getBoundingClientRect()
@@ -78,6 +78,7 @@ export function Planeta({ children }: { children: ReactNode }) {
         if (!vivo) return
         const m = new Mundo(lienzoEl, () => pide.current())
         m.quieto = reduce.matches
+        m.pos = sitio
         mundo.current = m
         mide(); pide.current()
         await m.carga('/album/planeta/tierra.bin')
@@ -89,6 +90,10 @@ export function Planeta({ children }: { children: ReactNode }) {
     vigia.observe(seccionEl)
     const talla = new ResizeObserver(() => { mide(); pide.current() })
     talla.observe(seccionEl); talla.observe(escenaEl)
+    // Al cambiar de app, el móvil puede quitarnos la tarjeta gráfica: se guarda el sitio y se monta otra vez al volver.
+    const pierde = (e: Event) => { e.preventDefault(); sitio = mundo.current?.pos ?? 0; mundo.current = null; viaje.current = null; cancelAnimationFrame(marco); marco = 0; if (vivo) setListo(false) }
+    const recupera = () => { if (vivo) arranca() }
+    lienzoEl.addEventListener('webglcontextlost', pierde); lienzoEl.addEventListener('webglcontextrestored', recupera)
     const vuelve = () => { if (!document.hidden) pide.current() }
     const cambia = () => { if (mundo.current) { mundo.current.quieto = reduce.matches; pide.current() } }
     document.addEventListener('visibilitychange', vuelve)
@@ -97,6 +102,7 @@ export function Planeta({ children }: { children: ReactNode }) {
       vivo = false
       if (window.cancelIdleCallback) window.cancelIdleCallback(ocio); else window.clearTimeout(ocio)
       cancelAnimationFrame(marco); vigia.disconnect(); talla.disconnect()
+      lienzoEl.removeEventListener('webglcontextlost', pierde); lienzoEl.removeEventListener('webglcontextrestored', recupera)
       document.removeEventListener('visibilitychange', vuelve); reduce.removeEventListener('change', cambia)
       mundo.current = null
     }
@@ -152,7 +158,7 @@ export function Planeta({ children }: { children: ReactNode }) {
         onPointerMove={sigue}
         onPointerUp={suelta}
         onPointerCancel={() => { const m = mundo.current; if (dedo.current?.movido && m) irA(Math.round(m.pos), 700); dedo.current = null }}
-        onFocus={() => { quieto.current = true }}
+        onFocus={(e) => { quieto.current = (e.target as HTMLElement).matches(':focus-visible') } /* con el dedo, el foco se queda en el botón y el planeta no volvería a girar */}
         onBlur={() => { quieto.current = false }}
       >
         <div className="mundo-base" aria-hidden="true">{plano && <Dibujo slug={v.slug} key={v.slug} />}</div>
