@@ -1,17 +1,22 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
-import { anadirMensaje, idValido, leerPieza, retirarMensajes, WEB } from '@/data/estudio-store'
+import { anadirMensaje, idValido, leerFicha, leerPieza, marcarHecho, retirarMensajes, WEB } from '@/data/estudio-store'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!esAutomatizacion(request)) return noEncontrado()
   const { id } = await params
-  const respuesta = texto((await cuerpoJson(request))?.texto, 2000)
+  const cuerpo = await cuerpoJson(request)
+  const respuesta = texto(cuerpo?.texto, 2000)
   if (!idValido(id)) return noEncontrado()
-  if (!respuesta) return json({ error: 'Falta el texto' }, 400)
+  const hecho = cuerpo?.hecho === true
+  if (!respuesta && !hecho) return json({ error: 'Falta el texto' }, 400)
 
   return conAlmacen(async () => {
-    if (id !== WEB && !(await leerPieza(id))) return noEncontrado()
-    return json({ mensaje: await anadirMensaje(id, { de: 'claude', texto: respuesta, lamina: 0 }) })
+    if (id !== WEB && !(await leerFicha(id))) return noEncontrado()
+    const mensaje = respuesta ? await anadirMensaje(id, { de: 'claude', texto: respuesta, lamina: 0 }) : null
+    // Los cambios ya están puestos: se avisa a quien los pidió.
+    if (hecho && (await leerPieza(id))) await marcarHecho(id)
+    return json({ mensaje })
   })
 }
 

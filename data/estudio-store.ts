@@ -17,8 +17,10 @@ export type Pieza = {
   texto: string
   etiquetas: string
   datos: { valor: string; nota: string }[]
-  laminas: { alt: string }[]
+  laminas: { alt: string; nombre?: string }[]
   subida: string
+  /** Muestras entre las que elegir: cada lámina es una opción. No van al calendario ni se publican. */
+  tipo?: 'estilo'
 }
 
 /** Quién firma. Es una etiqueta que se elige al entrar, no una identidad comprobada. */
@@ -33,6 +35,8 @@ export type Decision = {
   /** Mensaje que se creó al pedir cambios; vacío en el resto de casos. */
   mensaje: string
   autor?: Autor
+  /** En los estilos, la lámina elegida. */
+  opcion?: number
 }
 
 /** La conversación sobre la web nueva usa el mismo hilo que las piezas, con este id. */
@@ -72,7 +76,11 @@ export type Plan = {
   autor?: Autor
 }
 
-export type PiezaCompleta = Pieza & { decision: Decision; hilo: Mensaje[]; plan: Plan | null }
+/** Los cambios pedidos ya están en la pieza. `vistoPor`: quién ha entrado a verlos. */
+export type Hecho = { fecha: string; vistoPor: Autor[] }
+
+export type EstiloCompleto = Pieza & { decision: Decision; hilo: Mensaje[] }
+export type PiezaCompleta = EstiloCompleto & { plan: Plan | null; hecho: Hecho | null }
 
 export const MAX_POR_DIA = 3
 
@@ -83,6 +91,9 @@ export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 const prefijo = 'viajan2juntos:estudio:v1'
 const claves = {
   piezas: `${prefijo}:piezas`,
+  estilos: `${prefijo}:estilos`,
+  hechos: `${prefijo}:hechos`,
+  vistos: `${prefijo}:vistos`,
   decisiones: `${prefijo}:decisiones`,
   plan: `${prefijo}:plan`,
   dias: `${prefijo}:dias`,
@@ -118,20 +129,61 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones, planes] = await Promise.all([
+  const [piezas, decisiones, planes, hechos, vistos] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
     cliente.hgetall<Record<string, Plan>>(claves.plan),
+    cliente.hgetall<Record<string, string>>(claves.hechos),
+    cliente.hgetall<Record<string, string>>(claves.vistos),
   ])
   const completas = await Promise.all(
-    Object.values(piezas ?? {}).map(async (pieza) => ({
-      ...pieza,
-      decision: decisionVigente(pieza, decisiones?.[pieza.id]),
-      hilo: await leerHilo(pieza.id),
-      plan: planes?.[pieza.id] ?? null,
-    })),
+    Object.values(piezas ?? {}).map(async (pieza) => {
+      const decision = decisionVigente(pieza, decisiones?.[pieza.id])
+      const hilo = await leerHilo(pieza.id)
+      return {
+        ...pieza,
+        decision,
+        hilo,
+        plan: planes?.[pieza.id] ?? null,
+        hecho: hechoVigente(pieza.id, decision, hilo, hechos?.[pieza.id], vistos ?? {}),
+      }
+    }),
   )
   return completas.sort((a, b) => a.subida.localeCompare(b.subida))
+}
+
+/** El aviso vale hasta que se decide sobre la pieza o se pide otro cambio. */
+function hechoVigente(id: string, decision: Decision, hilo: Mensaje[], fecha: string | undefined, vistos: Record<string, string>): Hecho | null {
+  const ultimaNota = hilo.findLast(({ de }) => de === 'equipo')
+  if (!fecha || decision.estado !== 'pendiente' || (ultimaNota && ultimaNota.fecha > fecha)) return null
+  return { fecha, vistoPor: AUTORES.filter((autor) => vistos[`${autor}:${id}`] === fecha) }
+}
+
+export async function marcarHecho(id: string) {
+  await redis().hset(claves.hechos, { [id]: new Date().toISOString() })
+}
+
+export async function marcarVisto(id: string, autor: Autor) {
+  const cliente = redis()
+  const fecha = await cliente.hget<string>(claves.hechos, id)
+  if (fecha) await cliente.hset(claves.vistos, { [`${autor}:${id}`]: fecha })
+}
+
+/** Van en su propia lista para que nada que publique o planifique piezas pueda cogerlos. */
+export async function listarEstilos(): Promise<EstiloCompleto[]> {
+  const cliente = redis()
+  const [estilos, decisiones] = await Promise.all([
+    cliente.hgetall<Record<string, Pieza>>(claves.estilos),
+    cliente.hgetall<Record<string, Decision>>(claves.decisiones),
+  ])
+  const completos = await Promise.all(
+    Object.values(estilos ?? {}).map(async (estilo) => ({
+      ...estilo,
+      decision: decisionVigente(estilo, decisiones?.[estilo.id]),
+      hilo: await leerHilo(estilo.id),
+    })),
+  )
+  return completos.sort((a, b) => a.subtitulo.localeCompare(b.subtitulo))
 }
 
 /* ---------- Calendario ---------- */
@@ -181,6 +233,11 @@ export function leerPieza(id: string) {
   return redis().hget<Pieza>(claves.piezas, id)
 }
 
+/** Una pieza o un estilo: lo que admite notas y decisiones. */
+export async function leerFicha(id: string) {
+  return (await leerPieza(id)) ?? redis().hget<Pieza>(claves.estilos, id)
+}
+
 export async function leerDecision(pieza: Pieza) {
   return decisionVigente(pieza, await redis().hget<Decision>(claves.decisiones, pieza.id))
 }
@@ -228,7 +285,7 @@ export async function guardarLamina(
   const cliente = redis()
   const clave = claves.laminas(id, version)
   await cliente.hset(clave, { [n]: { tipo, base64: contenido.toString('base64') } })
-  const publicada = await cliente.hget<Pieza>(claves.piezas, id)
+  const publicada = await leerFicha(id)
   if (publicada?.version !== version) await cliente.expire(clave, CADUCIDAD_BORRADOR)
 }
 
@@ -243,9 +300,10 @@ export async function guardarPieza(pieza: Pieza) {
   const subidas = new Set((await cliente.hkeys(clave)).map(String))
   if (pieza.laminas.some((_, i) => !subidas.has(String(i + 1)))) return false
 
-  const anterior = await cliente.hget<Pieza>(claves.piezas, pieza.id)
+  const lista = pieza.tipo === 'estilo' ? claves.estilos : claves.piezas
+  const anterior = await cliente.hget<Pieza>(lista, pieza.id)
   await cliente.persist(clave)
-  await cliente.hset(claves.piezas, { [pieza.id]: pieza })
+  await cliente.hset(lista, { [pieza.id]: pieza })
   if (anterior && anterior.version !== pieza.version) {
     await cliente.del(claves.laminas(pieza.id, anterior.version))
   }
@@ -254,8 +312,11 @@ export async function guardarPieza(pieza: Pieza) {
 
 export async function borrarPieza(id: string) {
   const cliente = redis()
-  const pieza = await cliente.hget<Pieza>(claves.piezas, id)
+  const pieza = await leerFicha(id)
   await cliente.hdel(claves.piezas, id)
+  await cliente.hdel(claves.estilos, id)
+  await cliente.hdel(claves.hechos, id)
+  await cliente.hdel(claves.vistos, ...AUTORES.map((autor) => `${autor}:${id}`))
   await cliente.hdel(claves.decisiones, id)
   await quitarPlan(id)
   await cliente.del(claves.hilo(id))

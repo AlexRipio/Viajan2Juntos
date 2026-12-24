@@ -87,6 +87,7 @@ ${entrada}
 </dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
+<button id="cerrar-hoja" class="flecha" type="button" aria-label="Cerrar la nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <div class="hoja-cabeza"><h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2><button class="enlace firma" type="button"></button></div>
 <div id="voz" class="voz" data-fase="lista" hidden>
 <div id="marea" class="marea">${ola('frente')}</div>
@@ -95,13 +96,13 @@ ${entrada}
 </button>
 <p id="voz-texto">cuéntalo hablando</p>
 </div>
-<label class="guia" for="nota">o escríbelo aquí</label>
-<textarea id="nota" maxlength="2000" rows="3" enterkeyhint="done"></textarea>
+<label id="nota-guia" class="guia" for="nota">o escríbelo aquí</label>
+<textarea id="nota" placeholder=" " maxlength="2000" rows="3" enterkeyhint="done"></textarea>
 <p id="voz-aviso" class="letra" hidden>El audio se pasa a texto aquí mismo y no se guarda.</p>
 <p id="donde-guia" class="guia">¿En qué foto?</p>
 <div id="donde" class="donde" role="radiogroup" aria-labelledby="donde-guia"></div>
 <p id="hoja-aviso" class="aviso" role="alert"></p>
-<div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button id="enviar" class="boton lleno" type="submit">ENVIAR</button></div>
+<div class="fila"><button id="cancelar" class="boton" type="button">CANCELAR</button><button id="enviar" class="boton lleno" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>ENVIAR</span></button></div>
 </form>
 </dialog>
 <dialog id="real" aria-label="A pantalla completa">

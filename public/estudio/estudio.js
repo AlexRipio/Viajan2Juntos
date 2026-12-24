@@ -14,7 +14,7 @@ const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
 
 const PESTANAS = [
   { estado: 'pendiente', nombre: 'POR VER', vacio: '¡TODO VISTO!' },
-  { estado: 'cambios', nombre: 'CON CAMBIOS', vacio: 'NINGÚN CAMBIO' },
+  { estado: 'cambios', nombre: 'EN CAMBIOS', vacio: 'NINGÚN CAMBIO' },
   { estado: 'aprobada', nombre: 'APROBADAS', vacio: 'NINGUNA TODAVÍA' },
 ]
 const TRAZO = {
@@ -33,6 +33,7 @@ const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 
 let piezas = []
+let estilos = [] // muestras entre las que elegir; cada lámina es una opción
 let dias = {}
 let calendario
 let laWeb // la web nueva, mientras se está viendo
@@ -57,7 +58,10 @@ const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
 
 const imagen = (pieza, n) => `/estudio/lamina/${pieza.id}/${pieza.version}/${n}`
 const deEstado = (estado) => piezas.filter((pieza) => pieza.decision.estado === estado)
-const abierta = () => piezas.find((pieza) => pieza.id === location.hash.slice(1))
+const abierta = () => [...piezas, ...estilos].find((pieza) => pieza.id === location.hash.slice(1))
+const esEstilo = (pieza) => pieza.tipo === 'estilo'
+const LETRAS = 'ABCDEFGH'
+const nombreLamina = (pieza, n) => (esEstilo(pieza) ? `OPCIÓN ${LETRAS[n - 1]}` : `FOTO ${n}`)
 const anunciar = (texto) => { $('estado').textContent = texto }
 
 async function pedir(ruta, opciones) {
@@ -72,7 +76,7 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
-const cargar = async () => { ({ piezas, dias, web: web.hilo = [] } = await pedir('/estudio/piezas')) }
+const cargar = async () => { ({ piezas, estilos = [], dias, web: web.hilo = [] } = await pedir('/estudio/piezas')) }
 
 /* ---------- Quién eres ---------- */
 
@@ -116,10 +120,83 @@ function titular(texto) {
 
 function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
-  const contestada = pieza.hilo.at(-1)?.de === 'claude'
   const boton = el('button', { class: 'carta', type: 'button', onpointerdown: () => pieza.laminas.forEach((_, i) => adelantar(pieza, i + 1)), onclick: () => ir(pieza.id, portada) },
-    portada, el('h2', {}, pieza.titulo), borrador(pieza.id) ? 'nota sin enviar' : contestada ? 'Claude ha contestado' : pieza.plan ? `sale el ${cuando(pieza.plan)}` : pieza.subtitulo)
+    portada, pieza.hecho && el('span', { class: 'hechos' }, 'CAMBIOS HECHOS'), el('h2', {}, pieza.titulo), comoVa(pieza))
   return el('li', {}, boton)
+}
+
+/** Una línea que dice en qué punto está, para no tener que abrirla. */
+function comoVa(pieza) {
+  if (borrador(pieza.id)) return 'nota sin enviar'
+  if (pieza.hecho) return pieza.hecho.vistoPor.includes(quien) ? 'ya lo has visto' : 'listo para verlo'
+  if (pieza.plan) return `sale el ${cuando(pieza.plan)}`
+  if (pieza.decision.estado !== 'aprobada' && pieza.hilo.some(({ de }) => de === 'equipo')) return 'cambios en marcha'
+  return pieza.subtitulo
+}
+
+const conCambiosSinVer = () => deEstado('pendiente').filter(({ hecho }) => hecho && !hecho.vistoPor.includes(quien))
+
+/** Lo primero al entrar: los álbumes que ya llevan los cambios, cada uno a un toque. */
+function avisoDeCambios() {
+  const listos = conCambiosSinVer()
+  if (!listos.length) return null
+  return el('section', { class: 'novedades', 'aria-labelledby': 'novedades-titulo' },
+    el('h2', { id: 'novedades-titulo' }, listos.length === 1 ? 'TUS CAMBIOS YA ESTÁN' : `TUS CAMBIOS YA ESTÁN EN ${listos.length}`),
+    el('ul', {}, ...listos.map((pieza) => {
+      const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
+      return el('li', {}, el('button', { type: 'button', 'aria-label': `Ver los cambios de ${pieza.titulo}`, onclick: () => ir(pieza.id, portada) }, portada, el('span', {}, pieza.titulo)))
+    })))
+}
+
+/** Entrar en el álbum ya cuenta como verlo: su aviso deja de salir para quien firma. */
+function darPorVisto(pieza) {
+  if (!pieza.hecho || pieza.hecho.vistoPor.includes(quien)) return
+  pieza.hecho.vistoPor.push(quien)
+  publicar(pieza, 'visto', {}).catch(() => {}) // si falla, el aviso vuelve a salir la próxima vez
+}
+
+/* ---------- Estilos ---------- */
+
+const sinElegir = () => estilos.filter(({ decision }) => decision.estado !== 'aprobada')
+
+function avisoDeEstilos() {
+  if (!estilos.length) return null
+  const faltan = sinElegir().length
+  return el('button', { class: 'boton ir-estilos', type: 'button', onclick: () => ir('estilos') },
+    faltan ? 'ELIGE PORTADA' : 'PORTADAS ELEGIDAS', faltan ? el('span', { class: 'cuantos' }, String(faltan)) : icono(TRAZO.si))
+}
+
+function pintarEstilos() {
+  vista.replaceChildren(el('section', { class: 'estilos' },
+    el('button', { class: 'flecha', type: 'button', 'aria-label': 'Volver a los álbumes', onclick: () => ir('') }, icono(FLECHA.izquierda)),
+    titular('ELIGE UNA'),
+    el('p', {}, 'Son muestras de portada para las columnas nuevas del perfil. Toca una para verla en grande.'),
+    ...estilos.map((estilo) => {
+      const elegida = estilo.decision.estado === 'aprobada' && estilo.decision.opcion
+      return el('section', { class: 'columna', 'aria-label': `${estilo.subtitulo}: ${estilo.titulo}` },
+        el('h2', {}, el('small', {}, estilo.subtitulo), estilo.titulo),
+        el('p', {}, estilo.texto),
+        el('ul', {}, ...estilo.laminas.map(({ alt, nombre }, i) => el('li', {},
+          el('button', { type: 'button', class: elegida === i + 1 && 'elegida', onclick: () => { lamina = i; empezarEn = i; ir(estilo.id) } },
+            el('img', { src: imagen(estilo, i + 1), alt, width: 1080, height: 1350, decoding: 'sync' }),
+            el('b', {}, LETRAS[i], elegida === i + 1 && icono(TRAZO.si)), nombre)))))
+    })))
+}
+
+let empezarEn = 0 // la opción que se ha tocado en la lista de estilos
+
+/** Lo que hay debajo de un estilo: una nota sobre la opción que se mira, o quedarse con ella. */
+function barraDeEstilo(pieza, nuevo) {
+  const { estado, autor, opcion } = pieza.decision
+  const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' }, botonNota(pieza, 'contestar', 'NOTA'))
+  if (estado !== 'aprobada') {
+    fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada', opcion: lamina + 1 }) },
+      icono(TRAZO.si), el('span', { id: 'elijo' }, `ELIJO LA ${LETRAS[lamina]}`)))
+    return conEstado(null, fila)
+  }
+  const otro = sinElegir()[0]
+  fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(otro?.id ?? 'estilos') }, otro ? 'SIGUIENTE' : 'VOLVER'))
+  return conEstado(lineaDeEstado(pieza, `ELEGIDA LA ${LETRAS[opcion - 1]}`, autor && `por ${autor}`, 'cambiar'), fila)
 }
 
 /** De una en una: se pasa con el dedo o con las flechas. */
@@ -201,7 +278,7 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), selectorDeLista(), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[avisoDeCambios(), avisoDeEstilos()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), selectorDeLista(), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -269,11 +346,23 @@ function prepararRejilla() {
   rejilla = Array.from({ length: HUECOS }, (_, i) => ids[i] ?? null)
 }
 
+/** Cada fila del perfil: un destino y la misma opción de las dos columnas nuevas. */
+function rejillaDeEstilos() {
+  const destinos = [...piezas].reverse()
+  return Array.from({ length: HUECOS }, (_, i) => {
+    const n = Math.floor(i / 3) + 1
+    const suya = i % 3 ? estilos[(i % 3) - 1] : destinos[n - 1]
+    if (!suya || (i % 3 && !suya.laminas[n - 1])) return null
+    return { id: i % 3 ? `${suya.id}-${n}` : suya.id, titulo: suya.titulo, src: imagen(suya, i % 3 ? n : 1) }
+  })
+}
+
 function crearVisor(pieza, inicial, alCambiar) {
   const laminas = pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` }))
   const quieto = () => sinMovimiento.matches
   if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, limpia, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
-  if (modoVista === 'revista') return crearLibro({ laminas, inicial, alCambiar, quieto })
+  if (modoVista === 'revista') return crearLibro({ laminas, inicial, alCambiar, quieto, sencillo: esEstilo(pieza) }) // de una en una, para saber cuál se elige
+  if (esEstilo(pieza)) return crearPerfil({ actual: `${pieza.id}-${inicial + 1}`, rejilla: rejillaDeEstilos() })
   prepararRejilla()
   return crearPerfil({
     actual: pieza.id,
@@ -293,8 +382,8 @@ function crearVisor(pieza, inicial, alCambiar) {
 function abrirVisor(pieza, inicial) {
   const total = pieza.laminas.length
   const contador = el('output', { class: 'cuenta', 'aria-live': 'polite' })
-  const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onclick: () => visor.pasar(-1) }, icono(FLECHA.izquierda))
-  const siguiente = el('button', { class: 'flecha siguiente', type: 'button', 'aria-label': 'Página siguiente', onclick: () => visor.pasar(1) }, icono(FLECHA.derecha))
+  const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onpointerdown: sinCerrarTeclado, onmousedown: sinCerrarTeclado, onclick: () => visor.pasar(-1) }, icono(FLECHA.izquierda))
+  const siguiente = el('button', { class: 'flecha siguiente', type: 'button', 'aria-label': 'Página siguiente', onpointerdown: sinCerrarTeclado, onmousedown: sinCerrarTeclado, onclick: () => visor.pasar(1) }, icono(FLECHA.derecha))
   visor?.destruir()
   visor = crearVisor(pieza, inicial, ({ visibles, avance, primera, final, cambia }) => {
     // La barca navega por la barra según se avanza.
@@ -304,7 +393,10 @@ function abrirVisor(pieza, inicial) {
     siguiente.disabled = final
     if (!cambia) return
     lamina = visibles[0]
-    contador.textContent = `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+    aLaVista = visibles.map((n) => n + 1)
+    contador.textContent = esEstilo(pieza) ? visibles.map((n) => LETRAS[n]).join(' y ') : `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+    if ($('elijo')) $('elijo').textContent = `ELIJO LA ${LETRAS[lamina]}`
+    if (escribiendo()) pintarDonde()
   })
   const ampliar = modoVista !== 'revista' && el('button', {
     class: 'flecha ampliar', type: 'button', 'aria-label': 'Ver a pantalla completa', onclick: () => { pintarReal(pieza); real.showModal(); colocarReal() },
@@ -356,34 +448,42 @@ function barcaDeRumbo() {
   return nodo
 }
 
-const rotuloCambio = (pieza) => (borrador(pieza.id) ? 'SEGUIR NOTA' : 'CAMBIAR ALGO')
+/** Siempre a mano, también después de la primera nota. */
+const botonNota = (pieza, nuevoModo, rotulo) => el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, nuevoModo) },
+  icono(TRAZO.micro), el('span', { id: 'pedir-cambio', 'data-rotulo': rotulo }, borrador(pieza.id) ? 'SEGUIR NOTA' : rotulo))
+
+const lineaDeEstado = (pieza, estado, detalle, deshacer) => el('p', { class: 'hecho' }, el('b', {}, estado), detalle && ` ${detalle}`, ' · ',
+  el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, deshacer))
+
+const conEstado = (linea, fila) => el('div', { class: 'barra' },
+  ...[barcaDeRumbo(), plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), linea, fila].filter(Boolean))
 
 function barra(pieza, nuevo) {
+  if (esEstilo(pieza)) return barraDeEstilo(pieza, nuevo)
   const { estado, autor } = pieza.decision
+  let linea
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
   if (estado === 'pendiente') {
     fila.append(
-      el('button', { class: 'boton', type: 'button', onclick: () => abrirHoja(pieza, 'cambios') }, icono(TRAZO.micro), el('span', { id: 'pedir-cambio' }, rotuloCambio(pieza))),
+      botonNota(pieza, 'cambios', 'CAMBIAR ALGO'),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, icono(TRAZO.si), 'SÍ, ME GUSTA'),
     )
   } else {
     const siguiente = deEstado('pendiente')[0]
     const ponerFecha = estado === 'aprobada' && !pieza.plan
+    linea = lineaDeEstado(pieza, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS', estado === 'aprobada' && autor && `por ${autor}`, 'deshacer')
     fila.append(
-      el('p', { class: 'hecho' }, el('b', {}, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS'),
-        estado === 'cambios' && pieza.hilo.at(-1)?.de === 'claude' ? 'Claude ha contestado · ' : estado === 'cambios' ? 'nota recibida · ' : autor && `por ${autor} · `,
-        el('button', { class: 'enlace', type: 'button', onclick: () => decidir(pieza, { estado: 'pendiente' }) }, 'deshacer')),
+      botonNota(pieza, 'contestar', estado === 'aprobada' ? 'AÑADIR NOTA' : 'OTRO CAMBIO'),
       el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? '')) },
         ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return el('div', { class: 'barra' },
-    barcaDeRumbo(), plantilla('t-ola'), el('p', { class: 'aviso', role: 'alert' }), fila)
+  return conEstado(linea, fila)
 }
 
 /** Las notas anteriores a las firmas no llevan autor. */
-function notaPegada({ de, texto, lamina: n, autor, lugar }, nueva) {
-  const donde = lugar ? lugar.titulo.toUpperCase() : n ? `DIAPOSITIVA ${n}` : 'EN GENERAL'
+function notaPegada({ de, texto, lamina: n, autor, lugar }, nueva, pieza) {
+  const donde = lugar ? lugar.titulo.toUpperCase() : n ? nombreLamina(pieza, n) : 'EN GENERAL'
   const firma = de === 'claude' ? 'CLAUDE' : [autor?.toUpperCase(), donde].filter(Boolean).join(' · ')
   return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto,
     lugar && el('button', { class: 'enlace', type: 'button', onclick: () => { panel.close(); laWeb.irA(lugar) } }, lugar.trozo ? `ver «${lugar.trozo}»` : 'ver la página'))
@@ -393,9 +493,9 @@ function notaPegada({ de, texto, lamina: n, autor, lugar }, nueva) {
 function pintarHilo(pieza, nuevo) {
   const { hilo } = pieza
   $('pegado').replaceChildren(...(hilo.length ? [
-    el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1))),
+    el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...hilo.map((mensaje, i) => notaPegada(mensaje, nuevo && i === hilo.length - 1, pieza))),
     hilo.at(-1).de !== 'claude' && el('p', { class: 'recibida' }, icono(TRAZO.si), 'Recibida. Claude te contesta aquí.'),
-    el('button', { class: 'boton contestar', type: 'button', onclick: () => abrirHoja(pieza, 'contestar') }, icono(TRAZO.micro),
+    el('button', { class: 'boton contestar', type: 'button', onclick: () => { panel.close(); abrirHoja(pieza, 'contestar') } }, icono(TRAZO.micro),
       hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
   ] : pieza === web ? [el('p', {}, 'Todavía no hay notas. Toca COMENTAR y señala lo que quieras cambiar.')] : []))
   const boton = $('abrir-panel')
@@ -429,11 +529,13 @@ function cambiarVisor(pieza) {
 }
 
 function pintarPieza(pieza) {
-  const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : 0
+  const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : empezarEn
+  empezarEn = 0
+  darPorVisto(pieza)
   pintarPanel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
-      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir('') }, icono(FLECHA.izquierda)),
+      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir(esEstilo(pieza) ? 'estilos' : '') }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       document.querySelector('.cabecera .inicio').cloneNode(true),
@@ -452,7 +554,7 @@ function pintarDecision(pieza, nuevo) {
   const escena = vista.querySelector('.escena')
   escena.querySelector('.tampon')?.remove()
   escena.classList.toggle('golpe', nuevo && estado === 'aprobada')
-  if (estado === 'aprobada') escena.append(el('div', { class: nuevo ? 'tampon nuevo' : 'tampon', 'aria-hidden': 'true' }, 'APROBADA'))
+  if (estado === 'aprobada' && !esEstilo(pieza)) escena.append(el('div', { class: nuevo ? 'tampon nuevo' : 'tampon', 'aria-hidden': 'true' }, 'APROBADA'))
   pintarHilo(pieza, nuevo && estado === 'cambios')
   $('decision').replaceChildren(barra(pieza, nuevo))
   if (nuevo && estado === 'aprobada') zarpar()
@@ -502,7 +604,7 @@ async function decidir(pieza, decision) {
     Object.assign(pieza, await publicar(pieza, 'decision', { ...decision, version: pieza.version }))
     if (hoja.open) hoja.close()
     if (abierta() === pieza) pintarDecision(pieza, true)
-    anunciar({ aprobada: 'Aprobada', cambios: 'Cambios enviados', pendiente: 'Vuelve a estar por revisar' }[decision.estado])
+    anunciar({ aprobada: esEstilo(pieza) ? 'Elegida' : 'Aprobada', cambios: 'Cambios enviados', pendiente: 'Vuelve a estar por revisar' }[decision.estado])
     // El botón pulsado ya no existe: el foco pasa a la nueva acción principal.
     vista.querySelector('.barra .lleno')?.focus({ preventScroll: true })
     return true
@@ -534,7 +636,8 @@ function guardarBorrador() {
   const nota = $('nota').value.trim()
   if (nota) sessionStorage.setItem(`nota:${notaDe.id}`, nota)
   else sessionStorage.removeItem(`nota:${notaDe.id}`)
-  if ($('pedir-cambio') && abierta() === notaDe) $('pedir-cambio').textContent = rotuloCambio(notaDe)
+  const rotulo = $('pedir-cambio')
+  if (rotulo && abierta() === notaDe) rotulo.textContent = nota ? 'SEGUIR NOTA' : rotulo.dataset.rotulo
 }
 
 function abrirHoja(pieza, nuevoModo, sitio) {
@@ -543,20 +646,85 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   lugar = sitio
   $('nota').value = borrador(pieza.id)
   $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
-  const opcion = (valor, texto) => el('label', {},
-    el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === (modo === 'cambios' ? lamina + 1 : 0) }), el('span', {}, texto))
   const esWeb = pieza === web
   $('donde').hidden = esWeb
   $('donde-guia').textContent = !esWeb ? '¿En qué foto?' : sitio ? [sitio.titulo, sitio.trozo ? `«${sitio.trozo}»` : 'toda la página'].join(' · ') : 'Sobre la web en general'
-  $('donde').replaceChildren(opcion(0, 'todo'), ...pieza.laminas.map((_, i) => opcion(i + 1, String(i + 1))))
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
-  hoja.showModal()
+  $('nota-guia').textContent = hayMicro ? 'o escríbelo aquí' : 'escríbelo aquí'
+  if (esWeb) hoja.showModal()
+  else escribirDebajo(pieza)
   // Arrancar el reconocedor tarda unos segundos: se hace ya, mientras se piensa qué decir.
   if (hayMicro) fetch('/estudio/transcribir').catch(() => {})
   // Con micrófono no se enfoca el texto: el teclado taparía el botón de grabar.
   ;(hayMicro ? $('grabar') : $('nota')).focus()
+}
+
+/* En los álbumes la nota se escribe debajo de la foto, que se sigue viendo y pasando. */
+
+const escribiendo = () => document.body.classList.contains('escribiendo')
+const ventana = globalThis.visualViewport
+let aLaVista = [1] // en pantallas anchas se ven dos fotos a la vez
+let sobre = 0 // la foto de la que habla la nota; 0 es todo el álbum
+
+function escribirDebajo(pieza) {
+  if (modoVista === 'perfil') { modoVista = 'revista'; cambiarVisor(pieza) } // en el perfil no se pasan las fotos
+  sobre = lamina + 1
+  encajar(() => {
+    document.body.classList.add('escribiendo')
+    hoja.classList.add('abajo')
+    ajustarAlTeclado()
+    hoja.show()
+  })
+  pintarDonde()
+}
+
+/** Sin texto, la nota sigue a la foto que se mira. Con texto se queda en la suya, y cambiarla es un toque. */
+function pintarDonde() {
+  if (!$('nota').value.trim() && !toma && sobre) sobre = lamina + 1
+  const opciones = [...new Set([sobre || lamina + 1, ...aLaVista])]
+  const opcion = (valor, texto) => el('label', {},
+    el('input', { type: 'radio', name: 'donde', value: valor, checked: valor === sobre, onchange: () => { sobre = valor; pintarDonde() } }),
+    el('span', { onpointerdown: sinCerrarTeclado, onmousedown: sinCerrarTeclado }, texto))
+  $('donde').replaceChildren(...opciones.map((n) => opcion(n, nombreLamina(notaDe, n))), opcion(0, 'TODO'))
+}
+
+/** Tocar algo que no es el texto quitaría el teclado y movería la pantalla. */
+function sinCerrarTeclado(evento) {
+  if (evento.type === 'mousedown' && document.activeElement === $('nota')) evento.preventDefault()
+}
+
+/** El teclado del iPhone no encoge la página: hay que ocupar solo lo que deja a la vista. */
+function ajustarAlTeclado() {
+  if (!escribiendo() || !ventana || ventana.scale > 1.01) return
+  document.body.style.setProperty('--alto', `${ventana.height}px`)
+  document.body.style.setProperty('--arriba', `${ventana.offsetTop}px`)
+  document.body.classList.toggle('apretado', ventana.height < 520)
+}
+ventana?.addEventListener('resize', ajustarAlTeclado)
+ventana?.addEventListener('scroll', ajustarAlTeclado)
+
+/** La foto pasa de un tamaño a otro sin saltos. */
+function encajar(cambiar) {
+  const foto = visor?.portada()
+  const antes = foto?.getBoundingClientRect()
+  cambiar()
+  const ahora = foto?.getBoundingClientRect()
+  if (!ahora?.width || !antes.width || sinMovimiento.matches) return
+  const x = antes.left + antes.width / 2 - ahora.left - ahora.width / 2
+  const y = antes.top + antes.height / 2 - ahora.top - ahora.height / 2
+  visor.nodo.animate([{ transform: `translate(${x}px, ${y}px) scale(${antes.width / ahora.width})` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.23, 1, .32, 1)' })
+}
+
+/** Al terminar, la foto vuelve a su tamaño. */
+function dejarDeEscribir() {
+  if (!escribiendo()) return
+  $('nota').blur()
+  encajar(() => {
+    document.body.classList.remove('escribiendo', 'apretado')
+    hoja.classList.remove('abajo')
+  })
 }
 
 /* ---------- Notas de voz ---------- */
@@ -697,19 +865,22 @@ $('grabar').addEventListener('click', () => {
   if (toma?.grabadora?.state === 'recording') toma.grabadora.stop()
   else if (!toma) grabar()
 })
-hoja.addEventListener('close', () => { cancelarVoz(); guardarBorrador(); laWeb?.desclavar() })
+hoja.addEventListener('close', () => { dejarDeEscribir(); cancelarVoz(); guardarBorrador(); laWeb?.desclavar() })
+$('nota').addEventListener('input', () => { guardarBorrador(); if (escribiendo()) pintarDonde() })
 
 /** Con una grabación en marcha la hoja no se cierra por un toque fuera: se perdería. */
 function sigueLaVoz() {
   if (!toma) return false
   $('hoja-aviso').textContent = toma.grabadora?.state === 'recording'
-    ? 'Estás grabando. Toca el micrófono para terminar o CANCELAR para salir.'
+    ? 'Estás grabando. Toca el micrófono para terminar.'
     : 'Un momento, estoy terminando con tu nota.'
   return true
 }
 hoja.addEventListener('cancel', (evento) => { if (sigueLaVoz()) evento.preventDefault() })
 
 $('cancelar').addEventListener('click', () => hoja.close())
+$('cerrar-hoja').addEventListener('click', () => { if (!sigueLaVoz()) hoja.close() })
+document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape' && escribiendo() && !sigueLaVoz()) hoja.close() })
 $('cerrar-panel').addEventListener('click', () => panel.close())
 $('cerrar-real').addEventListener('click', () => real.close())
 real.addEventListener('close', () => {
@@ -740,7 +911,7 @@ $('cambios').addEventListener('submit', async (evento) => {
     return
   }
   if (toma) return
-  const donde = Number(new FormData(evento.currentTarget).get('donde'))
+  const donde = notaDe === web ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
     : await contestar(notaDe, { nota, lamina: donde, lugar })
@@ -755,6 +926,7 @@ $('cambios').addEventListener('submit', async (evento) => {
 function pintar() {
   if (!quien) return pintarQuien()
   const pieza = abierta()
+  if (!pieza && location.hash === '#estilos' && estilos.length) { laWeb?.cerrar(); laWeb = undefined; return pintarEstilos() }
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   if (enWeb && laWeb) return pintarHilo(web)
@@ -781,6 +953,7 @@ function conTransicion(cambiar, mueve = () => null) {
 
 /** Con origen, la portada tocada crece hasta convertirse en la primera diapositiva. */
 function ir(id, origen) {
+  if (hoja.open) hoja.close()
   const cambiar = () => {
     history.pushState(null, '', id ? `#${id}` : location.pathname)
     pintar()

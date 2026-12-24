@@ -5,10 +5,12 @@
 //   node scripts/estudio.mjs estado            muestra decisiones, comentarios y fechas en JSON
 //   node scripts/estudio.mjs pendientes        solo las notas del equipo que nadie ha contestado
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
+//   node scripts/estudio.mjs hecho <id> [texto]       avisa al entrar de que todos sus cambios ya están puestos
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //                                              (el id «web» es la conversación sobre la web nueva)
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
+// Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
 // Se envían en WebP a 1080 px, que pesa menos de la mitad: hace falta `npm install` (sharp).
 // No guardes esas carpetas en este repositorio: es público.
@@ -63,14 +65,14 @@ async function subir(carpeta) {
 }
 
 async function estado() {
-  const { piezas, web = [] } = await pedir('')
-  const fichas = piezas.map(({ id, titulo, decision, hilo, plan }) => ({ id, titulo, ...decision, plan, hilo }))
+  const { piezas, estilos = [], web = [] } = await pedir('')
+  const fichas = [...piezas, ...estilos].map(({ id, titulo, decision, hilo, plan, hecho }) => ({ id, titulo, ...decision, plan, hecho, hilo }))
   console.log(JSON.stringify([...fichas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }], null, 2))
 }
 
 async function pendientes() {
-  const { piezas, web = [] } = await pedir('')
-  for (const { id, titulo, decision, hilo } of [...piezas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }]) {
+  const { piezas, estilos = [], web = [] } = await pedir('')
+  for (const { id, titulo, decision, hilo } of [...piezas, ...estilos, { id: 'web', titulo: 'WEB NUEVA', hilo: web }]) {
     const nuevas = hilo.slice(hilo.findLastIndex(({ de }) => de === 'claude') + 1)
     if (nuevas.length) console.log(JSON.stringify({ id, titulo, estado: decision?.estado, notas: nuevas }, null, 2))
   }
@@ -81,10 +83,10 @@ if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
-else if (accion === 'responder' && valor && resto.length) {
+else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length))) {
   await pedir(`/${valor}/mensajes`, {
     method: 'POST',
-    body: JSON.stringify({ texto: resto.join(' ') }),
+    body: JSON.stringify({ texto: resto.join(' '), hecho: accion === 'hecho' }),
     tipo: 'application/json',
   })
 } else if (accion === 'retirar' && valor && resto.length) {
@@ -95,4 +97,4 @@ else if (accion === 'responder' && valor && resto.length) {
   })
   console.log(`Mensajes retirados: ${retirados}`)
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | retirar <id> <mensaje...> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | borrar <id>')
