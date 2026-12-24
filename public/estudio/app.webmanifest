@@ -1,0 +1,13 @@
+{
+  "name": "Viajan2Juntos · Estudio",
+  "short_name": "V2J Estudio",
+  "lang": "es",
+  "scope": "/estudio",
+  "display": "standalone",
+  "background_color": "#0f4447",
+  "theme_color": "#c9603f",
+  "icons": [
+    { "src": "/estudio/icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/estudio/icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

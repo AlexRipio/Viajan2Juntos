@@ -10,7 +10,7 @@ const cabeza = (dentro = false) => `<!DOCTYPE html>
 <meta name="theme-color" content="#c9603f">
 <link rel="icon" href="/estudio/icono.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="/estudio/icono-180.png">
+<link rel="apple-touch-icon" href="/estudio/icono-180.png">${dentro ? '\n<link rel="manifest" href="/estudio/app.webmanifest">' : ''}
 <link rel="preload" href="/estudio/londrina.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/estudio/caveat.woff2" as="font" type="font/woff2" crossorigin>
 ${dentro ? '<link rel="preload" href="/estudio/logo.svg" as="image" crossorigin>\n' : ''}<link rel="stylesheet" href="/estudio/estudio.css">
@@ -72,6 +72,7 @@ ${entrada}
 <header class="cabecera">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="calendario">CALENDARIO</button><button type="button" data-ir="web" aria-label="Web nueva">WEB<span class="ancho"> NUEVA</span></button></nav>
 <button class="enlace firma" type="button"></button>
+<button class="campana" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="copa" d="M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4z"/><path class="badajo" d="M10 21.500h4"/></svg><span></span></button>
 <button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.svg" alt="" width="48" height="34" crossorigin></button>
 </header>
 <main id="vista" tabindex="-1"></main>
@@ -84,6 +85,11 @@ ${entrada}
 <dialog id="dia" aria-labelledby="dia-titulo">
 <div class="panel-cabeza"><h2 id="dia-titulo"></h2><button id="cerrar-dia" class="boton" type="button">CERRAR</button></div>
 <div class="cuerpo" data-desliza="nativo"></div>
+</dialog>
+<dialog id="avisos" aria-labelledby="avisos-titulo">
+<div class="panel-cabeza"><h2 id="avisos-titulo"></h2><button id="cerrar-avisos" class="boton" type="button">CERRAR</button></div>
+<section id="avisos-movil" class="movil"></section>
+<div id="avisos-cuerpo"></div>
 </dialog>
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
