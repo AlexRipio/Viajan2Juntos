@@ -62,7 +62,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <head>
         {['shantell', 'londrina', 'caveat'].map((letra) => (
           <link key={letra} rel="preload" as="font" type="font/woff2" href={`/album/${letra}.woff2`} crossOrigin="anonymous" />

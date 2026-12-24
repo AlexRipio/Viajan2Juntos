@@ -8,6 +8,7 @@ import type { Mundo } from '@/components/mundo/mundo'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { colorDe } from './colores'
 import { Dibujo } from './dibujos'
+import { useIntro } from './intro'
 
 const n = destinos.length
 const vuelta = (v: number) => ((v % n) + n) % n
@@ -116,6 +117,13 @@ export function Planeta({ children }: { children: ReactNode }) {
     }, ESPERA)
     return () => window.clearInterval(reloj)
   }, [andando, listo, irA])
+
+  // Al levantarse el telón, el planeta llega dando vueltas hasta el primer destino.
+  useIntro(listo || plano, () => {
+    if (!mundo.current || mundo.current.quieto) return
+    mundo.current.pos = -2.6
+    irA(0, 2900)
+  })
 
   const mover = (d: number) => { setAndando(false); irA(Math.round(meta.current) + d) }
 

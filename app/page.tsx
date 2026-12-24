@@ -1,6 +1,7 @@
 import { ArrowRight, Map, MoveUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { AnimatedNumber } from '@/components/animated-number'
+import { Intro } from '@/components/album/intro'
 import { Avion, Planeta } from '@/components/album/planeta'
 import { Expositor } from '@/components/expositor'
 import { KineticWords, Reveal } from '@/components/reveal'
@@ -21,6 +22,7 @@ export const metadata: Metadata = { ...portada, title: { absolute: String(portad
 export default function HomePage() {
   return (
     <main className="album">
+      <Intro />
       <SiteHeader overlay />
       <Planeta>
         <p className="nota">Un blog de viajes en pareja</p>
