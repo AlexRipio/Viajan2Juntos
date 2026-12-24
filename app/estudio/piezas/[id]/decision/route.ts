@@ -6,8 +6,8 @@ import {
   idValido,
   leerAutor,
   leerDecision,
+  leerFicha,
   leerHilo,
-  leerPieza,
   retirarUltimoMensaje,
   type Decision,
   type EstadoPieza,
@@ -28,10 +28,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const autor = leerAutor(cuerpo.autor)
   return conAlmacen(async () => {
-    const pieza = await leerPieza(id)
+    const pieza = await leerFicha(id)
     if (!pieza) return noEncontrado()
     // Si la pieza ha cambiado mientras se revisaba, hay que volver a mirarla.
     if (cuerpo.version !== pieza.version) return json({ error: 'Hay una versión nueva' }, 409)
+
+    const opcion = pieza.tipo === 'estilo' ? numeroLamina(cuerpo.opcion, pieza.laminas.length) : 0
+    if (pieza.tipo === 'estilo' && estado === 'aprobada' && !opcion) return json({ error: 'Falta la opción' }, 400)
 
     if (estado === 'pendiente') await retirarUltimoMensaje(id, (await leerDecision(pieza)).mensaje)
     const mensaje = nota
@@ -43,6 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       fecha: new Date().toISOString(),
       mensaje: mensaje?.id ?? '',
       autor,
+      ...(opcion ? { opcion } : {}),
     }
     await guardarDecision(id, decision)
     return json({ decision, hilo: await leerHilo(id) })

@@ -16,7 +16,8 @@ const DOBLE = matchMedia('(min-width: 700px) and (min-aspect-ratio: 1/1)')
 
 const limitar = (valor, min, max) => Math.max(min, Math.min(max, valor))
 
-export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
+export function crearLibro({ laminas, inicial = 0, alCambiar, quieto, sencillo = false }) {
+  const cabenDos = () => DOBLE.matches && !sencillo
   const total = laminas.length
   const nodo = document.createElement('div')
   nodo.className = 'libro'
@@ -65,7 +66,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
 
   function medir() {
     const actual = visibles[0] ?? inicial
-    doble = DOBLE.matches
+    doble = cabenDos()
     hojas = doble ? Math.ceil(total / 2) : total
     ultima = doble && total % 2 === 0 ? hojas : hojas - 1
     nodo.classList.toggle('doble', doble)
@@ -347,7 +348,7 @@ export function crearLibro({ laminas, inicial = 0, alCambiar, quieto }) {
   })
 
   const vigia = new ResizeObserver(() => {
-    if (derecha.cara.offsetWidth !== ancho || derecha.cara.offsetHeight !== alto || nodo.parentElement.clientWidth !== hueco || DOBLE.matches !== doble) {
+    if (derecha.cara.offsetWidth !== ancho || derecha.cara.offsetHeight !== alto || nodo.parentElement.clientWidth !== hueco || cabenDos() !== doble) {
       hueco = nodo.parentElement.clientWidth
       medir()
     }

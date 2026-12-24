@@ -16,7 +16,7 @@ export async function PUT(request: Request, { params }: Contexto) {
   const cuerpo = await cuerpoJson(request)
   const version = texto(cuerpo?.version, 64)
   const titulo = texto(cuerpo?.titulo, 40)
-  const laminas = lista(cuerpo?.laminas, MAX_LAMINAS).map((x) => ({ alt: texto(x.alt, 300) }))
+  const laminas = lista(cuerpo?.laminas, MAX_LAMINAS).map((x) => ({ alt: texto(x.alt, 300), ...(x.nombre ? { nombre: texto(x.nombre, 40) } : {}) }))
   if (!cuerpo || !idValido(id) || id === WEB || !versionValida(version) || !titulo || !laminas.length) {
     return json({ error: 'Pieza no válida' }, 400)
   }
@@ -31,6 +31,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     datos: lista(cuerpo.datos, 3).map((x) => ({ valor: texto(x.valor, 12), nota: texto(x.nota, 30) })),
     laminas,
     subida: new Date().toISOString(),
+    ...(cuerpo.tipo === 'estilo' ? { tipo: 'estilo' as const } : {}),
   }
   return conAlmacen(async () =>
     (await guardarPieza(pieza)) ? json({ pieza }) : json({ error: 'Faltan láminas por subir' }, 409),

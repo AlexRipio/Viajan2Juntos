@@ -61,19 +61,24 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
   const llevar = (n, behavior) => tira.scrollTo({ left: n * tira.clientWidth, behavior })
   tira.addEventListener('scroll', avisar, { passive: true })
 
+  // Si cambia el tamaño, se sigue viendo la misma foto.
+  const vigia = new ResizeObserver(() => { if (actual !== undefined) llevar(actual, 'instant') })
+  vigia.observe(tira)
+
   return {
     nodo,
     colocar() { llevar(inicial, 'instant'); avisar() },
     pasar: (paso) => llevar(Math.min(ultima, Math.max(0, actual + paso)), quieto() ? 'instant' : 'smooth'),
     asomar() {},
     portada: () => nodo,
-    destruir() {},
+    destruir: () => vigia.disconnect(),
   }
 }
 
 /** `rejilla` tiene HUECOS posiciones: la portada de una pieza o null. */
 export function crearPerfil({ rejilla, actual, alMover }) {
   const celda = (pieza, i) => {
+    if (!pieza && !alMover) return el('div', { class: 'tt-hueco' })
     if (!pieza) {
       const donde = `Poner la portada en la fila ${Math.floor(i / 3) + 1}, columna ${(i % 3) + 1}`
       return el('button', { class: 'tt-hueco', type: 'button', 'aria-label': donde, onclick: () => alMover(i) })
