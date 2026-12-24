@@ -1,3 +1,4 @@
+import { crearAvisos } from './avisos.js'
 import { crearCalendario, cuando } from './calendario.js'
 import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
@@ -33,6 +34,7 @@ const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 
 let piezas = []
+let novedades = {} // lo que cada persona tiene por ver
 let estilos = [] // muestras entre las que elegir; cada lámina es una opción
 let dias = {}
 let calendario
@@ -76,7 +78,7 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
-const cargar = async () => { ({ piezas, estilos = [], dias, web: web.hilo = [] } = await pedir('/estudio/piezas')) }
+const cargar = async () => { ({ piezas, estilos, novedades, dias, web: web.hilo } = await pedir('/estudio/piezas')); avisos.pintar() }
 
 /* ---------- Quién eres ---------- */
 
@@ -84,6 +86,7 @@ function firmarComo(nombre) {
   quien = nombre
   sessionStorage.setItem('quien', nombre)
   document.querySelectorAll('.firma').forEach(rotularFirma)
+  avisos.pintar()
 }
 
 function rotularFirma(boton) {
@@ -102,7 +105,7 @@ function firma() {
 function pintarQuien() {
   const elegir = (nombre) => {
     firmarComo(nombre)
-    conTransicion(() => { pintar(); vista.focus({ preventScroll: true }) }).then(() => visor?.asomar())
+    conTransicion(() => { pintar(); vista.focus({ preventScroll: true }) }).then(() => { visor?.asomar(); avisos.alEntrar() })
   }
   vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
     el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
@@ -128,13 +131,15 @@ function carta(pieza) {
 /** Una línea que dice en qué punto está, para no tener que abrirla. */
 function comoVa(pieza) {
   if (borrador(pieza.id)) return 'nota sin enviar'
-  if (pieza.hecho) return pieza.hecho.vistoPor.includes(quien) ? 'ya lo has visto' : 'listo para verlo'
+  if (pieza.hecho) return sinVer(pieza.id) ? 'listo para verlo' : 'ya lo has visto'
   if (pieza.plan) return `sale el ${cuando(pieza.plan)}`
   if (pieza.decision.estado !== 'aprobada' && pieza.hilo.some(({ de }) => de === 'equipo')) return 'cambios en marcha'
   return pieza.subtitulo
 }
 
-const conCambiosSinVer = () => deEstado('pendiente').filter(({ hecho }) => hecho && !hecho.vistoPor.includes(quien))
+const misNovedades = () => novedades[quien] ?? []
+const sinVer = (id) => misNovedades().find((novedad) => novedad.id === id)
+const conCambiosSinVer = () => misNovedades().filter(({ tipo }) => tipo === 'hecho').map(({ id }) => piezas.find((pieza) => pieza.id === id))
 
 /** Lo primero al entrar: los álbumes que ya llevan los cambios, cada uno a un toque. */
 function avisoDeCambios() {
@@ -148,10 +153,11 @@ function avisoDeCambios() {
     })))
 }
 
-/** Entrar en el álbum ya cuenta como verlo: su aviso deja de salir para quien firma. */
+/** Entrar ya cuenta como verlo: la campana y el aviso se apagan para quien firma. */
 function darPorVisto(pieza) {
-  if (!pieza.hecho || pieza.hecho.vistoPor.includes(quien)) return
-  pieza.hecho.vistoPor.push(quien)
+  if (!sinVer(pieza.id)) return
+  novedades[quien] = misNovedades().filter(({ id }) => id !== pieza.id)
+  avisos.pintar()
   publicar(pieza, 'visto', {}).catch(() => {}) // si falla, el aviso vuelve a salir la próxima vez
 }
 
@@ -325,7 +331,7 @@ function pintarWeb() {
     comentar: (sitio) => abrirHoja(web, 'contestar', sitio),
     volver: () => ir(''),
     firma,
-    logo: () => document.querySelector('.cabecera .inicio').cloneNode(true),
+    logo: campanaYLogo,
     quieto: () => sinMovimiento.matches,
     anunciar,
   })
@@ -334,8 +340,29 @@ function pintarWeb() {
   vista.replaceChildren(laWeb.nodo)
   $('abrir-panel').addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0 })
   pintarHilo(web)
+  darPorVisto(web)
   laWeb.abrir()
 }
+
+/** Los dos van juntos, arriba a la derecha, en todas las pantallas. */
+function campanaYLogo() {
+  const juntos = document.createDocumentFragment()
+  for (const boton of document.querySelectorAll('.cabecera :is(.campana, .inicio)')) juntos.append(boton.cloneNode(true))
+  return juntos
+}
+
+const avisos = crearAvisos({
+  dialogo: $('avisos'),
+  quien: () => quien,
+  lista: misNovedades,
+  ficha: (id) => (id === web.id ? { titulo: 'WEB NUEVA' } : [...piezas, ...estilos].find((pieza) => pieza.id === id)),
+  portada: (pieza) => imagen(pieza, 1),
+  otra: () => PERSONAS.find((nombre) => nombre !== quien),
+  barca: () => plantilla('t-barca'),
+  ir: (id) => ir(id),
+  pedir,
+  refrescar: () => cargar(),
+})
 
 /* ---------- Pieza ---------- */
 
@@ -538,7 +565,7 @@ function pintarPieza(pieza) {
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir(esEstilo(pieza) ? 'estilos' : '') }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
-      document.querySelector('.cabecera .inicio').cloneNode(true),
+      campanaYLogo(),
       selectorDeVista(pieza)),
     ...abrirVisor(pieza, inicial),
     el('div', { id: 'decision' }),
@@ -889,12 +916,13 @@ real.addEventListener('close', () => {
 })
 document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
+  if (target.closest('.campana')) avisos.abrir()
   if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
-for (const dialogo of [hoja, panel, $('dia')]) {
+for (const dialogo of [hoja, panel, $('dia'), $('avisos')]) {
   dialogo.addEventListener('click', (evento) => {
     if (evento.target !== dialogo || evento.clientY >= dialogo.getBoundingClientRect().top) return
     if (dialogo === hoja && sigueLaVoz()) return
@@ -989,11 +1017,11 @@ function tocaElLogo({ clientX, clientY }) {
   return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom
 }
 
-addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia')]) if (dialogo.open) dialogo.close(); pintar() })
+addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia'), $('avisos')]) if (dialogo.open) dialogo.close(); pintar() })
 
 /** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || hoja.open || real.open || $('dia').open || ocupado) return
+  if (document.hidden || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
   laWeb?.refrescar()
   const antes = JSON.stringify([piezas, dias, web.hilo])
   try {
@@ -1062,6 +1090,7 @@ try {
   await Promise.all([lleno, primeraPortada()])
   adelantarFotos()
   pintar()
+  if (quien) avisos.alEntrar()
 } catch {
   vista.replaceChildren(el('p', { class: 'aviso', role: 'alert' }, 'No se han podido cargar las publicaciones. Prueba otra vez.'),
     el('button', { class: 'boton', type: 'button', onclick: () => location.reload() }, 'REINTENTAR'))

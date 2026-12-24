@@ -6,6 +6,7 @@
 //   node scripts/estudio.mjs pendientes        solo las notas del equipo que nadie ha contestado
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs hecho <id> [texto]       avisa al entrar de que todos sus cambios ya están puestos
+//   node scripts/estudio.mjs avisar            manda un aviso al móvil a quien tenga algo nuevo por ver
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //                                              (el id «web» es la conversación sobre la web nueva)
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
@@ -23,14 +24,18 @@ const base = process.env.ESTUDIO_URL ?? 'https://viajan2juntos.vercel.app'
 const token = process.env.ESTUDIO_TOKEN
 const formatos = ['.jpg', '.jpeg', '.png', '.webp']
 
-async function pedir(ruta, { method = 'GET', body, tipo } = {}) {
-  const respuesta = await fetch(`${base}/estudio/admin/piezas${ruta}`, {
+async function pedir(ruta, opciones) {
+  return llamar(`piezas${ruta}`, opciones)
+}
+
+async function llamar(ruta, { method = 'GET', body, tipo } = {}) {
+  const respuesta = await fetch(`${base}/estudio/admin/${ruta}`, {
     method,
     body,
     headers: { Authorization: `Bearer ${token}`, ...(tipo && { 'Content-Type': tipo }) },
   })
   const datos = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) throw new Error(`${respuesta.status} ${datos.error ?? 'Error'} en ${method} ${ruta || '/'}`)
+  if (!respuesta.ok) throw new Error(`${respuesta.status} ${datos.error ?? 'Error'} en ${method} ${ruta}`)
   return datos
 }
 
@@ -83,6 +88,7 @@ if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
+else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
 else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length))) {
   await pedir(`/${valor}/mensajes`, {
     method: 'POST',
@@ -97,4 +103,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   })
   console.log(`Mensajes retirados: ${retirados}`)
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | borrar <id>')
