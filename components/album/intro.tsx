@@ -8,8 +8,8 @@ const SALIDA = 1500 // telón, logo y titular
 
 const raiz = () => document.documentElement
 
-/* Va antes de pintar nada: decide si toca intro, y así no hay parpadeo. Sale una vez por visita; `/?intro` la repite. */
-const decide = `try{var q=location.search.indexOf('intro')>0;if((q||!location.hash&&!sessionStorage.getItem('v2j-intro'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='entra';sessionStorage.setItem('v2j-intro','1')}catch(e){}`
+/* Va antes de pintar nada: decide si toca intro, y así no hay parpadeo. Sale solo la primera vez que se entra; `/?intro` la repite. */
+const decide = `try{var q=location.search.indexOf('intro')>0;if((q||!location.hash&&!localStorage.getItem('v2j-intro'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='entra';localStorage.setItem('v2j-intro','1')}catch(e){}`
 
 /** Telón de entrada: se dibuja el logo, sube a su sitio de la cabecera y detrás aparece el planeta. */
 export function Intro() {
