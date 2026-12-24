@@ -49,7 +49,9 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
     el('div', { class: 'tt-pie' }, el('b', {}, CUENTA), pie, el('p', { class: 'tt-sonido' }, icono(TRAZO.nota), 'sonido sin elegir')),
     puntos)
 
+  let ajustando = false // al cambiar de tamaño, el navegador mueve la tira por su cuenta
   function avisar() {
+    if (ajustando) return
     const recorrido = tira.scrollWidth - tira.clientWidth
     const avance = recorrido ? Math.min(1, Math.max(0, tira.scrollLeft / recorrido)) : 0
     const n = Math.round(avance * ultima)
@@ -62,7 +64,14 @@ export function crearPublicacion({ laminas, inicial = 0, limpia, texto, etiqueta
   tira.addEventListener('scroll', avisar, { passive: true })
 
   // Si cambia el tamaño, se sigue viendo la misma foto.
-  const vigia = new ResizeObserver(() => { if (actual !== undefined) llevar(actual, 'instant') })
+  const vigia = new ResizeObserver(() => {
+    if (actual === undefined) return
+    ajustando = true
+    llevar(actual, 'instant')
+    cancelAnimationFrame(cuadro)
+    cuadro = requestAnimationFrame(() => requestAnimationFrame(() => { llevar(actual, 'instant'); ajustando = false; avisar() }))
+  })
+  let cuadro = 0
   vigia.observe(tira)
 
   return {
