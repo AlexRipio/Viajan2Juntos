@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { BedDouble, CalendarDays, ChevronDown, ChevronRight, Plane } from 'lucide-react'
 import { StrasbourgMap } from '@/components/strasbourg-map'
-import './viaje.css'
+import './viaje-capa.css'
 
 const photos = [
   ['toulouse', 'Toulouse desde Saint-Sernin', 'Frédéric Neupont', 'CC0', 'Toulouse_-_vue_du_Vieux_Toulouse_depuis_St_Sernin_06.jpg'],

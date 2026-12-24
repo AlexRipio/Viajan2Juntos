@@ -8,19 +8,16 @@ import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { IATI_AFFILIATE_URL } from '@/src/lib/iati'
-import { siteName, siteUrl } from '@/src/data/siteSeo'
+import { siteUrl } from '@/src/data/siteSeo'
+import { grafo, idMarca, idWeb, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Seguro de viaje IATI con 5% de descuento',
-  description: 'Calcula tu seguro de viaje IATI con un 5% de descuento automático desde Viajan2Juntos. Sin código y con el cotizador oficial.',
-  alternates: { canonical: '/seguro-de-viaje' },
-  openGraph: {
-    title: 'Seguro de viaje IATI con 5% de descuento | Viajan2Juntos',
-    description: 'Cotiza tu seguro de viaje con un 5% de descuento automático y elige la cobertura que encaje con tu ruta.',
-    url: '/seguro-de-viaje',
-    type: 'website',
-  },
-}
+const titulo = 'Seguro de viaje IATI con 5% de descuento'
+
+export const metadata: Metadata = metaPagina({
+  titulo,
+  descripcion: 'Calcula tu seguro de viaje IATI con un 5% de descuento automático desde Viajan2Juntos. Sin código y con el cotizador oficial.',
+  ruta: '/seguro-de-viaje',
+})
 
 const faq = [
   { question: '¿Necesito un código de descuento?', answer: 'No. El 5% se aplica automáticamente al entrar desde el enlace o el cotizador de Viajan2Juntos. Comprueba que aparece reflejado antes de finalizar el pago.' },
@@ -31,14 +28,14 @@ const faq = [
 
 export default function TravelInsurancePage() {
   return (
-    <main className="insurance-page">
-      <JsonLd data={{
-        '@context': 'https://schema.org',
-        '@graph': [
-          { '@type': 'WebPage', '@id': `${siteUrl}/seguro-de-viaje#page`, url: `${siteUrl}/seguro-de-viaje`, name: 'Seguro de viaje IATI con 5% de descuento', isPartOf: { '@id': `${siteUrl}/#website` }, publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName } },
-          { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
-        ],
-      }} />
+    <main className="album insurance-page">
+      <JsonLd
+        data={grafo(
+          { '@type': 'WebPage', '@id': `${siteUrl}/seguro-de-viaje#page`, url: `${siteUrl}/seguro-de-viaje`, name: titulo, inLanguage: 'es-ES', isPartOf: { '@id': idWeb }, publisher: { '@id': idMarca } },
+          migas(['Seguro de viaje', '/seguro-de-viaje']),
+          preguntas(faq),
+        )}
+      />
       <SiteHeader />
 
       <section className="insurance-hero">

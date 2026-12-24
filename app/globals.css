@@ -5494,7 +5494,7 @@ img {
   background: #f7f0df;
 }
 
-.privacy-copy {
+.privacy-copy:not(.album *) {
   padding-top: 15px;
   border-top: 1px solid rgba(25, 63, 54, 0.12);
   font-size: 0.64rem !important;
@@ -12812,7 +12812,7 @@ img {
   text-transform: none;
 }
 
-.guide-place-premium {
+.guide-place-premium:not(.album *) {
   border-color: rgba(184, 139, 45, .42) !important;
   background: linear-gradient(145deg, #fffdf7, #f8f0dc) !important;
 }
@@ -13532,39 +13532,39 @@ img {
   line-height: 1.45;
 }
 
-.family-link,
-.featured-trip-head p,
-.featured-meta,
-.stat-item span,
-.next-trip-banner span,
-.footer-links a,
-.footer-bottom,
-.trip-index-copy > div,
-.coming-trip-card p,
-.trip-hero-facts span,
-.trip-intro-details span,
-.destination-story-copy p,
-.destination-story-copy > span,
-.private-hint,
-.timeline-meta,
-.day-schedule,
-.family-login-copy li,
-.family-login-card button,
-.family-login-card > small,
-.login-error,
-.logout-button,
-.live-pill,
-.family-day-label,
-.family-schedule-card li,
-.transfer-note,
-.family-info-card > p,
-.flight-tracker,
-.privacy-copy,
-.guide-article-aside nav a,
-.legal-layout > aside strong,
-.legal-layout > aside a,
-.legal-content dt,
-.image-credit-list p {
+.family-link:not(.album *),
+.featured-trip-head p:not(.album *),
+.featured-meta:not(.album *),
+.stat-item span:not(.album *),
+.next-trip-banner span:not(.album *),
+.footer-links a:not(.album *),
+.footer-bottom:not(.album *),
+.trip-index-copy > div:not(.album *),
+.coming-trip-card p:not(.album *),
+.trip-hero-facts span:not(.album *),
+.trip-intro-details span:not(.album *),
+.destination-story-copy p:not(.album *),
+.destination-story-copy > span:not(.album *),
+.private-hint:not(.album *),
+.timeline-meta:not(.album *),
+.day-schedule:not(.album *),
+.family-login-copy li:not(.album *),
+.family-login-card button:not(.album *),
+.family-login-card > small:not(.album *),
+.login-error:not(.album *),
+.logout-button:not(.album *),
+.live-pill:not(.album *),
+.family-day-label:not(.album *),
+.family-schedule-card li:not(.album *),
+.transfer-note:not(.album *),
+.family-info-card > p:not(.album *),
+.flight-tracker:not(.album *),
+.privacy-copy:not(.album *),
+.guide-article-aside nav a:not(.album *),
+.legal-layout > aside strong:not(.album *),
+.legal-layout > aside a:not(.album *),
+.legal-content dt:not(.album *),
+.image-credit-list p:not(.album *) {
   font-size: clamp(.78rem, .75rem + .12vw, .86rem) !important;
   line-height: 1.5;
 }
@@ -13891,12 +13891,12 @@ main button,
   font-size: 15px;
 }
 
-.guide-article-aside nav a,
-.guide-plan-grid article > span,
-.guide-faq-list summary span,
-.guide-source-links span,
-.footer-links a,
-.footer-bottom {
+.guide-article-aside nav a:not(.album *),
+.guide-plan-grid article > span:not(.album *),
+.guide-faq-list summary span:not(.album *),
+.guide-source-links span:not(.album *),
+.footer-links a:not(.album *),
+.footer-bottom:not(.album *) {
   font-size: 13px !important;
 }
 
@@ -14184,10 +14184,10 @@ small,
   letter-spacing: -.015em;
 }
 
-.day-number small,
-.day-heading small,
-.timeline-detail p,
-.timeline-detail li {
+.day-number small:not(.album *),
+.day-heading small:not(.album *),
+.timeline-detail p:not(.album *),
+.timeline-detail li:not(.album *) {
   font-family: var(--ui) !important;
 }
 
@@ -14236,16 +14236,16 @@ small,
 }
 
 /* Never use forced capitals for compact interface copy */
-main span,
-main small,
-main a,
-main button,
-footer span,
-footer a {
+main span:not(.album *),
+main small:not(.album *),
+main a:not(.album *),
+main button:not(.album *),
+footer span:not(.album *),
+footer a:not(.album *) {
   text-transform: none !important;
 }
 
-main small {
+main small:not(.album *) {
   font-family: var(--ui) !important;
   font-weight: 600 !important;
   letter-spacing: .01em !important;

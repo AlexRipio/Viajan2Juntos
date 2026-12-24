@@ -1,42 +1,35 @@
 import type { MetadataRoute } from 'next'
-import { costaRicaGuides } from '@/src/data/costaRicaGuides'
-import { contentUpdatedAt, siteUrl } from '@/src/data/siteSeo'
 import { trips } from '@/data/site'
+import { fotosAlbania } from '@/src/data/albania'
+import { costaRicaGuides } from '@/src/data/costaRicaGuides'
+import { fotosGuia } from '@/src/data/fotosGuia'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { siteRevisedAt, siteUrl } from '@/src/data/siteSeo'
+
+/* Google no usa `priority` ni `changefreq`; solo hace caso a la fecha si es verdad. Al cambiar de verdad una
+   página, se cambia aquí la suya. */
+const paginas: { ruta: string; fecha?: string; imagenes?: string[] }[] = [
+  { ruta: '', imagenes: ['/about/espana-playa.webp', '/about/playa-palmeras.webp', '/about/atardecer-playa.webp'] },
+  { ruta: '/viajes' },
+  { ruta: '/viajes/costa-rica-2026', imagenes: [fotoPublica(fotosGuia['la-fortuna-arenal'].portada)] },
+  ...costaRicaGuides.map(({ slug }) => ({
+    ruta: `/viajes/costa-rica-2026/${slug}`,
+    imagenes: [...new Set([fotosGuia[slug].portada, ...fotosGuia[slug].galeria].map(fotoPublica))],
+  })),
+  { ruta: '/viajes/costa-rica-2026/lugares-recomendados' },
+  { ruta: '/viajes/costa-rica-2026/maleta' },
+  { ruta: '/viajes/albania', imagenes: Object.values(fotosAlbania).map(fotoPublica) },
+  // Los viajes a medio contar llevan noindex: entran solos cuando pasan a `available`.
+  ...trips.filter(({ slug, available }) => available && slug !== 'costa-rica-2026').map(({ slug }) => ({ ruta: `/viajes/${slug}` })),
+  { ruta: '/nosotros', imagenes: ['/about/barco-costa-rica-1152.webp'] },
+  { ruta: '/seguro-de-viaje' },
+  ...['/aviso-legal', '/privacidad', '/cookies', '/creditos'].map((ruta) => ({ ruta })),
+]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const modified = new Date(`${contentUpdatedAt}T12:00:00+02:00`)
-  const staticPages = [
-    ['', 1],
-    ['/viajes', 0.9],
-    ['/nosotros', 0.7],
-    ['/seguro-de-viaje', 0.85],
-    ['/viajes/costa-rica-2026', 1],
-    ['/viajes/costa-rica-2026/lugares-recomendados', 0.85],
-    ['/viajes/costa-rica-2026/maleta', 0.8],
-    ['/aviso-legal', 0.2],
-    ['/privacidad', 0.2],
-    ['/cookies', 0.2],
-    ['/creditos', 0.2],
-  ] as const
-
-  return [
-    ...staticPages.map(([path, priority]) => ({
-      url: `${siteUrl}${path}`,
-      lastModified: modified,
-      changeFrequency: path.includes('costa-rica') ? ('monthly' as const) : ('yearly' as const),
-      priority,
-    })),
-    ...costaRicaGuides.map((guide) => ({
-      url: `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`,
-      lastModified: modified,
-      changeFrequency: 'monthly' as const,
-      priority: 0.85,
-    })),
-    ...trips.filter((trip) => trip.slug !== 'costa-rica-2026' && trip.available).map((trip) => ({
-      url: `${siteUrl}/viajes/${trip.slug}`,
-      lastModified: modified,
-      changeFrequency: 'monthly' as const,
-      priority: 0.72,
-    })),
-  ]
+  return paginas.map(({ ruta, fecha = siteRevisedAt, imagenes }) => ({
+    url: `${siteUrl}${ruta}`,
+    lastModified: fecha,
+    ...(imagenes && { images: imagenes.map((imagen) => new URL(imagen, siteUrl).href) }),
+  }))
 }

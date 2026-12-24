@@ -4,6 +4,7 @@ import { KeyRound, LockKeyhole, Smartphone } from 'lucide-react'
 import { LiveEditor } from '@/components/live-editor'
 import { editorCookieName, isValidEditorSession } from '@/data/editor-auth'
 import { getLiveState } from '@/data/live-state'
+import { siteUrl } from '@/src/data/siteSeo'
 
 export const metadata: Metadata = {
   title: 'Actualizar viaje',
@@ -23,8 +24,8 @@ export default async function UpdateTripPage({
   if (session) {
     const token = process.env.FAMILY_ACCESS_TOKEN ?? ''
     const parentAccessUrl = token
-      ? `https://viajan2juntos.vercel.app/familia/acceso/${token}`
-      : 'https://viajan2juntos.vercel.app/familia'
+      ? `${siteUrl}/familia/acceso/${token}`
+      : `${siteUrl}/familia`
     return <LiveEditor initialState={await getLiveState()} parentAccessUrl={parentAccessUrl} />
   }
 

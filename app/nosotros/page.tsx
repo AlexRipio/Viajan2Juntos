@@ -1,41 +1,43 @@
+import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import { ArrowRight, Camera, Compass, Heart, Map, NotebookPen, Route, Sparkles } from 'lucide-react'
 import Link from 'next/link'
+import { colorDe } from '@/components/album/colores'
+import { Dibujo } from '@/components/album/dibujos'
 import { JsonLd } from '@/components/json-ld'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
-import { siteUrl } from '@/src/data/siteSeo'
+import { siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
+import { grafo, idMarca, idWeb, metaPagina, migas, personas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Conócenos',
-  description: 'La historia y la forma de viajar de Andrea y Alejandro, creadores de Viajan2Juntos.',
-  alternates: { canonical: '/nosotros' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Quiénes somos: Andrea y Alejandro',
+  descripcion: 'La historia y la forma de viajar de Andrea y Alejandro, la pareja que escribe Viajan2Juntos.',
+  ruta: '/nosotros',
+  imagen: { url: '/about/barco-costa-rica-1152.webp', alt: 'Andrea y Alejandro navegando en Costa Rica' },
+})
 
 export default function AboutPage() {
   return (
-    <main className="about-page">
+    <main className="album about-page">
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ProfilePage',
-          mainEntity: {
-            '@type': 'Organization',
-            name: 'Viajan2Juntos',
-            url: siteUrl,
-            founder: [
-              { '@type': 'Person', name: 'Andrea' },
-              { '@type': 'Person', name: 'Alejandro' },
-            ],
+        data={grafo(
+          {
+            '@type': 'ProfilePage',
+            '@id': `${siteUrl}/nosotros#pagina`,
+            url: `${siteUrl}/nosotros`,
+            inLanguage: 'es-ES',
+            isPartOf: { '@id': idWeb },
+            mainEntity: { '@id': idMarca, '@type': 'Organization', name: siteName, url: siteUrl, sameAs: [tiktokUrl], founder: personas },
           },
-        }}
+          migas(['Quiénes somos', '/nosotros']),
+        )}
       />
       <SiteHeader overlay />
       <section className="about-hero">
-        <img src="/about/barco-costa-rica.jpeg" alt="Andrea y Alejandro navegando junto a la costa de Costa Rica" />
-        <div className="about-hero-shade" />
+        <div className="portada-foto"><img src="/about/barco-costa-rica-1152.webp" srcSet="/about/barco-costa-rica.webp 900w, /about/barco-costa-rica-1152.webp 1152w" sizes="100vw" width="1152" height="1536" fetchPriority="high" alt="Andrea y Alejandro navegando junto a la costa de Costa Rica" /></div>
         <Reveal className="about-hero-copy">
           <span>Andrea & Alejandro</span>
           <h1>Dos personas,<br />una misma forma<br />de mirar el mundo.</h1>
@@ -46,7 +48,7 @@ export default function AboutPage() {
       <section className="about-story-section">
         <div className="section-shell about-story-grid">
           <Reveal className="about-portrait-placeholder about-real-portrait">
-            <img src="/about/aventura-montana.jpeg" alt="Andrea y Alejandro preparados para una aventura de montaña en Costa Rica" />
+            <img src="/about/aventura-montana.webp" alt="Andrea y Alejandro preparados para una aventura de montaña en Costa Rica" />
             <div><strong>Extremo Park, Monteverde</strong></div>
           </Reveal>
           <Reveal className="about-story-copy" delay={0.1}>
@@ -56,7 +58,7 @@ export default function AboutPage() {
             <p>Este blog no nace para presumir de destinos. Nace para conservar los pequeños detalles: aquella carretera, una comida inesperada, un paisaje que obligó a parar o el plan que salió distinto y acabó siendo el mejor recuerdo.</p>
             <div className="about-handwritten">Nuestro álbum, nuestra guía, nuestra historia.</div>
             <figure className="about-candid-photo">
-              <img src="/about/senderismo-selva.jpg" alt="Andrea y Alejandro haciendo senderismo por la selva de Costa Rica" />
+              <img src="/about/senderismo-selva.webp" alt="Andrea y Alejandro haciendo senderismo por la selva de Costa Rica" />
               <figcaption>Bosque Nuboso de Monteverde</figcaption>
             </figure>
           </Reveal>
@@ -80,8 +82,8 @@ export default function AboutPage() {
           <div className="about-trip-years">
             {[...trips].reverse().map((trip, index) => (
               <Reveal delay={index * .06} key={trip.slug}>
-                <Link href={`/viajes/${trip.slug}`}>
-                  <span>{trip.year}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><ArrowRight />
+                <Link href={`/viajes/${trip.slug}`} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
+                  <span>{trip.year}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><Dibujo slug={trip.slug} />
                 </Link>
               </Reveal>
             ))}

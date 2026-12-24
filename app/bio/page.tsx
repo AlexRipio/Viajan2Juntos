@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Backpack, Compass, Map, Play, ShieldCheck, Wifi } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { colorDe } from '@/components/album/colores'
+import { Dibujo } from '@/components/album/dibujos'
 import { BioShareButton } from '@/components/bio-share-button'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { trips } from '@/data/site'
@@ -24,19 +27,19 @@ const guideLinks = [
 
 export default function BioPage() {
   return (
-    <main className="bio-page">
+    <main className="album bio-page">
       <div className="bio-orb bio-orb-one" aria-hidden="true" />
       <div className="bio-orb bio-orb-two" aria-hidden="true" />
       <section className="bio-shell">
         <header className="bio-header">
           <div className="bio-topline">
-            <Link className="bio-home-mark" href="/" aria-label="Ir al inicio de Viajan2Juntos"><span className="logo-symbol" aria-hidden="true" /></Link>
+            <Link className="bio-home-mark" href="/" aria-label="Ir al inicio de Viajan2Juntos"><span className="logo-mark" aria-hidden="true" /></Link>
             <BioShareButton />
           </div>
-          <Image className="bio-avatar" src="/brand/icono-v2-redondo.svg" alt="Logo de Viajan2Juntos" width={112} height={112} priority unoptimized />
-          <h1>Viajan2Juntos <em>✦</em></h1>
+          <Image className="bio-avatar" src="/brand/logo-v2.svg" alt="Logo de Viajan2Juntos" width={170} height={121} priority unoptimized />
+          <h1>Viajan2Juntos</h1>
           <p>Guías, rutas y descuentos para tu próximo viaje.</p>
-          <a className="bio-social" href={tiktokUrl} target="_blank" rel="noreferrer"><Play fill="currentColor" aria-hidden="true" /> TikTok @viajan2juntos</a>
+          <a className="bio-social" href={tiktokUrl} target="_blank" rel="noreferrer"><Play fill="currentColor" aria-hidden="true" /> TikTok @viajan2juntoss</a>
         </header>
 
         <section className="bio-group bio-trips" aria-labelledby="bio-trips">
@@ -46,8 +49,8 @@ export default function BioPage() {
           </div>
           <div className="bio-trip-list">
             {trips.map((trip, index) => (
-              <Link className={`bio-trip-card ${index === 0 ? 'bio-trip-card-current' : ''}`} href={`/viajes/${trip.slug}`} key={trip.slug}>
-                <span className="bio-trip-image"><img src={trip.image.url.replace('width=2600', 'width=180')} alt="" loading={index < 2 ? 'eager' : 'lazy'} /></span>
+              <Link className={`bio-trip-card ${index === 0 ? 'bio-trip-card-current' : ''}`} href={`/viajes/${trip.slug}`} key={trip.slug} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
+                <span className="bio-trip-image"><Dibujo slug={trip.slug} /></span>
                 <span className="bio-trip-copy"><strong>{trip.title}</strong><small>{trip.subtitle}</small></span>
                 <ArrowUpRight aria-hidden="true" />
               </Link>

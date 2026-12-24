@@ -3,8 +3,9 @@ import { JsonLd } from '@/components/json-ld'
 import { MotionExperience } from '@/components/motion-experience'
 import { AnalyticsConsent } from '@/components/analytics-consent'
 import { adsenseClient } from '@/src/lib/adsense'
-import { authors, defaultSocialImage, siteDescription, siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
-import './globals.css'
+import { authors, contactEmail, defaultSocialImage, siteDescription, siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
+import { grafo, idMarca, idWeb, personas } from '@/src/lib/seo'
+import './album.css'
 
 export const metadata: Metadata = {
   title: {
@@ -18,7 +19,6 @@ export const metadata: Metadata = {
   creator: 'Andrea y Alejandro',
   publisher: siteName,
   category: 'travel',
-  keywords: ['blog de viajes', 'viajes en pareja', 'rutas por libre', 'itinerarios de viaje', 'consejos de viaje'],
   robots: {
     index: true,
     follow: true,
@@ -39,12 +39,8 @@ export const metadata: Metadata = {
     siteName,
     images: [{ url: defaultSocialImage, width: 2400, height: 1260, alt: 'Logo de Viajan2Juntos' }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteName,
-    description: siteDescription,
-    images: [defaultSocialImage],
-  },
+  // Sin título ni foto: X usa los de Open Graph de cada página.
+  twitter: { card: 'summary_large_image' },
   verification: { google: 'v8NCp-2SF9WZhMmesZWCd-Co1xJ774qluerAnT5afUw' },
   icons: {
     icon: [
@@ -61,13 +57,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#162c27',
+  themeColor: '#123f35',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
       <head>
+        {['shantell', 'londrina', 'caveat'].map((letra) => (
+          <link key={letra} rel="preload" as="font" type="font/woff2" href={`/album/${letra}.woff2`} crossOrigin="anonymous" />
+        ))}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=window.gtag||gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});gtag('set','ads_data_redaction',true);window.__v2jConsentDefaultsSet=true;`,
@@ -80,42 +79,33 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        {/* Los textos aparecen con animación: sin JavaScript se enseñan directamente. */}
+        <noscript><style>{'.v2-reveal, .kinetic-word { opacity: 1 !important; transform: none !important; }'}</style></noscript>
         <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@graph': [
-              {
-                '@type': 'WebSite',
-                '@id': `${siteUrl}/#website`,
-                url: siteUrl,
-                name: siteName,
-                alternateName: 'V2J',
-                description: siteDescription,
-                inLanguage: 'es-ES',
-                publisher: { '@id': `${siteUrl}/#publisher` },
-              },
-              {
-                '@type': 'Organization',
-                '@id': `${siteUrl}/#publisher`,
-                name: siteName,
-                url: siteUrl,
-                description: siteDescription,
-                email: 'hola@viajan2juntos.com',
-                logo: {
-                  '@type': 'ImageObject',
-                  url: `${siteUrl}/icon.png`,
-                  width: 512,
-                  height: 512,
-                },
-                sameAs: [tiktokUrl],
-                knowsAbout: ['viajes en pareja', 'rutas por libre', 'itinerarios de viaje', 'Costa Rica'],
-                founder: [
-                  { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-                  { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-                ],
-              },
-            ],
-          }}
+          data={grafo(
+            {
+              '@type': 'WebSite',
+              '@id': idWeb,
+              url: siteUrl,
+              name: siteName,
+              alternateName: ['Viajan 2 Juntos', 'V2J'],
+              description: siteDescription,
+              inLanguage: 'es-ES',
+              publisher: { '@id': idMarca },
+            },
+            {
+              '@type': 'Organization',
+              '@id': idMarca,
+              name: siteName,
+              url: siteUrl,
+              description: siteDescription,
+              email: contactEmail,
+              logo: { '@type': 'ImageObject', url: `${siteUrl}/icon.png`, width: 512, height: 512 },
+              sameAs: [tiktokUrl],
+              knowsAbout: ['viajes en pareja', 'rutas por libre', 'itinerarios de viaje', 'Costa Rica'],
+              founder: personas,
+            },
+          )}
         />
         <MotionExperience />
         {children}

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/legal-document'
+import { metaPagina } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Aviso legal',
-  description: 'Identificación, condiciones de uso y responsabilidad editorial de Viajan2Juntos.',
-  alternates: { canonical: '/aviso-legal' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Aviso legal',
+  descripcion: 'Identificación, condiciones de uso y responsabilidad editorial de Viajan2Juntos.',
+  ruta: '/aviso-legal',
+})
 
 export default function LegalNoticePage() {
   return (
@@ -16,10 +17,10 @@ export default function LegalNoticePage() {
     >
       <section>
         <h2>1. Responsable del sitio</h2>
-        <p><strong>Viajan2Juntos</strong> es un proyecto editorial personal creado por Andrea y Alejandro y accesible actualmente desde <a href="https://viajan2juntos.vercel.app">viajan2juntos.vercel.app</a>.</p>
+        <p><strong>Viajan2Juntos</strong> es un proyecto editorial personal creado por Andrea y Alejandro y accesible actualmente desde <a href="https://viajan2juntos.es">viajan2juntos.es</a>.</p>
         <dl>
           <div><dt>Actividad</dt><dd>Publicación de experiencias, rutas y recursos de viaje.</dd></div>
-          <div><dt>Contacto</dt><dd><a href="mailto:hola@viajan2juntos.com">hola@viajan2juntos.com</a></dd></div>
+          <div><dt>Contacto</dt><dd><a href="mailto:hola@viajan2juntos.es">hola@viajan2juntos.es</a></dd></div>
           <div><dt>Ámbito</dt><dd>España y Unión Europea.</dd></div>
         </dl>
         <p>El sitio no ofrece actualmente contratación, reservas ni servicios de pago propios. Si el proyecto incorpora una actividad económica habitual, esta información se ampliará con los datos de identificación exigibles antes de activarla.</p>

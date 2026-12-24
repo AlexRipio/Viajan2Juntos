@@ -1,0 +1,17 @@
+name: Avisar a los buscadores
+
+# Una vez al día se envían a IndexNow las páginas que el mapa del sitio da por cambiadas. No depende del servidor.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/indexnow.mjs

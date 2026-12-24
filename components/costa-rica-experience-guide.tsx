@@ -1,4 +1,5 @@
 import { BadgeDollarSign, ArrowRight } from 'lucide-react'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { HolaflyAffiliateCard } from '@/components/holafly-affiliate-card'
 import { costaRicaPaidPrices, costaRicaTripLessons } from '@/src/data/costaRicaExperience'
@@ -15,7 +16,7 @@ export function CostaRicaExperienceGuide() {
             cómo resolvimos la lluvia y en qué actividades sentimos que el precio merecía la pena.
           </p>
         </Reveal>
-        <div className="costa-lessons-grid">
+        <Carril className="costa-lessons-grid" etiqueta="Lo que aprendimos">
           {costaRicaTripLessons.map((lesson, index) => (
             <Reveal delay={index * 0.04} key={lesson.title}>
               <article>
@@ -26,7 +27,7 @@ export function CostaRicaExperienceGuide() {
               </article>
             </Reveal>
           ))}
-        </div>
+        </Carril>
         <Reveal>
           <HolaflyAffiliateCard compact />
         </Reveal>

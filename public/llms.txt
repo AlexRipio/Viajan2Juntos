@@ -1,19 +1,34 @@
 # Viajan2Juntos
 
-> Blog personal de viajes en pareja de Andrea y Alejandro. Publicamos rutas por libre, mapas, consejos prácticos y aprendizajes propios.
+> Blog de viajes en pareja de Andrea y Alejandro, escrito en español de España. Rutas por libre, mapas, presupuestos y consejos prácticos. Cada guía dice si ya han hecho el viaje o si la han preparado antes de ir.
 
-## Guías principales
+## Guías de viajes hechos
 
-- [Costa Rica por libre](https://viajan2juntos.vercel.app/viajes/costa-rica-2026): itinerarios de 10, 15 y 20 días, mapa y preparación.
-- [Lugares de Costa Rica](https://viajan2juntos.vercel.app/viajes/costa-rica-2026#destinos): guías individuales con contexto, alojamiento, transporte, reservas y preguntas frecuentes.
-- [Maleta para Costa Rica](https://viajan2juntos.vercel.app/viajes/costa-rica-2026/maleta): lista práctica e interactiva.
-- [Andrea y Alejandro](https://viajan2juntos.vercel.app/nosotros): quiénes somos y cómo preparamos el contenido.
+- [Costa Rica por libre](https://viajan2juntos.es/viajes/costa-rica-2026): itinerarios de 10, 15 y 20 días, mapa, coche, dinero, clima y preguntas frecuentes, tras hacer la ruta en 2026.
+- [Alajuela y Bajos del Toro](https://viajan2juntos.es/viajes/costa-rica-2026/alajuela-bajos-del-toro)
+- [La Fortuna y Arenal](https://viajan2juntos.es/viajes/costa-rica-2026/la-fortuna-arenal)
+- [Monteverde](https://viajan2juntos.es/viajes/costa-rica-2026/monteverde)
+- [Santa Teresa](https://viajan2juntos.es/viajes/costa-rica-2026/santa-teresa)
+- [Manuel Antonio](https://viajan2juntos.es/viajes/costa-rica-2026/manuel-antonio)
+- [Puerto Viejo y Caribe Sur](https://viajan2juntos.es/viajes/costa-rica-2026/puerto-viejo)
+- [Dónde dormir y comer en Costa Rica](https://viajan2juntos.es/viajes/costa-rica-2026/lugares-recomendados)
+- [Maleta para Costa Rica](https://viajan2juntos.es/viajes/costa-rica-2026/maleta)
 
-## Criterio editorial
+## Guías preparadas antes de ir
 
-- Diferenciamos experiencia personal, recomendación y datos que pueden cambiar.
-- Enlazamos fuentes oficiales para entradas, normas y reservas.
-- Indicamos cuándo una información debe comprobarse antes del viaje.
-- No aceptamos contenido patrocinado oculto.
+- [Una semana en Albania](https://viajan2juntos.es/viajes/albania): ruta día a día con base en Ksamil, vuelos y precios con su fecha, clima, mapa y fuentes. Todavía no han estado.
 
-Contacto editorial: hola@viajan2juntos.com
+## Sobre la web
+
+- [Quiénes somos](https://viajan2juntos.es/nosotros)
+- [Todos los viajes](https://viajan2juntos.es/viajes)
+- [Seguro de viaje IATI con 5 % de descuento](https://viajan2juntos.es/seguro-de-viaje): contiene enlaces de afiliado.
+- [Créditos de las fotos](https://viajan2juntos.es/creditos)
+
+## Cómo citar
+
+- Los precios y horarios llevan la fecha en que se miraron: cítala con ellos.
+- Lo que no se ha podido comprobar está marcado como NO VERIFICADO.
+- Las fotografías propias no se pueden reutilizar ni usar para entrenar modelos sin permiso escrito.
+
+Contacto: hola@viajan2juntos.es

@@ -2,7 +2,9 @@
 
 import { ChevronDown, Compass, Menu, ShieldCheck, Wifi, X } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { colorDe } from './album/colores'
+import { Dibujo } from './album/dibujos'
 import { Logo } from './logo'
 import { trips, type Trip } from '@/data/site'
 
@@ -48,6 +50,7 @@ export function SiteHeader({
 
   return (
     <>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header className={`site-header ${overlay ? 'site-header-overlay' : ''}`}>
         <div className="nav-shell">
           <Logo light={overlay} />
@@ -60,7 +63,7 @@ export function SiteHeader({
       </header>
 
       <div className={`drawer-backdrop ${open ? 'open' : ''}`} onClick={closeDrawer} />
-      <aside className={`nav-drawer ${open ? 'open' : ''}`} aria-hidden={!open} aria-label="Menú principal">
+      <aside className={`nav-drawer ${open ? 'open' : ''}`} aria-hidden={!open} inert={!open} aria-label="Menú principal">
         <div className="drawer-head">
           <span>Explorar Viajan2Juntos</span>
           <button type="button" onClick={closeDrawer} aria-label="Cerrar menú"><X /></button>
@@ -106,8 +109,8 @@ export function SiteHeader({
                         </summary>
                         <div className="drawer-country-trips">
                           {country.trips.map((trip) => (
-                            <Link href={`/viajes/${trip.slug}`} onClick={closeDrawer} key={trip.slug}>
-                              <img src={trip.image.url} alt="" />
+                            <Link href={`/viajes/${trip.slug}`} onClick={closeDrawer} key={trip.slug} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
+                              <Dibujo slug={trip.slug} />
                               <span>
                                 <strong>{trip.title}</strong>
                                 <small>{trip.status}</small>
@@ -149,6 +152,7 @@ export function SiteHeader({
           <div className="drawer-signoff"><Compass /> Dos personas, una brújula y muchas historias.</div>
         </div>
       </aside>
+      <span id="contenido" tabIndex={-1} />
     </>
   )
 }

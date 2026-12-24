@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
-  ArrowLeft,
-  ArrowRight,
+  ArrowDown,
+  ArrowRight, BookOpen,
   CalendarDays,
   Camera,
   Check,
@@ -15,15 +15,26 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Foto } from '@/components/album/foto'
+import { Dibujo } from '@/components/album/dibujos'
+import { Portada } from '@/components/album/portada'
+import { colorDe } from '@/components/album/colores'
+import { FranjaFoto } from '@/components/album/foto-viaje'
+import { GaleriaFotos } from '@/components/album/galeria-fotos'
+import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { LivingStatement } from '@/components/living-statement'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
+import { TripSectionNav } from '@/components/trip-section-nav'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
+import { fotosViajes } from '@/src/data/fotosViajes'
 import { travelJournals } from '@/src/data/travelJournals'
-import { contentUpdatedAt, defaultSocialImage, siteLaunchedAt, siteName, siteUrl } from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, siteLaunchedAt } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas } from '@/src/lib/seo'
 
 export function generateStaticParams() {
   return trips.filter((trip) => trip.slug !== 'costa-rica-2026').map((trip) => ({ slug: trip.slug }))
@@ -35,26 +46,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const journal = travelJournals[slug]
   if (!trip || !journal) return {}
   const description = `${journal.introTitle} Guía de viaje de Andrea y Alejandro con mapa, ruta, lugares y consejos para preparar el destino.`
-  const socialImage = trip.hasPersonalPhotos ? trip.image.url : defaultSocialImage
 
-  return {
-    title: trip.title,
-    description,
-    alternates: { canonical: `/viajes/${trip.slug}` },
-    robots: trip.available
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
-    openGraph: {
-      type: 'article',
-      url: `/viajes/${trip.slug}`,
-      title: `${trip.title} | Viajan2Juntos`,
-      description,
-      publishedTime: `${siteLaunchedAt}T12:00:00+02:00`,
-      modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-      authors: [`${siteUrl}/nosotros`],
-      images: [{ url: socialImage, alt: trip.image.alt }],
-    },
-  }
+  return metaPagina({
+    titulo: trip.title,
+    descripcion: description,
+    ruta: `/viajes/${trip.slug}`,
+    ...(trip.hasPersonalPhotos && { imagen: { url: trip.image.url, alt: trip.image.alt } }),
+    ...(!trip.available && { robots: { index: false, follow: true } }),
+    publicado: siteLaunchedAt,
+    revisado: contentUpdatedAt,
+  })
 }
 
 export default async function TravelJournalPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -64,6 +65,7 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
   const journal = travelJournals[slug]
   if (!trip || !journal) notFound()
 
+  const fotos = fotosViajes[trip.slug]
   const previous = trips[(tripIndex - 1 + trips.length) % trips.length]
   const next = trips[(tripIndex + 1) % trips.length]
   const hasRoute = journal.route.length > 0
@@ -72,57 +74,52 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
 
   return (
     <main
-      className="travel-journal-page destination-blog-guide"
+      className="album travel-journal-page destination-blog-guide"
       style={{
-        '--journal-accent': trip.accent,
-        '--journal-secondary': trip.secondary,
+        '--destino': colorDe(trip.slug),
       } as CSSProperties}
     >
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: trip.title,
-          description: journal.introTitle,
-          url: `${siteUrl}/viajes/${trip.slug}`,
-          mainEntityOfPage: `${siteUrl}/viajes/${trip.slug}`,
-          datePublished: siteLaunchedAt,
-          dateModified: contentUpdatedAt,
-          inLanguage: 'es-ES',
-          author: [
-            { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-            { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-          ],
-          publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-          isPartOf: { '@id': `${siteUrl}/#website` },
-        }}
+        data={grafo(
+          articulo({
+            titulo: trip.title,
+            descripcion: journal.introTitle,
+            ruta: `/viajes/${trip.slug}`,
+            publicado: siteLaunchedAt,
+            revisado: contentUpdatedAt,
+            imagenes: [fotoPublica(trip.image)],
+          }),
+          migas(['Viajes', '/viajes'], [trip.title, `/viajes/${trip.slug}`]),
+        )}
       />
       <SiteHeader overlay />
 
-      <section className="travel-journal-hero">
-        <img src={trip.image.url} alt={trip.image.alt} />
-        <div className="travel-journal-hero-shade" />
-        <Reveal className="travel-journal-hero-copy">
-          <span><MapPin size={16} /> {journal.kicker}</span>
-          <h1>{trip.title}</h1>
-          <p>{trip.subtitle}</p>
-          <a className="button button-light" href="#historia">Abrir la guía <ArrowRight size={17} /></a>
-        </Reveal>
-        <div className="travel-journal-status">
-          <small>{trip.status}</small>
-          <strong>Guía del destino</strong>
+      <Portada
+        slug={trip.slug}
+        titulo={trip.title}
+        antes={<p className="nota">{journal.kicker}</p>}
+        foto={<Foto image={trip.image} sizes="100vw" fetchPriority="high" />}
+      >
+        <p className="portada-sub">{trip.subtitle}</p>
+        <div className="portada-botones">
+          <a className="button" href="#historia">Abrir la guía <ArrowDown size={20} /></a>
+          <BotonRevista slug={trip.slug} className="button button-crema">Hojear la revista <BookOpen size={20} /></BotonRevista>
         </div>
-      </section>
+        <p className="portada-estado"><strong>Guía del destino</strong> {trip.status}</p>
+      </Portada>
 
-      <nav className="trip-section-nav journal-section-nav" aria-label={`Secciones del viaje a ${trip.title}`}>
-        <a href="#historia">La guía</a>
-        <a href="#mapa">Mapa</a>
-        {hasRoute && <a href="#ruta">Ruta</a>}
-        {hasPlaces && <a href="#lugares">Lugares</a>}
-        {hasNotes && <a href="#notas">Notas</a>}
-        <a href="#seguro">Seguro</a>
-        <a href="#fotos">Fotos</a>
-      </nav>
+      <TripSectionNav
+        ariaLabel={`Secciones del viaje a ${trip.title}`}
+        items={[
+          { href: '#historia', label: 'La guía' },
+          { href: '#mapa', label: 'Mapa' },
+          ...(hasRoute ? [{ href: '#ruta', label: 'Ruta' }] : []),
+          ...(hasPlaces ? [{ href: '#lugares', label: 'Lugares' }] : []),
+          ...(hasNotes ? [{ href: '#notas', label: 'Notas' }] : []),
+          { href: '#seguro', label: 'Seguro' },
+          { href: '#fotos', label: 'Fotos' },
+        ]}
+      />
 
       <section className="journal-intro" id="historia">
         <div className="section-shell journal-intro-grid">
@@ -139,9 +136,11 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
           <div><CalendarDays /><small>Cuándo</small><strong>{trip.dates}</strong></div>
           <div><Clock3 /><small>Duración</small><strong>{trip.duration}</strong></div>
           <div><Route /><small>Tipo de viaje</small><strong>{journal.tripType}</strong></div>
-          <div><Users /><small>Con quién</small><strong>{journal.companions}</strong></div>
+          <div><Users /><small>Con quién</small><strong>{journal.companions.replace('TODO: confirmar acompañantes', 'Por confirmar')}</strong></div>
         </div>
       </section>
+
+      <FranjaFoto image={fotos.franja} />
 
       <section className="journal-map-section" id="mapa">
         <div className="section-shell journal-map-grid">
@@ -199,6 +198,8 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         </section>
       )}
 
+      <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
+
       <section className="journal-statement">
         <div className="section-shell">
           <LivingStatement {...journal.statement} />
@@ -247,28 +248,26 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
         <div className="section-shell">
           <Reveal className="journal-section-heading">
             <span className="eyebrow">Diario visual</span>
-            <h2>{journal.gallery.length ? 'Las imágenes que ya forman parte del viaje.' : 'Aquí irán nuestras fotos, no imágenes de catálogo.'}</h2>
+            <h2>{trip.title}, en imágenes.</h2>
+            <p>Son fotos del lugar, no nuestras. Toca cualquiera para verla en grande.</p>
           </Reveal>
-          {journal.gallery.length ? (
-            <div className="journal-gallery-grid">
-              {journal.gallery.map((image, index) => (
-                <Reveal className={`journal-gallery-photo journal-gallery-photo-${index + 1}`} key={image.id}>
-                  <img src={image.url} alt={image.alt} />
-                  <span><Camera /> {image.location}</span>
-                </Reveal>
-              ))}
-            </div>
-          ) : (
-            <div className="journal-photo-placeholders">
-              {journal.todoPhotos.map((item, index) => (
-                <Reveal className="journal-photo-placeholder" key={item}>
-                  <Camera /><span>Foto {String(index + 1).padStart(2, '0')}</span><p>{item.replace('TODO: ', '')}</p>
-                </Reveal>
-              ))}
-            </div>
-          )}
+        </div>
+        <GaleriaFotos forma="mosaico" fotos={fotos.galeria} etiqueta={`Fotos de ${trip.title}`} />
+        <div className="section-shell">
+          <Reveal className="journal-section-heading">
+            <h2>Aquí irán las nuestras.</h2>
+          </Reveal>
+          <div className="journal-photo-placeholders">
+            {journal.todoPhotos.map((item, index) => (
+              <Reveal className="journal-photo-placeholder" key={item}>
+                <Camera /><span>Foto {String(index + 1).padStart(2, '0')}</span><p>{item.replace('TODO: ', '')}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
+
+      <FranjaFoto image={fotos.cierre} />
 
       <section className="journal-pending">
         <div className="section-shell journal-pending-grid">
@@ -284,9 +283,9 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
       </section>
 
       <nav className="journal-neighbours section-shell" aria-label="Otros viajes">
-        <Link href={`/viajes/${previous.slug}`}><ArrowLeft /><span><small>Viaje anterior</small>{previous.title}</span></Link>
+        <Link href={`/viajes/${previous.slug}`} style={{ '--fondo': colorDe(previous.slug) } as CSSProperties}><Dibujo slug={previous.slug} /><span><small>Viaje anterior</small>{previous.title}</span></Link>
         <Link href="/viajes"><Map /><span><small>Ver el atlas</small>Todos los viajes</span></Link>
-        <Link href={`/viajes/${next.slug}`}><span><small>Siguiente viaje</small>{next.title}</span><ArrowRight /></Link>
+        <Link href={`/viajes/${next.slug}`} style={{ '--fondo': colorDe(next.slug) } as CSSProperties}><Dibujo slug={next.slug} /><span><small>Siguiente viaje</small>{next.title}</span></Link>
       </nav>
       <SiteFooter />
     </main>

@@ -7,7 +7,6 @@ export type CostaRicaGuideExtra = {
   feel: string
   ourRoute: string
   nearby: string[]
-  photoKeys: string[]
   understand: string[]
   highlight: { before: string; accent: string; after: string }
   stayAreas: { title: string; text: string }[]
@@ -44,7 +43,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Dormimos cerca del aeropuerto, volvimos al día siguiente a recoger el Jimny y elegimos Catarata del Toro antes de continuar hacia La Fortuna. Ahora recogeríamos el coche nada más aterrizar para no perder esa mañana.',
     nearby: ['Volcán Poás', 'Vara Blanca', 'Catarata del Toro', 'Blue Falls'],
-    photoKeys: ['fortuna', 'arenal', 'monteverde'],
     understand: [
       'Alajuela y Bajos del Toro no son una única base. Alajuela resulta práctica para la primera o la última noche por su cercanía al aeropuerto; Bajos del Toro está metido en la montaña y sirve para dedicar un día completo a cascadas, bosque y carreteras panorámicas.',
       'El error más fácil es intentar unir Poás, varias cascadas y el traslado a La Fortuna en la misma jornada. Las distancias parecen cortas, pero la niebla, las curvas y las paradas alargan el día. Elegir una cascada principal y dejar margen suele dar una experiencia mucho mejor.',
@@ -86,7 +84,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Combinamos Místico, Mirador El Silencio y Baldi. Místico fue una gran primera selva; El Silencio, por 9 USD, terminó siendo una de las sorpresas; y Baldi nos gustó, aunque lo recortaríamos antes que las otras dos.',
     nearby: ['Volcán Arenal', 'Catarata La Fortuna', 'Místico', 'Lago Arenal'],
-    photoKeys: ['arenal', 'fortuna', 'monteverde'],
     understand: [
       'La Fortuna es el centro de servicios; el volcán, las termas y muchos senderos están repartidos por las carreteras de alrededor. Dormir “en La Fortuna” puede significar estar en el pueblo o a veinte minutos en coche, así que conviene mirar el mapa antes de reservar.',
       'La zona funciona bien con una actividad principal por la mañana y otra más suave después: puentes colgantes y termas, catarata y paseo, o sendero y tarde libre. Intentar encadenar tours convierte uno de los lugares más fáciles de disfrutar en una agenda.',
@@ -130,7 +127,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Llegamos por la carretera del lago, hicimos las tirolinas de Extremo Park y al día siguiente elegimos el sendero Bosque Profundo. El atardecer con arcoíris terminó siendo el recuerdo más personal de la etapa.',
     nearby: ['Reserva Monteverde', 'Curi-Cancha', 'Santa Elena', 'Cerro Plano'],
-    photoKeys: ['monteverde', 'arenal', 'santaTeresa'],
     understand: [
       'Monteverde es una región; Santa Elena es el núcleo con tiendas, restaurantes y transporte. Las reservas están en direcciones distintas, por eso elegir alojamiento solo por el nombre puede dejarte lejos de lo que quieres visitar.',
       'El bosque nuboso no es una selva tropical repetida. Aquí importan la humedad suspendida, el musgo, las aves y el silencio. Una caminata temprana y un paseo nocturno enseñan dos versiones completamente diferentes del mismo ecosistema.',
@@ -174,7 +170,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Un atasco nos hizo descartar el ferry de ida y atravesar la península por carretera. Después alternamos surf, Playa Hermosa y una excursión desde Montezuma que terminó con el mar bioluminiscente.',
     nearby: ['Playa Carmen', 'Playa Hermosa', 'Mal País', 'Montezuma'],
-    photoKeys: ['santaTeresa', 'manuelAntonio', 'fortuna'],
     understand: [
       'Santa Teresa no tiene un centro compacto: es una franja larga paralela al mar, con tramos de carretera, playa y comercios. La ubicación del alojamiento cambia por completo la experiencia y determina si podrás hacer casi todo andando.',
       'El surf marca el ritmo, pero no hace falta surfear para disfrutarla. Amanecer, playa, una comida larga y atardecer ya forman un buen día. Para explorar Montezuma o Cabo Blanco, reserva otra jornada y asume carreteras lentas.',
@@ -216,7 +211,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Dedicamos una mañana a Espadilla y una tarde al day pass del Hotel Mariposa. Al día siguiente entramos al parque con guía, nos quedamos en la playa y vimos el atardecer desde Bar El Avión.',
     nearby: ['Quepos', 'Playa Espadilla', 'Playa Biesanz', 'Nauyaca'],
-    photoKeys: ['manuelAntonio', 'santaTeresa', 'cahuita'],
     understand: [
       'Manuel Antonio mezcla tres lugares: el parque nacional, la carretera de hoteles y restaurantes, y Quepos, donde están muchos servicios. Saber en cuál vas a dormir evita depender de taxis o caminar por una carretera sin aceras.',
       'El parque tiene cupo y normas propias. Compra únicamente por el canal oficial enlazado al final de esta guía y revisa el día de cierre antes de organizar la ruta. La entrada no incluye automáticamente guía.',
@@ -260,7 +254,6 @@ export const costaRicaGuideExtras: Record<string, CostaRicaGuideExtra> = {
     ourRoute:
       'Solo tuvimos un día completo: recorrimos Cahuita hasta donde permitió el temporal, vimos Punta Uva con viento, disfrutamos el atardecer en Cocles y volamos el dron en Playa Negra antes de regresar.',
     nearby: ['Cahuita', 'Cocles', 'Punta Uva', 'Manzanillo'],
-    photoKeys: ['puertoViejo', 'cahuita', 'puntaUva'],
     understand: [
       'Puerto Viejo es el núcleo con más ambiente; Cocles, Chiquita, Punta Uva y Manzanillo se reparten por la carretera costera. No son barrios contiguos: el lugar exacto donde duermas decidirá si te mueves en bici, bus, taxi o coche.',
       'El Caribe tiene su propio clima. Puede llover con sol en otra parte del país y el estado del mar cambia por playa y por día. Conviene decidir los baños y el parque de Cahuita mirando las condiciones de esa mañana.',

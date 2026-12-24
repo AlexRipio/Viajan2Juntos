@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { MapPin, Maximize2, X } from 'lucide-react'
 import Link from 'next/link'
+import { colorDe } from './album/colores'
 import { trips } from '@/data/site'
 
 type CountryFeature = GeoJSON.Feature<GeoJSON.Geometry, { name?: string }> & { id?: string | number }
@@ -95,7 +96,7 @@ export function WorldTravelMap() {
       className={`world-map-canvas ${isExpanded ? 'world-map-canvas-expanded' : ''}`}
       ref={isExpanded ? expandedCanvasRef : undefined}
     >
-      <svg role="img" aria-label="Mapa mundial con nuestros países visitados" viewBox="0 0 1000 530">
+      <svg role="group" aria-label="Mapa mundial con nuestros países visitados" viewBox="0 0 1000 530">
         <defs>
           <pattern id={isExpanded ? 'map-dots-expanded' : 'map-dots'} width="12" height="12" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".13" />
@@ -111,7 +112,7 @@ export function WorldTravelMap() {
               <path
                 className={`world-country ${group ? 'visited' : ''} ${activeCountryId === id ? 'selected' : ''}`}
                 d={path(country) ?? undefined}
-                fill={group?.accent}
+                fill={group ? colorDe(group.trips[0].slug) : undefined}
                 key={`${id}-${index}`}
                 onClick={() => group && setActiveCountryId(id)}
                 onKeyDown={(event) => {
@@ -121,6 +122,21 @@ export function WorldTravelMap() {
                 tabIndex={group ? 0 : -1}
                 aria-label={group ? `Abrir ${group.name}, ${group.trips.length} ${group.trips.length === 1 ? 'viaje' : 'viajes'}` : undefined}
               />
+            )
+          })}
+        </g>
+        <g className="mapa-rutas" aria-hidden="true">
+          {countryGroups.map((country, index) => {
+            const desde = projection([-3.7, 40.4])
+            const hasta = projection(country.coordinates)
+            if (!desde || !hasta || country.id === '724') return null
+            const alto = Math.min(desde[1], hasta[1]) - Math.abs(hasta[0] - desde[0]) * 0.22 - 14
+            const d = `M${desde[0]} ${desde[1]}Q${(desde[0] + hasta[0]) / 2} ${alto} ${hasta[0]} ${hasta[1]}`
+            return (
+              <g key={country.id} style={{ '--n': index } as CSSProperties}>
+                <path className="ruta" d={d} pathLength={100} />
+                <path className="ruta-avion" d="M-13-3-8 0l-5 3h4L0 2l-3 8h3l6-8c5 0 9-1 9-2s-4-2-9-2L0-10h-3l3 8-9-1Z" style={{ offsetPath: `path('${d}')` } as CSSProperties} />
+              </g>
             )
           })}
         </g>
@@ -142,8 +158,8 @@ export function WorldTravelMap() {
                 tabIndex={0}
                 aria-label={`Abrir ${country.name}, ${country.trips.length} ${country.trips.length === 1 ? 'viaje' : 'viajes'}`}
               >
-                <circle className="marker-wave" r={selected ? 20 : 15} style={{ fill: country.accent }} />
-                <circle className="marker-core" r={country.trips.length > 1 ? 10 : 8} style={{ fill: country.accent }} />
+                <circle className="marker-wave" r={selected ? 20 : 15} style={{ fill: colorDe(country.trips[0].slug) }} />
+                <circle className="marker-core" r={country.trips.length > 1 ? 10 : 8} style={{ fill: colorDe(country.trips[0].slug) }} />
                 {country.trips.length > 1 && (
                   <text className="marker-number marker-count" textAnchor="middle" y="4">{country.trips.length}</text>
                 )}
@@ -154,7 +170,7 @@ export function WorldTravelMap() {
       </svg>
 
       {activeCountry && (
-        <div className="map-active-card map-country-card" style={{ '--trip-accent': activeCountry.accent } as CSSProperties}>
+        <div className="map-active-card map-country-card" style={{ '--fondo': colorDe(activeCountry.trips[0].slug) } as CSSProperties}>
           <button className="map-card-close" onClick={() => setActiveCountryId(null)} type="button" aria-label="Cerrar información">
             <X size={17} />
           </button>

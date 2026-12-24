@@ -1,6 +1,6 @@
 'use client'
 
-import 'leaflet/dist/leaflet.css'
+import '@/app/leaflet-capa.css'
 import type { Map as LeafletMap } from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCostaRicaRoute, type CostaRicaRouteDays } from '@/components/costa-rica-route-context'

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
   ArrowDown,
@@ -17,16 +18,21 @@ import {
   WalletCards,
 } from 'lucide-react'
 import Link from 'next/link'
+import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
+import { GaleriaFotos } from '@/components/album/galeria-fotos'
+import { Portada } from '@/components/album/portada'
+import { colorDe } from '@/components/album/colores'
 import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
+import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { LivingStatement } from '@/components/living-statement'
 import { GoogleRouteCard } from '@/components/google-route-card'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
-import { ProtectedImage } from '@/components/protected-image'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -38,34 +44,35 @@ import { TripTimeline } from '@/components/trip-timeline'
 import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaExperienceFaq } from '@/src/data/costaRicaExperience'
+import { fotosBanco, fotosGuia } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
-import { contentUpdatedAt, siteLaunchedAt, siteName, siteUrl } from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-  description: 'Guía de Costa Rica por libre con itinerarios de 10, 15 y 20 días, mapa, lugares, coche, presupuesto, maleta y consejos prácticos.',
-  keywords: ['Costa Rica por libre', 'ruta Costa Rica 15 días', 'itinerario Costa Rica', 'viaje Costa Rica en coche', 'qué ver en Costa Rica'],
-  alternates: { canonical: '/viajes/costa-rica-2026' },
-  openGraph: {
-    type: 'article',
-    url: '/viajes/costa-rica-2026',
-    title: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-    description: 'Itinerarios, mapa, lugares y consejos claros para preparar Costa Rica por libre.',
-    publishedTime: `${siteLaunchedAt}T12:00:00+02:00`,
-    modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-    authors: [`${siteUrl}/nosotros`],
-    images: [{ url: images.arenal.url, alt: images.arenal.alt }],
-  },
-}
+const titulo = 'Costa Rica por libre: rutas de 10, 15 y 20 días'
+const descripcion = 'Guía de Costa Rica por libre con itinerarios de 10, 15 y 20 días, mapa, lugares, coche, presupuesto, maleta y consejos prácticos.'
+const ruta = '/viajes/costa-rica-2026'
+
+export const metadata: Metadata = metaPagina({
+  titulo,
+  descripcion,
+  ruta,
+  imagen: { url: fotoPublica(fotosBanco.arenalPrado), alt: fotosBanco.arenalPrado.alt },
+  publicado: siteLaunchedAt,
+  revisado: contentUpdatedAt,
+})
 
 const gallery = [
   images.personalSantaTeresaBeach,
   images.personalMonkeyManuelAntonio,
   images.personalManuelAntonioSunset,
   images.personalMariposaPool,
-  images.fortuna,
-  images.monteverde,
+  images.personalExtremoPark,
+  images.personalAtardecerSantaTeresa,
+  images.personalSenderismoMonteverde,
+  images.personalIslaTortuga,
 ]
 
 const contents = [
@@ -79,16 +86,16 @@ const contents = [
 ]
 
 const tripSectionNavItems = [
-  { href: '#empezar', label: 'La guía', main: true },
-  { href: '#itinerarios', label: 'Itinerarios', main: true },
-  { href: '#mapa-ruta', label: 'Mapa', main: true },
-  { href: '#destinos', label: 'Lugares', main: true },
+  { href: '#empezar', label: 'La guía' },
+  { href: '#itinerarios', label: 'Itinerarios' },
+  { href: '#mapa-ruta', label: 'Mapa' },
+  { href: '#destinos', label: 'Lugares' },
   { href: '#extras', label: 'Extras' },
-  { href: '#preparar', label: 'Preparar', main: true },
-  { href: '#experiencia', label: 'Experiencia real', main: true },
-  { href: '#diario-visual', label: 'Diario visual', main: true },
+  { href: '#preparar', label: 'Preparar' },
+  { href: '#experiencia', label: 'Experiencia real' },
+  { href: '#seguro', label: 'Seguro' },
+  { href: '#diario-visual', label: 'Diario visual' },
   { href: '#galeria-fotos', label: 'Galería' },
-  { href: '#seguro', label: 'Seguro', main: true },
   { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
 ]
@@ -96,6 +103,7 @@ const tripSectionNavItems = [
 const extraStops = [
   {
     name: 'Corcovado',
+    foto: images.corcovadoSirena,
     area: 'Península de Osa · Pacífico Sur',
     ideal: '3–4 días extra',
     fit: 'Para una ruta de 20 días o más',
@@ -106,6 +114,7 @@ const extraStops = [
   },
   {
     name: 'Tortuguero',
+    foto: fotosBanco.tortugueroPlaya,
     area: 'Caribe Norte',
     ideal: '2–3 noches',
     fit: 'Mejor al principio o al final',
@@ -116,6 +125,7 @@ const extraStops = [
   },
   {
     name: 'Río Celeste',
+    foto: fotosBanco.rioCeleste,
     area: 'Bijagua · Volcán Tenorio',
     ideal: '1–2 noches',
     fit: 'El extra más fácil de encajar',
@@ -126,6 +136,7 @@ const extraStops = [
   },
   {
     name: 'Uvita',
+    foto: fotosBanco.uvitaAtardecer,
     area: 'Costa Ballena · Pacífico Sur',
     ideal: '1–2 noches',
     fit: 'Después de Manuel Antonio',
@@ -136,6 +147,7 @@ const extraStops = [
   },
   {
     name: 'Rincón de la Vieja',
+    foto: images.rinconVieja,
     area: 'Guanacaste',
     ideal: '1–2 noches',
     fit: 'Como ruta alternativa por el norte',
@@ -150,69 +162,51 @@ export default function CostaRicaPage() {
   const trip = initialTripData
 
   return (
-    <main className="costa-rica-public costa-rica-blog">
+    <main className="album costa-rica-public costa-rica-blog">
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'BlogPosting',
-              '@id': `${siteUrl}/viajes/costa-rica-2026#article`,
-              mainEntityOfPage: `${siteUrl}/viajes/costa-rica-2026`,
-              headline: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-              description: 'Guía práctica de Costa Rica con itinerarios, mapa, lugares y preparación.',
-              url: `${siteUrl}/viajes/costa-rica-2026`,
-              image: [images.arenal.url],
-              datePublished: siteLaunchedAt,
-              dateModified: contentUpdatedAt,
-              inLanguage: 'es-ES',
-              author: [
-                { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-                { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-              ],
-              publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-              isPartOf: { '@id': `${siteUrl}/#website` },
-            },
-            {
-              '@type': 'ItemList',
-              name: 'Lugares de la ruta por Costa Rica',
-              itemListElement: costaRicaGuides.map((guide, index) => ({
-                '@type': 'ListItem',
-                position: index + 1,
-                name: guide.title,
-                url: `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`,
-              })),
-            },
-            {
-              '@type': 'FAQPage',
-              mainEntity: costaRicaExperienceFaq.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer },
-              })),
-            },
-          ],
-        }}
+        data={grafo(
+          articulo({
+            titulo,
+            descripcion,
+            ruta,
+            publicado: siteLaunchedAt,
+            revisado: contentUpdatedAt,
+            imagenes: [fotosBanco.arenalPrado, images.personalSantaTeresaBeach, images.personalMonkeyManuelAntonio].map(fotoPublica),
+            sobre: { '@type': 'Country', name: 'Costa Rica' },
+          }),
+          migas(['Viajes', '/viajes'], ['Costa Rica', ruta]),
+          {
+            '@type': 'ItemList',
+            name: 'Lugares de la ruta por Costa Rica',
+            itemListElement: costaRicaGuides.map((guide, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: guide.title,
+              url: `${siteUrl}${ruta}/${guide.slug}`,
+            })),
+          },
+          preguntas(costaRicaExperienceFaq),
+        )}
       />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
 
-      <section className="trip-hero">
-        <div className="trip-hero-media"><img src={images.arenal.url} alt={images.arenal.alt} /></div>
-        <div className="trip-hero-overlay" />
-        <div className="trip-hero-copy">
-          <Reveal>
-            <span className="hero-kicker"><MapPin size={15} /> Nuestra guía para viajar por libre</span>
-            <h1>Costa<br />Rica</h1>
-            <p>Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.</p>
-            <a className="button button-light" href="#empezar">Empezar a preparar <ArrowDown size={17} /></a>
-          </Reveal>
+      <Portada
+        slug="costa-rica-2026"
+        titulo="Costa Rica"
+        antes={<p className="nota">Nuestra guía para viajar por libre</p>}
+        foto={<FotoViaje image={fotosBanco.arenalPrado} sizes="100vw" fetchPriority="high" />}
+      >
+        <p className="portada-sub">Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.</p>
+        <div className="portada-botones">
+          <a className="button" href="#empezar">Empezar a preparar <ArrowDown size={20} /></a>
+          <BotonRevista slug="costa-rica-2026" className="button button-crema">Hojear la revista <BookOpen size={20} /></BotonRevista>
         </div>
-        <div className="trip-hero-facts trip-hero-useful-facts">
-          <span><strong>15–20</strong> días ideales</span>
-          <span><strong>4×4</strong> recomendado</span>
-          <span><strong>$$$</strong> no es barato</span>
-        </div>
-      </section>
+        <ul className="portada-datos">
+          <li><strong>15–20</strong> días ideales</li>
+          <li><strong>4×4</strong> recomendado</li>
+          <li><strong>$$$</strong> no es barato</li>
+        </ul>
+      </Portada>
 
       <TripSectionNav ariaLabel="Secciones de la guía de Costa Rica" items={tripSectionNavItems} />
 
@@ -250,6 +244,8 @@ export default function CostaRicaPage() {
         </Reveal>
       </section>
 
+      <FranjaFoto image={fotosBanco.manuelAntonioAire} />
+
       <section className="blog-contents-section">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
@@ -276,12 +272,12 @@ export default function CostaRicaPage() {
             <span className="eyebrow eyebrow-light">Lo primero que debes saber</span>
             <h2>Costa Rica es una pasada. Pero no siempre es fácil.</h2>
           </Reveal>
-          <div className="honest-facts-grid">
+          <Carril className="honest-facts-grid" etiqueta="Lo esencial del viaje">
             <Reveal><Car /><h3>Waze nos salvó tiempo</h3><p>En carreteras de un carril, un accidente puede bloquear la ruta. Waze reflejó mejor los atascos que Google Maps durante nuestro viaje.</p></Reveal>
             <Reveal><WalletCards /><h3>El efectivo sigue haciendo falta</h3><p>Pagamos casi todo con tarjeta, pero sodas, souvenirs y un hotel exigieron cash. Con 400 USD fuimos tranquilos.</p></Reveal>
             <Reveal><CloudRain /><h3>La lluvia no nos paró</h3><p>Nos mojamos en senderos y cataratas. Chubasquero, muda seca y flexibilidad funcionaron mejor que esperar un día perfecto.</p></Reveal>
             <Reveal><ShieldCheck /><h3>El 4×4 nos dio tranquilidad</h3><p>No fue necesario en cada carretera, pero sí muy útil en baches, accesos de tierra y el regreso nocturno desde Montezuma.</p></Reveal>
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -319,21 +315,16 @@ export default function CostaRicaPage() {
             <h2>Seis paradas que no se parecen entre sí.</h2>
             <p>Cada guía explica dónde está el lugar, cómo llegar, qué merece la pena y cómo encajarlo en la ruta.</p>
           </Reveal>
-          <div className="editorial-destination-grid">
+          <Carril className="editorial-destination-grid" etiqueta="Paradas de la ruta">
             {trip.destinations.map((destination, index) => {
-              const image = images[destination.image]
               const guide = costaRicaGuides.find((item) => item.destinationId === destination.id)
+              const image = fotosGuia[guide?.slug ?? ''].portada
               return (
                 <Reveal className={`destination-story destination-story-${(index % 3) + 1}`} key={destination.id}>
-                  <Link className="destination-story-link" href={`/viajes/costa-rica-2026/${guide?.slug}`}>
-                    <div className={`destination-photo ${image.id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
-                      {image.id.startsWith('personal-') ? (
-                        <ProtectedImage src={image.url} alt={image.alt} loading="lazy" />
-                      ) : (
-                        <img src={image.url} alt={image.alt} loading="lazy" />
-                      )}
+                  <Link className="destination-story-link" href={`/viajes/costa-rica-2026/${guide?.slug}`} style={{ '--fondo': colorDe(guide?.slug ?? '') } as CSSProperties}>
+                    <div className="destination-photo">
+                      <FotoViaje image={image} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
                       <span>0{index + 1}</span>
-                      {image.id.startsWith('personal-') && <small>© Viajan2Juntos</small>}
                     </div>
                     <div className="destination-story-copy">
                       <small>{guide?.bestFor}</small>
@@ -348,9 +339,11 @@ export default function CostaRicaPage() {
                 </Reveal>
               )
             })}
-          </div>
+          </Carril>
         </div>
       </section>
+
+      <GaleriaFotos fotos={[fotosBanco.fortunaPoza, fotosBanco.manzanilloPlaya]} forma="doble" etiqueta="La Fortuna y el Caribe Sur" />
 
       <section className="costa-places-section" id="mapa-lugares">
         <div className="section-shell">
@@ -372,9 +365,13 @@ export default function CostaRicaPage() {
               recurrente en rutas de viajeros y que hemos contrastado con la información oficial de los parques.
             </p>
           </Reveal>
-          <div className="extra-stops-grid">
+          <Carril className="extra-stops-grid" etiqueta="Lugares fuera de nuestra ruta">
             {extraStops.map((stop, index) => (
               <Reveal className={`extra-stop-card ${index === 0 ? 'extra-stop-featured' : ''}`} delay={index * 0.04} key={stop.name}>
+                <figure className="extra-stop-foto">
+                  <FotoViaje image={stop.foto} loading="lazy" sizes="(max-width: 760px) 92vw, 50vw" />
+                  <figcaption>{stop.foto.location}</figcaption>
+                </figure>
                 <div className="extra-stop-topline">
                   <span>{String(index + 1).padStart(2, '0')}</span>
                   <small>No estuvimos aquí</small>
@@ -393,13 +390,15 @@ export default function CostaRicaPage() {
                 </div>
               </Reveal>
             ))}
-          </div>
+          </Carril>
           <Reveal className="extra-stops-note">
             <strong>Una ruta no mejora por tener más puntos.</strong>
             <p>Corcovado o Tortuguero pueden ser lo mejor del viaje, pero solo si les das tiempo. Para incluirlos, quitaríamos otra etapa antes de encadenar más horas de coche.</p>
           </Reveal>
         </div>
       </section>
+
+      <FranjaFoto image={fotosBanco.monteverdeAtardecer} />
 
       <section className="prepare-guide-section" id="preparar">
         <div className="section-shell">
@@ -409,7 +408,7 @@ export default function CostaRicaPage() {
             <p>Respuestas directas, con lo importante en negrita y sin esconder la información útil entre párrafos eternos.</p>
           </Reveal>
 
-          <div className="prepare-article-grid">
+          <Carril className="prepare-article-grid" etiqueta="Preparar el viaje">
             <Reveal className="prepare-article">
               <CalendarDays />
               <span>Cuándo ir</span>
@@ -477,7 +476,7 @@ export default function CostaRicaPage() {
               <p>Hemos separado la lista completa para que puedas abrirla mientras preparas el equipaje y no mezclarla con la ruta.</p>
               <Link href="/viajes/costa-rica-2026/maleta">Abrir la guía de equipaje <ArrowRight /></Link>
             </Reveal>
-          </div>
+          </Carril>
         </div>
       </section>
 
@@ -492,22 +491,11 @@ export default function CostaRicaPage() {
             <h2>Hay lugares que se cuentan mejor con imágenes.</h2>
             <p>Una pausa visual entre carreteras, bosque y costa.</p>
           </Reveal>
-          <div className="media-journal-grid">
-            {gallery.slice(0, 4).map((image, index) => (
-              <Reveal
-                className={`media-photo media-photo-${index + 1} personal-photo-frame`}
-                delay={index * 0.06}
-                key={image.id}
-              >
-                <figure>
-                  <ProtectedImage src={image.url} alt={image.alt} loading="lazy" />
-                  <figcaption>{image.location}</figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
         </div>
+        <GaleriaFotos fotos={gallery} forma="retratos" etiqueta="Nuestro diario visual de Costa Rica" />
       </section>
+
+      <FranjaFoto image={fotosBanco.puertoViejoBarco} />
 
       <section className="itinerary-section" id="diario">
         <div className="section-shell itinerary-grid">

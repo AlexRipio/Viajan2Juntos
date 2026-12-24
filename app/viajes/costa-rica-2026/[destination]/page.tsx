@@ -21,9 +21,12 @@ import {
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/json-ld'
+import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
+import { GaleriaFotos } from '@/components/album/galeria-fotos'
+import { Portada } from '@/components/album/portada'
 import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
-import { ProtectedImage } from '@/components/protected-image'
+import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { LivingStatement } from '@/components/living-statement'
 import { DroneScrollStory } from '@/components/drone-scroll-story'
@@ -32,19 +35,16 @@ import {
   DestinationExperiencePractical,
 } from '@/components/destination-experience'
 import { SiteFooter } from '@/components/site-footer'
+import { TripSectionNav } from '@/components/trip-section-nav'
 import { SiteHeader } from '@/components/site-header'
 import { costaRicaGuideBySlug, costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costaRicaGuideExtras'
 import { destinationExperiences } from '@/src/data/costaRicaExperience'
+import { fotosGuia } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
-import {
-  contentUpdatedAt,
-  costaRicaGuidesPublishedAt,
-  defaultSocialImage,
-  siteName,
-  siteUrl,
-} from '@/src/data/siteSeo'
-import { initialTripData } from '@/src/data/tripData'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, costaRicaGuidesPublishedAt } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
 type GuidePageProps = { params: Promise<{ destination: string }> }
 
@@ -114,30 +114,15 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   const { destination } = await params
   const guide = costaRicaGuideBySlug[destination]
   if (!guide) return {}
-  const destinationData = initialTripData.destinations.find((item) => item.id === guide.destinationId)
-  const image = destinationData ? images[destinationData.image] : undefined
-  const canonical = `/viajes/costa-rica-2026/${guide.slug}`
-  const description = `${guide.title} por libre: qué ver, cuántos días dedicar, dónde dormir, cómo moverse, reservas y consejos prácticos para organizar la ruta.`
-  return {
-    title: `${guide.title}: guía práctica por libre`,
-    description,
-    keywords: [guide.title, `${guide.title} Costa Rica`, `qué ver en ${guide.title}`, `dónde dormir en ${guide.title}`, 'Costa Rica por libre'],
-    alternates: { canonical },
-    openGraph: {
-      type: 'article',
-      url: canonical,
-      title: `${guide.title}: guía práctica por libre`,
-      description,
-      siteName,
-      locale: 'es_ES',
-      publishedTime: `${costaRicaGuidesPublishedAt}T12:00:00+02:00`,
-      modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-      authors: [`${siteUrl}/nosotros`],
-      images: [{ url: image?.url ?? defaultSocialImage, alt: image?.alt ?? guide.title }],
-    },
-    twitter: { card: 'summary_large_image', title: `${guide.title}: guía práctica`, description, images: [image?.url ?? defaultSocialImage] },
-    other: { 'article:modified_time': `${contentUpdatedAt}T12:00:00+02:00`, 'geo.region': 'CR' },
-  }
+  const { portada } = fotosGuia[guide.slug]
+  return metaPagina({
+    titulo: `${guide.title}, Costa Rica: guía por libre`,
+    descripcion: `${guide.title} por libre: qué ver, cuántos días dedicar, dónde dormir, cómo moverse, reservas y consejos prácticos para organizar la ruta.`,
+    ruta: `/viajes/costa-rica-2026/${guide.slug}`,
+    imagen: { url: fotoPublica(portada), alt: portada.alt },
+    publicado: costaRicaGuidesPublishedAt,
+    revisado: contentUpdatedAt,
+  })
 }
 
 export default async function CostaRicaDestinationGuide({ params }: GuidePageProps) {
@@ -147,9 +132,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const experience = destinationExperiences[destination]
   if (!guide || !extra || !experience) notFound()
 
-  const destinationData = initialTripData.destinations.find((item) => item.id === guide.destinationId)
-  if (!destinationData) notFound()
-  const image = images[destinationData.image]
+  const fotos = fotosGuia[guide.slug]
+  const image = fotos.portada
   const momentImages =
     destination === 'santa-teresa'
       ? [null, images.personalSantaTeresaBeach, null]
@@ -165,84 +149,60 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const next = costaRicaGuides[currentIndex + 1]
   const googleMapUrl = `https://www.google.com/maps?q=${encodeURIComponent(extra.mapQuery)}&z=10&output=embed`
   const googleOpenUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(extra.mapQuery)}`
-  const canonicalUrl = `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BlogPosting',
-        '@id': `${canonicalUrl}#article`,
-        mainEntityOfPage: canonicalUrl,
-        headline: `${guide.title}: guía práctica por libre`,
-        description: guide.intro,
-        image: [image.url],
-        datePublished: costaRicaGuidesPublishedAt,
-        dateModified: contentUpdatedAt,
-        inLanguage: 'es-ES',
-        author: [
-          { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-          { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-        ],
-        publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-        isPartOf: { '@id': `${siteUrl}/#website` },
-        about: { '@type': 'Place', name: guide.title, address: { '@type': 'PostalAddress', addressCountry: 'CR' } },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: siteUrl },
-          { '@type': 'ListItem', position: 2, name: 'Viajes', item: `${siteUrl}/viajes` },
-          { '@type': 'ListItem', position: 3, name: 'Costa Rica', item: `${siteUrl}/viajes/costa-rica-2026` },
-          { '@type': 'ListItem', position: 4, name: guide.title, item: canonicalUrl },
-        ],
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [...extra.faq, ...experience.personalFaq].map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer },
-        })),
-      },
-    ],
-  }
+  const ruta = `/viajes/costa-rica-2026/${guide.slug}`
+  const structuredData = grafo(
+    articulo({
+      titulo: `${guide.title}, Costa Rica: guía por libre`,
+      descripcion: guide.intro,
+      ruta,
+      publicado: costaRicaGuidesPublishedAt,
+      revisado: contentUpdatedAt,
+      imagenes: [image, ...fotos.galeria.slice(0, 2)].map(fotoPublica),
+      sobre: { '@type': 'Place', name: guide.title, address: { '@type': 'PostalAddress', addressCountry: 'CR' } },
+    }),
+    migas(['Viajes', '/viajes'], ['Costa Rica', '/viajes/costa-rica-2026'], [guide.title, ruta]),
+    preguntas([...extra.faq, ...experience.personalFaq]),
+  )
 
   return (
-    <main className="destination-guide-page costa-rica-public destination-blog-guide">
+    <main className="album destination-guide-page costa-rica-public destination-blog-guide">
       <JsonLd data={structuredData} />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
 
-      <section className={`guide-hero ${image.id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
-        {image.id.startsWith('personal-') ? (
-          <ProtectedImage src={image.url} alt={image.alt} />
-        ) : (
-          <img src={image.url} alt={image.alt} />
-        )}
-        <div className="guide-hero-shade" />
-        <Reveal className="section-shell guide-hero-copy">
-          <nav className="guide-breadcrumbs" aria-label="Migas de pan">
-            <Link href="/viajes/costa-rica-2026">Costa Rica</Link>
-            <span>›</span>
-            <Link href="/viajes/costa-rica-2026#destinos">Lugares</Link>
-            <span>›</span>
-            <strong>{guide.title}</strong>
-          </nav>
-          <span>{extra.routePosition}</span>
-          <h1>{guide.title}</h1>
-          <p>{guide.subtitle}</p>
-        </Reveal>
-      </section>
+      <Portada
+        slug={guide.slug}
+        titulo={guide.title}
+        antes={
+          <>
+            <nav className="guide-breadcrumbs" aria-label="Migas de pan">
+              <Link href="/viajes/costa-rica-2026">Costa Rica</Link>
+              <span aria-hidden="true">›</span>
+              <Link href="/viajes/costa-rica-2026#destinos">Lugares</Link>
+              <span aria-hidden="true">›</span>
+              <strong>{guide.title}</strong>
+            </nav>
+            <p className="nota">{extra.routePosition}</p>
+          </>
+        }
+        foto={<FotoViaje image={image} sizes="100vw" fetchPriority="high" />}
+      >
+        <p className="portada-sub">{guide.subtitle}</p>
+      </Portada>
 
-      <nav className="guide-section-nav" aria-label={`Secciones de ${guide.title}`}>
-        <a href="#entender">Entender la zona</a>
-        <a href="#nuestra-experiencia">Nuestra experiencia</a>
-        <a href="#que-ver">Qué hacer</a>
-        <a href="#organizar">Organizar los días</a>
-        <a href="#dormir">Dormir y comer</a>
-        <a href="#dudas">Dudas</a>
-        <Link href="/viajes/costa-rica-2026/lugares-recomendados">Sitios guardados</Link>
-        <Link href="/viajes/costa-rica-2026/maleta">Maleta</Link>
-      </nav>
+      <TripSectionNav
+        ariaLabel={`Secciones de ${guide.title}`}
+        items={[
+          { href: '#nuestra-experiencia', label: 'Nuestra experiencia' },
+          { href: '#entender', label: 'Entender la zona' },
+          { href: '#que-ver', label: 'Qué hacer' },
+          { href: '#organizar', label: 'Organizar los días' },
+          { href: '#dormir', label: 'Dormir y comer' },
+          ...(fotos.galeria.length > 0 ? [{ href: '#fotos', label: 'Fotos' }] : []),
+          { href: '#dudas', label: 'Dudas' },
+          { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
+          { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
+        ]}
+      />
 
       <section className="guide-intro guide-personal-intro">
         <Reveal className="section-shell guide-intro-grid">
@@ -262,7 +222,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         </Reveal>
       </section>
 
-      {guide.slug === 'puerto-viejo' && <DroneScrollStory />}
+      {guide.slug === 'puerto-viejo' ? <DroneScrollStory /> : <FranjaFoto image={fotos.franja} />}
 
       <DestinationExperienceOpening experience={experience} momentImages={momentImages} />
 
@@ -319,25 +279,28 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <h2>Tres buenos motivos para parar aquí.</h2>
             <p>No son casillas para tachar. Elige según el tiempo, el clima y lo que más te apetezca.</p>
           </Reveal>
-          <div className="guide-essential-grid guide-essential-rich-grid">
+          <Carril className="guide-essential-grid guide-essential-rich-grid" etiqueta="Motivos para parar aquí">
             {guide.essentials.map((item, index) => {
-              const supportingImage = images[extra.photoKeys[index]]
+              const foto = fotos.motivos[index]
               return (
                 <Reveal key={item.title}>
-                  <article className={supportingImage.id.startsWith('personal-') ? 'personal-photo-frame' : undefined}>
-                    {supportingImage.id.startsWith('personal-') ? (
-                      <ProtectedImage src={supportingImage.url} alt={supportingImage.alt} loading="lazy" />
-                    ) : (
-                      <img src={supportingImage.url} alt={supportingImage.alt} loading="lazy" />
+                  <article>
+                    {foto && (
+                      <figure>
+                        <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
+                        <figcaption>{foto.location}</figcaption>
+                      </figure>
                     )}
                     <div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></div>
                   </article>
                 </Reveal>
               )
             })}
-          </div>
+          </Carril>
         </div>
       </section>
+
+      <GaleriaFotos fotos={fotos.doble} forma="doble" etiqueta={`Dos fotos de ${guide.title}`} />
 
       <section className="guide-plan-section" id="organizar">
         <div className="section-shell">
@@ -345,15 +308,17 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <span className="eyebrow">Una ruta sencilla</span>
             <h2>Cómo repartir los días sin correr.</h2>
           </Reveal>
-          <div className="guide-plan-grid">
+          <Carril className="guide-plan-grid" etiqueta="Reparto de los días">
             {guide.simplePlan.map((step, index) => (
               <Reveal key={step.title} delay={index * 0.06}>
                 <article><span>{step.label}</span><h3>{step.title}</h3><p>{step.text}</p></article>
               </Reveal>
             ))}
-          </div>
+          </Carril>
         </div>
       </section>
+
+      {guide.slug === 'puerto-viejo' && <FranjaFoto image={fotos.franja} />}
 
       <section className="guide-stay-section" id="dormir">
         <div className="section-shell">
@@ -412,7 +377,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
       <div className="section-shell"><AdSpace /></div>
 
       <section className="guide-practical-section">
-        <Reveal className="section-shell guide-practical-grid">
+        <Reveal className="section-shell">
+          <Carril className="guide-practical-grid" etiqueta="Moverse, llevar y evitar">
           <article className="guide-mobility-card">
             <span className="guide-card-display-word" aria-hidden="true">MOVERSE</span>
             <Car /><span className="eyebrow eyebrow-light">Cómo moverse</span>
@@ -429,17 +395,21 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <Ban /><span className="guide-card-kicker">Para no perder el día</span><h3>Lo que evitaríamos</h3>
             <ul>{guide.avoid.map((item) => <li key={item}>{item}</li>)}</ul>
           </article>
+          </Carril>
         </Reveal>
       </section>
 
-      <figure className={`guide-photo-break guide-photo-only ${images[extra.photoKeys[1]].id.startsWith('personal-') ? 'personal-photo-frame' : ''}`}>
-        {images[extra.photoKeys[1]].id.startsWith('personal-') ? (
-          <ProtectedImage src={images[extra.photoKeys[1]].url} alt={images[extra.photoKeys[1]].alt} loading="lazy" />
-        ) : (
-          <img src={images[extra.photoKeys[1]].url} alt={images[extra.photoKeys[1]].alt} loading="lazy" />
-        )}
-        {images[extra.photoKeys[1]].id.startsWith('personal-') && <figcaption>{images[extra.photoKeys[1]].location}</figcaption>}
-      </figure>
+      {fotos.galeria.length > 0 && (
+        <section className="guia-galeria" id="fotos">
+          <Reveal className="section-shell guide-section-heading">
+            <span className="eyebrow">Más fotos</span>
+            <h2>{guide.title}, en imágenes.</h2>
+            <p>Toca cualquiera para verla en grande. Las que hicimos nosotros van marcadas como «foto nuestra».</p>
+          </Reveal>
+          <GaleriaFotos fotos={fotos.galeria} forma="mosaico" etiqueta={`Fotos de ${guide.title}`} />
+        </section>
+      )}
+      <FranjaFoto image={fotos.cierre} />
 
       <section className="guide-faq-section" id="dudas">
         <div className="section-shell guide-faq-layout">
@@ -476,7 +446,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           </div>
         </Reveal>
         <Reveal className="section-shell guide-editorial-note">
-          <img src="/about/aventura-montana.jpeg" alt="Andrea y Alejandro durante su viaje por Costa Rica" />
+          <img src="/about/aventura-montana.webp" alt="Andrea y Alejandro durante su viaje por Costa Rica" />
           <div>
             <span className="eyebrow">Quién ha preparado esta guía</span>
             <h2>Andrea y Alejandro, detrás de Viajan2Juntos.</h2>
@@ -492,7 +462,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <div className="route-progress-label"><Route /><span>Ruta Costa Rica</span></div>
             <span className="route-progress-count">Etapa {currentIndex + 1} <i>de</i> {costaRicaGuides.length}</span>
           </div>
-          <div className="route-progress-track" aria-label={`Etapa ${currentIndex + 1} de ${costaRicaGuides.length}`}>
+          <div className="route-progress-track" role="img" aria-label={`Etapa ${currentIndex + 1} de ${costaRicaGuides.length}`}>
             <span className="route-progress-fill" style={{ width: `${((currentIndex + 1) / costaRicaGuides.length) * 100}%` }} />
             {costaRicaGuides.map((routeGuide, index) => (
               <span
