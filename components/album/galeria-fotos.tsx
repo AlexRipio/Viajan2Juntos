@@ -35,8 +35,8 @@ export function GaleriaFotos({ fotos, forma, etiqueta }: { fotos: TripImage[]; f
     <>
       <div className={`galeria-${forma}`} role="group" aria-label={etiqueta}>
         {fotos.map((image, indice) => (
-          <button type="button" key={image.id} onClick={() => setAbierta(indice)} aria-label={`Ampliar: ${image.alt}`}>
-            <FotoViaje image={image} alt="" loading="lazy" sizes={forma === 'doble' ? '50vw' : '(max-width: 760px) 50vw, 34vw'} />
+          <button type="button" key={image.id} onClick={() => setAbierta(indice)} aria-haspopup="dialog">
+            <FotoViaje image={image} loading="lazy" sizes={forma === 'doble' ? '50vw' : '(max-width: 760px) 50vw, 34vw'} />
             <span>{esNuestra(image) ? `${image.location} · foto nuestra` : image.location}</span>
           </button>
         ))}

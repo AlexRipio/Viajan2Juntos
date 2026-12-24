@@ -8,16 +8,19 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
+import { JsonLd } from '@/components/json-ld'
+import { grafo, metaPagina, migas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Qué llevar a Costa Rica · Maleta completa',
-  description: 'Lista práctica e interactiva para preparar la maleta de un viaje a Costa Rica.',
-  alternates: { canonical: '/viajes/costa-rica-2026/maleta' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Qué llevar a Costa Rica: maleta completa',
+  descripcion: 'Lista práctica e interactiva para preparar la maleta de un viaje a Costa Rica.',
+  ruta: '/viajes/costa-rica-2026/maleta',
+})
 
 export default function CostaRicaPackingPage() {
   return (
     <main className="album packing-guide-page costa-rica-public">
+      <JsonLd data={grafo(migas(['Viajes', '/viajes'], ['Costa Rica', '/viajes/costa-rica-2026'], ['Maleta', '/viajes/costa-rica-2026/maleta']))} />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
       <section className="packing-guide-hero">
         <div className="cuadro"><Foto image={images.monteverde} fetchPriority="high" /></div>

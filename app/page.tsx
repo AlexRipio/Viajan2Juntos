@@ -9,14 +9,14 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { WorldTravelMap } from '@/components/world-travel-map'
 import { travelStats } from '@/data/site'
-import { defaultSocialImage } from '@/src/data/siteSeo'
+import { metaPagina } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Blog de viajes en pareja: rutas por libre y mapas',
-  description: 'Andrea y Alejandro comparten rutas por libre, mapas, itinerarios y consejos reales para preparar viajes en pareja sin correr.',
-  alternates: { canonical: '/' },
-  openGraph: { url: '/', images: [{ url: defaultSocialImage, alt: 'Logo de Viajan2Juntos' }] },
-}
+const portada = metaPagina({
+  titulo: 'Viajan2Juntos: blog de viajes en pareja, rutas y mapas',
+  descripcion: 'Andrea y Alejandro comparten rutas por libre, mapas, itinerarios y consejos reales para preparar viajes en pareja sin correr.',
+  ruta: '/',
+})
+export const metadata: Metadata = { ...portada, title: { absolute: String(portada.title) } }
 
 export default function HomePage() {
   return (

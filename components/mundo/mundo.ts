@@ -90,8 +90,11 @@ export class Mundo {
   private estela = { bufer: null as WebGLBuffer | null, datos: new Float32Array(2 * TRAMOS * 2 * 5) }
 
   constructor(private lienzo: HTMLCanvasElement, private alCargar: () => void) {
-    const gl = lienzo.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' })
+    const gl = lienzo.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
     if (!gl) throw new Error('Sin WebGL2')
+    // Sin tarjeta gráfica, dibujarlo bloquearía la página: ahí sale el planeta plano.
+    const tarjeta = gl.getExtension('WEBGL_debug_renderer_info')
+    if (tarjeta && /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(tarjeta.UNMASKED_RENDERER_WEBGL))) throw new Error('Sin tarjeta gráfica')
     this.gl = gl
     this.pr = {
       mar: programa(gl, S.marVS, S.marFS), tierra: programa(gl, S.tierraVS, S.tierraFS), cinta: programa(gl, S.cintaVS, S.planoFS),

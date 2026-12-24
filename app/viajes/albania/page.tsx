@@ -24,29 +24,22 @@ import { SiteHeader } from '@/components/site-header'
 import { TripSectionNav } from '@/components/trip-section-nav'
 import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { cuentas, dudas, extras, fotosAlbania as f, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
-import { siteName, siteUrl } from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { siteUrl } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
-const url = `${siteUrl}/viajes/albania`
+const ruta = '/viajes/albania'
 const titulo = 'Una semana en Albania: ruta, mapa y presupuesto'
 const descripcion = 'Guía para preparar una semana en Albania desde Madrid: Ksamil, Butrint, Gjirokastër y el Ojo Azul, con ruta día a día, mapa, precios, clima y consejos.'
-const portada = `${siteUrl}/fotos/${f.islotes.id}-1600.webp`
 
-export const metadata: Metadata = {
-  title: titulo,
-  description: descripcion,
-  keywords: ['Albania por libre', 'qué ver en Albania', 'Ksamil', 'ruta Albania 7 días', 'presupuesto Albania'],
-  alternates: { canonical: '/viajes/albania' },
-  openGraph: {
-    type: 'article',
-    url: '/viajes/albania',
-    title: titulo,
-    description: descripcion,
-    publishedTime: `${publicada}T12:00:00+01:00`,
-    modifiedTime: `${publicada}T12:00:00+01:00`,
-    authors: [`${siteUrl}/nosotros`],
-    images: [{ url: portada, alt: f.islotes.alt }],
-  },
-}
+export const metadata: Metadata = metaPagina({
+  titulo,
+  descripcion,
+  ruta,
+  imagen: { url: fotoPublica(f.islotes), alt: f.islotes.alt },
+  publicado: publicada,
+  revisado: publicada,
+})
 
 const secciones = [
   { href: '#empezar', label: 'La guía' },
@@ -68,47 +61,25 @@ export default function AlbaniaPage() {
   return (
     <main className="album albania">
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'BlogPosting',
-              '@id': `${url}#article`,
-              mainEntityOfPage: url,
-              headline: titulo,
-              description: descripcion,
-              url,
-              image: [portada],
-              datePublished: publicada,
-              dateModified: publicada,
-              inLanguage: 'es-ES',
-              author: [
-                { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-                { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-              ],
-              publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-              isPartOf: { '@id': `${siteUrl}/#website` },
-              about: { '@type': 'Country', name: 'Albania' },
-              citation: fuentes.map((fuente) => fuente.url),
-            },
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Viajes', item: `${siteUrl}/viajes` },
-                { '@type': 'ListItem', position: 2, name: 'Albania', item: url },
-              ],
-            },
-            {
-              '@type': 'ItemList',
-              name: 'Qué ver en el sur de Albania',
-              itemListElement: paradas.map((parada, i) => ({ '@type': 'ListItem', position: i + 1, name: parada.nombre, url: `${url}#${parada.id}` })),
-            },
-            {
-              '@type': 'FAQPage',
-              mainEntity: dudas.map(({ pregunta, respuesta }) => ({ '@type': 'Question', name: pregunta, acceptedAnswer: { '@type': 'Answer', text: respuesta } })),
-            },
-          ],
-        }}
+        data={grafo(
+          articulo({
+            titulo,
+            descripcion,
+            ruta,
+            publicado: publicada,
+            revisado: publicada,
+            imagenes: [f.islotes, f.bazar, f.ojoAzul].map(fotoPublica),
+            sobre: { '@type': 'Country', name: 'Albania' },
+            fuentes: fuentes.map((fuente) => fuente.url),
+          }),
+          migas(['Viajes', '/viajes'], ['Albania', ruta]),
+          {
+            '@type': 'ItemList',
+            name: 'Qué ver en el sur de Albania',
+            itemListElement: paradas.map((parada, i) => ({ '@type': 'ListItem', position: i + 1, name: parada.nombre, url: `${siteUrl}${ruta}#${parada.id}` })),
+          },
+          preguntas(dudas.map(({ pregunta, respuesta }) => ({ question: pregunta, answer: respuesta }))),
+        )}
       />
       <SiteHeader overlay showTripYears={false} />
 

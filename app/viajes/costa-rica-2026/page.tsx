@@ -47,24 +47,22 @@ import { costaRicaExperienceFaq } from '@/src/data/costaRicaExperience'
 import { fotosBanco, fotosGuia } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
-import { contentUpdatedAt, siteLaunchedAt, siteName, siteUrl } from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-  description: 'Guía de Costa Rica por libre con itinerarios de 10, 15 y 20 días, mapa, lugares, coche, presupuesto, maleta y consejos prácticos.',
-  keywords: ['Costa Rica por libre', 'ruta Costa Rica 15 días', 'itinerario Costa Rica', 'viaje Costa Rica en coche', 'qué ver en Costa Rica'],
-  alternates: { canonical: '/viajes/costa-rica-2026' },
-  openGraph: {
-    type: 'article',
-    url: '/viajes/costa-rica-2026',
-    title: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-    description: 'Itinerarios, mapa, lugares y consejos claros para preparar Costa Rica por libre.',
-    publishedTime: `${siteLaunchedAt}T12:00:00+02:00`,
-    modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-    authors: [`${siteUrl}/nosotros`],
-    images: [{ url: images.arenal.url, alt: images.arenal.alt }],
-  },
-}
+const titulo = 'Costa Rica por libre: rutas de 10, 15 y 20 días'
+const descripcion = 'Guía de Costa Rica por libre con itinerarios de 10, 15 y 20 días, mapa, lugares, coche, presupuesto, maleta y consejos prácticos.'
+const ruta = '/viajes/costa-rica-2026'
+
+export const metadata: Metadata = metaPagina({
+  titulo,
+  descripcion,
+  ruta,
+  imagen: { url: fotoPublica(fotosBanco.arenalPrado), alt: fotosBanco.arenalPrado.alt },
+  publicado: siteLaunchedAt,
+  revisado: contentUpdatedAt,
+})
 
 const gallery = [
   images.personalSantaTeresaBeach,
@@ -166,47 +164,29 @@ export default function CostaRicaPage() {
   return (
     <main className="album costa-rica-public costa-rica-blog">
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'BlogPosting',
-              '@id': `${siteUrl}/viajes/costa-rica-2026#article`,
-              mainEntityOfPage: `${siteUrl}/viajes/costa-rica-2026`,
-              headline: 'Costa Rica por libre: rutas de 10, 15 y 20 días',
-              description: 'Guía práctica de Costa Rica con itinerarios, mapa, lugares y preparación.',
-              url: `${siteUrl}/viajes/costa-rica-2026`,
-              image: [images.arenal.url],
-              datePublished: siteLaunchedAt,
-              dateModified: contentUpdatedAt,
-              inLanguage: 'es-ES',
-              author: [
-                { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-                { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-              ],
-              publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-              isPartOf: { '@id': `${siteUrl}/#website` },
-            },
-            {
-              '@type': 'ItemList',
-              name: 'Lugares de la ruta por Costa Rica',
-              itemListElement: costaRicaGuides.map((guide, index) => ({
-                '@type': 'ListItem',
-                position: index + 1,
-                name: guide.title,
-                url: `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`,
-              })),
-            },
-            {
-              '@type': 'FAQPage',
-              mainEntity: costaRicaExperienceFaq.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer },
-              })),
-            },
-          ],
-        }}
+        data={grafo(
+          articulo({
+            titulo,
+            descripcion,
+            ruta,
+            publicado: siteLaunchedAt,
+            revisado: contentUpdatedAt,
+            imagenes: [fotosBanco.arenalPrado, images.personalSantaTeresaBeach, images.personalMonkeyManuelAntonio].map(fotoPublica),
+            sobre: { '@type': 'Country', name: 'Costa Rica' },
+          }),
+          migas(['Viajes', '/viajes'], ['Costa Rica', ruta]),
+          {
+            '@type': 'ItemList',
+            name: 'Lugares de la ruta por Costa Rica',
+            itemListElement: costaRicaGuides.map((guide, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: guide.title,
+              url: `${siteUrl}${ruta}/${guide.slug}`,
+            })),
+          },
+          preguntas(costaRicaExperienceFaq),
+        )}
       />
       <SiteHeader overlay showTripYears={false} showCostaRicaSections />
 

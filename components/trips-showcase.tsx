@@ -51,7 +51,7 @@ function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
           </motion.div>
         </div>
       )}
-      <Link className="viaje-enlace" href={`/viajes/${trip.slug}`} aria-label={`Entrar en el viaje a ${trip.title}`}>
+      <Link className="viaje-enlace" href={`/viajes/${trip.slug}`}>
         <motion.div className="viaje-texto" style={reduceMotion ? undefined : { y: copyY }}>
           <span className="nota">{trip.territory} · {trip.year}</span>
           <h2>{trip.title}</h2>

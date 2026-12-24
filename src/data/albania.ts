@@ -5,7 +5,7 @@ import { banco } from './fotosGuia'
  * fuente y la fecha en que se consultó; lo que no se ha podido confirmar se dice. Los precios del viaje son los
  * mismos que los del carrusel de TikTok.
  */
-export const publicada = '2026-12-23'
+export const publicada = '2026-12-24'
 
 const dirk = 'Dirk Pohlers / Adventure Albania Travel Blog'
 

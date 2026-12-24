@@ -9,31 +9,31 @@ import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
-import { siteUrl } from '@/src/data/siteSeo'
+import { siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
+import { grafo, idMarca, idWeb, metaPagina, migas, personas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Conócenos',
-  description: 'La historia y la forma de viajar de Andrea y Alejandro, creadores de Viajan2Juntos.',
-  alternates: { canonical: '/nosotros' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Quiénes somos: Andrea y Alejandro',
+  descripcion: 'La historia y la forma de viajar de Andrea y Alejandro, la pareja que escribe Viajan2Juntos.',
+  ruta: '/nosotros',
+  imagen: { url: '/about/barco-costa-rica-1152.webp', alt: 'Andrea y Alejandro navegando en Costa Rica' },
+})
 
 export default function AboutPage() {
   return (
     <main className="album about-page">
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ProfilePage',
-          mainEntity: {
-            '@type': 'Organization',
-            name: 'Viajan2Juntos',
-            url: siteUrl,
-            founder: [
-              { '@type': 'Person', name: 'Andrea' },
-              { '@type': 'Person', name: 'Alejandro' },
-            ],
+        data={grafo(
+          {
+            '@type': 'ProfilePage',
+            '@id': `${siteUrl}/nosotros#pagina`,
+            url: `${siteUrl}/nosotros`,
+            inLanguage: 'es-ES',
+            isPartOf: { '@id': idWeb },
+            mainEntity: { '@id': idMarca, '@type': 'Organization', name: siteName, url: siteUrl, sameAs: [tiktokUrl], founder: personas },
           },
-        }}
+          migas(['Quiénes somos', '/nosotros']),
+        )}
       />
       <SiteHeader overlay />
       <section className="about-hero">

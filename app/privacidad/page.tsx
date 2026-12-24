@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/legal-document'
+import { metaPagina } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Política de privacidad',
-  description: 'Información sobre el tratamiento de datos personales en Viajan2Juntos.',
-  alternates: { canonical: '/privacidad' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Política de privacidad',
+  descripcion: 'Información sobre el tratamiento de datos personales en Viajan2Juntos.',
+  ruta: '/privacidad',
+})
 
 export default function PrivacyPage() {
   return (
@@ -20,7 +21,7 @@ export default function PrivacyPage() {
           El responsable editorial del tratamiento es <strong>Viajan2Juntos,
           proyecto personal de Andrea y Alejandro</strong>. Para cuestiones de
           privacidad o para ejercer derechos:{' '}
-          <a href="mailto:hola@viajan2juntos.com">hola@viajan2juntos.com</a>.
+          <a href="mailto:hola@viajan2juntos.es">hola@viajan2juntos.es</a>.
         </p>
       </section>
 

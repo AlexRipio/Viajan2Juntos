@@ -22,7 +22,7 @@ export function LegalDocument({
           <span className="eyebrow">{eyebrow}</span>
           <h1>{title}</h1>
           <p>{intro}</p>
-          <small>Última actualización: 29 de julio de 2026</small>
+          <small>Última actualización: 24 de diciembre de 2026</small>
         </div>
       </header>
       <div className="legal-shell legal-layout">
@@ -32,7 +32,7 @@ export function LegalDocument({
           <Link href="/privacidad">Privacidad</Link>
           <Link href="/cookies">Cookies y almacenamiento local</Link>
           <Link href="/creditos">Créditos de imágenes</Link>
-          <a href="mailto:hola@viajan2juntos.com">hola@viajan2juntos.com</a>
+          <a href="mailto:hola@viajan2juntos.es">hola@viajan2juntos.es</a>
         </aside>
         <article className="legal-content">{children}</article>
       </div>

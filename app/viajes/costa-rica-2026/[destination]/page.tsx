@@ -42,13 +42,9 @@ import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costa
 import { destinationExperiences } from '@/src/data/costaRicaExperience'
 import { fotosGuia } from '@/src/data/fotosGuia'
 import { images } from '@/src/data/images'
-import {
-  contentUpdatedAt,
-  costaRicaGuidesPublishedAt,
-  defaultSocialImage,
-  siteName,
-  siteUrl,
-} from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, costaRicaGuidesPublishedAt } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
 type GuidePageProps = { params: Promise<{ destination: string }> }
 
@@ -118,29 +114,15 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   const { destination } = await params
   const guide = costaRicaGuideBySlug[destination]
   if (!guide) return {}
-  const image = fotosGuia[guide.slug]?.portada
-  const canonical = `/viajes/costa-rica-2026/${guide.slug}`
-  const description = `${guide.title} por libre: qué ver, cuántos días dedicar, dónde dormir, cómo moverse, reservas y consejos prácticos para organizar la ruta.`
-  return {
-    title: `${guide.title}: guía práctica por libre`,
-    description,
-    keywords: [guide.title, `${guide.title} Costa Rica`, `qué ver en ${guide.title}`, `dónde dormir en ${guide.title}`, 'Costa Rica por libre'],
-    alternates: { canonical },
-    openGraph: {
-      type: 'article',
-      url: canonical,
-      title: `${guide.title}: guía práctica por libre`,
-      description,
-      siteName,
-      locale: 'es_ES',
-      publishedTime: `${costaRicaGuidesPublishedAt}T12:00:00+02:00`,
-      modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-      authors: [`${siteUrl}/nosotros`],
-      images: [{ url: image?.url ?? defaultSocialImage, alt: image?.alt ?? guide.title }],
-    },
-    twitter: { card: 'summary_large_image', title: `${guide.title}: guía práctica`, description, images: [image?.url ?? defaultSocialImage] },
-    other: { 'article:modified_time': `${contentUpdatedAt}T12:00:00+02:00`, 'geo.region': 'CR' },
-  }
+  const { portada } = fotosGuia[guide.slug]
+  return metaPagina({
+    titulo: `${guide.title}, Costa Rica: guía por libre`,
+    descripcion: `${guide.title} por libre: qué ver, cuántos días dedicar, dónde dormir, cómo moverse, reservas y consejos prácticos para organizar la ruta.`,
+    ruta: `/viajes/costa-rica-2026/${guide.slug}`,
+    imagen: { url: fotoPublica(portada), alt: portada.alt },
+    publicado: costaRicaGuidesPublishedAt,
+    revisado: contentUpdatedAt,
+  })
 }
 
 export default async function CostaRicaDestinationGuide({ params }: GuidePageProps) {
@@ -167,47 +149,20 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const next = costaRicaGuides[currentIndex + 1]
   const googleMapUrl = `https://www.google.com/maps?q=${encodeURIComponent(extra.mapQuery)}&z=10&output=embed`
   const googleOpenUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(extra.mapQuery)}`
-  const canonicalUrl = `${siteUrl}/viajes/costa-rica-2026/${guide.slug}`
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BlogPosting',
-        '@id': `${canonicalUrl}#article`,
-        mainEntityOfPage: canonicalUrl,
-        headline: `${guide.title}: guía práctica por libre`,
-        description: guide.intro,
-        image: [new URL(image.url, siteUrl).href],
-        datePublished: costaRicaGuidesPublishedAt,
-        dateModified: contentUpdatedAt,
-        inLanguage: 'es-ES',
-        author: [
-          { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-          { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-        ],
-        publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-        isPartOf: { '@id': `${siteUrl}/#website` },
-        about: { '@type': 'Place', name: guide.title, address: { '@type': 'PostalAddress', addressCountry: 'CR' } },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: siteUrl },
-          { '@type': 'ListItem', position: 2, name: 'Viajes', item: `${siteUrl}/viajes` },
-          { '@type': 'ListItem', position: 3, name: 'Costa Rica', item: `${siteUrl}/viajes/costa-rica-2026` },
-          { '@type': 'ListItem', position: 4, name: guide.title, item: canonicalUrl },
-        ],
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [...extra.faq, ...experience.personalFaq].map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer },
-        })),
-      },
-    ],
-  }
+  const ruta = `/viajes/costa-rica-2026/${guide.slug}`
+  const structuredData = grafo(
+    articulo({
+      titulo: `${guide.title}, Costa Rica: guía por libre`,
+      descripcion: guide.intro,
+      ruta,
+      publicado: costaRicaGuidesPublishedAt,
+      revisado: contentUpdatedAt,
+      imagenes: [image, ...fotos.galeria.slice(0, 2)].map(fotoPublica),
+      sobre: { '@type': 'Place', name: guide.title, address: { '@type': 'PostalAddress', addressCountry: 'CR' } },
+    }),
+    migas(['Viajes', '/viajes'], ['Costa Rica', '/viajes/costa-rica-2026'], [guide.title, ruta]),
+    preguntas([...extra.faq, ...experience.personalFaq]),
+  )
 
   return (
     <main className="album destination-guide-page costa-rica-public destination-blog-guide">

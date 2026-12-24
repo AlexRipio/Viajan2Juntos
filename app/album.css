@@ -6,6 +6,10 @@
 @font-face { font-family: Londrina; src: url(/album/londrina.woff2) format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+20-D6, U+D8-24F, U+2010-2027, U+20AC, U+2122; }
 @font-face { font-family: Caveat; src: url(/album/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: Shantell; src: url(/album/shantell.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
+/* Mientras llegan las de arriba: letra del sistema con sus mismas medidas, para que nada salte al cambiar. */
+@font-face { font-family: Londrina-espera; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 68.7%; ascent-override: 137.6%; descent-override: 34.7%; line-gap-override: 0%; }
+@font-face { font-family: Caveat-espera; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 71.1%; ascent-override: 135.1%; descent-override: 42.2%; line-gap-override: 0%; }
+@font-face { font-family: Shantell-espera; src: local('Arial'), local('ArialMT'), local('Roboto'), local('Liberation Sans'); size-adjust: 112.4%; ascent-override: 90.7%; descent-override: 28.5%; line-gap-override: 0%; }
 
 :root {
   --tinta: #3a1a0e;
@@ -15,9 +19,9 @@
   --melon: #f4a77a;
   --menta: #a9d8b4;
   --rosa: #f5b5b0;
-  --titular: Londrina, Shantell, Impact, sans-serif;
-  --mano: Caveat, 'Segoe Print', cursive;
-  --letra: Shantell, 'Trebuchet MS', sans-serif;
+  --titular: Londrina, Londrina-espera, Shantell, Impact, sans-serif;
+  --mano: Caveat, Caveat-espera, 'Segoe Print', cursive;
+  --letra: Shantell, Shantell-espera, 'Trebuchet MS', sans-serif;
   --mano-1: 22px 17px 24px 16px / 18px 24px 17px 22px;
   --mano-2: 30px 22px 34px 24px / 24px 32px 22px 30px;
   --sale: cubic-bezier(.23, 1, .32, 1);
@@ -30,6 +34,9 @@
 }
 
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar, .album .saltar { position: fixed; z-index: 1000; top: 12px; left: 12px; padding: 12px 20px; border: 3px solid var(--tinta, #162c27); border-radius: 999px; background: #ffd23f; color: #162c27; font-weight: 700; }
+.saltar:not(:focus) { transform: translateY(-200%); }
+.album .leaflet-control-attribution a { text-decoration: underline; }
 
 /* ───────── Base ───────── */
 body:has(.album) { background: var(--crema); overflow-x: clip; }

@@ -48,7 +48,7 @@ export function TripUpdateSignup() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="hola@viajan2juntos.com"
+            placeholder="tucorreo@ejemplo.com"
             autoComplete="email"
             required
           />

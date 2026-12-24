@@ -32,7 +32,9 @@ import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
 import { fotosViajes } from '@/src/data/fotosViajes'
 import { travelJournals } from '@/src/data/travelJournals'
-import { contentUpdatedAt, defaultSocialImage, siteLaunchedAt, siteName, siteUrl } from '@/src/data/siteSeo'
+import { fotoPublica } from '@/src/data/fotosLocales'
+import { contentUpdatedAt, siteLaunchedAt } from '@/src/data/siteSeo'
+import { articulo, grafo, metaPagina, migas } from '@/src/lib/seo'
 
 export function generateStaticParams() {
   return trips.filter((trip) => trip.slug !== 'costa-rica-2026').map((trip) => ({ slug: trip.slug }))
@@ -44,26 +46,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const journal = travelJournals[slug]
   if (!trip || !journal) return {}
   const description = `${journal.introTitle} Guía de viaje de Andrea y Alejandro con mapa, ruta, lugares y consejos para preparar el destino.`
-  const socialImage = trip.hasPersonalPhotos ? trip.image.url : defaultSocialImage
 
-  return {
-    title: trip.title,
-    description,
-    alternates: { canonical: `/viajes/${trip.slug}` },
-    robots: trip.available
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
-    openGraph: {
-      type: 'article',
-      url: `/viajes/${trip.slug}`,
-      title: `${trip.title} | Viajan2Juntos`,
-      description,
-      publishedTime: `${siteLaunchedAt}T12:00:00+02:00`,
-      modifiedTime: `${contentUpdatedAt}T12:00:00+02:00`,
-      authors: [`${siteUrl}/nosotros`],
-      images: [{ url: socialImage, alt: trip.image.alt }],
-    },
-  }
+  return metaPagina({
+    titulo: trip.title,
+    descripcion: description,
+    ruta: `/viajes/${trip.slug}`,
+    ...(trip.hasPersonalPhotos && { imagen: { url: trip.image.url, alt: trip.image.alt } }),
+    ...(!trip.available && { robots: { index: false, follow: true } }),
+    publicado: siteLaunchedAt,
+    revisado: contentUpdatedAt,
+  })
 }
 
 export default async function TravelJournalPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -88,23 +80,17 @@ export default async function TravelJournalPage({ params }: { params: Promise<{ 
       } as CSSProperties}
     >
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: trip.title,
-          description: journal.introTitle,
-          url: `${siteUrl}/viajes/${trip.slug}`,
-          mainEntityOfPage: `${siteUrl}/viajes/${trip.slug}`,
-          datePublished: siteLaunchedAt,
-          dateModified: contentUpdatedAt,
-          inLanguage: 'es-ES',
-          author: [
-            { '@type': 'Person', name: 'Andrea', url: `${siteUrl}/nosotros` },
-            { '@type': 'Person', name: 'Alejandro', url: `${siteUrl}/nosotros` },
-          ],
-          publisher: { '@id': `${siteUrl}/#publisher`, '@type': 'Organization', name: siteName, url: siteUrl },
-          isPartOf: { '@id': `${siteUrl}/#website` },
-        }}
+        data={grafo(
+          articulo({
+            titulo: trip.title,
+            descripcion: journal.introTitle,
+            ruta: `/viajes/${trip.slug}`,
+            publicado: siteLaunchedAt,
+            revisado: contentUpdatedAt,
+            imagenes: [fotoPublica(trip.image)],
+          }),
+          migas(['Viajes', '/viajes'], [trip.title, `/viajes/${trip.slug}`]),
+        )}
       />
       <SiteHeader overlay />
 

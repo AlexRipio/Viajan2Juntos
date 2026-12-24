@@ -12,12 +12,14 @@ import { SiteHeader } from '@/components/site-header'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { images, type TripImage } from '@/src/data/images'
 import { costaRicaPlaceCategories, costaRicaSavedPlaces } from '@/src/data/costaRicaSavedPlaces'
+import { JsonLd } from '@/components/json-ld'
+import { grafo, metaPagina, migas } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Lugares recomendados de Costa Rica',
-  description: 'Alojamientos, sodas, restaurantes y lugares guardados por Viajan2Juntos para preparar una ruta por Costa Rica.',
-  alternates: { canonical: '/viajes/costa-rica-2026/lugares-recomendados' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Dónde dormir y comer en Costa Rica: lugares recomendados',
+  descripcion: 'Alojamientos, sodas, restaurantes y lugares guardados por Viajan2Juntos para preparar una ruta por Costa Rica.',
+  ruta: '/viajes/costa-rica-2026/lugares-recomendados',
+})
 
 const categoryIcons = {
   Dormir: BedDouble,
@@ -91,6 +93,7 @@ function FotoDelSitio({ place }: { place: (typeof costaRicaSavedPlaces)[number] 
 export default function CostaRicaSavedPlacesPage() {
   return (
     <main className="album saved-places-page">
+      <JsonLd data={grafo(migas(['Viajes', '/viajes'], ['Costa Rica', '/viajes/costa-rica-2026'], ['Lugares recomendados', '/viajes/costa-rica-2026/lugares-recomendados']))} />
       <SiteHeader />
       <section className="saved-places-hero">
         <Reveal className="section-shell saved-places-hero-grid">

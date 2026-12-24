@@ -39,7 +39,7 @@ export default function BioPage() {
           <Image className="bio-avatar" src="/brand/logo-v2.svg" alt="Logo de Viajan2Juntos" width={170} height={121} priority unoptimized />
           <h1>Viajan2Juntos</h1>
           <p>Guías, rutas y descuentos para tu próximo viaje.</p>
-          <a className="bio-social" href={tiktokUrl} target="_blank" rel="noreferrer"><Play fill="currentColor" aria-hidden="true" /> TikTok @viajan2juntos</a>
+          <a className="bio-social" href={tiktokUrl} target="_blank" rel="noreferrer"><Play fill="currentColor" aria-hidden="true" /> TikTok @viajan2juntoss</a>
         </header>
 
         <section className="bio-group bio-trips" aria-labelledby="bio-trips">

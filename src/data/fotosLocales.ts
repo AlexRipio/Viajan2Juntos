@@ -168,3 +168,6 @@ export const fotosLocales: Record<string, [number, number]> = {
   'albania-theth': [1600, 1200],
   'albania-tirana': [1600, 1188],
 }
+
+/** Dirección de la foto que se enseña de verdad: la copia optimizada si existe. */
+export const fotoPublica = ({ id, url }: { id: string; url: string }) => (fotosLocales[id] ? `/fotos/${id}-1600.webp` : url)

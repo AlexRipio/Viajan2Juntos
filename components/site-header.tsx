@@ -50,6 +50,7 @@ export function SiteHeader({
 
   return (
     <>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header className={`site-header ${overlay ? 'site-header-overlay' : ''}`}>
         <div className="nav-shell">
           <Logo light={overlay} />
@@ -151,6 +152,7 @@ export function SiteHeader({
           <div className="drawer-signoff"><Compass /> Dos personas, una brújula y muchas historias.</div>
         </div>
       </aside>
+      <span id="contenido" tabIndex={-1} />
     </>
   )
 }

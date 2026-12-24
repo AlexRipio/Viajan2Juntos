@@ -164,7 +164,7 @@ export function Planeta({ children }: { children: ReactNode }) {
         <div className="mundo-base" aria-hidden="true">{plano && <Dibujo slug={v.slug} key={v.slug} />}</div>
         <div className="planeta-mandos">
           <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Viaje anterior"><ArrowLeft /></button>
-          <BotonRevista slug={v.slug} enlace={`/viajes/${v.slug}`} className="planeta-ficha" etiqueta={`Abrir la revista de ${v.country}`} key={v.slug}>
+          <BotonRevista slug={v.slug} enlace={`/viajes/${v.slug}`} className="planeta-ficha" etiqueta={`${v.title} ${v.subtitle}. Abrir la revista`} key={v.slug}>
             <strong>{v.title}</strong>
             <span>{v.subtitle}</span>
           </BotonRevista>

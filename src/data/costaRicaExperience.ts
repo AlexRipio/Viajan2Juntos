@@ -500,6 +500,18 @@ export const costaRicaPaidPrices: ExperiencePrice[] = [
 
 export const costaRicaExperienceFaq = [
   {
+    question: '¿Cuántos días hacen falta para Costa Rica por libre?',
+    answer: 'Entre 15 y 20 es lo ideal para nosotros. En 15 días caben Bajos del Toro, La Fortuna, Monteverde, Santa Teresa y Manuel Antonio; con 20 se suma el Caribe Sur. Con 10, mejor quedarse en La Fortuna, Monteverde y Manuel Antonio.',
+  },
+  {
+    question: '¿Cuál es la mejor época para viajar a Costa Rica?',
+    answer: 'Depende de la zona. En el Pacífico, la época más seca suele ir de diciembre a marzo; el Caribe tiene otro patrón y puede funcionar mejor en septiembre y octubre.',
+  },
+  {
+    question: '¿Cuánto cuestan las entradas y actividades?',
+    answer: 'En nuestro viaje de 2026 pagamos 9 USD por el Mirador El Silencio, 15 USD por la Catarata del Toro, unos 30 USD por el bosque nuboso de Monteverde, unos 35 USD por los puentes de Místico y unos 55 USD por las tirolinas de Extremo Park. Compruébalos antes de ir, porque cambian.',
+  },
+  {
     question: '¿De verdad compensa alquilar coche?',
     answer: 'Para nuestra ruta, rotundamente sí. Nos permitió adaptar planes, llegar a alojamientos apartados y movernos entre parques y playas sin depender de traslados.',
   },

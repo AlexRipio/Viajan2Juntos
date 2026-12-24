@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalDocument } from '@/components/legal-document'
+import { metaPagina } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Política de cookies',
-  description: 'Cookies técnicas y analíticas utilizadas por Viajan2Juntos.',
-  alternates: { canonical: '/cookies' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Política de cookies',
+  descripcion: 'Cookies técnicas y analíticas utilizadas por Viajan2Juntos.',
+  ruta: '/cookies',
+})
 
 export default function CookiesPage() {
   return (

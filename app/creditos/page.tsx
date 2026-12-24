@@ -7,12 +7,13 @@ import { fotosBanco } from '@/src/data/fotosGuia'
 import { fotosDestino } from '@/src/data/fotosViajes'
 import { images } from '@/src/data/images'
 import { laminas } from '@/src/data/laminas'
+import { metaPagina } from '@/src/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Créditos de imágenes',
-  description: 'Autoría, licencia y fuente de las imágenes utilizadas en Viajan2Juntos.',
-  alternates: { canonical: '/creditos' },
-}
+export const metadata: Metadata = metaPagina({
+  titulo: 'Créditos de imágenes',
+  descripcion: 'Autoría, licencia y fuente de las imágenes utilizadas en Viajan2Juntos.',
+  ruta: '/creditos',
+})
 
 const personalImages = Object.values(images).filter((image) => image.id.startsWith('personal-'))
 const creditedImages = [...Object.values(images), ...Object.values(fotosBanco), ...Object.values(fotosDestino), ...Object.values(fotosAlbania)].filter(

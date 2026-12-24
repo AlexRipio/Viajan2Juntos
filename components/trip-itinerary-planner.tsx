@@ -63,7 +63,6 @@ const routes: RouteOption[] = [
 
 export function TripItineraryPlanner() {
   const { selectedDays, setSelectedDays } = useCostaRicaRoute()
-  const selected = routes.find((route) => route.days === selectedDays) ?? routes[1]
 
   return (
     <div className="route-planner">
@@ -72,8 +71,10 @@ export function TripItineraryPlanner() {
           <button
             type="button"
             role="tab"
-            aria-selected={selected.days === route.days}
-            className={selected.days === route.days ? 'active' : ''}
+            id={`pestana-${route.days}-dias`}
+            aria-controls={`ruta-${route.days}-dias`}
+            aria-selected={selectedDays === route.days}
+            className={selectedDays === route.days ? 'active' : ''}
             onClick={() => setSelectedDays(route.days)}
             data-analytics-event="select_itinerary"
             data-analytics-label={`costa_rica_${route.days}_dias`}
@@ -85,37 +86,42 @@ export function TripItineraryPlanner() {
         ))}
       </div>
 
-      <div className="route-planner-summary">
-        <div>
-          <span className="eyebrow">Ruta de {selected.days} días · Ritmo {selected.pace.toLowerCase()}</span>
-          <h3>{selected.label}</h3>
-          <p>{selected.description}</p>
-        </div>
-        <ul>{selected.includes.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul>
-      </div>
-
-      <div className="route-planner-stops">
-        {selected.stops.map((stop, index) => (
-          <article key={`${selected.days}-${stop.days}`}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
+      {/* Las tres rutas van siempre en la página: así las leen también los buscadores y los asistentes. */}
+      {routes.map((route) => (
+        <div role="tabpanel" id={`ruta-${route.days}-dias`} aria-labelledby={`pestana-${route.days}-dias`} hidden={route.days !== selectedDays} key={route.days}>
+          <div className="route-planner-summary">
             <div>
-              <small>{stop.days}</small>
-              <h4><MapPin size={15} /> {stop.place}</h4>
-              <p>{stop.text}</p>
+              <span className="eyebrow">Ruta de {route.days} días · Ritmo {route.pace.toLowerCase()}</span>
+              <h3>{route.label}</h3>
+              <p>{route.description}</p>
             </div>
-            {stop.guide && (
-              <Link
-                href={`/viajes/costa-rica-2026/${stop.guide}`}
-                aria-label={`Abrir guía de ${stop.place}`}
-                data-analytics-event="open_destination_guide"
-                data-analytics-label={stop.guide}
-              >
-                <ArrowRight />
-              </Link>
-            )}
-          </article>
-        ))}
-      </div>
+            <ul>{route.includes.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul>
+          </div>
+
+          <div className="route-planner-stops">
+            {route.stops.map((stop, index) => (
+              <article key={stop.days}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <small>{stop.days}</small>
+                  <h4><MapPin size={15} /> {stop.place}</h4>
+                  <p>{stop.text}</p>
+                </div>
+                {stop.guide && (
+                  <Link
+                    href={`/viajes/costa-rica-2026/${stop.guide}`}
+                    aria-label={`Abrir guía de ${stop.place}`}
+                    data-analytics-event="open_destination_guide"
+                    data-analytics-label={stop.guide}
+                  >
+                    <ArrowRight />
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
