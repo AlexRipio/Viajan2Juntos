@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     url: siteUrl,
     siteName,
-    images: [{ url: defaultSocialImage, width: 2400, height: 1260, alt: 'Logo de Viajan2Juntos' }],
+    images: [defaultSocialImage],
   },
   // Sin título ni foto: X usa los de Open Graph de cada página.
   twitter: { card: 'summary_large_image' },
