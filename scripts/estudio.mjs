@@ -14,6 +14,7 @@
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
+// Con "tipo": "ejemplo" y "ejemplo": { "de": <id del estilo>, "opcion": <n> }, es el carrusel entero de esa opción.
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
 // Se envían en WebP a 1080 px, que pesa menos de la mitad: hace falta `npm install` (sharp).
 // No guardes esas carpetas en este repositorio: es público.

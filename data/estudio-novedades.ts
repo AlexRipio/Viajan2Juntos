@@ -40,10 +40,10 @@ export function novedadesDe(autor: Autor, { piezas, estilos, web, vistos }: Dato
       ['nuevo', pendiente && subida],
     ])
   }
-  for (const { id, subida, hilo, decision } of estilos) {
+  for (const { id, tipo, subida, hilo, decision } of estilos) {
     mirar(id, [
       ['respuesta', respuesta(hilo)],
-      ['estilo', decision.estado === 'pendiente' && subida],
+      [tipo === 'ejemplo' ? 'nuevo' : 'estilo', decision.estado === 'pendiente' && subida],
       ['pareja', decision.autor !== autor && decision.fecha],
       ['pareja', dePareja(hilo)],
     ])
