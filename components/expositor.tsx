@@ -9,12 +9,6 @@ import { Dibujo } from './album/dibujos'
 import { BotonRevista } from './revista/boton-revista'
 import { useRevistas, type Revista } from './revista/usar-carruseles'
 
-const FILTROS = [
-  { id: 'todas', nombre: 'Todas', vale: () => true },
-  { id: 'hechas', nombre: 'Hemos estado', vale: (r: Revista) => r.visitado },
-  { id: 'faltan', nombre: 'Por visitar', vale: (r: Revista) => !r.visitado },
-] as const
-
 const CARAS_MAX = 8 // con más caras habría que encoger las portadas: antes se añade otro piso
 const PISOS_DE_INICIO = 2
 const REPISA = 54 // alto del cartel de cada revista, en píxeles
@@ -63,14 +57,12 @@ function Portada({ revista, alAprender }: { revista: Revista; alAprender: () => 
 /* Un expositor de revistas como los de los aeropuertos: se empuja con el dedo, gira y se coge la que apetezca.
    Cada cara se coloca por separado, sin escenas 3D anidadas, que en Safari fallan. */
 export function Expositor() {
-  const todas = useRevistas()
-  const [filtro, setFiltro] = useState<(typeof FILTROS)[number]['id']>('todas')
+  const revistas = useRevistas()
   const [frente, setFrente] = useState(0)
   const [, repintar] = useState(0)
   const escena = useRef<HTMLDivElement>(null)
   const motor = useRef<{ ir: (cara: number) => void; empujar: (pasos: number) => void } | null>(null)
 
-  const revistas = todas.filter(FILTROS.find(({ id }) => id === filtro)!.vale)
   const pisos = revistas.length <= CARAS_MAX ? 1 : Math.max(PISOS_DE_INICIO, Math.ceil(revistas.length / CARAS_MAX))
   const caras = Math.max(3, Math.ceil(revistas.length / pisos))
   const delante = revistas.slice(frente * pisos, (frente + 1) * pisos)
@@ -246,7 +238,7 @@ export function Expositor() {
       nodo.removeEventListener('focusin', alEnfocar)
       motor.current = null
     }
-  }, [caras, pisos, filtro, revistas.length])
+  }, [caras, pisos, revistas.length])
 
   const alAprender = useCallback(() => repintar((n) => n + 1), [])
   const conLaminas = revistas.some(({ carrusel }) => carrusel)
@@ -257,18 +249,13 @@ export function Expositor() {
         <span className="eyebrow eyebrow-light">Para hojear</span>
         <h2 id="expositor-titulo">Nuestras <em>revistas.</em></h2>
         <p>Gira el expositor y coge la que quieras.{conLaminas && ' Dentro, cada destino en láminas: vuelos, dónde dormir, lo que no te puedes perder y cuánto cuesta.'}</p>
-        <div className="filtros" role="group" aria-label="Qué revistas ver">
-          {FILTROS.map(({ id, nombre, vale }) => (
-            <button type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)} key={id}>{nombre} <span>{todas.filter(vale).length}</span></button>
-          ))}
-        </div>
       </div>
       <div className="expositor-mueble">
         <div className="expositor-escena" ref={escena}>
           <span className="expositor-cuerpo" aria-hidden="true" />
           <ul aria-label="Revistas">
             {revistas.map((revista, i) => {
-              const { slug, nombre, visitado, enlace } = revista
+              const { slug, nombre, zona, enlace } = revista
               return (
                 <li className="expositor-pieza" data-cara={Math.floor(i / pisos)} data-piso={i % pisos} style={{ '--tapa': tapaDe(slug).fondo, '--letra': tapaDe(slug).letra } as CSSProperties} key={slug}>
                   <BotonRevista
@@ -276,10 +263,10 @@ export function Expositor() {
                     vuela
                     className="expositor-revista"
                     enlace={enlace}
-                    etiqueta={`${nombre}. ${visitado ? 'Hemos estado' : 'Por visitar'}. Abrir la revista`}
+                    etiqueta={`${nombre}. Abrir la revista`}
                   >
                     <span className="expositor-tapa" data-libro><Portada revista={revista} alAprender={alAprender} /></span>
-                    <span className={`expositor-cartel ${visitado ? '' : 'es-futuro'}`}><strong>{nombre}</strong><small>{visitado ? 'Hemos estado' : 'Por visitar'}</small></span>
+                    <span className="expositor-cartel"><strong>{nombre}</strong>{zona && <small>{zona}</small>}</span>
                   </BotonRevista>
                 </li>
               )

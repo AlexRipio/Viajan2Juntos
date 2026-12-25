@@ -147,5 +147,4 @@
 /* La isla clara cae justo detrás del texto: un punto más de sombra. */
 .albania .portada-foto::after { background: linear-gradient(to top, #120a06e6, #120a06a6 45%, #120a0659 72%, transparent 90%), linear-gradient(to bottom, #120a0680, transparent 130px); }
 @media (min-width: 761px) { .albania .prepare-article:last-child { grid-column: 1 / -1; } }
-.album .albania-aviso { padding: 7px 14px 9px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); font-size: clamp(1.45rem, 2vw, 1.8rem); }
 @media (max-width: 359px) { .mapa-botones { grid-template-columns: 1fr; } }

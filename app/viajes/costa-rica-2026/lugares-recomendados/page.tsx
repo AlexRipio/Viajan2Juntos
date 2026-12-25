@@ -17,7 +17,7 @@ import { grafo, metaPagina, migas } from '@/src/lib/seo'
 
 export const metadata: Metadata = metaPagina({
   titulo: 'Dónde dormir y comer en Costa Rica: lugares recomendados',
-  descripcion: 'Alojamientos, sodas, restaurantes y lugares guardados por Viajan2Juntos para preparar una ruta por Costa Rica.',
+  descripcion: 'Alojamientos, sodas, restaurantes y lugares elegidos por Viajan2Juntos para preparar una ruta por Costa Rica.',
   ruta: '/viajes/costa-rica-2026/lugares-recomendados',
 })
 
@@ -101,7 +101,7 @@ export default function CostaRicaSavedPlacesPage() {
             <Link href="/viajes/costa-rica-2026"><ArrowLeft /> Volver a Costa Rica</Link>
             <span className="eyebrow">Nuestra lista de Costa Rica</span>
             <h1>Sitios que merece la pena guardar.</h1>
-            <p>Primero están los alojamientos y restaurantes que probamos nosotros. Después, otros sitios que tenemos apuntados y que revisaríamos antes de una próxima ruta.</p>
+            <p>Primero están los alojamientos y restaurantes que probamos nosotros. Después tienes más opciones por zona, para que compares.</p>
           </div>
           <div className="saved-places-hero-card">
             <MapPinned />
@@ -169,7 +169,7 @@ export default function CostaRicaSavedPlacesPage() {
         <Reveal className="section-shell">
           <MapPinned />
           <h2>Antes de reservar, échales un vistazo.</h2>
-          <p>Comprueba las reseñas recientes, la ubicación, los horarios y el precio final. Si pone “guardado para valorar”, significa que todavía no lo hemos probado nosotros.</p>
+          <p>Comprueba las reseñas recientes, la ubicación, los horarios y el precio final. Los que probamos nosotros llevan la etiqueta “Nuestra elección” o “Lo probamos”.</p>
           <Link className="button button-light" href="/viajes/costa-rica-2026">Seguir con la guía <ArrowUpRight /></Link>
         </Reveal>
       </section>

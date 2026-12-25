@@ -53,11 +53,11 @@ function DestinationPanel({ trip, index }: { trip: Trip; index: number }) {
       )}
       <Link className="viaje-enlace" href={`/viajes/${trip.slug}`}>
         <motion.div className="viaje-texto" style={reduceMotion ? undefined : { y: copyY }}>
-          <span className="nota">{trip.territory} · {trip.year}</span>
+          <span className="nota">{trip.territory}</span>
           <h2>{trip.title}</h2>
           <p>{trip.subtitle}</p>
-          <p className="viaje-datos"><span>{trip.duration}</span><span>{trip.status}</span></p>
-          <span className="button">Entrar en el viaje <ArrowRight size={20} /></span>
+          <p className="viaje-datos">{trip.duration && <span>{trip.duration}</span>}<span>{trip.bases}</span></p>
+          <span className="button">Abrir la guía <ArrowRight size={20} /></span>
         </motion.div>
       </Link>
     </motion.article>
@@ -99,11 +99,11 @@ export function TripsShowcase({ trips }: { trips: Trip[] }) {
       <section className="atlas-portada">
         <div className="atlas-texto">
           <span className="eyebrow">El atlas de Viajan2Juntos</span>
-          <h1>Viajes que se <em>quedan contigo.</em></h1>
-          <p>Recorre nuestro mapa de historias. Diez viajes, cuatro continentes y una guía construida desde lo que vivimos de verdad.</p>
-          <a className="button" href="#explorar-destinos">Descubrir destinos <ArrowDown size={20} /></a>
+          <h1>¿A dónde <em>te apetece ir?</em></h1>
+          <p>Coge una revista de la estantería o busca tu destino más abajo.</p>
+          <a className="button" href="#explorar-destinos">Buscar destino <ArrowDown size={20} /></a>
         </div>
-        <Biblioteca trips={trips} />
+        <Biblioteca />
       </section>
 
       <section className="explorador" id="explorar-destinos" aria-label="Buscar y filtrar destinos">
@@ -157,9 +157,9 @@ export function TripsShowcase({ trips }: { trips: Trip[] }) {
         </AnimatePresence>
         {!visibleTrips.length && (
           <div className="viajes-vacio">
-            <span>Sin coordenadas para esa búsqueda</span>
-            <h2>Ese destino todavía no está en nuestro mapa.</h2>
-            <button type="button" onClick={() => { setQuery(''); setContinent('Todos') }}>Ver todos los viajes</button>
+            <span>No nos sale nada</span>
+            <h2>De ese destino no tenemos guía. De momento.</h2>
+            <button type="button" onClick={() => { setQuery(''); setContinent('Todos') }}>Ver todas las guías</button>
           </div>
         )}
       </section>

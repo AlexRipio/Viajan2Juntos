@@ -96,7 +96,7 @@ const tripSectionNavItems = [
   { href: '#seguro', label: 'Seguro' },
   { href: '#diario-visual', label: 'Diario visual' },
   { href: '#galeria-fotos', label: 'Galería' },
-  { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
+  { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
 ]
 
@@ -349,7 +349,7 @@ export default function CostaRicaPage() {
         <div className="section-shell">
           <Reveal className="split-heading costa-places-heading">
             <div><span className="eyebrow">Nuestros sitios de Costa Rica</span><h2>Los lugares que apuntaríamos antes de volver.</h2></div>
-            <p>Alojamientos, sodas, restaurantes y paradas que usamos o que tenemos guardadas. Pulsa cualquiera para verlo en Google Maps.</p>
+            <p>Alojamientos, sodas, restaurantes y paradas para tener a mano. Pulsa cualquiera para verlo en Google Maps.</p>
           </Reveal>
           <CostaRicaPlacesMap />
         </div>
@@ -537,7 +537,7 @@ export default function CostaRicaPage() {
         <Reveal>
           <span>HASTA LA PRÓXIMA RUTA</span>
           <h2>Gracias por acompañarnos hasta aquí.</h2>
-          <Link className="button button-light" href="/viajes">Todos los viajes <ArrowRight size={17} /></Link>
+          <Link className="button button-light" href="/viajes">Todas las guías <ArrowRight size={17} /></Link>
           <TripUpdateSignup />
         </Reveal>
       </section>

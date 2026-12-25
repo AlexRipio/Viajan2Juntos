@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom'
 import { colorDe, tapaDe } from '@/components/album/colores'
 import { trips } from '@/data/site'
 import type { Carrusel } from '@/src/data/carruseles'
-import { porVisitar } from '@/src/data/porVisitar'
 import { crearLibro, type EstadoLibro, type Libro, type Pagina } from './libro'
 import { crearPaginas } from './paginas'
 
@@ -22,10 +21,7 @@ const parar = (evento: SyntheticEvent) => evento.stopPropagation()
 export type Origen = { x: number; y: number; alto: number }
 
 export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { slug: string; desde?: Origen; carrusel?: Carrusel; alCerrar: () => void }) {
-  const visitado = trips.find((trip) => trip.slug === slug)
-  const futuro = porVisitar.find((d) => d.slug === slug)
-  const viaje = visitado ?? futuro
-  const detalle = visitado ? 'Ver el viaje en detalle' : futuro?.guia && 'Ver la guía completa'
+  const viaje = trips.find((trip) => trip.slug === slug)
   const nombre = viaje?.country ?? carrusel?.nombre
   const mesa = useRef<HTMLDivElement>(null)
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -131,7 +127,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       }}
     >
       <div className="revista-alto">
-        {detalle ? !final && <Link className="button" href={`/viajes/${slug}`} onClick={alDetalle}>{detalle}</Link> : <span className="revista-aviso">Por visitar</span>}
+        {viaje && !final ? <Link className="button" href={`/viajes/${slug}`} onClick={alDetalle}>Ver la guía completa</Link> : <span />}
         <button type="button" className="redondo" onClick={salir} aria-label="Cerrar la revista"><X /></button>
       </div>
       <div
@@ -150,7 +146,7 @@ export default function RevistaAbierta({ slug, desde, carrusel, alCerrar }: { sl
       </div>
       <div className="revista-bajo">
         <button type="button" className="redondo" onClick={() => pasar(-1)} aria-disabled={primera} aria-label="Página anterior"><ArrowLeft /></button>
-        {final && detalle ? (
+        {final && viaje ? (
           <Link className="button revista-guia" href={`/viajes/${slug}`} onClick={alDetalle}>Ver el detalle <ArrowRight size={20} /></Link>
         ) : (
           <div className="revista-marcha">

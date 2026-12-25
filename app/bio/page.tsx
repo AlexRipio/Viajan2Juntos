@@ -22,7 +22,7 @@ const guideLinks = [
   { href: '/viajes/costa-rica-2026#itinerarios', icon: Map, title: 'Itinerario de Costa Rica', note: 'El viaje día a día' },
   { href: '/viajes/costa-rica-2026/lugares-recomendados', icon: Map, title: 'Lugares que guardaríamos', note: 'Hoteles, mesas y paradas' },
   { href: '/viajes/costa-rica-2026/maleta', icon: Backpack, title: 'Prepara la maleta', note: 'La lista útil para Costa Rica' },
-  { href: '/viajes', icon: Compass, title: 'Todos nuestros viajes', note: 'El atlas de Viajan2Juntos' },
+  { href: '/viajes', icon: Compass, title: 'Todas las guías', note: 'El atlas de Viajan2Juntos' },
 ]
 
 export default function BioPage() {

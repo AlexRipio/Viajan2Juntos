@@ -96,7 +96,7 @@ export function WorldTravelMap() {
       className={`world-map-canvas ${isExpanded ? 'world-map-canvas-expanded' : ''}`}
       ref={isExpanded ? expandedCanvasRef : undefined}
     >
-      <svg role="group" aria-label="Mapa mundial con nuestros países visitados" viewBox="0 0 1000 530">
+      <svg role="group" aria-label="Mapa del mundo con nuestras guías por país" viewBox="0 0 1000 530">
         <defs>
           <pattern id={isExpanded ? 'map-dots-expanded' : 'map-dots'} width="12" height="12" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".13" />
@@ -112,7 +112,7 @@ export function WorldTravelMap() {
               <path
                 className={`world-country ${group ? 'visited' : ''} ${activeCountryId === id ? 'selected' : ''}`}
                 d={path(country) ?? undefined}
-                fill={group ? colorDe(group.trips[0].slug) : undefined}
+                style={group && { fill: colorDe(group.trips[0].slug) }}
                 key={`${id}-${index}`}
                 onClick={() => group && setActiveCountryId(id)}
                 onKeyDown={(event) => {
@@ -120,7 +120,7 @@ export function WorldTravelMap() {
                 }}
                 role={group ? 'button' : undefined}
                 tabIndex={group ? 0 : -1}
-                aria-label={group ? `Abrir ${group.name}, ${group.trips.length} ${group.trips.length === 1 ? 'viaje' : 'viajes'}` : undefined}
+                aria-label={group ? `Abrir ${group.name}, ${group.trips.length} ${group.trips.length === 1 ? 'guía' : 'guías'}` : undefined}
               />
             )
           })}
@@ -140,7 +140,7 @@ export function WorldTravelMap() {
             )
           })}
         </g>
-        <g className="travel-map-markers" aria-label="Países visitados">
+        <g className="travel-map-markers" aria-label="Países con guía">
           {countryGroups.map((country) => {
             const point = projection(country.coordinates)
             if (!point) return null
@@ -156,7 +156,7 @@ export function WorldTravelMap() {
                 }}
                 role="button"
                 tabIndex={0}
-                aria-label={`Abrir ${country.name}, ${country.trips.length} ${country.trips.length === 1 ? 'viaje' : 'viajes'}`}
+                aria-label={`Abrir ${country.name}, ${country.trips.length} ${country.trips.length === 1 ? 'guía' : 'guías'}`}
               >
                 <circle className="marker-wave" r={selected ? 20 : 15} style={{ fill: colorDe(country.trips[0].slug) }} />
                 <circle className="marker-core" r={country.trips.length > 1 ? 10 : 8} style={{ fill: colorDe(country.trips[0].slug) }} />
@@ -174,9 +174,9 @@ export function WorldTravelMap() {
           <button className="map-card-close" onClick={() => setActiveCountryId(null)} type="button" aria-label="Cerrar información">
             <X size={17} />
           </button>
-          <span><MapPin size={15} /> País visitado</span>
+          <span><MapPin size={15} /> Guías de viaje</span>
           <strong>{activeCountry.name}</strong>
-          <small>{activeCountry.trips.length} {activeCountry.trips.length === 1 ? 'guía disponible' : 'viajes para explorar'}</small>
+          <small>{activeCountry.trips.length} {activeCountry.trips.length === 1 ? 'guía' : 'guías para elegir'}</small>
           <div className="map-country-links">
             {activeCountry.trips.map((trip) => (
               <Link href={`/viajes/${trip.slug}`} key={trip.slug}>
@@ -196,7 +196,7 @@ export function WorldTravelMap() {
         <div>
           <span className="eyebrow">Nuestro mundo</span>
           <h3>Explora el mapa sin perderte entre etiquetas</h3>
-          <p>{countryGroups.length} países · {trips.length} viajes</p>
+          <p>{countryGroups.length} países · {trips.length} guías</p>
         </div>
         <button className="map-expand-button" onClick={() => setExpanded(true)} type="button">
           <Maximize2 size={18} /> Ampliar mapa
@@ -206,11 +206,11 @@ export function WorldTravelMap() {
       {renderMap()}
 
       <p className="map-note">
-        Los países coloreados ya forman parte del blog. Pulsa una zona o un punto; si hay varios viajes, podrás elegirlos en la tarjeta.
+        Cada país de color tiene guía. Toca uno: si hay varias, eliges en la tarjeta.
       </p>
 
       {expanded && createPortal(
-        <div className="world-map-modal" role="dialog" aria-modal="true" aria-label="Mapa de viajes ampliado">
+        <div className="world-map-modal" role="dialog" aria-modal="true" aria-label="Mapa de guías ampliado">
           <div className="world-map-modal-panel">
             <div className="world-map-modal-head">
               <div>

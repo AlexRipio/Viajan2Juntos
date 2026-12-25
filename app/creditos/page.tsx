@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ExternalLink } from 'lucide-react'
 import { LegalDocument } from '@/components/legal-document'
 import { Foto } from '@/components/album/foto'
-import { fotosAlbania } from '@/src/data/albania'
+import { fotosAlbania } from '@/src/data/fotosAlbania'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { fotosDestino } from '@/src/data/fotosViajes'
 import { images } from '@/src/data/images'
@@ -87,7 +87,7 @@ export default function CreditsPage() {
       </section>
       <section>
         <h2>Imágenes de alojamientos</h2>
-        <p>Las tarjetas públicas de alojamientos utilizan imágenes oficiales del propio hotel o de sus plataformas de reserva, se muestran como referencia editorial del establecimiento y pertenecen a sus respectivos titulares. No usamos fotografías genéricas para representar hoteles. Si un titular desea solicitar una corrección o retirada puede escribir a <a href="mailto:hola@viajan2juntos.com">hola@viajan2juntos.com</a>.</p>
+        <p>Las tarjetas públicas de alojamientos utilizan imágenes oficiales del propio hotel o de sus plataformas de reserva, se muestran como referencia editorial del establecimiento y pertenecen a sus respectivos titulares. No usamos fotografías genéricas para representar hoteles. Si un titular desea solicitar una corrección o retirada puede escribir a <a href="mailto:hola@viajan2juntos.es">hola@viajan2juntos.es</a>.</p>
       </section>
     </LegalDocument>
   )
