@@ -22,7 +22,9 @@ export type Pieza = {
   laminas: { alt: string; nombre?: string }[]
   subida: string
   /** Muestras entre las que elegir: cada lámina es una opción. No van al calendario ni se publican. */
-  tipo?: 'estilo'
+  tipo?: 'estilo' | 'ejemplo'
+  /** De qué estilo y opción es muestra este carrusel entero. Se elige en el estilo, no aquí. */
+  ejemplo?: { de: string; opcion: number }
 }
 
 /** Quién firma. Es una etiqueta que se elige al entrar, no una identidad comprobada. */
@@ -363,7 +365,7 @@ export async function guardarPieza(pieza: Pieza) {
   const subidas = new Set((await cliente.hkeys(clave)).map(String))
   if (pieza.laminas.some((_, i) => !subidas.has(String(i + 1)))) return false
 
-  const lista = pieza.tipo === 'estilo' ? claves.estilos : claves.piezas
+  const lista = pieza.tipo ? claves.estilos : claves.piezas
   const anterior = await cliente.hget<Pieza>(lista, pieza.id)
   await cliente.persist(clave)
   // Volver a subir lo mismo no la convierte en nueva.

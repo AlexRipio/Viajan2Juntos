@@ -21,6 +21,13 @@ export async function PUT(request: Request, { params }: Contexto) {
     return json({ error: 'Pieza no válida' }, 400)
   }
 
+  const ejemplo = cuerpo.ejemplo as Registro | undefined
+  const de = texto(ejemplo?.de, 60)
+  const opcion = Number(ejemplo?.opcion)
+  if (cuerpo.tipo === 'ejemplo' && !(idValido(de) && Number.isInteger(opcion) && opcion > 0 && opcion <= MAX_LAMINAS)) {
+    return json({ error: 'Falta de qué estilo y opción es el ejemplo' }, 400)
+  }
+
   const pieza: Pieza = {
     id,
     version,
@@ -32,6 +39,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     laminas,
     subida: new Date().toISOString(),
     ...(cuerpo.tipo === 'estilo' ? { tipo: 'estilo' as const } : {}),
+    ...(cuerpo.tipo === 'ejemplo' ? { tipo: 'ejemplo' as const, ejemplo: { de, opcion } } : {}),
   }
   return conAlmacen(async () =>
     (await guardarPieza(pieza)) ? json({ pieza }) : json({ error: 'Faltan láminas por subir' }, 409),
