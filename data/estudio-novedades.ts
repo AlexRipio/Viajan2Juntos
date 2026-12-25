@@ -16,11 +16,12 @@ type Datos = {
   piezas: PiezaCompleta[]
   estilos: EstiloCompleto[]
   web: Mensaje[]
+  ideas: Mensaje[]
   /** Cuándo abrió cada persona cada pieza, con la clave «autor:id». */
   vistos: Record<string, string>
 }
 
-export function novedadesDe(autor: Autor, { piezas, estilos, web, vistos }: Datos): Novedad[] {
+export function novedadesDe(autor: Autor, { piezas, estilos, web, ideas, vistos }: Datos): Novedad[] {
   const lista: Novedad[] = []
   const mirar = (id: string, posibles: [Novedad['tipo'], string | false | undefined][]) => {
     const visto = vistos[`${autor}:${id}`] ?? DESDE
@@ -52,6 +53,8 @@ export function novedadesDe(autor: Autor, { piezas, estilos, web, vistos }: Dato
     ])
   }
   mirar('web', [['respuesta', respuesta(web)], ['pareja', dePareja(web)]])
+  // Cada idea lleva su conversación: cuenta cualquier respuesta, no solo la última.
+  mirar('ideas', [['respuesta', ideas.findLast(({ de }) => de === 'claude')?.fecha], ['pareja', dePareja(ideas)]])
   return lista.sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo) || b.fecha.localeCompare(a.fecha))
 }
 

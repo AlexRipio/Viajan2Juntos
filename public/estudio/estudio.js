@@ -1,6 +1,7 @@
 import { crearAvisos } from './avisos.js'
 import { crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
+import { pintarIdeas } from './ideas.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
 import { chapa, TIPOS, tipoDe } from './tipos.js'
@@ -23,6 +24,7 @@ const TRAZO = {
   si: 'M4 13l5.5 5.5L20 6.5',
   micro: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
 }
+const BOMBILLA = 'M9 18h6M10 21.500h4M8.500 15c-2-1.400-3-3.300-3-5.500a6.500 6.500 0 0 1 13 0c0 2.200-1 4.100-3 5.500z'
 const AMPLIAR = 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'
 const OJO = 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
 const LISTAS = {
@@ -44,6 +46,8 @@ let calendario
 let laWeb // la web nueva, mientras se está viendo
 // Los comentarios de la web nueva son una conversación más, como la de un álbum.
 const web = { id: 'web', titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
+// Las ideas para contenidos nuevos no van con ningún álbum.
+const ideas = { id: 'ideas', titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
@@ -92,7 +96,7 @@ let version // la de la app con la que se ha entrado
 let hayVersionNueva = false
 const cargar = async () => {
   let app
-  ;({ piezas, estilos, novedades, dias, app, web: web.hilo } = await pedir('/estudio/piezas'))
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo } = await pedir('/estudio/piezas'))
   version ??= app
   if (app !== version) hayVersionNueva = true
   ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
@@ -416,7 +420,8 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
+  const idea = el('button', { class: 'boton tengo-idea', type: 'button', onclick: () => ir('ideas') }, icono(BOMBILLA), 'TENGO UNA IDEA')
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -476,6 +481,24 @@ function pintarWeb() {
   laWeb.abrir()
 }
 
+/* ---------- Ideas ---------- */
+
+function pintarLasIdeas(nuevo) {
+  vista.replaceChildren(pintarIdeas({
+    hilo: ideas.hilo,
+    nuevo,
+    conMicro: hayMicro,
+    titulo: titular('IDEAS'),
+    barca: () => plantilla('t-barca'),
+    lanzar({ hablando, sobre }) {
+      abrirHoja(ideas, 'idea', { sobre })
+      if (hablando) grabar()
+      else $('nota').focus()
+    },
+  }))
+  darPorVisto(ideas)
+}
+
 /** Los dos van juntos, arriba a la derecha, en todas las pantallas. */
 function campanaYLogo() {
   const juntos = document.createDocumentFragment()
@@ -487,7 +510,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === web.id ? { titulo: 'WEB NUEVA' } : buscar(id)),
+  ficha: (id) => (id === ideas.id ? ideas : id === web.id ? { titulo: 'WEB NUEVA' } : buscar(id)),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
@@ -752,7 +775,8 @@ async function contestar(pieza, cuerpo) {
     pieza.hilo = (await publicar(pieza, 'mensajes', cuerpo)).hilo
     hoja.close()
     if (abierta() === pieza || (pieza === web && laWeb)) pintarHilo(pieza, true)
-    anunciar('Comentario enviado')
+    if (pieza === ideas && location.hash === '#ideas') pintarLasIdeas(!cuerpo.sobre)
+    anunciar(pieza === ideas ? 'Idea enviada' : 'Comentario enviado')
     return true
   } catch {
     $('hoja-aviso').textContent = 'No se ha enviado. Prueba otra vez.'
@@ -794,15 +818,16 @@ async function decidir(pieza, decision, enPantalla = pieza) {
 
 let modo = 'cambios'
 let notaDe // la pieza de la que se está escribiendo
-let lugar // el sitio de la web nueva que se está comentando
+let lugar // el sitio de la web nueva o la idea de la que se habla
+let clave // con qué nombre se guarda lo que está a medias
 
 /** Lo escrito sin enviar se queda en su pieza mientras dure la pestaña. */
 function borrador(id) { return sessionStorage.getItem(`nota:${id}`) ?? '' }
 
 function guardarBorrador() {
   const nota = $('nota').value.trim()
-  if (nota) sessionStorage.setItem(`nota:${notaDe.id}`, nota)
-  else sessionStorage.removeItem(`nota:${notaDe.id}`)
+  if (nota) sessionStorage.setItem(`nota:${clave}`, nota)
+  else sessionStorage.removeItem(`nota:${clave}`)
   const rotulo = $('pedir-cambio')
   if (rotulo && abierta() === notaDe) rotulo.textContent = nota ? 'SEGUIR NOTA' : rotulo.dataset.rotulo
 }
@@ -811,16 +836,19 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   modo = nuevoModo
   notaDe = pieza
   lugar = sitio
-  $('nota').value = borrador(pieza.id)
-  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
+  clave = sitio?.sobre ? `${pieza.id}:${sitio.sobre}` : pieza.id
+  $('nota').value = borrador(clave)
+  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
   const esWeb = pieza === web
-  $('donde').hidden = esWeb
+  const suelta = esWeb || pieza === ideas // no habla de ninguna foto
+  $('donde').hidden = suelta
+  $('donde-guia').hidden = pieza === ideas
   $('donde-guia').textContent = !esWeb ? '¿En qué foto?' : sitio ? [sitio.titulo, sitio.trozo ? `«${sitio.trozo}»` : 'toda la página'].join(' · ') : 'Sobre la web en general'
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
   $('nota-guia').textContent = hayMicro ? 'o escríbelo aquí' : 'escríbelo aquí'
-  if (esWeb) hoja.showModal()
+  if (suelta) hoja.showModal()
   else escribirDebajo(pieza)
   // Arrancar el reconocedor tarda unos segundos: se hace ya, mientras se piensa qué decir.
   if (hayMicro) fetch('/estudio/transcribir').catch(() => {})
@@ -1082,10 +1110,10 @@ $('cambios').addEventListener('submit', async (evento) => {
     return
   }
   if (toma) return
-  const donde = notaDe === web ? 0 : sobre
+  const donde = notaDe === web || notaDe === ideas ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
-    : await contestar(notaDe, { nota, lamina: donde, lugar })
+    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : { lugar }) })
   if (enviada) {
     $('nota').value = ''
     guardarBorrador()
@@ -1101,17 +1129,19 @@ function pintar() {
   const estilo = !pieza && estiloAbierto()
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
+  const enIdeas = !pieza && location.hash === '#ideas'
   if (enWeb && laWeb) return pintarHilo(web)
   laWeb?.cerrar()
   laWeb = undefined
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : letra || estilo ? 'abc' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : letra || estilo ? 'abc' : '')))
   }
   if (pieza) pintarPieza(pieza)
   else if (letra) pintarLetra(letra)
   else if (estilo) pintarEstilo(estilo)
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
+  else if (enIdeas) pintarLasIdeas()
   else pintarLista()
 }
 
@@ -1173,7 +1203,7 @@ async function ponerAlDia() {
   if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
   puestoAlDia = Date.now()
   laWeb?.refrescar()
-  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo])
+  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo])
   const antes = todo()
   try {
     await cargar()

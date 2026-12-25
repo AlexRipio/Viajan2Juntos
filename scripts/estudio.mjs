@@ -8,6 +8,8 @@
 //   node scripts/estudio.mjs hecho <id> [texto]       avisa al entrar de que todos sus cambios ya están puestos
 //   node scripts/estudio.mjs avisar            manda un aviso al móvil a quien tenga algo nuevo por ver
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
+//   node scripts/estudio.mjs idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto]  dice cómo va una idea
+//                                              (las ideas salen en «pendientes»; se contestan con «responder <idea-…> <texto>»)
 //                                              (el id «web» es la conversación sobre la web nueva)
 //   node scripts/estudio.mjs sin-fecha <id>    la saca del calendario y conserva la decisión
 //   node scripts/estudio.mjs fecha <id> <AAAA-MM-DD> <HH:MM>  la pone en el calendario o la mueve; no cambia la decisión
@@ -74,18 +76,34 @@ async function subir(carpeta) {
 }
 
 async function estado() {
-  const { piezas, estilos = [], web = [] } = await pedir('')
+  const { piezas, estilos = [], web = [], ideas = [] } = await pedir('')
   const fichas = [...piezas, ...estilos].map(({ id, titulo, decision, hilo, plan, hecho, anterior }) => ({ id, titulo, ...decision, plan, hecho, anterior, hilo }))
-  console.log(JSON.stringify([...fichas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }], null, 2))
+  console.log(JSON.stringify([...fichas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }, { id: 'ideas', titulo: 'IDEAS', hilo: ideas }], null, 2))
 }
 
 async function pendientes() {
-  const { piezas, estilos = [], web = [] } = await pedir('')
+  const { piezas, estilos = [], web = [], ideas = [] } = await pedir('')
   for (const { id, titulo, decision, hilo } of [...piezas, ...estilos, { id: 'web', titulo: 'WEB NUEVA', hilo: web }]) {
     const nuevas = hilo.slice(hilo.findLastIndex(({ de }) => de === 'claude') + 1)
     if (nuevas.length) console.log(JSON.stringify({ id, titulo, estado: decision?.estado, notas: nuevas }, null, 2))
   }
+  for (const idea of ideas.filter(({ sobre }) => !sobre)) {
+    const hilo = [idea, ...ideas.filter(({ sobre }) => sobre === idea.id)]
+    const nuevas = hilo.slice(hilo.findLastIndex(({ de }) => de === 'claude') + 1)
+    if (nuevas.length) {
+      console.log(JSON.stringify({
+        id: `idea-${idea.id}`, titulo: `IDEA DE ${(idea.autor ?? 'EQUIPO').toUpperCase()}`,
+        que_es: 'Propuesta libre de contenido nuevo; no habla de ningún carrusel que ya exista. Se contesta con «responder» y este id. Publicar o gastar lo decide Alex.',
+        ...(nuevas[0] !== idea && { idea: idea.texto }), notas: nuevas,
+      }, null, 2))
+    }
+  }
 }
+
+/** Contesta a una idea o cambia cómo va. */
+const sobreIdea = (id, estado, palabras) => pedir('/ideas/mensajes', {
+  method: 'POST', body: JSON.stringify({ sobre: id.slice('idea-'.length), estado, texto: palabras.join(' ') }), tipo: 'application/json',
+})
 
 const [accion, valor, ...resto] = process.argv.slice(2)
 if (!token) throw new Error('Falta ESTUDIO_TOKEN')
@@ -93,6 +111,8 @@ if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
 else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
+else if (valor?.startsWith('idea-') && accion === 'responder' && resto.length) await sobreIdea(valor, undefined, resto)
+else if (valor?.startsWith('idea-') && accion === 'idea' && ['recibida', 'en-marcha', 'hecha', 'mas-adelante'].includes(resto[0])) await sobreIdea(valor, resto[0], resto.slice(1))
 else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length))) {
   await pedir(`/${valor}/mensajes`, {
     method: 'POST',
@@ -110,4 +130,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id>')

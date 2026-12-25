@@ -46,6 +46,14 @@ export type Decision = {
 /** La conversación sobre la web nueva usa el mismo hilo que las piezas, con este id. */
 export const WEB = 'web'
 
+/** Ideas sueltas para contenidos nuevos. Todas comparten este hilo; lo que se dice de una lleva su id en `sobre`. */
+export const IDEAS = 'ideas'
+export const ESTADOS_IDEA = ['recibida', 'en-marcha', 'hecha', 'mas-adelante'] as const
+export type EstadoIdea = (typeof ESTADOS_IDEA)[number]
+
+/** Conversaciones que no son de una pieza: ninguna pieza puede llamarse así. */
+export const reservado = (id: string) => id === WEB || id === IDEAS
+
 /** A qué sitio de la web nueva se refiere un comentario. */
 export type Lugar = {
   ruta: string
@@ -69,6 +77,10 @@ export type Mensaje = {
   /** Falta en las respuestas de Claude y en las notas anteriores a las firmas. */
   autor?: Autor
   lugar?: Lugar
+  /** En las ideas, la idea de la que se habla. */
+  sobre?: string
+  /** En las ideas, cómo queda a partir de este mensaje. */
+  estado?: EstadoIdea
 }
 
 /** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
@@ -95,6 +107,7 @@ export const MAX_POR_DIA = 3
 
 export const MAX_LAMINAS = 35
 const MAX_MENSAJES = 200
+const MAX_IDEAS = 2000
 export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
 const prefijo = 'viajan2juntos:estudio:v1'
@@ -189,13 +202,13 @@ export async function marcarVisto(id: string, autor: Autor) {
 
 /** Todo lo que se revisa, con lo que cada persona tiene por ver. */
 export async function leerTodo() {
-  const [piezas, estilos, web, vistos] = await Promise.all([
-    listarPiezas(), listarEstilos(), leerHilo(WEB), redis().hgetall<Record<string, string>>(claves.vistos),
+  const [piezas, estilos, web, ideas, vistos] = await Promise.all([
+    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), redis().hgetall<Record<string, string>>(claves.vistos),
   ])
   const novedades = Object.fromEntries(
-    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, vistos: vistos ?? {} })]),
+    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, vistos: vistos ?? {} })]),
   ) as Record<Autor, Novedad[]>
-  return { piezas, estilos, web, novedades }
+  return { piezas, estilos, web, ideas, novedades }
 }
 
 /* ---------- Avisos en el móvil ---------- */
@@ -318,13 +331,15 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)
-  await cliente.ltrim(claves.hilo(id), -MAX_MENSAJES, -1)
+  await cliente.ltrim(claves.hilo(id), -(id === IDEAS ? MAX_IDEAS : MAX_MENSAJES), -1)
   return mensaje
 }
+
+export const existeIdea = async (idea: string) => (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
 
 /** Al deshacer se retira la nota, salvo que ya se haya seguido hablando después. */
 export async function retirarUltimoMensaje(id: string, mensaje: string) {

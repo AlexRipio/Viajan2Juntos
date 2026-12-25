@@ -1,6 +1,6 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
-import { anadirMensaje, idValido, leerFicha, leerPieza, marcarHecho, retirarMensajes, WEB } from '@/data/estudio-store'
+import { anadirMensaje, ESTADOS_IDEA, existeIdea, IDEAS, idValido, leerFicha, leerPieza, marcarHecho, retirarMensajes, WEB } from '@/data/estudio-store'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!esAutomatizacion(request)) return noEncontrado()
@@ -9,9 +9,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const respuesta = texto(cuerpo?.texto, 2000)
   if (!idValido(id)) return noEncontrado()
   const hecho = cuerpo?.hecho === true
-  if (!respuesta && !hecho) return json({ error: 'Falta el texto' }, 400)
+  const estado = ESTADOS_IDEA.find((valor) => valor === cuerpo?.estado)
+  if (!respuesta && !hecho && !(id === IDEAS && estado)) return json({ error: 'Falta el texto' }, 400)
 
   return conAlmacen(async () => {
+    if (id === IDEAS) {
+      const sobre = texto(cuerpo?.sobre, 60)
+      if (!(await existeIdea(sobre))) return noEncontrado()
+      return json({ mensaje: await anadirMensaje(IDEAS, { de: 'claude', texto: respuesta, lamina: 0, sobre, ...(estado ? { estado } : {}) }) })
+    }
     if (id !== WEB && !(await leerFicha(id))) return noEncontrado()
     const mensaje = respuesta ? await anadirMensaje(id, { de: 'claude', texto: respuesta, lamina: 0 }) : null
     // Los cambios ya están puestos: se avisa a quien los pidió.
