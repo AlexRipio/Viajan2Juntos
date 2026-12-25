@@ -67,7 +67,10 @@ const masNuevas = (lista) => [...lista].sort((a, b) =>
   (orden === 'sinver' && Boolean(sinVer(b.id)) - Boolean(sinVer(a.id))) || ultimoCambio(b).localeCompare(ultimoCambio(a)))
 const deEstado = (estado) => masNuevas(piezas.filter((pieza) => pieza.decision.estado === estado))
 const buscar = (id) => [...piezas, ...estilos, ...ejemplos].find((pieza) => pieza.id === id)
-const abierta = () => buscar(location.hash.slice(1))
+const abierta = () => {
+  const pieza = buscar(location.hash.slice(1))
+  return pieza && esEstilo(pieza) && ejemplosDe(pieza).length ? undefined : pieza // se ve con sus carruseles
+}
 const esEstilo = (pieza) => pieza.tipo === 'estilo'
 // Las letras son de cada tipo de carrusel, como en el calendario; sus muestras van con número.
 const LETRAS = 'ABCDEFGH'
@@ -87,8 +90,13 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
+let version // la de la app con la que se ha entrado
+let hayVersionNueva = false
 const cargar = async () => {
-  ({ piezas, estilos, novedades, dias, web: web.hilo } = await pedir('/estudio/piezas'))
+  let app
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo } = await pedir('/estudio/piezas'))
+  version ??= app
+  if (app !== version) hayVersionNueva = true
   ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
   estilos = estilos.filter(esEstilo)
   avisos.pintar()
@@ -165,8 +173,9 @@ const conCambiosSinVer = () => misNovedades().filter(({ tipo }) => tipo === 'hec
 function avisoDeCambios() {
   const listos = conCambiosSinVer()
   if (!listos.length) return null
+  const mios = listos.every(({ hilo }) => hilo.findLast(({ de }) => de === 'equipo')?.autor === quien)
   return el('section', { class: 'novedades', 'aria-labelledby': 'novedades-titulo' },
-    el('h2', { id: 'novedades-titulo' }, listos.length === 1 ? 'TUS CAMBIOS YA ESTÁN' : `TUS CAMBIOS YA ESTÁN EN ${listos.length}`),
+    el('h2', { id: 'novedades-titulo' }, mios ? 'TUS CAMBIOS YA ESTÁN' : 'CAMBIOS YA HECHOS'),
     el('ul', {}, ...listos.map((pieza) => {
       const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
       return el('li', {}, el('button', { type: 'button', 'aria-label': `Ver los cambios de ${pieza.titulo}`, onclick: () => ir(pieza.id, portada) }, portada, el('span', {}, pieza.titulo)))
@@ -189,44 +198,76 @@ const sinElegir = () => estilos.filter(({ decision }) => decision.estado !== 'ap
 const destinos = () => masNuevas(piezas.filter(({ id }) => !/^(actividades|sitios)-/.test(id)))
 const nombreDe = ({ id, titulo }) => (id === 'estilo-sitios' ? 'SITIOS DONDE COMER' : titulo)
 const ejemploDe = (estilo, n) => ejemplos.find(({ ejemplo }) => ejemplo.de === estilo.id && ejemplo.opcion === n)
+const ejemplosDe = (estilo) => ejemplos.filter(({ ejemplo }) => ejemplo.de === estilo.id)
 const opcionElegida = ({ decision }) => decision.estado === 'aprobada' && decision.opcion
 
 /** Los tipos de carrusel: la letra en grande y su nombre debajo. */
-function losEstilos() {
-  if (!estilos.length) return null
-  const ficha = (letra, nombre, falta) => el('li', {},
-    el('button', { type: 'button', 'aria-label': `Estilo ${letra}: ${nombre}${falta ? '. Falta elegir' : ''}`, onclick: () => irAEstilo(letra) },
-      el('b', { class: falta && 'falta' }, letra), el('strong', {}, nombre), falta && el('span', {}, 'elige una')))
+function lasLetras(actual) {
+  const ficha = (letra, nombre, estilo) => {
+    const nuevos = estilo ? ejemplosDe(estilo).filter(({ id }) => sinVer(id)).length : 0
+    return el('li', {}, el('button', { type: 'button', 'aria-current': letra === actual && 'true', 'aria-label': `${letra}: ${nombre}${nuevos ? `. ${nuevos} por ver` : ''}`, onclick: () => irALetra(letra) },
+      el('b', {}, letra), el('strong', {}, nombre), nuevos > 0 && el('span', {}, `${nuevos} por ver`)))
+  }
   return el('ul', { class: 'tipos', 'aria-label': 'Tipos de carrusel' }, ficha('A', 'DESTINOS'),
-    ...estilos.map((estilo) => ficha(letraDe(estilo), nombreDe(estilo), !opcionElegida(estilo))))
+    ...estilos.map((estilo) => ficha(letraDe(estilo), nombreDe(estilo), estilo)))
 }
 
-function irAEstilo(letra) {
-  estiloPedido = letra
-  ir('estilos')
+/** En la entrada. A quien todavía no ha abierto los carruseles de muestra le explica qué son. */
+function tiposDeCarrusel() {
+  if (!estilos.length) return null
+  if (!ejemplos.some(({ id }) => sinVer(id))) return lasLetras()
+  return el('section', { class: 'explica', 'aria-labelledby': 'explica-titulo' },
+    el('h2', { id: 'explica-titulo' }, 'HAY DOS CARRUSELES NUEVOS'),
+    el('p', {}, 'La A son los destinos de siempre. La B y la C son nuevas, y cada una está hecha en tres estilos. Abre los tres y quédate con uno.'),
+    lasLetras())
 }
 
-let estiloPedido = ''
+const irALetra = (letra) => ir(letra === 'A' ? 'abc' : `abc-${letra.toLowerCase()}`)
+/** La letra que se está viendo. Los avisos de un estilo también llevan a la suya. */
+function letraAbierta() {
+  const donde = location.hash.slice(1)
+  if (donde === 'abc' || donde === 'estilos') return 'A'
+  const estilo = estilos.find((uno) => donde === `abc-${letraDe(uno).toLowerCase()}` || (donde === uno.id && ejemplosDe(uno).length))
+  return estilo && letraDe(estilo)
+}
 
-function pintarEstilos() {
-  const seccion = (letra, subtitulo, titulo, texto, muestras) => el('section', { class: 'columna', 'data-letra': letra, 'aria-label': `Estilo ${letra}: ${titulo}` },
-    el('h2', {}, el('b', {}, letra), el('span', {}, el('small', {}, subtitulo), titulo)), el('p', {}, texto), el('ul', {}, ...muestras))
-  const muestra = (portada, alt, alTocar, ...pie) => el('li', {}, el('button', { type: 'button', onclick: alTocar },
-    el('img', { src: portada, alt, width: 1080, height: 1350, decoding: 'sync' }), ...pie))
-  vista.replaceChildren(el('section', { class: 'estilos' },
-    el('button', { class: 'flecha', type: 'button', 'aria-label': 'Volver a los álbumes', onclick: () => ir('') }, icono(FLECHA.izquierda)),
-    titular('A, B Y C'),
-    el('p', {}, ejemplos.length ? 'Toca una muestra para ver el carrusel entero.' : 'Cada letra es un tipo de carrusel. Toca una muestra para verla en grande.'),
-    destinos().length > 0 && seccion('A', 'Columna 1', 'DESTINOS', 'Las guías de cada destino. Estas son las tres más nuevas.',
-      destinos().slice(0, 3).map((pieza) => muestra(imagen(pieza, 1), '', () => ir(pieza.id), pieza.titulo))),
-    ...estilos.map((estilo) => {
-      const elegida = opcionElegida(estilo)
-      return seccion(letraDe(estilo), estilo.subtitulo, nombreDe(estilo), estilo.texto, estilo.laminas.map(({ alt, nombre }, i) => {
-        const una = muestra(imagen(estilo, i + 1), alt, () => irAOpcion(estilo, i + 1), el('b', {}, String(i + 1), elegida === i + 1 && icono(TRAZO.si)), nombre)
-        una.firstElementChild.classList.toggle('elegida', elegida === i + 1)
-        return una
-      }))
-    })))
+function pintarLetra(letra) {
+  const estilo = estilos.find((uno) => letraDe(uno) === letra)
+  if (estilo) darPorVisto(estilo)
+  const cuerpo = estilo ? estilo.laminas.map((_, i) => tiraDeOpcion(estilo, i + 1)) : [
+    el('p', {}, 'Las guías de cada destino: las que ya conoces. Toca una para abrirla.'),
+    el('ul', { class: 'laminas' }, ...destinos().map((pieza) => el('li', {}, el('button', { type: 'button', 'aria-label': pieza.titulo, onclick: () => ir(pieza.id) }, mini(pieza, 1))))),
+  ]
+  const { hilo = [] } = estilo ?? {}
+  vista.replaceChildren(el('section', { class: 'abc' }, lasLetras(letra),
+    el('header', {}, el('h1', {}, estilo ? nombreDe(estilo) : 'DESTINOS'),
+      hilo.length > 0 && el('button', { class: 'boton', type: 'button', onclick: () => verMensajes(estilo) }, `NOTAS ${hilo.length}`)),
+    estilo && el('p', {}, 'El mismo carrusel, entero y en tres estilos. Toca cualquier lámina para abrirlo y elige el que más te guste.'),
+    ...cuerpo))
+}
+
+const mini = (pieza, n) => el('img', { src: imagen(pieza, n), alt: '', width: 1080, height: 1350, loading: 'lazy', decoding: 'async' })
+
+/** Una opción con todas sus láminas a la vista. */
+function tiraDeOpcion(estilo, n) {
+  const { nombre } = estilo.laminas[n - 1]
+  const ejemplo = ejemploDe(estilo, n)
+  const elegida = opcionElegida(estilo) === n
+  const abrir = (i) => { lamina = empezarEn = i; ir(ejemplo.id) }
+  return el('section', { class: elegida ? 'opcion elegida' : 'opcion', 'aria-label': `Opción ${n}: ${nombre}` },
+    el('h2', {}, el('b', {}, String(n)), nombre, elegida && el('span', {}, icono(TRAZO.si), `elegida${estilo.decision.autor ? ` por ${estilo.decision.autor}` : ''}`)),
+    ejemplo
+      ? el('ul', { class: 'laminas' }, ...ejemplo.laminas.map(({ alt }, i) => el('li', {}, el('button', { type: 'button', 'aria-label': `Abrir en la lámina ${i + 1}: ${alt}`, onclick: () => abrir(i) }, mini(ejemplo, i + 1)))))
+      : el('ul', { class: 'laminas' }, el('li', {}, el('button', { type: 'button', 'aria-label': `Abrir ${nombre}`, onclick: () => irAOpcion(estilo, n) }, mini(estilo, n)))),
+    ejemplo && el('button', { class: 'boton', type: 'button', onclick: () => abrir(0) }, `VER LAS ${ejemplo.laminas.length} LÁMINAS`, sinVer(ejemplo.id) && el('span', { class: 'punto' }, 'SIN VER')))
+}
+
+/** Lo hablado sobre un estilo. Las notas nuevas se dejan dentro de cada carrusel. */
+function verMensajes(estilo) {
+  $('panel-titulo').textContent = nombreDe(estilo)
+  $('panel-cuerpo').replaceChildren(el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...estilo.hilo.map((mensaje) => notaPegada(mensaje, false, estilo))))
+  panel.showModal()
+  panel.scrollTop = 0
 }
 
 /** El carrusel entero de esa opción o, si todavía no lo hay, su portada. */
@@ -248,7 +289,7 @@ function barraDeEstilo(pieza, nuevo) {
     return conEstado(null, fila)
   }
   const otro = sinElegir()[0]
-  fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(otro?.id ?? 'estilos') }, otro ? 'SIGUIENTE' : 'VOLVER'))
+  fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => otro ? ir(otro.id) : ir('abc') }, otro ? 'SIGUIENTE' : 'VOLVER'))
   return conEstado(lineaDeEstado(pieza, `ELEGIDA LA ${opcion}`, autor && `por ${autor}`, 'cambiar'), fila)
 }
 
@@ -259,7 +300,7 @@ function barraDeEjemplo(pieza, nuevo) {
   const elegida = estilo && opcionElegida(estilo)
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' }, botonNota(pieza, 'contestar', 'NOTA'),
     elegida === opcion || !estilo
-      ? el('button', { class: 'boton lleno', type: 'button', onclick: () => ir('estilos') }, 'VOLVER')
+      ? el('button', { class: 'boton lleno', type: 'button', onclick: () => (estilo ? irALetra(letraDe(estilo)) : ir('abc')) }, 'VOLVER')
       : el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(estilo, { estado: 'aprobada', opcion }, pieza) }, icono(TRAZO.si), `ELIJO LA ${opcion}`))
   if (!estilo) return conEstado(null, fila)
   return conEstado(el('div', { class: 'opciones', role: 'group', 'aria-label': `Opciones de ${nombreDe(estilo).toLowerCase()}` },
@@ -362,7 +403,7 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[avisoDeCambios(), losEstilos()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[tiposDeCarrusel(), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -637,6 +678,8 @@ function cambiarVisor(pieza) {
   pintarDecision(pieza, false)
 }
 
+const volverDe = ({ ejemplo, tipo }) => (ejemplo && buscar(ejemplo.de) ? irALetra(letraDe(buscar(ejemplo.de))) : ir(tipo ? 'abc' : ''))
+
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : empezarEn
   empezarEn = 0
@@ -644,7 +687,7 @@ function pintarPieza(pieza) {
   pintarPanel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
-      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir(pieza.tipo ? 'estilos' : '') }, icono(FLECHA.izquierda)),
+      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => volverDe(pieza) }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       campanaYLogo(),
@@ -999,7 +1042,10 @@ real.addEventListener('close', () => {
 document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.campana')) avisos.abrir()
-  if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+  if (target.closest('.firma')) {
+    firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+    if (!abierta() && !['#calendario', '#web'].includes(location.hash)) pintar() // lo que falta por ver es de cada uno
+  }
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
@@ -1036,16 +1082,17 @@ $('cambios').addEventListener('submit', async (evento) => {
 function pintar() {
   if (!quien) return pintarQuien()
   const pieza = abierta()
-  if (!pieza && location.hash === '#estilos' && estilos.length) { laWeb?.cerrar(); laWeb = undefined; return pintarEstilos() }
+  const letra = !pieza && estilos.length > 0 && letraAbierta()
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   if (enWeb && laWeb) return pintarHilo(web)
   laWeb?.cerrar()
   laWeb = undefined
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : letra ? 'abc' : '')))
   }
   if (pieza) pintarPieza(pieza)
+  else if (letra) pintarLetra(letra)
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
   else pintarLista()
@@ -1068,8 +1115,6 @@ function ir(id, origen) {
     history.pushState(null, '', id ? `#${id}` : location.pathname)
     pintar()
     scrollTo({ top: 0, behavior: 'instant' })
-    if (id === 'estilos' && estiloPedido > 'A') vista.querySelector(`[data-letra="${estiloPedido}"]`)?.scrollIntoView({ behavior: 'instant' })
-    estiloPedido = ''
     vista.focus({ preventScroll: true })
   }
   if (!document.startViewTransition || sinMovimiento.matches) return cambiar()
@@ -1103,16 +1148,25 @@ function tocaElLogo({ clientX, clientY }) {
 
 addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia'), $('avisos')]) if (dialogo.open) dialogo.close(); pintar() })
 
-/** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
-document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
+let puestoAlDia = Date.now()
+
+/** Al volver a la pestaña o a la ventana, recoge lo que haya cambiado sin molestar. */
+async function ponerAlDia() {
+  if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
+  puestoAlDia = Date.now()
   laWeb?.refrescar()
-  const antes = JSON.stringify([piezas, dias, web.hilo])
+  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo])
+  const antes = todo()
   try {
     await cargar()
-    if (JSON.stringify([piezas, dias, web.hilo]) !== antes) pintar()
+    // La app ha cambiado desde que se abrió esta pestaña: se vuelve a cargar en el mismo sitio.
+    if (hayVersionNueva) return location.reload()
+    if (todo() !== antes) pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
-})
+}
+document.addEventListener('visibilitychange', ponerAlDia)
+addEventListener('focus', ponerAlDia)
+setInterval(ponerAlDia, 5 * 60 * 1000)
 
 // Abrir el enlace es una entrada nueva y vuelve a preguntar quién es; recargar, no.
 if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
