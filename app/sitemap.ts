@@ -4,6 +4,8 @@ import { fotosAlbania } from '@/src/data/fotosAlbania'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { fotosGuia } from '@/src/data/fotosGuia'
 import { fotoPublica } from '@/src/data/fotosLocales'
+import { fotosViajes } from '@/src/data/fotosViajes'
+import { guias } from '@/src/data/guias'
 import { siteRevisedAt, siteUrl } from '@/src/data/siteSeo'
 
 /* Google no usa `priority` ni `changefreq`; solo hace caso a la fecha si es verdad. Al cambiar de verdad una
@@ -19,8 +21,8 @@ const paginas: { ruta: string; fecha?: string; imagenes?: string[] }[] = [
   { ruta: '/viajes/costa-rica-2026/lugares-recomendados' },
   { ruta: '/viajes/costa-rica-2026/maleta' },
   { ruta: '/viajes/albania', imagenes: Object.values(fotosAlbania).map(fotoPublica) },
-  // Los viajes a medio contar llevan noindex: entran solos cuando pasan a `available`.
-  ...trips.filter(({ slug, available }) => available && slug !== 'costa-rica-2026' && slug !== 'albania').map(({ slug }) => ({ ruta: `/viajes/${slug}` })),
+  // Las guías con plantilla común llevan la fecha de su última revisión.
+  ...trips.filter(({ slug, available }) => available && slug in guias).map(({ slug, image }) => ({ ruta: `/viajes/${slug}`, fecha: guias[slug].revisado, imagenes: [image, ...fotosViajes[slug].galeria].map(fotoPublica) })),
   { ruta: '/nosotros', imagenes: ['/about/barco-costa-rica-1152.webp'] },
   { ruta: '/seguro-de-viaje' },
   ...['/aviso-legal', '/privacidad', '/cookies', '/creditos'].map((ruta) => ({ ruta })),
