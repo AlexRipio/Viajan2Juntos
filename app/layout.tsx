@@ -41,7 +41,10 @@ export const metadata: Metadata = {
   },
   // Sin título ni foto: X usa los de Open Graph de cada página.
   twitter: { card: 'summary_large_image' },
-  verification: { google: 'v8NCp-2SF9WZhMmesZWCd-Co1xJ774qluerAnT5afUw' },
+  verification: {
+    google: 'v8NCp-2SF9WZhMmesZWCd-Co1xJ774qluerAnT5afUw',
+    other: { 'msvalidate.01': 'DC26CE70EE625CF7EE2DDE8C54868B3A' }, // Bing Webmaster Tools
+  },
   icons: {
     icon: [
       { url: '/brand/icono-v2.svg', type: 'image/svg+xml', sizes: 'any' },
