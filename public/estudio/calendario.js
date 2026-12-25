@@ -113,7 +113,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const lista = sinFecha()
     const movida = elegida && pieza(elegida)
     const hueco = movida && proximoHueco()
-    const guia = movida ? `O toca el día para ${movida.titulo}.` : lista.length ? 'Arrastra un álbum a su día, o tócalo. Ese día sale también en la web.' : 'Todo tiene fecha.'
+    const guia = movida ? `O toca el día para ${movida.titulo}.` : conEstilos ? 'A destinos, B actividades, C sitios donde comer.' : lista.length ? 'Arrastra un álbum a su día, o tócalo. Ese día sale también en la web.' : 'Todo tiene fecha.'
     const sueltas = el('div', { class: 'sueltas' }, ...lista.map((una) => mini(una, 'button', {
       type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}`, onclick: () => elegir(una.id === elegida ? null : una.id),
     })))
