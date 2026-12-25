@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { trips } from '@/data/site'
-import { fotosAlbania } from '@/src/data/albania'
+import { fotosAlbania } from '@/src/data/fotosAlbania'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { fotosGuia } from '@/src/data/fotosGuia'
 import { fotoPublica } from '@/src/data/fotosLocales'
@@ -20,7 +20,7 @@ const paginas: { ruta: string; fecha?: string; imagenes?: string[] }[] = [
   { ruta: '/viajes/costa-rica-2026/maleta' },
   { ruta: '/viajes/albania', imagenes: Object.values(fotosAlbania).map(fotoPublica) },
   // Los viajes a medio contar llevan noindex: entran solos cuando pasan a `available`.
-  ...trips.filter(({ slug, available }) => available && slug !== 'costa-rica-2026').map(({ slug }) => ({ ruta: `/viajes/${slug}` })),
+  ...trips.filter(({ slug, available }) => available && slug !== 'costa-rica-2026' && slug !== 'albania').map(({ slug }) => ({ ruta: `/viajes/${slug}` })),
   { ruta: '/nosotros', imagenes: ['/about/barco-costa-rica-1152.webp'] },
   { ruta: '/seguro-de-viaje' },
   ...['/aviso-legal', '/privacidad', '/cookies', '/creditos'].map((ruta) => ({ ruta })),

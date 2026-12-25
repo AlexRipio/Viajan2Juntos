@@ -27,7 +27,7 @@ export default function LegalNoticePage() {
       </section>
       <section>
         <h2>2. Finalidad editorial</h2>
-        <p>Publicamos relatos personales, itinerarios orientativos, mapas y consejos para ayudar a otros viajeros a preparar su propia ruta. Intentamos diferenciar con claridad lo que vivimos, lo que recomendamos y los datos que proceden de fuentes externas.</p>
+        <p>Publicamos guías de viaje, itinerarios orientativos, mapas y consejos para ayudar a otros viajeros a preparar su propia ruta. Las guías combinan nuestra experiencia con información de fuentes oficiales, otras webs y otros viajeros.</p>
         <p>Un viaje cambia: precios, horarios, carreteras, requisitos de entrada, seguridad, clima y normas de parques pueden variar. Por eso enlazamos fuentes oficiales cuando existen y recomendamos comprobar la información sensible antes de reservar.</p>
       </section>
       <section>

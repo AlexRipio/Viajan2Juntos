@@ -1,7 +1,7 @@
 export const siteUrl = 'https://viajan2juntos.es'
 export const siteName = 'Viajan2Juntos'
 export const siteDescription =
-  'Guías de viaje de Andrea y Alejandro: rutas por libre, itinerarios, mapas y presupuestos. Cada guía dice si ya hemos estado o si la preparamos antes de ir.'
+  'Guías de viaje de Andrea y Alejandro: rutas por libre, itinerarios, mapas y presupuestos. Con precios, fechas y trucos para preparar cada destino.'
 export const contactEmail = 'hola@viajan2juntos.es'
 export const tiktokUrl = 'https://www.tiktok.com/@viajan2juntoss'
 /* Tarjeta al compartir (1200 × 630): captura del planeta de la portada con el logo. Si se cambia, darle otro nombre de archivo:
@@ -18,7 +18,7 @@ export const costaRicaGuidesPublishedAt = '2026-07-29'
 /** Última revisión de los textos y datos de las guías. */
 export const contentUpdatedAt = '2026-08-02'
 /** Último cambio importante de las páginas (fotos, estructura, enlaces): es lo que declara el mapa del sitio. */
-export const siteRevisedAt = '2026-12-24'
+export const siteRevisedAt = '2026-12-25'
 
 export const authors = [
   { name: 'Andrea', url: `${siteUrl}/nosotros` },

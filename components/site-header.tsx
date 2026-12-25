@@ -54,7 +54,7 @@ export function SiteHeader({
       <header className={`site-header ${overlay ? 'site-header-overlay' : ''}`}>
         <div className="nav-shell">
           <Logo light={overlay} />
-          <div className="header-caption">Guías, rutas y recuerdos de Andrea & Alejandro</div>
+          <div className="header-caption">Guías, rutas y trucos de Andrea & Alejandro</div>
           <button className="menu-toggle menu-toggle-visible" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú">
             <Menu />
             <span>Menú</span>
@@ -74,7 +74,7 @@ export function SiteHeader({
             <Link className="drawer-main-link" href="/" onClick={closeDrawer}>Inicio</Link>
 
             <div className="drawer-main-row">
-              <Link className="drawer-main-link" href="/viajes" onClick={closeDrawer}>Viajes</Link>
+              <Link className="drawer-main-link" href="/viajes" onClick={closeDrawer}>Guías de viaje</Link>
               <button
                 className="drawer-expand-button"
                 type="button"
@@ -89,7 +89,7 @@ export function SiteHeader({
 
             <div className={`drawer-travel-tree ${tripsOpen ? 'open' : ''}`} id="drawer-travel-tree">
               <Link className="drawer-all-trips" href="/viajes" onClick={closeDrawer}>
-                <span>Ver el atlas completo</span><small>Todos los viajes en una página</small>
+                <span>Ver el atlas completo</span><small>Todas las guías en una página</small>
               </Link>
 
               {travelNavigation.map((continent) => (
@@ -104,7 +104,7 @@ export function SiteHeader({
                       <details className="drawer-country" key={country.country} open={country.trips.length === 1}>
                         <summary>
                           <span>{country.country}</span>
-                          <small>{country.trips.length} {country.trips.length === 1 ? 'guía' : 'viajes'}</small>
+                          <small>{country.trips.length} {country.trips.length === 1 ? 'guía' : 'guías'}</small>
                           <ChevronDown />
                         </summary>
                         <div className="drawer-country-trips">
@@ -113,7 +113,7 @@ export function SiteHeader({
                               <Dibujo slug={trip.slug} />
                               <span>
                                 <strong>{trip.title}</strong>
-                                <small>{trip.status}</small>
+                                <small>{trip.subtitle}</small>
                               </span>
                             </Link>
                           ))}

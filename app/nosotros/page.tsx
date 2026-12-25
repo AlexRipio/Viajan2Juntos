@@ -41,7 +41,7 @@ export default function AboutPage() {
         <Reveal className="about-hero-copy">
           <span>Andrea & Alejandro</span>
           <h1>Dos personas,<br />una misma forma<br />de mirar el mundo.</h1>
-          <p>Viajan2Juntos es el lugar en el que guardamos todo lo que un viaje nos deja cuando ya hemos vuelto.</p>
+          <p>Viajan2Juntos es donde guardamos las historias que nos traemos y las guías que preparamos, por si te sirven a ti también.</p>
         </Reveal>
       </section>
 
@@ -78,12 +78,12 @@ export default function AboutPage() {
 
       <section className="about-timeline-section">
         <div className="section-shell about-timeline-grid">
-          <Reveal><span className="eyebrow">Nuestro recorrido</span><h2>Un mapa que sólo acaba de empezar.</h2><p>Cada año ha añadido un color nuevo a Viajan2Juntos.</p></Reveal>
+          <Reveal><span className="eyebrow">Nuestras guías</span><h2>Un mapa que solo acaba de empezar.</h2><p>Playa, montaña o fin de semana con tapas. Tú eliges.</p></Reveal>
           <div className="about-trip-years">
-            {[...trips].reverse().map((trip, index) => (
+            {trips.map((trip, index) => (
               <Reveal delay={index * .06} key={trip.slug}>
                 <Link href={`/viajes/${trip.slug}`} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
-                  <span>{trip.year}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><Dibujo slug={trip.slug} />
+                  <span>{trip.continent}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><Dibujo slug={trip.slug} />
                 </Link>
               </Reveal>
             ))}
@@ -95,12 +95,12 @@ export default function AboutPage() {
         <div className="section-shell">
           <Reveal className="about-section-heading"><span className="eyebrow">Qué encontrarás aquí</span><h2>Un blog hecho para recordar y para ayudar.</h2></Reveal>
           <div className="about-blog-grid">
-            <Reveal><Map /><h3>Rutas reales</h3><p>Itinerarios que hemos recorrido, con sus paradas y el orden que tuvo sentido para nosotros.</p></Reveal>
-            <Reveal delay={.06}><NotebookPen /><h3>Diarios honestos</h3><p>Lo que funcionó, lo que cambiaríamos y las sensaciones que no caben en una lista.</p></Reveal>
-            <Reveal delay={.12}><Camera /><h3>Álbumes vivos</h3><p>Imágenes propias que iremos incorporando para que el blog se parezca cada vez más a nosotros.</p></Reveal>
-            <Reveal delay={.18}><Sparkles /><h3>Próximas historias</h3><p>Ideas y lugares que todavía no tienen fecha, pero ya nos hacen abrir el mapa.</p></Reveal>
+            <Reveal><Map /><h3>Rutas con mapa</h3><p>Las paradas en un orden que tiene sentido, para no cruzar el país dos veces.</p></Reveal>
+            <Reveal delay={.06}><NotebookPen /><h3>Consejos sin adornos</h3><p>Lo que compensa, lo que te puedes saltar y lo que cuesta. Si un dato no está confirmado, lo avisamos.</p></Reveal>
+            <Reveal delay={.12}><Camera /><h3>Muchas fotos</h3><p>En grande, para que veas el sitio antes de decidirte. La autoría de cada una está en los créditos.</p></Reveal>
+            <Reveal delay={.18}><Sparkles /><h3>Guías nuevas</h3><p>Vamos sumando destinos. Si echas de menos alguno, pídenoslo.</p></Reveal>
           </div>
-          <Reveal className="about-final-cta"><p>¿Empezamos por el mapa?</p><Link className="button button-coral" href="/viajes">Descubrir nuestros viajes <ArrowRight /></Link></Reveal>
+          <Reveal className="about-final-cta"><p>¿Empezamos por el mapa?</p><Link className="button button-coral" href="/viajes">Ver las guías <ArrowRight /></Link></Reveal>
         </div>
       </section>
       <SiteFooter />

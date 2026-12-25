@@ -153,6 +153,17 @@ export const destinos: Destino[] = [
       { tipo: 'cipres', en: [-.2, -.09], alto: .15, ancho: .021, color: '#4d6b34' }, { tipo: 'cipres', en: [-.27, -.05], alto: .17, ancho: .023, color: '#4d6b34' }, { tipo: 'cipres', en: [-.16, -.17], alto: .13, ancho: .02, color: '#4d6b34' }],
   },
   {
+    slug: 'albania', lugar: [19.95, 40.35], lupa: 8, pais: 7, suelo: '#a9b55c',
+    figuras: [{ lamina: 'albania', en: [-.17, -.13], alto: .27, modo: 'nada', hunde: .1 }],
+    bichos: [
+      { modelo: 'cabra', largo: .14, modo: 'tierra', ruta: [[.13, -.07, 'come', 5.8], [.19, -.1], [.25, -.07, 'quieto', 3], [.19, -.03]] },
+      { modelo: 'burro', largo: .17, modo: 'tierra', ruta: [[.07, .06, 'come', 6], [.12, .03], [.17, .06, 'quieto', 3.3], [.11, .09]], retraso: 2 },
+      ...fila(2, 2, .5, { modelo: 'delfin', largo: .16, modo: 'mar', ruta: [[-.3, .02, 'salta'], [-.36, -.08], [-.34, -.2, 'salta'], [-.44, -.12], [-.4, .02]], retraso: 1.5 }),
+      ...fila(4, 3, .8, { modelo: 'gaviota', largo: .07, modo: 'aire', alto: .36, ruta: [[-.3, .0], [-.05, -.16], [.2, -.08], [.24, .1], [.0, .16], [-.2, .1]] }),
+    ],
+    bultos: [monte(.06, .19, .17, .14, '#8f9a86'), monte(.2, .17, .22, .16, '#8f9a86'), monte(.3, .06, .16, .14, '#a59a72'), { tipo: 'cipres', en: [.03, -.03], alto: .14, ancho: .021, color: '#4d6b34' }, { tipo: 'cipres', en: [.0, .04], alto: .16, ancho: .023, color: '#4d6b34' }, roble(.1, -.15, .1), roble(.29, -.04, .11)],
+  },
+  {
     slug: 'sri-lanka-2025', lugar: [80.75, 7.45], lupa: 12, pais: 5, suelo: '#7fae4e',
     figuras: [{ lamina: 'sri-lanka-2025', en: [0, .02], alto: .3 }, palmera(-.2, .08, .24, .1), palmera(.22, .03, .25, .16, true), palmera(-.18, -.17, .19, .22, true), palmera(-.02, .26, .2, .32)],
     bichos: [

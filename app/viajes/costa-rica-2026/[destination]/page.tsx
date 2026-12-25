@@ -199,7 +199,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           { href: '#dormir', label: 'Dormir y comer' },
           ...(fotos.galeria.length > 0 ? [{ href: '#fotos', label: 'Fotos' }] : []),
           { href: '#dudas', label: 'Dudas' },
-          { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Sitios guardados' },
+          { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
           { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
         ]}
       />

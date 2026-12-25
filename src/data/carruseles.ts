@@ -1,6 +1,6 @@
 /* Lo que el navegador sabe de un carrusel de /estudio: nada de notas, decisiones ni calendario. */
 export type Carrusel = {
-  /** El del viaje si ya lo hemos hecho; si no, el de la propia pieza. */
+  /** El de su guía en la web; si no tiene, el de la propia pieza. */
   slug: string
   id: string
   version: string

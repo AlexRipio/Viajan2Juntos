@@ -15,7 +15,7 @@ export function SiteFooter() {
           <p>Dos viajeros, un mapa y muchas historias.</p>
         </div>
         <div className="footer-links">
-          <Link href="/viajes">Todos los viajes</Link>
+          <Link href="/viajes">Todas las guías</Link>
           <Link href="/nosotros">Quiénes somos</Link>
           <a href="/seguro-de-viaje">Seguro de viaje · 5% descuento</a>
           <a href="https://holafly.sjv.io/c/7542907/3856277/24764" target="_blank" rel="sponsored noopener noreferrer">eSIM Holafly · código 2JUNTOS</a>

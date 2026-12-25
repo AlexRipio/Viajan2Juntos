@@ -23,7 +23,8 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { TripSectionNav } from '@/components/trip-section-nav'
 import { TripUpdateSignup } from '@/components/trip-update-signup'
-import { cuentas, dudas, extras, fotosAlbania as f, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
+import { cuentas, dudas, extras, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
+import { fotosAlbania as f } from '@/src/data/fotosAlbania'
 import { fotoPublica } from '@/src/data/fotosLocales'
 import { siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
@@ -86,7 +87,7 @@ export default function AlbaniaPage() {
       <Portada
         slug="albania"
         titulo="Albania"
-        antes={<p className="nota albania-aviso">Por visitar: aún no hemos estado</p>}
+        antes={<p className="nota">Una semana por libre</p>}
         foto={<FotoViaje image={f.islotes} sizes="100vw" fetchPriority="high" />}
       >
         <p className="portada-sub">Una semana en Ksamil, con vuelos directos desde Madrid, por {cuentas.total} € por persona.</p>
@@ -107,20 +108,20 @@ export default function AlbaniaPage() {
         <div className="section-shell blog-intro-grid">
           <Reveal className="blog-intro-title">
             <span className="eyebrow">Antes de empezar</span>
-            <h2>Todavía no hemos estado en Albania.</h2>
+            <h2>Playa barata, ruinas y muy poca prisa.</h2>
           </Reveal>
           <Reveal className="blog-intro-copy" delay={0.1}>
             <p>
-              Esta es la guía que nos hemos preparado para ir: <strong>ruta, precios, autobuses y papeles</strong>, todo
-              buscado y con su fuente. No vas a leer aquí qué nos pareció, porque aún no lo sabemos.
+              Albania se puede hacer en una semana y sin gastar mucho, pero hay que cuadrar bien los autobuses. Aquí tienes
+              la <strong>ruta, los precios, los horarios y los papeles</strong>, cada cosa con su fuente.
             </p>
             <p>
               La idea es sencilla: dormir toda la semana en <strong>Ksamil</strong>, junto al mar, y salir desde ahí a ver
               ruinas, un manantial y una ciudad de piedra.
             </p>
             <div className="personal-note">
-              <strong>Cómo leerla:</strong> cuando no hemos podido confirmar algo, pone NO VERIFICADO. Las fotos son del
-              lugar, pero no son nuestras.
+              <strong>Cómo leerla:</strong> los precios llevan la fecha en que se miraron. Si algo no está
+              confirmado, pone NO VERIFICADO.
             </div>
           </Reveal>
         </div>
@@ -224,7 +225,7 @@ export default function AlbaniaPage() {
         <div className="section-shell">
           <Reveal className="extra-stops-heading">
             <span className="eyebrow">Si tienes más días</span>
-            <h2>Lo que dejaríamos para otra vuelta.</h2>
+            <h2>Más Albania, si te quedas.</h2>
           </Reveal>
           <Carril className="editorial-destination-grid" etiqueta="Lugares para sumar">
             {extras.map((e) => (
@@ -274,7 +275,7 @@ export default function AlbaniaPage() {
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Comer</span>
-            <h2>Seis cosas que pediríamos.</h2>
+            <h2>Seis cosas para pedir en la mesa.</h2>
           </Reveal>
           <Carril className="honest-facts-grid carta" etiqueta="Platos albaneses">
             {platos.map((p) => <Reveal key={p.nombre}><h3>{p.nombre}</h3><p>{p.texto}</p><strong>{p.precio}</strong></Reveal>)}
@@ -324,7 +325,7 @@ export default function AlbaniaPage() {
               <Wifi /><span>Internet</span>
               <h3>Fuera del roaming gratis de la UE.</h3>
               <p>
-                Mira la tarifa de tu operador o lleva una eSIM. En otros viajes hemos usado{' '}
+                Mira la tarifa de tu operador o lleva una eSIM. Nosotros usamos{' '}
                 <a href={holaflyAffiliateUrl} target="_blank" rel="sponsored noopener noreferrer">Holafly</a>, que tiene una
                 para Albania: con el código <strong>2JUNTOS</strong> hay un 5% de descuento.
               </p>
@@ -388,9 +389,9 @@ export default function AlbaniaPage() {
 
       <section className="trip-closing">
         <Reveal>
-          <span>Cuando volvamos</span>
-          <h2>Te contaremos qué era verdad.</h2>
-          <Link className="button button-light" href="/viajes">Ver los viajes que sí hemos hecho <ArrowRight size={17} /></Link>
+          <span>Hasta la próxima ruta</span>
+          <h2>Buen viaje. Y date un baño en Ksamil.</h2>
+          <Link className="button button-light" href="/viajes">Ver todas las guías <ArrowRight size={17} /></Link>
           <TripUpdateSignup />
         </Reveal>
       </section>

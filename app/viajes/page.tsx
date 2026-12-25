@@ -5,7 +5,6 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { TripsShowcase } from '@/components/trips-showcase'
 import { trips } from '@/data/site'
-import { porVisitar } from '@/src/data/porVisitar'
 import { siteUrl } from '@/src/data/siteSeo'
 import { grafo, idMarca, idWeb, metaPagina, migas } from '@/src/lib/seo'
 
@@ -21,10 +20,7 @@ export const metadata: Metadata = metaPagina({
 })
 
 /** Solo las guías completas: las que están a medias no se enseñan a los buscadores. */
-const guias = [
-  ...trips.filter(({ available }) => available).map(({ slug, title }) => ({ nombre: title, ruta: `/viajes/${slug}` })),
-  ...porVisitar.filter(({ guia }) => guia).map(({ slug, title }) => ({ nombre: title, ruta: `/viajes/${slug}` })),
-]
+const guias = trips.filter(({ available }) => available).map(({ slug, title }) => ({ nombre: title, ruta: `/viajes/${slug}` }))
 
 export default function TripsPage() {
   return (
@@ -36,7 +32,7 @@ export default function TripsPage() {
             '@id': `${siteUrl}/viajes#collection`,
             url: `${siteUrl}/viajes`,
             name: titulo,
-            description: 'Archivo de viajes de Viajan2Juntos organizado por destinos.',
+            description: 'Guías de viaje de Viajan2Juntos, ordenadas por destino.',
             inLanguage: 'es-ES',
             isPartOf: { '@id': idWeb },
             publisher: { '@id': idMarca },

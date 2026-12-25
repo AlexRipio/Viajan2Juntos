@@ -5,7 +5,7 @@ import { ejes, orbita, pintaModelo, pintaSilueta, posa, rumbo, traeModelo, type 
 import * as S from './sombreadores'
 
 const ALTO = .017 // grosor de la tierra sobre el mar
-const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', VISITADO = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab'), HONDO = rgb('#145e66')
+const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', CON_GUIA = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab'), HONDO = rgb('#145e66')
 const ELEV = 34 * Math.PI / 180, DIST = 3.4
 const MAX = 90 // volúmenes por tipo
 const TRAMOS = 34 // puntos de cada estela del avión
@@ -321,7 +321,7 @@ export class Mundo {
       gl.depthMask(true)
       cinta(0, TINTA, 1)
       u = this.usa('tierra', b, k, t)
-      const suelos = [RESTO, ...Array(6).fill(VISITADO)].map(rgb)
+      const suelos = [RESTO, ...Array(7).fill(CON_GUIA)].map(rgb)
       for (const [d, , pres] of presentes) suelos[d.pais] = suelos[d.pais].map((v, j) => mezcla(v, rgb(d.suelo)[j], suave(0, 1, pres))) as V3
       gl.uniform3fv(u.uSuelos, suelos.flat()); gl.uniform1f(u.uAlto, ALTO); dibujo('tierra')
       u = this.usa('cinta', b, k, t)
