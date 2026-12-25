@@ -1,5 +1,5 @@
 import { crearAvisos } from './avisos.js'
-import { crearCalendario, cuando } from './calendario.js'
+import { crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
@@ -131,8 +131,13 @@ function titular(texto) {
 function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const boton = el('button', { class: 'carta', type: 'button', onpointerdown: () => pieza.laminas.forEach((_, i) => adelantar(pieza, i + 1)), onclick: () => ir(pieza.id, portada) },
-    portada, (pieza.hecho || sinVer(pieza.id)) && el('span', { class: 'hechos' }, pieza.hecho ? 'CAMBIOS HECHOS' : 'SIN VER'), el('h2', {}, pieza.titulo), comoVa(pieza))
+    portada, etiqueta(pieza), el('h2', {}, pieza.titulo), comoVa(pieza))
   return el('li', {}, boton)
+}
+
+function etiqueta(pieza) {
+  const texto = pieza.hecho ? 'CAMBIOS HECHOS' : pieza.anterior ? 'NUEVA VERSIÓN' : sinVer(pieza.id) && 'SIN VER'
+  return texto && el('span', { class: 'hechos' }, texto)
 }
 
 /** Una línea que dice en qué punto está, para no tener que abrirla. */
@@ -140,6 +145,7 @@ function comoVa(pieza) {
   if (borrador(pieza.id)) return 'nota sin enviar'
   if (pieza.hecho) return sinVer(pieza.id) ? 'listo para verlo' : 'ya lo has visto'
   if (pieza.plan) return `sale el ${cuando(pieza.plan)}`
+  if (pieza.anterior) return deLaAnterior(pieza)
   if (pieza.decision.estado !== 'aprobada' && pieza.hilo.some(({ de }) => de === 'equipo')) return 'cambios en marcha'
   return pieza.subtitulo
 }
@@ -172,6 +178,8 @@ function darPorVisto(pieza) {
 
 const sinElegir = () => estilos.filter(({ decision }) => decision.estado !== 'aprobada')
 
+// Las actividades y los sitios también llegan como álbumes: se distinguen por el principio del id.
+const destinos = () => masNuevas(piezas.filter(({ id }) => !/^(actividades|sitios)-/.test(id)))
 const opcionElegida = ({ decision }) => decision.estado === 'aprobada' && decision.opcion
 
 /** Los tipos de carrusel, siempre a la vista: qué es cada letra y si falta elegir su portada. */
@@ -185,7 +193,7 @@ function losEstilos() {
   return el('section', { class: 'tipos', 'aria-labelledby': 'tipos-titulo' },
     el('h2', { id: 'tipos-titulo' }, faltan ? 'ELIGE PORTADA' : 'ESTILOS A, B Y C'),
     el('ul', {},
-      piezas.length > 0 && ficha('A', 'DESTINOS', imagen(masNuevas(piezas)[0], 1), 'los de ahora'),
+      destinos().length > 0 && ficha('A', 'DESTINOS', imagen(destinos()[0], 1), 'los de siempre'),
       ...estilos.map((estilo) => {
         const elegida = opcionElegida(estilo)
         return ficha(letraDe(estilo), estilo.titulo, imagen(estilo, elegida || 1), elegida ? `elegida la ${elegida}` : 'elige una', !elegida)
@@ -208,8 +216,8 @@ function pintarEstilos() {
     el('button', { class: 'flecha', type: 'button', 'aria-label': 'Volver a los álbumes', onclick: () => ir('') }, icono(FLECHA.izquierda)),
     titular('ESTILOS A, B Y C'),
     el('p', {}, 'Cada letra es un tipo de carrusel. Toca una muestra para verla en grande.'),
-    piezas.length > 0 && seccion('A', 'Columna 1', 'DESTINOS', 'Los álbumes de ahora son todos de este estilo.',
-      masNuevas(piezas).slice(0, 3).map((pieza) => muestra(imagen(pieza, 1), '', () => ir(pieza.id), pieza.titulo))),
+    destinos().length > 0 && seccion('A', 'Columna 1', 'DESTINOS', 'Las guías de cada destino. Estas son las tres más nuevas.',
+      destinos().slice(0, 3).map((pieza) => muestra(imagen(pieza, 1), '', () => ir(pieza.id), pieza.titulo))),
     ...estilos.map((estilo) => {
       const elegida = opcionElegida(estilo)
       return seccion(letraDe(estilo), estilo.subtitulo, estilo.titulo, estilo.texto, estilo.laminas.map(({ alt, nombre }, i) => {
@@ -549,7 +557,9 @@ function barra(pieza, nuevo) {
         ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return conEstado(linea, fila)
+  const barraEntera = conEstado(linea, fila)
+  if (pieza.anterior) fila.before(el('p', { class: 'hecho version' }, el('b', {}, 'NUEVA VERSIÓN'), ` ${deLaAnterior(pieza)}`))
+  return barraEntera
 }
 
 /** Las notas anteriores a las firmas no llevan autor. */

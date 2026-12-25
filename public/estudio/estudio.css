@@ -326,6 +326,7 @@ main:focus { outline: none; }
 .barra .boton { padding-inline: 8px; font-size: clamp(19px, 5.7vw, 26px); }
 .barra .hecho { width: min(100%, 620px); margin: -4px auto 0; font-size: clamp(20px, 5.6vw, 25px); line-height: 1; text-align: center; white-space: nowrap; }
 .barra .hecho + .fila { min-height: 68px; }
+.barra .version { margin: 0 auto 2px; font-size: clamp(18px, 5vw, 23px); white-space: normal; text-wrap: balance; } .barra .version b { color: var(--sol); font-size: inherit; }
 .barra .hecho .enlace { min-height: 34px; padding: 0 4px; }
 .barra .hecho b { font: 900 clamp(20px, 5.8vw, 25px)/1 Londrina, Impact, sans-serif; }
 .barra .aviso { width: min(100%, 620px); margin: 0 auto 10px; }
@@ -574,7 +575,7 @@ dialog .aviso { margin-bottom: 12px; }
   .barra .hecho { white-space: normal; }
   .encabezado h1.largo { --tope: 24px; }
   .cuenta { margin-bottom: 0; }
-  .barra { padding-left: 0; background: none; overflow-x: visible; } .barra .fila { flex-direction: column; align-items: stretch; margin-top: 14px; }
+  .barra { padding-left: 0; background: none; overflow-x: visible; } .barra .fila { flex-direction: column; align-items: stretch; margin-top: 14px; } .barra .version { margin: 0; font-size: 18px; } .barra .version ~ .fila { gap: 8px; margin-top: 4px; }
   .barra > .ola, .rumbo { display: none; }
 }
 
