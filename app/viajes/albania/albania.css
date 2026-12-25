@@ -59,22 +59,6 @@
 .vuelta li:not(:last-child)::after { content: ''; position: absolute; left: 9.5px; top: 50%; height: 100%; border-left: 3px dashed var(--tinta); }
 .album .vuelta li b { font: 900 1.8rem/1 var(--titular); }
 
-/* Mapa */
-.mapa-albania > * { min-width: 0; }
-.mapa-marco { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
-.album .mapa-albania .real-route-map { height: 560px; border: 3px solid var(--tinta); border-radius: var(--mano-1); }
-.mapa-ficha { overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); }
-.mapa-ficha > div { height: 100%; display: flex; flex-direction: column; animation: ficha .45s var(--rebota); }
-.album .mapa-ficha img { width: 100%; height: auto; flex: 1; min-height: 0; object-fit: cover; border-bottom: 3px solid var(--tinta); }
-.mapa-ficha > div > div { padding: 18px 20px 22px; } .album .mapa-ficha strong { font: 900 2.1rem/1 var(--titular); } .album .mapa-ficha p { margin: 8px 0 0; }
-.mapa-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.album .mapa-botones button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 10px; min-height: 62px; padding: 8px 12px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); text-align: left; cursor: pointer; transition: transform 160ms var(--rebota); }
-.album .mapa-botones button:active { transform: scale(.96); } .album .mapa-botones [aria-pressed=true] { background: var(--sol); }
-.album .mapa-botones span { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--tinta); border-radius: 50%; background: #b04427; color: var(--crema); font: 900 1.1rem/1 var(--titular); }
-.album .mapa-botones strong { font: 900 1.2rem/1.05 var(--titular); } .album .mapa-nota { margin: 0; font-size: 1rem; }
-.album .es-extra span { background: #14605e; }
-.mapa-trazo { stroke-dasharray: 1 11; animation: mapa-anda 1.1s linear infinite; } @keyframes mapa-anda { to { stroke-dashoffset: -12; } }
-
 /* Clima */
 .clima { display: grid; grid-template-columns: 340px 1fr; gap: 24px; padding: 24px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); --texto: var(--tinta); }
 .album .clima-ficha h3 { font-size: clamp(2.8rem, 5vw, 4rem); text-transform: uppercase; animation: ficha .45s var(--rebota); transform-origin: left; }
@@ -108,8 +92,7 @@
 .presupuesto-barra { display: flex; height: 30px; margin: 14px 0; overflow: hidden; border: 3px solid var(--tinta); border-radius: 12px; } .presupuesto-barra i { flex: 0 1 0; min-width: 0; transition: flex-grow 450ms var(--sale); }
 .presupuesto-total ul { margin: 0 0 16px; padding: 0; list-style: none; } .presupuesto-total li { display: flex; align-items: center; gap: 10px; padding: 4px 0; } .presupuesto-total li i { width: 20px; height: 20px; border: 2px solid var(--tinta); border-radius: 6px; } .presupuesto-total li b { margin-left: auto; }
 
-/* Carta, conversor y palabras */
-.album .carta { grid-template-columns: repeat(3, 1fr); } .album .carta > * { display: flex; flex-direction: column; } .album .carta > * > strong { margin-top: auto; padding-top: 14px; font: 900 1.6rem/1.1 var(--titular); color: var(--acento); }
+/* Conversor y palabras */
 .lek-y-frases { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 80px); align-items: start; } .album .lek-y-frases h2 { margin-bottom: 28px; font-size: clamp(2.3rem, 4vw, 3.4rem); }
 .conversor > label > span, .album .conversor > p > span { display: block; font: 700 1.6rem/1.1 var(--mano); }
 .conversor input { width: 100%; height: 66px; padding: 0 16px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: #fff; color: var(--tinta); font: 900 2.4rem/1 var(--titular); }
@@ -122,29 +105,20 @@
 .album .frases b { grid-area: 1 / 1; display: grid; place-items: center; padding: 6px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); font: 900 clamp(1.25rem, 2.2vw, 1.75rem)/1.05 var(--titular); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .album .frases b + b { background: var(--sol); transform: rotateY(180deg); }
 
-/* Fuentes */
-.fuentes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 0; padding: 0 22px 14px; list-style: none; }
-.album .fuentes li { display: grid; padding: 14px 0; border-top: 2px dashed; } .album .fuentes a { width: fit-content; min-height: 32px; font: 900 1.45rem/1.2 var(--titular); }
-
 @media (max-width: 900px) {
-  .billetes, .vueltas, .presupuesto, .lek-y-frases, .clima, .mapa-marco { grid-template-columns: minmax(0, 1fr); }
+  .billetes, .vueltas, .presupuesto, .lek-y-frases, .clima { grid-template-columns: minmax(0, 1fr); }
   .presupuesto-total { position: static; }
-  .album .mapa-albania .real-route-map { height: min(62svh, 460px); } .album .mapa-ficha img { flex: none; aspect-ratio: 16/9; }
-  .mapa-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .billetes { gap: 22px; } .billete header, .billete footer { padding-inline: 18px; } .billete-ruta { padding: 18px 16px; } .billete-cielo { margin-inline: 24px; height: 76px; }
   .album .cuenta { margin-top: 32px; padding: 8px 18px 18px; }
   .dias > ol { padding-top: 56svh; } .dia { padding: 20px 20px 22px; } .album .dias-lugar { left: 16px; right: auto; }
   .vuelta { padding: 22px 20px; }
-  .album .mapa-albania { padding: 12px; } .album .mapa-botones button { padding: 6px 8px; gap: 0 8px; } .album .mapa-botones strong { font-size: 1.1rem; }
   .clima { margin-inline: -12px; padding: 18px 10px; } .clima-ficha { padding-inline: 8px; } .clima-meses { gap: 0; min-height: 230px; } .album .clima-meses button { padding-inline: 1px; border-width: 2px; border-radius: 9px; } .clima-meses span { gap: 1px; } .clima-meses i { border-width: 1.5px; border-radius: 5px 5px 2px 2px; } .album .clima-meses em { display: none; }
   .presupuesto-mandos, .presupuesto-total, .conversor { padding: 20px 18px; }
-  .fuentes { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .clima-meses i { transform: none; } }
 .album.albania .trip-closing h2 { margin-bottom: 26px; }
 /* La isla clara cae justo detrás del texto: un punto más de sombra. */
 .albania .portada-foto::after { background: linear-gradient(to top, #120a06e6, #120a06a6 45%, #120a0659 72%, transparent 90%), linear-gradient(to bottom, #120a0680, transparent 130px); }
 @media (min-width: 761px) { .albania .prepare-article:last-child { grid-column: 1 / -1; } }
-@media (max-width: 359px) { .mapa-botones { grid-template-columns: 1fr; } }

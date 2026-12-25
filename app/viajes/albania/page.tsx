@@ -1,3 +1,4 @@
+import '../guia.css'
 import './albania.css'
 import type { Metadata } from 'next'
 import { ArrowDown, ArrowRight, Backpack, BookOpen, Car, HeartPulse, IdCard, MapPin, ShieldCheck, WalletCards, Wifi } from 'lucide-react'

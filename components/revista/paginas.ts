@@ -10,6 +10,8 @@ import { images, type TripImage } from '@/src/data/images'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { laminas } from '@/src/data/laminas'
 import { fotosViajes } from '@/src/data/fotosViajes'
+import { guias } from '@/src/data/guias'
+import type { Apunte, Sitio } from '@/src/data/guias/tipos'
 import { fichas, type Ficha } from '@/src/data/fichas'
 import type { Pagina } from './libro'
 
@@ -345,12 +347,37 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
     ])
   }
 
-  /** Mientras un destino no tenga carrusel ni ficha: sus datos y sus fotos, sin relleno. */
+  /** Guías con plantilla común: la misma ficha que la página web, repartida en papel. */
   function diario(trip: Trip) {
-    presenta(trip)
+    const g = guias[trip.slug]
     const { franja, doble, galeria, cierre } = fotosViajes[trip.slug]
-    const fotos = [...new Map([franja, ...doble, ...galeria, cierre].filter(({ id }) => id !== trip.image.id).map((f) => [f.id, f])).values()]
-    for (const f of fotos.slice(0, 6)) foto(f, f.location)
+    const usadas = new Set([trip.image.id, ...g.paradas.flatMap((x) => x.foto?.id ?? [])])
+    const libres = [franja, ...doble, ...galeria, cierre].filter(({ id }) => !usadas.has(id) && usadas.add(id))
+    const apuntes = (lista: Apunte[]) => lista.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
+    const sitios = (lista: Sitio[]) => lista.map(([nombre, dato, texto]): Bloque => ({ tipo: 'punto', texto: `${nombre} (${dato}). ${texto}` }))
+    const respiro = () => { const f = libres.shift(); if (f) foto(f, f.location) }
+
+    presenta(trip)
+    texto([{ tipo: 'titulo', texto: g.entradilla }, ...g.intro.map((t): Bloque => ({ tipo: 'texto', texto: t }))])
+    frase(g.lema)
+    texto([{ tipo: 'titulo', texto: g.rutas[0].nombre }, { tipo: 'nota', texto: g.rutas[0].para }, ...g.rutas[0].dias.map(([cuando, plan]): Bloque => ({ tipo: 'punto', texto: `${cuando}. ${plan}` }))])
+    for (const x of g.paradas) {
+      if (x.foto) foto(x.foto, x.nombre)
+      texto([{ tipo: 'nota', texto: x.tiempo }, { tipo: 'titulo', texto: x.nombre }, { tipo: 'entrada', texto: x.texto }, ...apuntes(x.ver), { tipo: 'subtitulo', texto: 'El truco' }, { tipo: 'texto', texto: x.truco }])
+      if (x.dormir.length || x.comer.length) texto([
+        ...(x.dormir.length ? [{ tipo: 'titulo', texto: 'Dormir' } as Bloque, ...sitios(x.dormir)] : []),
+        ...(x.comer.length ? [{ tipo: 'titulo', texto: 'Comer' } as Bloque, ...sitios(x.comer)] : []),
+      ])
+    }
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Lo que hay que probar' }, ...g.platos.map((x): Bloque => ({ tipo: 'punto', texto: `${x.nombre}. ${x.texto}` }))])
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Trucos que casi nadie cuenta' }, ...apuntes(g.trucos)])
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Historias que se vienen contigo' }, ...apuntes(g.historias)])
+    texto([{ tipo: 'titulo', texto: 'Cuándo ir' }, ...apuntes(g.cuando)])
+    texto([{ tipo: 'titulo', texto: 'Antes de salir' }, ...apuntes(g.preparar), { tipo: 'texto', texto: `Precios y requisitos revisados el ${g.revisado.split('-').reverse().join('/')}. Las fuentes están en la página de la guía.` }])
+    respiro()
   }
 
   function ficha(trip: Trip, { ver, antes, fuentes }: Ficha) {
