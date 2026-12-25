@@ -43,7 +43,7 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     const pieza = ficha(id)
     return el('li', {}, el('button', { type: 'button', onclick: () => { dialogo.close(); ir(id) } },
       pieza.laminas ? el('img', { src: portada(pieza), alt: '', width: 1080, height: 1350 }) : el('span', { class: 'sin-foto' }, barca()),
-      el('span', {}, el('b', {}, pieza.ejemplo ? `${ficha(pieza.ejemplo.de)?.titulo ?? pieza.titulo} ${pieza.ejemplo.opcion}` : pieza.titulo), GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
+      el('span', {}, el('b', {}, pieza.ejemplo ? `${ficha(pieza.ejemplo.de)?.titulo ?? pieza.titulo} ${pieza.ejemplo.opcion}` : pieza.titulo), pieza.avisos?.[tipo] ?? GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
   }
 
   function pintarLista() {

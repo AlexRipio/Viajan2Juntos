@@ -1,6 +1,6 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
-import { borrarPieza, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, type Pieza, WEB } from '@/data/estudio-store'
+import { borrarPieza, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, reservado, type Pieza } from '@/data/estudio-store'
 
 type Contexto = { params: Promise<{ id: string }> }
 type Registro = Record<string, unknown>
@@ -17,7 +17,7 @@ export async function PUT(request: Request, { params }: Contexto) {
   const version = texto(cuerpo?.version, 64)
   const titulo = texto(cuerpo?.titulo, 40)
   const laminas = lista(cuerpo?.laminas, MAX_LAMINAS).map((x) => ({ alt: texto(x.alt, 300), ...(x.nombre ? { nombre: texto(x.nombre, 40) } : {}) }))
-  if (!cuerpo || !idValido(id) || id === WEB || !versionValida(version) || !titulo || !laminas.length) {
+  if (!cuerpo || !idValido(id) || reservado(id) || !versionValida(version) || !titulo || !laminas.length) {
     return json({ error: 'Pieza no válida' }, 400)
   }
 
