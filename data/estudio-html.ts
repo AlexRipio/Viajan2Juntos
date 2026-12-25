@@ -70,7 +70,7 @@ export function paginaRevision() {
 <body class="revision">
 ${entrada}
 <header class="cabecera">
-<nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="abc" aria-label="A, B y C: tipos de carrusel">A B C</button><button type="button" data-ir="calendario">CALENDARIO</button><button type="button" data-ir="web" aria-label="Web nueva">WEB<span class="ancho"> NUEVA</span></button></nav>
+<nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="abc" aria-label="A, B y C: guías de cada tipo">A B C</button><button type="button" data-ir="calendario">CALENDARIO</button><button type="button" data-ir="web" aria-label="Web nueva">WEB<span class="ancho"> NUEVA</span></button></nav>
 <button class="enlace firma" type="button"></button>
 <button class="campana" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="copa" d="M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4z"/><path class="badajo" d="M10 21.500h4"/></svg><span></span></button>
 <button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.svg" alt="" width="48" height="34" crossorigin></button>

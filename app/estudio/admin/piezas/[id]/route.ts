@@ -1,6 +1,6 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
-import { borrarPieza, fechaValida, guardarPieza, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, type Pieza, WEB } from '@/data/estudio-store'
+import { borrarPieza, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, type Pieza, WEB } from '@/data/estudio-store'
 
 type Contexto = { params: Promise<{ id: string }> }
 type Registro = Record<string, unknown>
@@ -54,11 +54,14 @@ export async function PATCH(request: Request, { params }: Contexto) {
   if (!idValido(id)) return noEncontrado()
   const { anterior, plan } = cuerpo ?? {}
   const cambiaAnterior = anterior === null || fechaValida(anterior)
-  if (!cambiaAnterior && plan !== null) return json({ error: 'Nada que cambiar' }, 400)
+  const { fecha, hora } = (plan ?? {}) as Registro
+  const nuevo = fechaValida(fecha) && horaValida(hora) ? { fecha, hora, programada: false } : null
+  if (!cambiaAnterior && plan !== null && !nuevo) return json({ error: 'Nada que cambiar' }, 400)
   return conAlmacen(async () => {
     if (!(await leerPieza(id))) return noEncontrado()
     if (cambiaAnterior) await marcarAnterior(id, anterior)
     if (plan === null) await quitarPlan(id)
+    if (nuevo && !(await guardarPlan(id, nuevo))) return json({ error: 'Ese día está completo' }, 409)
     return json({ id })
   })
 }
