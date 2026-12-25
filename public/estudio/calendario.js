@@ -38,7 +38,10 @@ const corto = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: '
 const estilo = (fecha) => ESTILOS[(((aFecha(fecha) - INICIO_ESTILOS) / DIA | 0) % 3 + 3) % 3]
 const porHora = (a, b) => a.plan.hora.localeCompare(b.plan.hora)
 
-export const cuando = ({ fecha, hora }) => `${fecha.slice(8)}/${fecha.slice(5, 7)} a las ${hora}`
+const diaMes = (fecha) => `${fecha.slice(8)}/${fecha.slice(5, 7)}`
+/** Es la versión corregida de algo que ya salió en TikTok. */
+export const deLaAnterior = ({ anterior }) => anterior && `la anterior salió el ${diaMes(anterior)}`
+export const cuando = ({ fecha, hora }) => `${diaMes(fecha)} a las ${hora}`
 
 /**
  * `datos()` devuelve { piezas, dias }. `guardarPlan(pieza, plan)` y `guardarDia(fecha, listo)`
@@ -113,9 +116,9 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const lista = sinFecha()
     const movida = elegida && pieza(elegida)
     const hueco = movida && proximoHueco()
-    const guia = movida ? `O toca el día para ${movida.titulo}.` : conEstilos ? 'A destinos, B actividades, C sitios donde comer.' : lista.length ? 'Arrastra un álbum a su día, o tócalo. Ese día sale también en la web.' : 'Todo tiene fecha.'
+    const guia = movida ? movida.anterior ? `Versión nueva: ${deLaAnterior(movida)}.` : `O toca el día para ${movida.titulo}.` : conEstilos ? 'A destinos, B actividades, C sitios donde comer.' : lista.length ? 'Arrastra un álbum a su día, o tócalo. Ese día sale también en la web.' : 'Todo tiene fecha.'
     const sueltas = el('div', { class: 'sueltas' }, ...lista.map((una) => mini(una, 'button', {
-      type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}`, onclick: () => elegir(una.id === elegida ? null : una.id),
+      type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}${una.anterior ? `. Versión nueva: ${deLaAnterior(una)}` : ''}`, onclick: () => elegir(una.id === elegida ? null : una.id),
     })))
     return el('section', { class: 'cajon', 'aria-label': 'Sin fecha' }, barca(),
       el('div', { class: 'cajon-cabeza' }, ...(movida ? [
@@ -272,7 +275,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const pasado = plan.fecha < hoy()
     const horas = [...new Set([...HORAS, plan.hora])].sort()
     return el('li', { class: 'cita' }, mini(una, 'button', { type: 'button', 'aria-label': `Abrir ${titulo}`, onclick: () => abrir(una.id) }),
-      el('div', { class: 'cita-texto' }, el('h3', {}, titulo), el('p', {}, estadoDe(una)),
+      el('div', { class: 'cita-texto' }, el('h3', {}, titulo), el('p', {}, estadoDe(una)), una.anterior && el('p', {}, `Versión nueva: ${deLaAnterior(una)}`),
         el('label', { class: 'hora' }, el('span', {}, 'sale a las'), el('select', { disabled: pasado, onchange: ({ target }) => guardar(una, { ...plan, hora: target.value, programada: false }) },
           ...horas.map((hora) => el('option', { selected: hora === plan.hora }, hora))))),
       !pasado && el('div', { class: 'fila' },

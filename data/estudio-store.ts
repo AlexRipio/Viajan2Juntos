@@ -82,7 +82,12 @@ export type Plan = {
 export type Hecho = { fecha: string }
 
 export type EstiloCompleto = Pieza & { decision: Decision; hilo: Mensaje[] }
-export type PiezaCompleta = EstiloCompleto & { plan: Plan | null; hecho: Hecho | null }
+export type PiezaCompleta = EstiloCompleto & {
+  plan: Plan | null
+  hecho: Hecho | null
+  /** Día en que salió en TikTok una versión anterior: esta es la corregida. */
+  anterior: string | null
+}
 
 export const MAX_POR_DIA = 3
 
@@ -95,6 +100,7 @@ const claves = {
   piezas: `${prefijo}:piezas`,
   estilos: `${prefijo}:estilos`,
   hechos: `${prefijo}:hechos`,
+  anteriores: `${prefijo}:anteriores`,
   vistos: `${prefijo}:vistos`,
   moviles: `${prefijo}:moviles`,
   avisados: `${prefijo}:avisados`,
@@ -134,11 +140,12 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones, planes, hechos] = await Promise.all([
+  const [piezas, decisiones, planes, hechos, anteriores] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
     cliente.hgetall<Record<string, Plan>>(claves.plan),
     cliente.hgetall<Record<string, string>>(claves.hechos),
+    cliente.hgetall<Record<string, string>>(claves.anteriores),
   ])
   const completas = await Promise.all(
     Object.values(piezas ?? {}).map(async (pieza) => {
@@ -150,6 +157,7 @@ export async function listarPiezas(): Promise<PiezaCompleta[]> {
         hilo,
         plan: planes?.[pieza.id] ?? null,
         hecho: hechoVigente(decision, hilo, hechos?.[pieza.id]),
+        anterior: anteriores?.[pieza.id] ?? null,
       }
     }),
   )
@@ -161,6 +169,12 @@ function hechoVigente(decision: Decision, hilo: Mensaje[], fecha: string | undef
   const ultimaNota = hilo.findLast(({ de }) => de === 'equipo')
   if (!fecha || decision.estado !== 'pendiente' || (ultimaNota && ultimaNota.fecha > fecha)) return null
   return { fecha }
+}
+
+/** Señala que ya salió otra versión en TikTok, o lo quita si no hay fecha. */
+export async function marcarAnterior(id: string, fecha: string | null) {
+  if (fecha) await redis().hset(claves.anteriores, { [id]: fecha })
+  else await redis().hdel(claves.anteriores, id)
 }
 
 export async function marcarHecho(id: string) {
@@ -366,6 +380,7 @@ export async function borrarPieza(id: string) {
   await cliente.hdel(claves.piezas, id)
   await cliente.hdel(claves.estilos, id)
   await cliente.hdel(claves.hechos, id)
+  await cliente.hdel(claves.anteriores, id)
   await cliente.hdel(claves.vistos, ...AUTORES.map((autor) => `${autor}:${id}`))
   await cliente.hdel(claves.decisiones, id)
   await quitarPlan(id)

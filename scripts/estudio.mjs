@@ -9,6 +9,8 @@
 //   node scripts/estudio.mjs avisar            manda un aviso al móvil a quien tenga algo nuevo por ver
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //                                              (el id «web» es la conversación sobre la web nueva)
+//   node scripts/estudio.mjs sin-fecha <id>    la saca del calendario y conserva la decisión
+//   node scripts/estudio.mjs anterior <id> <AAAA-MM-DD|no>  avisa de que otra versión ya salió en TikTok ese día
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
@@ -71,7 +73,7 @@ async function subir(carpeta) {
 
 async function estado() {
   const { piezas, estilos = [], web = [] } = await pedir('')
-  const fichas = [...piezas, ...estilos].map(({ id, titulo, decision, hilo, plan, hecho }) => ({ id, titulo, ...decision, plan, hecho, hilo }))
+  const fichas = [...piezas, ...estilos].map(({ id, titulo, decision, hilo, plan, hecho, anterior }) => ({ id, titulo, ...decision, plan, hecho, anterior, hilo }))
   console.log(JSON.stringify([...fichas, { id: 'web', titulo: 'WEB NUEVA', hilo: web }], null, 2))
 }
 
@@ -102,5 +104,8 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
     tipo: 'application/json',
   })
   console.log(`Mensajes retirados: ${retirados}`)
+} else if (valor && (accion === 'sin-fecha' || (accion === 'anterior' && resto[0]))) {
+  const cambio = accion === 'sin-fecha' ? { plan: null } : { anterior: resto[0] === 'no' ? null : resto[0] }
+  await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | anterior <id> <AAAA-MM-DD|no> | borrar <id>')
