@@ -806,7 +806,9 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .intro i:nth-child(1) { background: #a5d6e6; animation-delay: 5.16s; }
 .intro i:nth-child(2) { background: #efb23e; animation-delay: 5.08s; }
 .intro i:nth-child(3) { background: #b93526; }
-.intro-logo { position: relative; width: min(58vw, 380px); fill: #f6e9d2; overflow: visible; will-change: transform; }
+/* El vuelo anima --vuelo y no transform: así el navegador vuelve a dibujar el vector en cada fotograma.
+   Con transform o will-change encoge una foto fija del logo, y se ve pixelado. */
+.intro-logo { position: relative; width: min(58vw, 380px); fill: #f6e9d2; overflow: visible; transform: translate(calc(var(--intro-x, 0px) * var(--vuelo)), calc(var(--intro-y, -70svh) * var(--vuelo))) scale(calc(1 - (1 - var(--intro-escala, .16)) * var(--vuelo))); }
 .intro-logo path { animation: intro-trazo .62s .12s cubic-bezier(.65, 0, .35, 1) both; }
 /* Los dos puntos del logo son ellos dos: caen uno detrás de otro y botan. */
 .intro-logo circle { transform-box: fill-box; transform-origin: 50% 100%; animation: intro-cae .72s .58s both; }
@@ -837,7 +839,8 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 }
 @keyframes intro-nombre { from { opacity: 0; transform: translateY(46px) rotate(-4deg); } }
 @keyframes intro-se-va { to { opacity: 0; transform: translateY(-40px); } }
-@keyframes intro-vuela { to { transform: translate(var(--intro-x, 0), var(--intro-y, -70svh)) scale(var(--intro-escala, .16)); } }
+@property --vuelo { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes intro-vuela { to { --vuelo: 1; } }
 @keyframes intro-llega { from { translate: 0 var(--baja, 80px); } }
 @keyframes intro-asoma { from { translate: 0 62%; } }
 
