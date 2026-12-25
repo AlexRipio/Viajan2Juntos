@@ -1,7 +1,14 @@
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import type { NextConfig } from 'next'
+
+// Cambia cuando cambia la app de revisión: las pestañas que se quedan abiertas lo notan y se ponen al día.
+const versionEstudio = createHash('sha256')
+for (const archivo of readdirSync('public/estudio').sort()) versionEstudio.update(readFileSync(`public/estudio/${archivo}`))
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: { VERSION_ESTUDIO: versionEstudio.digest('hex').slice(0, 12) },
   // El reconocedor de voz es un binario: se copia tal cual junto a su modelo.
   serverExternalPackages: ['sherpa-onnx-node'],
   outputFileTracingIncludes: {

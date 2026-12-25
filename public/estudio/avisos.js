@@ -6,6 +6,7 @@ const GRUPOS = {
   respuesta: ['TE HAN CONTESTADO', 'hay respuesta a tu nota'],
   estilo: ['PORTADA POR ELEGIR', 'elige la que más te guste'],
   pareja: ['', 'novedad en este álbum'],
+  muestra: ['CARRUSELES B Y C', 'míralo entero'],
   nuevo: ['ÁLBUMES NUEVOS', 'por ver y aprobar'],
 }
 const COMPARTIR = 'M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2'
@@ -34,11 +35,15 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     enIcono?.catch(() => {})
   }
 
-  const linea = ({ id, tipo }) => {
+  /** Los carruseles de muestra van juntos, con el nombre de su estilo. */
+  const grupoDe = ({ id, tipo }) => (tipo === 'nuevo' && ficha(id).ejemplo ? 'muestra' : tipo)
+  const linea = (novedad) => {
+    const { id } = novedad
+    const tipo = grupoDe(novedad)
     const pieza = ficha(id)
     return el('li', {}, el('button', { type: 'button', onclick: () => { dialogo.close(); ir(id) } },
       pieza.laminas ? el('img', { src: portada(pieza), alt: '', width: 1080, height: 1350 }) : el('span', { class: 'sin-foto' }, barca()),
-      el('span', {}, el('b', {}, pieza.titulo), GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
+      el('span', {}, el('b', {}, pieza.ejemplo ? `${ficha(pieza.ejemplo.de)?.titulo ?? pieza.titulo} ${pieza.ejemplo.opcion}` : pieza.titulo), GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
   }
 
   function pintarLista() {
@@ -46,7 +51,7 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     titulo.textContent = novedades.length ? `${novedades.length} POR VER` : 'TODO AL DÍA'
     cuerpo.replaceChildren(...(novedades.length
       ? Object.entries(GRUPOS).flatMap(([tipo, [nombre]]) => {
-        const suyas = novedades.filter((novedad) => novedad.tipo === tipo)
+        const suyas = novedades.filter((novedad) => grupoDe(novedad) === tipo)
         return suyas.length ? [el('h3', {}, nombre || `DE ${otra().toUpperCase()}`), el('ul', { class: 'por-ver' }, ...suyas.map(linea))] : []
       })
       : [el('div', { class: 'vacio' }, barca(), el('p', {}, 'No tienes nada pendiente.'))]))
