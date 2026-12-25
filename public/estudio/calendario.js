@@ -1,5 +1,6 @@
 import { crearArrastre } from './arrastre.js'
 import { el, icono } from './dom.js'
+import { chapa, TIPOS, tipoDe, tocaEl } from './tipos.js'
 
 /**
  * Calendario de publicaciones. Solo planifica: no publica nada en TikTok.
@@ -16,9 +17,6 @@ const SENALADAS = {
   '2027-01-07': 'Empiezan las búsquedas de escapadas y Semana Santa', '2027-02-09': 'Martes de Carnaval', '2027-02-14': 'San Valentín, escapadas en pareja',
   '2027-03-01': 'Último mes para reservar Semana Santa', '2027-03-19': 'San José', '2027-03-25': 'Jueves Santo', '2027-03-26': 'Viernes Santo',
 }
-const ESTILOS = ['A', 'B', 'C']
-const INICIO_ESTILOS = Date.UTC(2026, 11, 21)
-const DIA = 86400000
 const TRAZO = {
   izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8', si: 'M4 13l5.5 5.5L20 6.5',
   pendiente: 'M8 9a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1-1.5 2.3M12 19.5v.1',
@@ -35,7 +33,6 @@ const sumarMes = (mes, paso) => {
 }
 const largo = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const corto = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).replace(',', '').toUpperCase()
-const estilo = (fecha) => ESTILOS[(((aFecha(fecha) - INICIO_ESTILOS) / DIA | 0) % 3 + 3) % 3]
 const porHora = (a, b) => a.plan.hora.localeCompare(b.plan.hora)
 
 const diaMes = (fecha) => `${fecha.slice(8)}/${fecha.slice(5, 7)}`
@@ -51,7 +48,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   const nodo = el('article', { class: 'calendario' })
   let mes = hoy().slice(0, 7) < PRIMER_MES ? PRIMER_MES : hoy().slice(0, 7)
   let elegida = null
-  let conEstilos = localStorage.getItem('estilos') === '1'
+  let solo = null // la letra de la leyenda que se ha tocado: el cajón enseña solo esas
   let aviso = ''
   let fallo = ''
   let ultimo = null // { id, plan } de antes del último cambio, para deshacerlo
@@ -61,6 +58,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   const delDia = (fecha) => datos().piezas.filter(({ plan }) => plan?.fecha === fecha).sort(porHora)
   const orden = { aprobada: 0, pendiente: 1, cambios: 2 }
   const sinFecha = () => datos().piezas.filter(({ plan }) => !plan).sort((a, b) => orden[a.decision.estado] - orden[b.decision.estado])
+  const conTipo = (una) => `${una.titulo}, ${TIPOS[tipoDe(una)].nombre.toLowerCase()}`
 
   function estadoDe({ decision, plan }) {
     if (plan?.programada) return plan.fecha < hoy() ? 'Publicada' : 'Programada en TikTok'
@@ -72,20 +70,21 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function mini(una, etiqueta = 'span', atributos = {}) {
     const { estado } = una.decision
     const marca = una.plan?.programada ? 'nota' : estado === 'aprobada' ? 'si' : estado
-    return el(etiqueta, { class: `mini ${estado}${una.id === elegida ? ' elegida' : ''}`, 'data-pieza': una.id, ...atributos },
-      el('img', { src: imagen(una, 1), alt: '', draggable: 'false', decoding: 'sync' }), el('span', { class: `marca ${marca}` }, icono(TRAZO[marca])))
+    return el(etiqueta, { class: `mini ${estado}${una.id === elegida ? ' elegida' : ''}`, 'data-pieza': una.id, 'data-tipo': tipoDe(una), ...atributos },
+      el('img', { src: imagen(una, 1), alt: '', draggable: 'false', decoding: 'sync' }), chapa(tipoDe(una)), el('span', { class: `marca ${marca}` }, icono(TRAZO[marca])))
   }
 
   function celda(fecha) {
     const suyas = delDia(fecha)
     const pasado = fecha < hoy()
     const listo = fecha in datos().dias
+    const toca = !pasado && tocaEl(fecha)
     const clases = ['dia', fecha === hoy() && 'hoy', pasado && 'pasado', listo && 'listo', suyas.length > 1 && 'varias', !pasado && suyas.length < MAX_POR_DIA && 'cabe']
-    const voz = [largo(fecha), SENALADAS[fecha], suyas.length ? suyas.map(({ titulo, plan }) => `${titulo} a las ${plan.hora}`).join(', ') : 'sin publicaciones', listo && 'día listo']
-    return el('button', { type: 'button', class: clases.filter(Boolean).join(' '), 'data-fecha': fecha, 'aria-label': voz.filter(Boolean).join('. '), onclick: () => tocarDia(fecha) },
+    const voz = [largo(fecha), SENALADAS[fecha], toca && `Toca ${toca}, ${TIPOS[toca].nombre.toLowerCase()}`, suyas.length ? suyas.map((una) => `${conTipo(una)}, a las ${una.plan.hora}`).join(', ') : 'sin publicaciones', listo && 'día listo']
+    return el('button', { type: 'button', class: clases.filter(Boolean).join(' '), 'data-fecha': fecha, 'data-toca': toca, 'aria-label': voz.filter(Boolean).join('. '), onclick: () => tocarDia(fecha) },
       el('span', { class: 'numero' }, String(Number(fecha.slice(8)))),
       SENALADAS[fecha] && el('span', { class: 'senal' }, el('span', {}, SENALADAS[fecha])),
-      conEstilos && !pasado && el('span', { class: 'estilo' }, estilo(fecha)),
+      toca && el('span', { class: 'toca' }, toca),
       el('span', { class: 'pila' }, ...suyas.map((una) => mini(una))),
       suyas.length > 1 && el('span', { class: 'cuantas' }, String(suyas.length)))
   }
@@ -104,7 +103,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       const ultimo = `${mes}-${String(Math.min(total, (fila + 1) * 7 - huecos)).padStart(2, '0')}`
       const lunes = `${mes}-${String(Math.max(1, fila * 7 - huecos + 1)).padStart(2, '0')}`
       const vacia = !datos().piezas.some(({ plan }) => plan && plan.fecha >= lunes && plan.fecha <= ultimo)
-      return ultimo < hoy() && vacia ? '22px' : 'minmax(0, 1fr)'
+      return ultimo < hoy() && vacia ? 'var(--pasada, 22px)' : 'minmax(0, 1fr)'
     })
     dias.style.gridTemplateRows = altos.join(' ')
     return el('div', { class: 'almanaque' },
@@ -113,12 +112,13 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   }
 
   function cajon() {
-    const lista = sinFecha()
+    const lista = sinFecha().filter((una) => !solo || tipoDe(una) === solo)
     const movida = elegida && pieza(elegida)
-    const hueco = movida && proximoHueco()
-    const guia = movida ? movida.anterior ? `Versión nueva: ${deLaAnterior(movida)}.` : `O toca el día para ${movida.titulo}.` : conEstilos ? 'A destinos, B actividades, C sitios donde comer.' : lista.length ? 'Arrastra un álbum a su día, o tócalo. Ese día sale también en la web.' : 'Todo tiene fecha.'
+    const hueco = movida && proximoHueco(tipoDe(movida))
+    const porAprobar = datos().piezas.filter(({ decision, plan }) => plan?.fecha >= hoy() && decision.estado !== 'aprobada').sort((a, b) => a.plan.fecha.localeCompare(b.plan.fecha))[0]
+    const guia = movida ? movida.anterior ? `Versión nueva: ${deLaAnterior(movida)}.` : `O toca el día para ${movida.titulo}.` : porAprobar ? `${porAprobar.titulo}, ${corto(porAprobar.plan.fecha).toLowerCase()}: falta el visto bueno.` : lista.length ? 'Arrastra un álbum a su día, o tócalo.' : solo ? `No hay ninguno de la ${solo} sin fecha.` : 'Todo tiene fecha.'
     const sueltas = el('div', { class: 'sueltas' }, ...lista.map((una) => mini(una, 'button', {
-      type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${una.titulo}. ${estadoDe(una)}${una.anterior ? `. Versión nueva: ${deLaAnterior(una)}` : ''}`, onclick: () => elegir(una.id === elegida ? null : una.id),
+      type: 'button', 'aria-pressed': String(una.id === elegida), 'aria-label': `${conTipo(una)}. ${estadoDe(una)}${una.anterior ? `. Versión nueva: ${deLaAnterior(una)}` : ''}`, onclick: () => elegir(una.id === elegida ? null : una.id),
     })))
     return el('section', { class: 'cajon', 'aria-label': 'Sin fecha' }, barca(),
       el('div', { class: 'cajon-cabeza' }, ...(movida ? [
@@ -126,21 +126,37 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
         el('button', { class: 'enlace', type: 'button', onclick: () => elegir(null) }, 'cancelar'),
       ] : [
         el('h2', {}, `SIN FECHA ${lista.length || ''}`),
-        el('button', {
-          class: 'enlace abc', type: 'button', 'aria-pressed': String(conEstilos), 'aria-label': 'Ver qué estilo de portada toca cada día: A, B o C',
-          onclick: () => { conEstilos = !conEstilos; localStorage.setItem('estilos', conEstilos ? '1' : ''); pintar(); nodo.querySelector('.abc').focus() },
-        }, conEstilos ? 'quitar estilos' : 'estilos A, B, C'),
-      ])),
-      el('p', { class: 'guia-cajon' }, el('span', { class: fallo && 'aviso', role: 'status' }, fallo || aviso || guia),
+        solo && el('button', { class: 'enlace', type: 'button', onclick: () => filtrar(null) }, 'ver todos'),
+      ].filter(Boolean))),
+      leyenda(),
+      el('p', { class: fallo || aviso || movida || porAprobar ? 'guia-cajon' : 'guia-cajon sobra' }, el('span', { class: fallo && 'aviso', role: 'status' }, fallo || aviso || guia),
         ultimo && !movida && el('button', { class: 'enlace deshacer', type: 'button', onclick: deshacer }, 'deshacer')),
       sueltas)
   }
 
-  /** El primer día sin nada, a partir de mañana. */
-  function proximoHueco() {
+  /** Qué color es cada tipo. Tocar uno deja en el cajón solo los suyos. */
+  function leyenda() {
+    return el('div', { class: 'leyenda', role: 'group', 'aria-label': 'Colores de cada tipo. Toca uno para ver solo los suyos' },
+      ...Object.entries(TIPOS).map(([tipo, { nombre, corto: abreviado }]) => el('button', {
+        type: 'button', 'data-letra': tipo, 'aria-pressed': String(solo === tipo), 'aria-label': `${tipo}: ${nombre.toLowerCase()}`, onclick: () => filtrar(solo === tipo ? null : tipo),
+      }, chapa(tipo), abreviado)))
+  }
+
+  function filtrar(tipo) {
+    const letra = tipo ?? solo
+    solo = tipo
+    if (elegida && tipo && tipoDe(pieza(elegida)) !== tipo) elegida = null
+    callar()
+    pintar()
+    nodo.querySelector('.sueltas').scrollLeft = 0
+    nodo.querySelector(`[data-letra=${letra}]`).focus({ preventScroll: true })
+  }
+
+  /** El primer día sin nada de los que tocan a ese tipo, a partir de mañana. */
+  function proximoHueco(tipo) {
     const dia = aFecha(hoy())
     do dia.setUTCDate(dia.getUTCDate() + 1)
-    while (delDia(aTexto(dia)).length)
+    while (delDia(aTexto(dia)).length || tocaEl(aTexto(dia)) !== tipo)
     return aTexto(dia)
   }
 
@@ -155,9 +171,16 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const lugar = nodo.querySelector('.sueltas')?.scrollLeft
     nodo.replaceChildren(cabecera(), el('div', { class: 'pared' }, hojaDelMes()), cajon())
     nodo.classList.toggle('eligiendo', Boolean(elegida))
+    marcarSusDias(elegida)
     const sueltas = nodo.querySelector('.sueltas')
     if (lugar) sueltas.scrollLeft = lugar
     medirCajon()
+  }
+
+  /** Al mover un álbum resaltan los días que tocan a su tipo; los demás también valen. */
+  function marcarSusDias(id) {
+    if (id) nodo.dataset.mueve = tipoDe(pieza(id))
+    else delete nodo.dataset.mueve
   }
 
   /** Si los álbumes no caben, el cajón se desplaza: de lado en vertical y hacia abajo en horizontal. */
@@ -275,7 +298,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const pasado = plan.fecha < hoy()
     const horas = [...new Set([...HORAS, plan.hora])].sort()
     return el('li', { class: 'cita' }, mini(una, 'button', { type: 'button', 'aria-label': `Abrir ${titulo}`, onclick: () => abrir(una.id) }),
-      el('div', { class: 'cita-texto' }, el('h3', {}, titulo), el('p', {}, estadoDe(una)), una.anterior && el('p', {}, `Versión nueva: ${deLaAnterior(una)}`),
+      el('div', { class: 'cita-texto' }, el('h3', {}, titulo), el('p', { class: 'de-tipo' }, TIPOS[tipoDe(una)].nombre.toLowerCase()), el('p', {}, estadoDe(una)), una.anterior && el('p', {}, `Versión nueva: ${deLaAnterior(una)}`),
         el('label', { class: 'hora' }, el('span', {}, 'sale a las'), el('select', { disabled: pasado, onchange: ({ target }) => guardar(una, { ...plan, hora: target.value, programada: false }) },
           ...horas.map((hora) => el('option', { selected: hora === plan.hora }, hora))))),
       !pasado && el('div', { class: 'fila' },
@@ -288,7 +311,8 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function pintarDia(fecha) {
     const suyas = delDia(fecha)
     const pasado = fecha < hoy()
-    const sueltas = sinFecha()
+    const toca = !pasado && tocaEl(fecha)
+    const sueltas = sinFecha().sort((a, b) => (tipoDe(b) === toca) - (tipoDe(a) === toca)) // primero, las del tipo del día
     const listo = datos().dias[fecha]
     const repetida = suyas.find((una, i) => una.plan.hora === suyas[i + 1]?.plan.hora)
     const [semana, resto] = largo(fecha).split(', ')
@@ -296,10 +320,11 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     dialogo.querySelector('h2').replaceChildren(semana.toUpperCase(), el('small', {}, resto))
     dialogo.querySelector('.cuerpo').replaceChildren(...[
       SENALADAS[fecha] && el('p', { class: 'cinta' }, SENALADAS[fecha]),
+      toca && el('p', { class: 'hoy-toca' }, 'toca', chapa(toca), TIPOS[toca].nombre.toLowerCase()),
       suyas.length ? el('ul', { class: 'citas' }, ...suyas.map(fichaDeDia)) : el('p', { class: 'nada' }, pasado ? 'No salió nada.' : 'Todavía no sale nada.'),
       !pasado && repetida && el('p', { class: 'aviso' }, `A las ${repetida.plan.hora} salen dos a la vez.`),
       !pasado && suyas.length < MAX_POR_DIA && sueltas.length > 0 && el('div', {}, el('h3', {}, 'AÑADIR'),
-        el('div', { class: 'sueltas' }, ...sueltas.map((una) => mini(una, 'button', { type: 'button', 'aria-label': `Añadir ${una.titulo}`, onclick: () => poner(una.id, fecha) })))),
+        el('div', { class: 'sueltas' }, ...sueltas.map((una) => mini(una, 'button', { type: 'button', 'aria-label': `Añadir ${conTipo(una)}`, onclick: () => poner(una.id, fecha) })))),
       !pasado && suyas.length > 0 && el('button', { class: listo === undefined ? 'boton ancho' : 'boton lleno ancho', type: 'button', 'aria-pressed': String(listo !== undefined), onclick: () => marcar(fecha, listo === undefined) },
         listo !== undefined && icono(TRAZO.si), listo === undefined ? 'MARCAR DÍA LISTO' : listo ? `DÍA LISTO, POR ${listo.toUpperCase()}` : 'DÍA LISTO'),
       fallo && el('p', { class: 'aviso', role: 'alert' }, fallo),
@@ -365,6 +390,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       if (!una || (una.plan && una.plan.fecha < hoy())) return false
       if (dialogo.open) dialogo.close()
       if (elegida) { elegida = null; nodo.classList.remove('eligiendo') }
+      marcarSusDias(id)
       return true
     },
     soltar(id, destino, x, y) {

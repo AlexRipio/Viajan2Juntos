@@ -260,6 +260,8 @@ export function fechaValida(valor: unknown): valor is string {
 }
 
 /** Devuelve null si ese día ya tiene el máximo de publicaciones. */
+export const horaValida = (hora: unknown): hora is string => typeof hora === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora)
+
 export async function guardarPlan(id: string, plan: Plan) {
   const cliente = redis()
   const planes = (await cliente.hgetall<Record<string, Plan>>(claves.plan)) ?? {}

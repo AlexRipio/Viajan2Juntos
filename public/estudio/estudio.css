@@ -394,8 +394,11 @@ main:focus { outline: none; }
 /* Fecha señalada: un banderín en el móvil y el nombre cuando hay sitio */
 .senal { position: absolute; right: 3px; top: 0; width: 9px; height: 13px; background: var(--terracota); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
 .senal span { display: none; }
-.estilo { position: absolute; z-index: 2; right: 3px; bottom: 1px; font: 900 15px/1 Londrina, Impact, sans-serif; color: #1a6467; }
-.dia:has(.mini) .estilo { padding: 1px 4px; border-radius: 7px; background: var(--crema); }
+/* El tipo que toca ese día: el fondo con su color y, si está libre, la letra */
+.dia[data-toca] { background: color-mix(in srgb, var(--tipo) 32%, #fffaf0); }
+.toca { position: absolute; inset: 12px 0 0; display: grid; place-items: center; color: color-mix(in srgb, var(--tipo) 35%, var(--tinta)); font: 900 min(34px, 56cqh)/1 Londrina, Impact, sans-serif; }
+.dia:has(.mini) .toca { display: none; }
+[data-mueve=A] .dia.cabe:not([data-toca=A]), [data-mueve=B] .dia.cabe:not([data-toca=B]), [data-mueve=C] .dia.cabe:not([data-toca=C]) { border-color: transparent; animation: none; }
 .pila { position: absolute; inset: 9px 2px 3px; display: flex; align-items: center; justify-content: center; }
 .pila .mini { width: min(100cqw - 9px, (100cqh - 13px) * .8); }
 .pila .mini:nth-child(even) { rotate: 3deg; } .pila .mini:nth-child(odd) { rotate: -2.5deg; }
@@ -448,7 +451,7 @@ main:focus { outline: none; }
 .cita-texto p { font-size: 22px; }
 .cita .fila { grid-column: 1 / -1; gap: 8px; } .cita .boton { min-height: 48px; padding: 0 6px 2px; font-size: 20px; } .cita .boton svg { width: 18px; height: 18px; }
 .hora { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-.hora select { min-height: 44px; padding: 0 12px; border: 3px solid var(--tinta); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: var(--crema); color: var(--teja); color-scheme: light; font: 900 22px/1 Londrina, Impact, sans-serif; }
+.hora select { flex: none; min-height: 44px; padding: 0 12px; border: 3px solid var(--tinta); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: var(--crema); color: var(--teja); color-scheme: light; font: 900 22px/1 Londrina, Impact, sans-serif; }
 #dia .sueltas { padding: 10px 4px 16px; } #dia .sueltas .mini { width: 64px; }
 .ancho { width: 100%; }
 .tiktok { display: block; color: inherit; margin-top: 6px; text-align: center; }
@@ -663,7 +666,7 @@ dialog .aviso { margin-bottom: 12px; }
 .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 520px; margin: 4px 0 24px; padding: 0; list-style: none; }
 .tipos button { display: grid; justify-items: center; align-content: start; gap: 12px; width: 100%; height: 100%; padding: 0; border: 0; background: none; font-size: 20px; line-height: 1; transition: transform 140ms var(--sale); }
 .tipos button:active { transform: scale(.95); }
-.tipos b { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px solid var(--tinta); border-radius: 26px 20px 28px 19px / 20px 27px 19px 26px; background: var(--crema); box-shadow: 0 5px 0 var(--tinta); color: var(--teja); font: 900 clamp(72px, 24vw, 128px)/1 Londrina, Impact, sans-serif; }
+.tipos b { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px solid var(--tinta); border-radius: 26px 20px 28px 19px / 20px 27px 19px 26px; box-shadow: 0 5px 0 var(--tinta); font: 900 clamp(72px, 24vw, 128px)/1 Londrina, Impact, sans-serif; }
 .tipos strong { font: 900 clamp(18px, 5.2vw, 27px)/1 Londrina, Impact, sans-serif; text-wrap: balance; }
 .opciones { display: flex; align-items: center; justify-content: center; gap: 10px; margin: -2px auto 2px; font-size: 24px; }
 .opciones button { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 52px; height: 44px; padding: 0 10px; border: 3px solid var(--tinta); border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: var(--terracota); font: 900 25px/1 Londrina, Impact, sans-serif; }
@@ -671,10 +674,30 @@ dialog .aviso { margin-bottom: 12px; }
 .opciones svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* A, B y C: las letras en grande y, debajo, los carruseles enteros */
-.tipos [aria-current] b { background: var(--sol); color: var(--tinta); }
+.tipos b { background: var(--tipo); color: var(--tinta); }
+.tipos [aria-current] b { outline: 4px solid var(--crema); outline-offset: 3px; }
+/* Un color para cada tipo de guía, siempre con su letra */
+[data-tipo=A], [data-toca=A] { --tipo: #ff8f66; } [data-tipo=B], [data-toca=B] { --tipo: #4fc6c1; } [data-tipo=C], [data-toca=C] { --tipo: #cda2ee; }
+.chapa { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid var(--tinta); border-radius: 8px 6px 9px 6px / 6px 9px 6px 8px; background: var(--tipo); color: var(--tinta); font: 900 17px/1 Londrina, Impact, sans-serif; }
+.mini img { border-bottom: 4px solid var(--tipo); }
+.mini .chapa { position: absolute; left: -6px; bottom: -5px; width: 20px; height: 20px; font-size: 14px; } .volando .chapa { display: none; }
+.carta > .chapa { position: absolute; top: 10px; right: 16px; width: 42px; height: 42px; border-width: 3px; font-size: 28px; }
+.columnas .chapa { top: 6px; right: 12px; width: 28px; height: 28px; font-size: 19px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; width: min(100%, 1080px); margin: 0 auto; padding: 0 var(--margen); font-size: 21px; line-height: 1; }
+.leyenda button { display: flex; flex: none; align-items: center; gap: 6px; min-height: 40px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; }
+.leyenda [aria-pressed=true] { border-color: var(--sol); }
+@media (max-height: 740px) and (max-width: 559px) {
+  .dias { --pasada: 0px; } .dia.pasado { overflow: hidden; } /* las semanas vacías que ya pasaron dejan su sitio */
+  .guia-cajon.sobra { display: none; } .cajon-cabeza { min-height: 36px; } .cajon-cabeza h2 { font-size: 23px; } .leyenda button { min-height: 32px; }
+  .cajon .sueltas { min-height: 0; padding-block: 6px; } .cajon .sueltas .mini { width: 44px; } .cajon .barca { display: none; } .pared { padding: 14px 10px 20px; }
+}
+@media (max-height: 520px) and (min-width: 560px) { .leyenda { padding: 0 14px; } .leyenda button { min-height: 32px; } }
+.hoy-toca { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.grupo { margin-top: 26px; } .grupo h2 { font-size: clamp(27px, 7.6vw, 36px); } .grupo h2 span { color: var(--sol); }
+.guias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.guias .carta { font-size: 19px; line-height: 1; } .guias h3 { margin: 11px 0 4px; font-size: clamp(18px, 5.2vw, 25px); overflow-wrap: anywhere; } .guias .con-fecha { color: #ffd27d; }
+.guias .hechos { top: -11px; padding: 3px 6px 4px; font-size: 14px; }
 .tipos button > span { margin-top: -6px; }
-.explica { max-width: 560px; margin: 4px 0 24px; padding: 14px 14px 16px; border: 3px solid var(--tinta); border-radius: 22px 17px 24px 16px / 18px 24px 17px 22px; background: var(--fondo-mar); animation: sube 420ms var(--sale) 120ms backwards; }
-.explica h2 { font-size: clamp(25px, 7.4vw, 36px); text-wrap: balance; } .explica p { margin: 8px 0 14px; font-size: 22px; line-height: 1.1; } .explica .tipos { margin: 0; }
 .abc { padding-top: 14px; } .abc .tipos { max-width: 360px; margin-bottom: 20px; } .abc .tipos b { font-size: clamp(56px, 18vw, 84px); } .abc .tipos strong { font-size: clamp(16px, 4.6vw, 21px); }
 .abc header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .abc h1 { font-size: clamp(38px, 11vw, 64px); text-wrap: balance; } .abc p { margin: 8px 0 0; font-size: 23px; line-height: 1.1; }
 .opcion { margin-top: 22px; padding: 14px; border: 3px solid var(--tinta); border-radius: 22px 17px 24px 16px / 18px 24px 17px 22px; background: var(--teja); }
@@ -686,7 +709,7 @@ dialog .aviso { margin-bottom: 12px; }
 .laminas button { display: block; width: 100%; padding: 0; border: 0; background: none; transition: transform 140ms var(--sale); } .laminas button:active { transform: scale(.95); }
 .laminas img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 7px; background: var(--terracota); }
 .opcion .boton { font-size: clamp(18px, 5.6vw, 25px); width: 100%; max-width: 420px; } .punto { margin-left: 10px; padding: 3px 8px 4px; border-radius: 9px; background: var(--sol); color: var(--tinta); font-size: 16px; }
-@media (min-width: 900px) { .opcion .laminas { grid-template-columns: repeat(8, 1fr); } .abc > .laminas { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
+@media (min-width: 900px) { .opcion .laminas { grid-template-columns: repeat(8, 1fr); } .guias { grid-template-columns: repeat(6, 1fr); gap: 28px 20px; } }
 
 /* La campana: siempre junto al logo. El número sale solo cuando hay algo por ver */
 .campana { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; transition: transform 140ms var(--sale); }
@@ -718,3 +741,4 @@ dialog .aviso { margin-bottom: 12px; }
 .pasos svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 599px) { .soy { display: none; } .cabecera .campana { margin-left: auto; } .encabezado .campana { width: 38px; } .inicio, .inicio img { min-width: 0; width: 42px; } }
 @media (max-width: 350px) { .encabezado .inicio { display: none; } }
+@media (max-width: 350px) { .abc h1 { font-size: 31px; } .cita .boton { font-size: 16px; } .leyenda { column-gap: 9px; font-size: 19px; } }

@@ -40,10 +40,13 @@ export function novedadesDe(autor: Autor, { piezas, estilos, web, vistos }: Dato
       ['nuevo', pendiente && subida],
     ])
   }
-  for (const { id, tipo, subida, hilo, decision } of estilos) {
+  // Con el estilo ya elegido, sus carruseles de prueba dejan de ser algo por ver.
+  const elegidos = new Set(estilos.filter(({ decision }) => decision.estado === 'aprobada').map(({ id }) => id))
+  for (const { id, tipo, ejemplo, subida, hilo, decision } of estilos) {
+    const porElegir = decision.estado === 'pendiente' && !elegidos.has(ejemplo?.de ?? '')
     mirar(id, [
       ['respuesta', respuesta(hilo)],
-      [tipo === 'ejemplo' ? 'nuevo' : 'estilo', decision.estado === 'pendiente' && subida],
+      [tipo === 'ejemplo' ? 'nuevo' : 'estilo', porElegir && subida],
       ['pareja', decision.autor !== autor && decision.fecha],
       ['pareja', dePareja(hilo)],
     ])
