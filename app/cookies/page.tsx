@@ -132,11 +132,6 @@ export default function CookiesPage() {
           No se envía al servidor y puede borrarse con «Reiniciar» o eliminando los
           datos del sitio desde el navegador.
         </p>
-        <p>
-          La portada guarda en tu navegador que ya has visto la animación de
-          entrada (<code>v2j-intro</code>), para no repetirla. No te identifica ni
-          se envía a nadie, y desaparece al borrar los datos del sitio.
-        </p>
       </section>
 
       <section>
