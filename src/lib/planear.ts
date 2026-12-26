@@ -1,4 +1,5 @@
 import type { Gusto, Plan, Precio, Tramo } from '../data/planes/tipos'
+import { diaDe, esTarde, repartir, type Colocada } from './repartir'
 
 const dia = 86_400_000
 
@@ -12,7 +13,7 @@ export const esFecha = (texto: string | null): texto is string => {
 }
 
 export type Estancia = { tramo: Tramo; entra: string; sale: string; noches: number; cama: Precio }
-export type Jornada = { fecha: string; parada?: string; traslado?: string; plan: string }
+export type Jornada = { fecha: string; parada?: string; traslado?: string; plan: string; /** En las ciudades, qué toca y cuándo. */ mitades?: { cuando: string; plan: string }[] }
 export type Estilo = 'barato' | 'equilibrado' | 'comodo'
 export type Gastos = { dormir: number; comer: number; moverse: number; entradas: number; total: number }
 
@@ -33,6 +34,8 @@ export type Viaje = {
   noches: number
   estancias: Estancia[]
   jornadas: Jornada[]
+  /** En las ciudades, lo que se visita. */
+  visitas?: { id: string; nombre: string }[]
   gastos: Gastos
   /** Horas de traslados, del aeropuerto al aeropuerto. */
   horas: number
@@ -43,7 +46,7 @@ export type Viaje = {
 
 export type Propuesta = {
   noches: number
-  /** Rutas distintas que se han comparado. */
+  /** Rutas distintas que se han comparado, o maneras de repartir los días de una ciudad. */
   comparadas: number
   avisos: string[]
   /** El presupuesto no llega ni para la más barata: se enseña esa y lo que cuesta. */
@@ -99,8 +102,14 @@ function gastosDe(plan: Plan, ruta: Ruta, camas: Precio[], publico: boolean, com
   const comer = plan.comida[comida] * personas * (noches + 1)
   const moverse = saltosDe(plan, ruta).reduce((s, x) => s + (publico ? x.publico.precio * personas : x.coche * Math.ceil(personas / 4) + (x.tren ?? 0) * personas), 0)
   const entradas = personas * ruta.reduce((s, r) => s + r.tramo.dias.slice(0, r.noches).reduce((a, [, precio]) => a + precio, 0), 0)
-  return { dormir, comer, moverse, entradas, total: dormir + comer + moverse + entradas }
+  return sumarGastos({ dormir, comer, moverse: moverse + diario(plan, noches, publico, personas), entradas })
 }
+
+const sumarGastos = (g: Omit<Gastos, 'total'>): Gastos => ({ ...g, total: g.dormir + g.comer + g.moverse + g.entradas })
+/** Transporte de cada día, aparte de los traslados. */
+const diario = ({ porDia }: Plan, noches: number, publico: boolean, personas: number) =>
+  porDia ? (noches + 1) * (publico ? porDia.publico * personas : porDia.coche * Math.ceil(personas / 4)) : 0
+const enPublico = (plan: Plan, estilo: Estilo) => estilos[estilo].publico && !plan.soloCoche
 
 function valorDe({ tramo, noches }: Ruta[number], mes: number, gustos: Gusto[]) {
   const base = tramo.valor[noches - tramo.noches[0]] * (tramo.floja?.meses.includes(mes) ? tramo.floja.por : 1)
@@ -112,7 +121,8 @@ function valorDe({ tramo, noches }: Ruta[number], mes: number, gustos: Gusto[]) 
 type Elegida = { ruta: Ruta; camas: Precio[]; gastos: Gastos; puntos: number }
 
 function elegir(plan: Plan, estilo: Estilo, posibles: Ruta[], mes: number, { personas, gustos = [], presupuesto = Infinity }: Encargo): Elegida | null {
-  const { cama, publico, hora, maleta, euro } = estilos[estilo]
+  const { cama, hora, maleta, euro } = estilos[estilo]
+  const publico = enPublico(plan, estilo)
   // Si no llega con las camas del estilo, se prueba con las de un escalón menos.
   for (let nivel = escala.indexOf(cama); nivel >= 0; nivel--) {
     let mejor: Elegida | null = null
@@ -150,14 +160,32 @@ function elegir(plan: Plan, estilo: Estilo, posibles: Ruta[], mes: number, { per
 const lista = (cosas: string[]) => (cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} y ${cosas.at(-1)}`)
 export const cuantas = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`
 
+/** Los precios de las camas, con la subida de temporada alta. */
+function enTemporada(plan: Plan, mes: number): Plan {
+  const { alta } = plan
+  if (!alta?.meses.includes(mes)) return plan
+  const sube = (cama: { hotel?: string; precio: number }) => ({ ...cama, precio: Math.round((cama.precio * alta.por) / 5) * 5 })
+  return { ...plan, paradas: plan.paradas.map((t) => ({ ...t, camas: { barato: sube(t.camas.barato), medio: sube(t.camas.medio), especial: sube(t.camas.especial) } })) }
+}
+
+function avisosDe(plan: Plan, mes: number, llegada: string, vuelta: string) {
+  const avisos = plan.avisos.filter((a) => a.meses.includes(mes)).map((a) => a.texto)
+  const luna = plan.lunaLlena && lunasLlenas(llegada, vuelta)
+  if (luna && luna.length) avisos.push(`Alrededor del ${lista(luna.map((f) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(f))))} ${plan.lunaLlena}`)
+  return avisos
+}
+
 /** Las tres propuestas para unas fechas. Devuelve `null` si las noches no están entre las que cubre la guía. */
-export function planear(plan: Plan, encargo: Encargo): Propuesta | null {
+export function planear(guia: Plan, encargo: Encargo): Propuesta | null {
   const { ida, vuelta, personas, sin = [], con = [] } = encargo
-  const llegada = sumar(ida, plan.aterriza)
+  const llegada = sumar(ida, guia.aterriza)
   const noches = entre(llegada, vuelta)
-  if (noches < plan.noches[0] || noches > plan.noches[1]) return null
+  if (noches < guia.noches[0] || noches > guia.noches[1]) return null
 
   const mes = Number(sumar(llegada, Math.floor(noches / 2)).slice(5, 7))
+  const plan = enTemporada(guia, mes)
+  if (plan.visitas) return planearCiudad(plan, encargo, llegada, noches, mes)
+
   const posibles = rutas(plan, noches, mes, sin, con)
   const elegidas = (Object.keys(estilos) as Estilo[]).flatMap((estilo) => {
     const e = elegir(plan, estilo, posibles, mes, encargo)
@@ -167,7 +195,7 @@ export function planear(plan: Plan, encargo: Encargo): Propuesta | null {
   if (!elegidas.length && posibles.length) {
     // No llega: se enseña lo más barato que hay, con su precio.
     corto = true
-    const { publico } = estilos.barato
+    const publico = enPublico(plan, 'barato')
     const [ruta] = posibles.map((r) => ({ r, total: gastosDe(plan, r, r.map(() => 'barato'), publico, 'barato', personas).total })).sort((a, b) => a.total - b.total)
     const camas = ruta.r.map((): Precio => 'barato')
     elegidas.push({ estilo: 'barato', ruta: ruta.r, camas, gastos: gastosDe(plan, ruta.r, camas, publico, 'barato', personas), puntos: 0 })
@@ -176,22 +204,21 @@ export function planear(plan: Plan, encargo: Encargo): Propuesta | null {
   const huella = (e: (typeof elegidas)[number]) => JSON.stringify([e.ruta.map((r) => [r.tramo.parada, r.noches]), e.camas, e.gastos.total])
   const unicas = elegidas.filter((e, i) => elegidas.findIndex((o) => huella(o) === huella(e)) === i)
 
-  const avisos = plan.avisos.filter((a) => a.meses.includes(mes)).map((a) => a.texto)
-  const luna = plan.lunaLlena && lunasLlenas(llegada, vuelta)
-  if (luna && luna.length) avisos.push(`Alrededor del ${lista(luna.map((f) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(f))))} ${plan.lunaLlena}`)
+  const avisos = avisosDe(plan, mes, llegada, vuelta)
 
+  const medios = plan.medios ?? { publico: 'en autobús y tren', coche: 'en coche con conductor' }
   const base = unicas.find((e) => e.estilo === 'equilibrado')
   const viajes = unicas.map(({ estilo, ruta, camas, gastos }): Viaje => {
-    const { publico } = estilos[estilo]
+    const publico = enPublico(plan, estilo)
     const horas = Math.round(horasDe(plan, ruta, publico))
     const caprichos = estilo === 'equilibrado' ? ruta.filter((_, i) => camas[i] === 'especial').map(({ tramo }) => tramo.nombre) : []
     const sitios = cuantas(ruta.length, 'sitio', 'sitios')
     const menos = base ? base.ruta.length - ruta.length : 0
     const hoteles = camas.every((c) => c === 'especial') ? 'hoteles especiales' : 'las mejores camas que caben en tu presupuesto'
     const porque = {
-      barato: `${sitios}, en autobús y tren y con camas sencillas. Son unas ${horas} h de viaje en total.`,
-      equilibrado: `${sitios} y unas ${horas} h de viaje, en coche con conductor. ${caprichos.length ? `Con lo que sobra, un hotel especial en ${lista(caprichos)}.` : ruta.length > 3 ? 'Es el mejor reparto entre ver y moverte.' : 'Pocas maletas y tiempo en cada sitio.'}`,
-      comodo: `${sitios}${menos > 0 ? ` en vez de ${base!.ruta.length}` : ''}, en coche con conductor y con ${hoteles}.`,
+      barato: `${sitios}, ${medios.publico} y con camas sencillas. Son unas ${horas} h de viaje en total.`,
+      equilibrado: `${sitios} y unas ${horas} h de viaje, ${medios.coche}. ${caprichos.length ? `Con lo que sobra, un hotel especial en ${lista(caprichos)}.` : ruta.length > 3 ? 'Es el mejor reparto entre ver y moverte.' : 'Pocas maletas y tiempo en cada sitio.'}`,
+      comodo: `${sitios}${menos > 0 ? ` en vez de ${base!.ruta.length}` : ''}, ${medios.coche} y con ${hoteles}.`,
     }[estilo]
     return { estilo, noches, horas, porque, gastos, ...calendario(plan, ruta, camas, publico, ida, vuelta), fuera: descartes(plan, estilo, ruta, posibles, mes, encargo) }
   })
@@ -235,6 +262,98 @@ function calendario(plan: Plan, ruta: Ruta, camas: Precio[], publico: boolean, i
   })
   jornadas.push({ fecha: vuelta, traslado: texto(`${previa}>avion`), plan: 'Vuelo de vuelta.' })
   return { estancias, jornadas }
+}
+
+/** Una ciudad se planea por días: una cama y las visitas repartidas según lo que abre cada día. */
+function planearCiudad(plan: Plan, { ida, vuelta, personas, gustos = [], presupuesto = Infinity, sin = [], con = [] }: Encargo, llegada: string, noches: number, mes: number): Propuesta {
+  const [tramo] = plan.paradas
+  const visitas = plan.visitas!.filter((v) => !sin.includes(v.id))
+  const saltos = [plan.saltos[`avion>${tramo.parada}`], plan.saltos[`${tramo.parada}>avion`]]
+  let comparadas = 0
+  let caben = new Set<string>()
+
+  type Opcion = { estilo: Estilo; cama: Precio; colocadas: Colocada[]; gastos: Gastos }
+  const montar = (estilo: Estilo, cama: Precio, euro: number): Opcion => {
+    const { colocadas, formas, caben: algunDia } = repartir(visitas, { llegada, noches, mes, gustos, con, euro })
+    comparadas = formas
+    caben = algunDia
+    const publico = enPublico(plan, estilo)
+    const enCasa = noches - colocadas.reduce((s, { visita }) => s + (visita.nochesFuera ?? 0), 0)
+    return {
+      estilo, cama, colocadas,
+      gastos: sumarGastos({
+        dormir: dormirEn({ tramo, noches: enCasa }, cama, personas),
+        comer: plan.comida[estilos[estilo].cama] * personas * (noches + 1),
+        moverse: saltos.reduce((s, x) => s + (publico ? x.publico.precio * personas : x.coche * Math.ceil(personas / 4)), 0) + diario(plan, noches, publico, personas),
+        entradas: personas * colocadas.reduce((s, c) => s + c.entradas, 0),
+      }),
+    }
+  }
+  // Si no llega, se va mirando más el dinero y, después, se baja un escalón la cama.
+  const elegirDias = (estilo: Estilo): Opcion | undefined => {
+    const base = { barato: 0.1, equilibrado: 0.04, comodo: 0 }[estilo]
+    for (let nivel = escala.indexOf(estilos[estilo].cama); nivel >= 0; nivel--) {
+      for (const euro of presupuesto === Infinity ? [base] : [base, 0.15, 0.3, 0.6, 5]) {
+        const opcion = montar(estilo, escala[nivel], euro)
+        if (opcion.gastos.total <= presupuesto) return opcion
+      }
+    }
+  }
+  const elegidas = (Object.keys(estilos) as Estilo[]).flatMap((e) => elegirDias(e) ?? [])
+  const corto = !elegidas.length
+  if (corto) elegidas.push(montar('barato', 'barato', 5))
+  const huella = (o: Opcion) => JSON.stringify([o.cama, o.gastos.total, o.colocadas.map((c) => c.visita.id)])
+  const unicas = elegidas.filter((o, i) => elegidas.findIndex((x) => huella(x) === huella(o)) === i)
+
+  const viajes = unicas.map(({ estilo, cama, colocadas, gastos }): Viaje => {
+    const publico = enPublico(plan, estilo)
+    const planes = cuantas(colocadas.length, 'plan', 'planes')
+    const gratis = colocadas.filter((c) => !c.entradas).length
+    const camaDicha = { barato: 'cama sencilla', medio: 'hotel de precio medio', especial: 'hotel especial' }[cama]
+    const porque = {
+      barato: `${planes}${gratis ? `, ${gratis === colocadas.length ? 'todos' : gratis} gratis` : ''}. Con ${camaDicha}, ${plan.medios?.publico ?? 'en transporte público'}.`,
+      equilibrado: `${planes}, uno por la mañana y otro por la tarde. Con ${camaDicha}, ${plan.medios?.coche ?? 'en taxi desde el aeropuerto'}.`,
+      comodo: `${planes}, con ${camaDicha}, ${plan.medios?.coche ?? 'en taxi desde el aeropuerto'}.`,
+    }[estilo]
+
+    const fueraDeCasa = new Set(colocadas.flatMap(({ visita, hueco }) => Array.from({ length: visita.nochesFuera ?? 0 }, (_, i) => diaDe(hueco) + i)))
+    const estancias: Estancia[] = []
+    for (let noche = 0; noche < noches; noche++) {
+      if (fueraDeCasa.has(noche)) continue
+      const [entra, sale] = [sumar(llegada, noche), sumar(llegada, noche + 1)]
+      const previa = estancias.at(-1)
+      if (previa?.sale === entra) Object.assign(previa, { sale, noches: previa.noches + 1 })
+      else estancias.push({ tramo, entra, sale, noches: 1, cama })
+    }
+
+    const texto = (salto: Plan['saltos'][string]) => (publico ? salto.publico.texto : salto.texto)
+    const jornadas = Array.from({ length: noches + 1 }, (_, dia): Jornada => {
+      const deHoy = colocadas.filter(({ visita, hueco }) => dia >= diaDe(hueco) && dia <= diaDe(hueco + (visita.mitades ?? 1) - 1))
+      return {
+        fecha: sumar(llegada, dia),
+        parada: tramo.parada,
+        traslado: dia === 0 ? texto(saltos[0]) : dia === noches ? texto(saltos[1]) : undefined,
+        plan: '',
+        mitades: deHoy.map(({ visita, hueco }) => {
+          const seguido = dia - diaDe(hueco)
+          if (seguido) return { cuando: `Día ${seguido + 1}`, plan: `${visita.nombre}.` }
+          return { cuando: visita.mitades ? (visita.mitades > 2 ? 'Día 1' : 'Todo el día') : dia === noches ? 'Si vuelas por la tarde' : esTarde(hueco) ? 'Tarde' : 'Mañana', plan: visita.plan }
+        }),
+      }
+    })
+
+    const dias = Array.from({ length: noches + 1 }, (_, i) => (new Date(llegada).getUTCDay() + i) % 7)
+    const fuera = plan.visitas!.filter((v) => !colocadas.some((c) => c.visita.id === v.id)).map((v) => {
+      const dato = { parada: v.id, nombre: v.nombre }
+      if (v.fuera?.meses.includes(mes)) return { ...dato, porque: v.fuera.porque, cabe: false }
+      if (sin.includes(v.id)) return { ...dato, porque: 'Lo has quitado tú.', cabe: true }
+      const cabe = caben.has(v.id)
+      if (cabe) return { ...dato, porque: '', cabe }
+      return { ...dato, porque: dias.every((d) => v.cierra?.includes(d)) ? 'Esos días está cerrado.' : (v.mitades ?? 1) > 1 ? 'Pide más días.' : 'No cuadra con el horario de esos días.', cabe }
+    })
+    return { estilo, noches, horas: 0, porque, gastos, estancias, jornadas, visitas: colocadas.map(({ visita }) => ({ id: visita.id, nombre: visita.nombre })), fuera }
+  })
+  return { noches, comparadas, avisos: avisosDe(plan, mes, llegada, vuelta), corto, viajes }
 }
 
 /** Días de luna llena entre dos fechas, con los términos principales de Meeus (Astronomical Algorithms, cap. 49): menos de una hora de error. */

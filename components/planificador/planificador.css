@@ -54,6 +54,11 @@
 
 .album .plan-dias small { display: block; margin: 1px 0 4px; color: var(--suave); }
 
+.plan-dias-ciudad li { padding: 14px 0; border-bottom: 2px solid var(--raya); }
+.album .plan-dias-ciudad p + p { margin-top: 12px; } .album .plan-dias-ciudad p + small { margin: 12px 0 0; }
+.album .plan-dias-ciudad b { display: block; font: 900 1.15rem/1.2 var(--titular); }
+.plan-cambios { padding-bottom: 18px; } .plan-cambios button { display: inline-flex; align-items: center; gap: 8px; } .plan-cambios svg { width: 18px; color: #a83a1f; }
+
 .plan-gustos { display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-gustos button { min-height: 48px; padding: 0 18px; border: 2px solid #8b6a58; border-radius: 99px; background: #fff; color: var(--tinta); font: 900 1.15rem/1 var(--titular); cursor: pointer; }
 .plan-gustos [aria-pressed=true] { border-color: var(--tinta); background: var(--tinta); color: var(--crema); }
