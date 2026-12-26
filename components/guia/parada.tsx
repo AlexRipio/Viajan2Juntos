@@ -7,14 +7,18 @@ import { Pestanas } from './pestanas'
 /** Lo que es una zona, un puesto suelto o un consejo no se puede buscar por su nombre en el mapa. */
 const sinFicha = /^(zona|junto|en el|tu pensión|los puestos|el kottu|las carinderias|mercado nocturno|hostal|hotel de|apartamento|barras|puestos|desayuno|la fuente|borgo|città|veronetta|san zeno|cittadella|pueblo|madfouna|plaza)/i
 
-function Sitios({ titulo, icono, sitios, mas, zona }: { titulo: string; icono: React.ReactNode; sitios: Sitio[]; mas?: string; zona: string }) {
+/** Dónde se abre un sitio en Google Maps: por su nombre o, si es una zona o un consejo, por lo que se busca allí. */
+export const sitioEnMapa = (tipo: 'Dormir' | 'Comer', nombre: string, zona: string) =>
+  enMapa(sinFicha.test(nombre) ? `${tipo === 'Dormir' ? 'hoteles' : 'restaurantes'} ${nombre.replace(/^zona /i, '')} ${zona}` : `${nombre} ${zona}`)
+
+function Sitios({ titulo, icono, sitios, mas, zona }: { titulo: 'Dormir' | 'Comer'; icono: React.ReactNode; sitios: Sitio[]; mas?: string; zona: string }) {
   return (
     <div className="parada-sitios">
       <h4>{icono} {titulo}</h4>
       <ul>
         {sitios.map(([nombre, dato, texto]) => (
           <li key={nombre}>
-            <a href={enMapa(sinFicha.test(nombre) ? `${titulo === 'Dormir' ? 'hoteles' : 'restaurantes'} ${nombre.replace(/^zona /i, '')} ${zona}` : `${nombre} ${zona}`)} target="_blank" rel="noreferrer" aria-label={`${nombre}: ver en Google Maps`}>{nombre}</a>
+            <a href={sitioEnMapa(titulo, nombre, zona)} target="_blank" rel="noreferrer" aria-label={`${nombre}: ver en Google Maps`}>{nombre}</a>
             <small>{dato}</small>
             <p>{texto}</p>
           </li>

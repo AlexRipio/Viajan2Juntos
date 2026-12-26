@@ -3,53 +3,51 @@
 import { ArrowRight, ChevronLeft } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FotoViaje } from '@/components/album/foto-viaje'
-import type { TripImage } from '@/src/data/images'
+import type { Capitulo } from '@/src/data/guias/movil/tipos'
 import { cuidarFotos } from './cuidar-fotos'
-
-export type Capitulo = {
-  id: string
-  titulo: string
-  frase: string
-  foto: TripImage
-  /** Secciones de la página que forman el capítulo. Con más de una, salen pestañas. */
-  partes: { id: string; nombre: string }[]
-}
 
 type Props = {
   destino: string
   capitulos: Capitulo[]
-  /** Fichas que se abren en su propia pantalla dentro de un capítulo. */
-  fichas: { capitulo: string; volver: string; siguiente: string; lista: { id: string; nombre: string }[] }
+  /** Fichas que se abren en su propia pantalla dentro de un paso. */
+  grupos: { parte: string; volver: string; siguiente: string; lista: { id: string; nombre: string }[] }[]
 }
 
 const alPintar = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /**
- * La guía en el móvil: una portada con seis puertas y una pantalla para cada cosa.
+ * La guía en el móvil: el viaje contado por pasos y una pantalla para cada cosa.
  * El contenido es el mismo de la página y sigue en el HTML; aquí solo se decide qué parte se ve. Lo que manda es el
  * ancla de la dirección, así que el gesto de volver del teléfono y los enlaces directos funcionan solos.
  * En pantallas anchas nada de esto se ve (guia.css).
  */
-export function GuiaMovil({ destino, capitulos, fichas }: Props) {
+export function GuiaMovil({ destino, capitulos, grupos }: Props) {
   const [ancla, setAncla] = useState('')
   const cabeza = useRef<HTMLDivElement>(null)
-  /** Altura a la que se dejaron la portada ('') y la lista de fichas, para volver al mismo punto. */
+  /** Altura a la que se dejó cada pantalla, para volver al mismo punto. */
   const alturas = useRef<Record<string, number>>({})
-  const antes = useRef('')
+  const antes = useRef({ pantalla: '', ancla: '' })
 
   const donde = useMemo(() => {
-    const n = fichas.lista.findIndex(({ id }) => id === ancla)
-    const ficha = n < 0 ? undefined : { ...fichas.lista[n], despues: fichas.lista[n + 1] }
-    const indice = capitulos.findIndex((c) => c.id === (ficha ? fichas.capitulo : ancla) || (!ficha && c.partes.some((p) => p.id === ancla)))
+    const grupo = grupos.find(({ lista }) => lista.some(({ id }) => id === ancla))
+    const n = grupo?.lista.findIndex(({ id }) => id === ancla) ?? -1
+    const buscada = grupo?.parte ?? ancla
+    const indice = capitulos.findIndex((c) => c.id === buscada || c.partes.some((p) => p.id === buscada || p.alias?.includes(buscada)))
     if (indice < 0) return null
     const capitulo = capitulos[indice]
-    return { capitulo, ficha, parte: capitulo.partes.find((p) => p.id === ancla) ?? capitulo.partes[0], despues: capitulos[indice + 1] }
-  }, [ancla, capitulos, fichas])
+    return {
+      capitulo,
+      paso: indice + 1,
+      parte: capitulo.partes.find((p) => p.id === buscada || p.alias?.includes(buscada)) ?? capitulo.partes[0],
+      ficha: grupo && { ...grupo, ...grupo.lista[n], despues: grupo.lista[n + 1] },
+      despues: capitulos[indice + 1],
+    }
+  }, [ancla, capitulos, grupos])
 
   useEffect(() => {
     const mirar = () => setAncla(decodeURIComponent(window.location.hash.slice(1)))
     // Solo mientras la dirección y lo que se ve coinciden: al cambiar de pantalla, la página salta y esa altura no vale.
-    const apuntar = () => { if (window.location.hash.slice(1) === antes.current) alturas.current[antes.current] = window.scrollY }
+    const apuntar = () => { if (window.location.hash.slice(1) === antes.current.ancla) alturas.current[antes.current.pantalla] = window.scrollY }
     mirar()
     window.addEventListener('hashchange', mirar)
     window.addEventListener('scroll', apuntar, { passive: true })
@@ -67,16 +65,18 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
     guia.toggleAttribute('data-capitulo', !!donde)
     guia.toggleAttribute('data-ficha', !!donde?.ficha)
     for (const { partes } of capitulos) for (const { id } of partes) document.getElementById(id)?.toggleAttribute('data-vista', id === donde?.parte.id)
-    for (const { id } of fichas.lista) document.getElementById(id)?.toggleAttribute('data-vista', id === donde?.ficha?.id)
+    for (const { lista } of grupos) for (const { id } of lista) document.getElementById(id)?.toggleAttribute('data-vista', id === donde?.ficha?.id)
 
     const pantalla = donde ? donde.ficha?.id ?? donde.capitulo.id : ''
-    if (pantalla === antes.current) return
-    const vuelve = !pantalla || (pantalla === fichas.capitulo && fichas.lista.some(({ id }) => id === antes.current))
-    antes.current = pantalla
+    const anterior = antes.current.pantalla
+    antes.current = { pantalla, ancla }
+    if (pantalla === anterior) return
+    // Se vuelve al mismo punto al salir de un paso o de una de sus fichas; al avanzar, se empieza por arriba.
+    const vuelve = !pantalla || (!donde?.ficha && grupos.some(({ parte, lista }) => parte === donde?.parte.id && lista.some(({ id }) => id === anterior)))
     if (!window.matchMedia('(max-width: 760px)').matches) return
     window.scrollTo({ top: vuelve ? alturas.current[pantalla] ?? 0 : 0, behavior: 'instant' })
     if (pantalla) cabeza.current?.focus({ preventScroll: true })
-  }, [donde, capitulos, fichas])
+  }, [ancla, donde, capitulos, grupos])
 
   const irAPortada = useCallback((evento: React.MouseEvent) => {
     evento.preventDefault()
@@ -85,37 +85,46 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
   }, [])
 
   const siguiente = donde?.ficha?.despues
-    ? { href: `#${donde.ficha.despues.id}`, rotulo: fichas.siguiente, nombre: donde.ficha.despues.nombre }
-    : donde?.despues && { href: `#${donde.despues.id}`, rotulo: 'Siguiente', nombre: donde.despues.titulo }
+    ? { href: `#${donde.ficha.despues.id}`, rotulo: donde.ficha.siguiente, nombre: donde.ficha.despues.nombre }
+    : donde?.despues && { href: `#${donde.despues.id}`, rotulo: donde.despues.puente ?? 'Siguiente', nombre: donde.despues.titulo }
+  const fases = [...new Set(capitulos.map(({ fase }) => fase))]
 
   return (
     <>
-      <nav className="puertas" aria-label={`La guía de ${destino}`}>
-        <h2>¿Por dónde empezamos?</h2>
-        <ul>
-          {capitulos.map((c, n) => (
-            <li key={c.id}>
-              <a href={`#${c.id}`}>
-                <FotoViaje image={c.foto} alt="" loading={n < 2 ? 'eager' : 'lazy'} sizes={n < 2 ? '66vw' : '44vw'} />
-                <strong>{c.titulo}</strong>
-                <small>{c.frase}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
+      <nav className="puertas" aria-label={`La guía de ${destino}, paso a paso`}>
+        <h2>Tu viaje, paso a paso</h2>
+        {fases.map((fase) => (
+          <section key={fase}>
+            <h3>{fase}</h3>
+            <ol>
+              {capitulos.map((c, n) => c.fase === fase && (
+                <li key={c.id} value={n + 1}>
+                  <a href={`#${c.id}`}>
+                    <FotoViaje image={c.foto} alt="" loading={n < 2 ? 'eager' : 'lazy'} sizes="66vw" />
+                    <strong><b>{n + 1}</b> {c.titulo}</strong>
+                    <small>{c.frase}</small>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </nav>
 
       <div className="capitulo-cabeza" ref={cabeza} tabIndex={-1} role="group" aria-label={donde ? donde.ficha?.nombre ?? donde.capitulo.titulo : undefined}>
         {donde && (
           <>
-            <a className="capitulo-volver" href={donde.ficha ? `#${donde.capitulo.id}` : '#'} onClick={donde.ficha ? undefined : irAPortada}>
-              <ChevronLeft aria-hidden="true" /> {donde.ficha ? fichas.volver : destino}
-            </a>
+            <div className="capitulo-barra">
+              <a href={donde.ficha ? `#${donde.parte.id}` : '#'} onClick={donde.ficha ? undefined : irAPortada}>
+                <ChevronLeft aria-hidden="true" /> {donde.ficha ? donde.ficha.volver : destino}
+              </a>
+              <span>Paso {donde.paso} de {capitulos.length}</span>
+              <progress max={capitulos.length} value={donde.paso} aria-hidden="true" />
+            </div>
             {!donde.ficha && (
               <>
-                <FotoViaje key={donde.capitulo.id} image={donde.capitulo.foto} alt="" sizes="66vw" />
                 <h2>{donde.capitulo.titulo}</h2>
-                <p>{donde.capitulo.frase}</p>
+                <p>{donde.capitulo.relato}</p>
                 {donde.capitulo.partes.length > 1 && (
                   <nav className="capitulo-partes" aria-label={donde.capitulo.titulo}>
                     {donde.capitulo.partes.map((p) => (
@@ -138,7 +147,7 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
         <div className="capitulo-pie">
           {siguiente
             ? <a href={siguiente.href}><small>{siguiente.rotulo}</small><strong>{siguiente.nombre}</strong><ArrowRight aria-hidden="true" /></a>
-            : <a href="#" onClick={irAPortada}><small>Has llegado al final</small><strong>Volver a {destino}</strong><ArrowRight aria-hidden="true" /></a>}
+            : <a href="#" onClick={irAPortada}><small>Ya lo tienes todo</small><strong>Volver a {destino}</strong><ArrowRight aria-hidden="true" /></a>}
         </div>
       )}
     </>

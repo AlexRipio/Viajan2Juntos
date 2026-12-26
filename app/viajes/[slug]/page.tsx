@@ -12,7 +12,8 @@ import { Foto } from '@/components/album/foto'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
-import { GuiaMovil, type Capitulo } from '@/components/guia/guia-movil'
+import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
+import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
 import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -26,10 +27,10 @@ import { SiteHeader } from '@/components/site-header'
 import { TripSectionNav } from '@/components/trip-section-nav'
 import { trips } from '@/data/site'
 import { fotoPublica } from '@/src/data/fotosLocales'
-import { fotosDestino, fotosViajes } from '@/src/data/fotosViajes'
+import { fotosViajes } from '@/src/data/fotosViajes'
 import { guias } from '@/src/data/guias'
+import { guiasMovil } from '@/src/data/guias/movil'
 import type { Apunte } from '@/src/data/guias/tipos'
-import { images, type TripImage } from '@/src/data/images'
 import { siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
@@ -57,18 +58,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
-/** Guías con la versión de móvil por pantallas. De momento, la de prueba. */
-const portadillas: Record<string, Record<'ruta' | 'paradas' | 'comer' | 'trucos' | 'preparar' | 'dudas', TripImage>> = {
-  'sri-lanka-2025': {
-    ruta: fotosDestino['ella-puente'],
-    paradas: fotosDestino['mirissa-palmeras'],
-    comer: fotosDestino['sri-lanka-arroz'],
-    trucos: images.sriLankaTea,
-    preparar: fotosDestino['ella-curva'],
-    dudas: fotosDestino['sigiriya-ladera'],
-  },
-}
-
 const fechaCorta = (fecha: string) => fecha.split('-').reverse().join('/')
 
 function Apuntes({ lista, slug, etiqueta }: { lista: Apunte[]; slug: string; etiqueta: string }) {
@@ -93,18 +82,10 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const next = trips[(indice + 1) % trips.length]
   const puntos: PuntoRuta[] = guia.paradas.map((p) => ({ id: p.id, nombre: p.nombre, corto: p.tiempo, en: p.en, texto: p.texto, foto: p.foto, extra: p.aparte }))
 
-  const fotosMovil = portadillas[slug]
-  const capitulos: Capitulo[] = fotosMovil ? [
-    { id: 'ruta', titulo: 'La ruta', frase: 'Qué hacer cada día', foto: fotosMovil.ruta, partes: [{ id: 'rutas', nombre: 'Día a día' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'historia', nombre: 'Lo básico' }] },
-    { id: 'lugares', titulo: 'Las paradas', frase: 'Qué ver, dónde dormir y dónde comer', foto: fotosMovil.paradas, partes: [{ id: 'paradas', nombre: 'Paradas' }] },
-    { id: 'comer', titulo: 'Qué comer', frase: `${guia.platos.length} platos para probar`, foto: fotosMovil.comer, partes: [{ id: 'platos', nombre: 'Platos' }] },
-    { id: 'consejos', titulo: 'Trucos', frase: 'Lo que casi nadie cuenta', foto: fotosMovil.trucos, partes: [{ id: 'trucos', nombre: 'Trucos' }, { id: 'historias', nombre: 'Historias' }] },
-    { id: 'organizar', titulo: 'Preparar', frase: 'Fechas, transporte y precios', foto: fotosMovil.preparar, partes: [{ id: 'cuando', nombre: 'Cuándo' }, { id: 'moverse', nombre: 'Moverse' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'seguro', nombre: 'Seguro' }] },
-    { id: 'preguntas', titulo: 'Dudas', frase: 'Respuestas cortas', foto: fotosMovil.dudas, partes: [{ id: 'dudas', nombre: 'Dudas' }, { id: 'fuentes', nombre: 'Fuentes' }] },
-  ] : []
+  const movil = guiasMovil[slug]
 
   return (
-    <main className={`album travel-journal-page destination-blog-guide ${fotosMovil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
+    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
@@ -141,13 +122,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         </div>
       </Portada>
 
-      {fotosMovil && (
-        <GuiaMovil
-          destino={trip.title}
-          capitulos={capitulos}
-          fichas={{ capitulo: 'lugares', volver: 'Las paradas', siguiente: 'Siguiente parada', lista: guia.paradas.map(({ id, nombre }) => ({ id, nombre })) }}
-        />
-      )}
+      {movil && <GuiaMovil destino={trip.title} capitulos={movil.capitulos} grupos={gruposDeFichas(guia, movil)} />}
 
       <TripSectionNav
         ariaLabel={`Secciones de la guía de ${trip.title}`}
@@ -234,9 +209,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <ul className="paradas-indice">{guia.paradas.map((p) => (
               <li key={p.id}>
                 <a href={`#${p.id}`}>
-                  {fotosMovil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="66vw" />}
+                  {movil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="66vw" />}
                   <span>{p.nombre}</span>
-                  {fotosMovil && <small>{p.tiempo}</small>}
+                  {movil && <small>{p.tiempo}</small>}
                 </a>
               </li>
             ))}</ul>
@@ -246,6 +221,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </div>
         </div>
       </section>
+
+      {movil && <Carpetas guia={guia} movil={movil} />}
 
       <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
 
