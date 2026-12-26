@@ -9,10 +9,13 @@ import { Carril } from '@/components/album/carril'
 import { colorDe } from '@/components/album/colores'
 import { Dibujo } from '@/components/album/dibujos'
 import { Foto } from '@/components/album/foto'
-import { FranjaFoto } from '@/components/album/foto-viaje'
+import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
+import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
+import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
+import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { JsonLd } from '@/components/json-ld'
 import { LivingStatement } from '@/components/living-statement'
@@ -27,6 +30,7 @@ import { trips } from '@/data/site'
 import { fotoPublica } from '@/src/data/fotosLocales'
 import { fotosViajes } from '@/src/data/fotosViajes'
 import { guias } from '@/src/data/guias'
+import { guiasMovil } from '@/src/data/guias/movil'
 import type { Apunte } from '@/src/data/guias/tipos'
 import { siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
@@ -79,8 +83,10 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const next = trips[(indice + 1) % trips.length]
   const puntos: PuntoRuta[] = guia.paradas.map((p) => ({ id: p.id, nombre: p.nombre, corto: p.tiempo, en: p.en, texto: p.texto, foto: p.foto, extra: p.aparte }))
 
+  const movil = guiasMovil[slug]
+
   return (
-    <main className="album travel-journal-page destination-blog-guide" style={{ '--destino': colorDe(slug) } as CSSProperties}>
+    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
@@ -116,6 +122,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           <BotonRevista slug={slug} className="button button-crema">Hojear la revista <BookOpen size={20} /></BotonRevista>
         </div>
       </Portada>
+
+      {movil && <GuiaMovil destino={trip.title} capitulos={movil.capitulos} grupos={gruposDeFichas(guia, movil)} />}
 
       <TripSectionNav
         ariaLabel={`Secciones de la guía de ${trip.title}`}
@@ -160,13 +168,19 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <h2>Rutas para copiar y cambiar.</h2>
           </Reveal>
           <div className="rutas-dias">
-            {guia.rutas.map((r) => (
-              <article className="ruta-dias" key={r.nombre}>
-                <h3>{r.nombre}</h3>
-                <p>{r.para}</p>
-                <dl>{r.dias.map(([cuando, plan]) => <div key={cuando}><dt>{cuando}</dt><dd>{plan}</dd></div>)}</dl>
-              </article>
-            ))}
+            <Pestanas
+              etiqueta="Elige una ruta"
+              caras={guia.rutas.map((r) => ({
+                nombre: r.nombre.split(',')[0],
+                dentro: (
+                  <article className="ruta-dias">
+                    <h3>{r.nombre}</h3>
+                    <p>{r.para}</p>
+                    <dl>{r.dias.map(([cuando, plan]) => <div key={cuando}><dt>{cuando}</dt><dd>{plan}</dd></div>)}</dl>
+                  </article>
+                ),
+              }))}
+            />
           </div>
         </div>
       </section>
@@ -193,13 +207,23 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <p>Los precios son por noche, para dos, si no dice otra cosa. Toca un nombre y se abre en Google Maps, con las opiniones de quien ha pasado por allí.</p>
           </Reveal>
           <nav aria-label="Paradas de la guía">
-            <ul className="paradas-indice">{guia.paradas.map((p) => <li key={p.id}><a href={`#${p.id}`}>{p.nombre}</a></li>)}</ul>
+            <ul className="paradas-indice">{guia.paradas.map((p) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`}>
+                  {movil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="66vw" />}
+                  <span>{p.nombre}</span>
+                  {movil && <small>{p.tiempo}</small>}
+                </a>
+              </li>
+            ))}</ul>
           </nav>
           <div className="paradas">
             {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} key={p.id} />)}
           </div>
         </div>
       </section>
+
+      {movil && <Carpetas guia={guia} movil={movil} />}
 
       <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
 

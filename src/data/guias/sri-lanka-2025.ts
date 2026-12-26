@@ -47,7 +47,7 @@ export const sriLanka: Guia = {
       comerMas: 'Wijesiri Family Restaurant, Kenoli, Liya y Ranithu completan la calle principal.',
     },
     {
-      id: 'ciudades-antiguas', nombre: 'Polonnaruwa y Anuradhapura', tiempo: '1 día cada una', en: [7.9403, 81.0188], buscar: 'Polonnaruwa Ancient City',
+      id: 'ciudades-antiguas', nombre: 'Polonnaruwa y Anuradhapura', tiempo: '1 día cada una', en: [7.9403, 81.0188], buscar: 'Polonnaruwa Ancient City', fotoMovil: f['polonnaruwa-ruinas'],
       texto: 'Las dos capitales antiguas. Si solo cabe una, elige Polonnaruwa: está más junta y se recorre bien en bici. Anuradhapura es más grande, más religiosa y sigue llena de peregrinos vestidos de blanco.',
       ver: [
         { titulo: 'Polonnaruwa en bicicleta', texto: 'La entrada son 30 $ (28 €). Alquila una bici en la puerta y deja para el final Gal Vihara, los budas tallados en la roca. Se puede venir desde Sigiriya y volver en el día.' },
@@ -63,7 +63,7 @@ export const sriLanka: Guia = {
       comer: [['Tu pensión', 'pídelo por la mañana', 'En estos pueblos se cena mejor en casa que en la carretera. Avisa antes de salir y te esperan con la mesa puesta.']],
     },
     {
-      id: 'kandy', nombre: 'Kandy', tiempo: '1 o 2 noches', en: [7.2936, 80.6413], buscar: 'Kandy, Sri Lanka',
+      id: 'kandy', nombre: 'Kandy', tiempo: '1 o 2 noches', en: [7.2936, 80.6413], buscar: 'Kandy, Sri Lanka', fotoMovil: f['kandy-templo'],
       texto: 'La última capital de los reyes de la isla, alrededor de un lago y con mucho tráfico. A quien llega de la selva le suele costar la primera hora. Quédate por el templo, el mercado y los curris.',
       ver: [
         { titulo: 'Templo del Diente', texto: 'Guarda la reliquia más venerada del país. La entrada está entre 2.000 y 3.000 rupias según la guía que mires (5,60–8,50 €). Hay ceremonias hacia las 5:30, las 9:30 y las 18:30. La de la tarde es la que sale en todos los planes; la del alba la llena la gente de Kandy.' },
@@ -134,7 +134,7 @@ export const sriLanka: Guia = {
       comerMas: 'Cafe UFO, Dream Cafe y AK Ristoro, si ya no puedes con más arroz.',
     },
     {
-      id: 'udawalawe', nombre: 'Udawalawe o Yala', tiempo: '1 noche', en: [6.4389, 80.8886], buscar: 'Udawalawe National Park',
+      id: 'udawalawe', nombre: 'Udawalawe o Yala', tiempo: '1 noche', en: [6.4389, 80.8886], buscar: 'Udawalawe National Park', fotoMovil: f['udawalawe-elefantes'],
       texto: 'Los dos safaris que caen de camino a la costa. Udawalawe tiene elefantes todo el año y menos coches. Yala tiene leopardos, y a veces una fila de jeeps esperando al mismo.',
       ver: [
         { titulo: 'Cuánto cuesta de verdad', texto: 'A la entrada (25 $ por adulto) se le suman unos 11 $ por jeep y un 18 % de IVA. Dos adultos pagan unos 72 $ solo de parque. El jeep de medio día va aparte: 35–55 $ en Udawalawe y 40–60 $ en Yala. En total, de 107 a 132 $ la pareja (100–123 €).' },
@@ -152,7 +152,7 @@ export const sriLanka: Guia = {
       comer: [['En el alojamiento', 'media pensión', 'Compensa cogerla: el safari de la mañana sale de noche y el de la tarde vuelve de noche.']],
     },
     {
-      id: 'costa-sur', nombre: 'Mirissa, Weligama e Hiriketiya', tiempo: '2 a 4 noches', en: [5.9483, 80.4716], buscar: 'Mirissa Beach, Sri Lanka',
+      id: 'costa-sur', nombre: 'Mirissa, Weligama e Hiriketiya', tiempo: '2 a 4 noches', en: [5.9483, 80.4716], buscar: 'Mirissa Beach, Sri Lanka', fotoMovil: f['mirissa-palmeras'],
       texto: 'Tres playas para tres viajes distintos. Weligama es la de aprender surf, Mirissa la de cenar con los pies en la arena e Hiriketiya una bahía pequeña con cafés, olas y gente que iba para dos días y lleva dos semanas.',
       ver: [
         { titulo: 'Primera clase de surf', texto: 'Entre 3.500 y 7.000 rupias (10–20 €). Weligama tiene fondo de arena y olas que perdonan. Pide que la tabla sea blanda y que el precio incluya monitor dentro del agua.' },
@@ -177,7 +177,7 @@ export const sriLanka: Guia = {
       comerMas: 'Para cenar en Mirissa: Shady Lane, Tuana, W&D Beach o Petti Petti.',
     },
     {
-      id: 'galle', nombre: 'Galle', tiempo: '1 o 2 noches', en: [6.0267, 80.217], buscar: 'Galle Fort, Sri Lanka',
+      id: 'galle', nombre: 'Galle', tiempo: '1 o 2 noches', en: [6.0267, 80.217], buscar: 'Galle Fort, Sri Lanka', fotoMovil: f['galle-faro'],
       texto: 'Una ciudad holandesa metida en una muralla sobre el mar. Es la parada más cómoda del viaje y también la más cara. Buen sitio para la última noche.',
       ver: [
         { titulo: 'La muralla al atardecer', texto: 'Da la vuelta completa, gratis, empezando por el faro. A última hora está toda la ciudad: parejas, cometas y partidos de críquet en el campo de al lado.' },
@@ -195,7 +195,7 @@ export const sriLanka: Guia = {
       comerMas: 'Poonie’s Kitchen, A Minute by Tuk Tuk, Fortaleza, Aqua Forte y Tuna & The Crab.',
     },
     {
-      id: 'este', aparte: true, nombre: 'Trincomalee y Arugam Bay', tiempo: '3 o 4 noches, de mayo a octubre', en: [8.6972, 81.1886], buscar: 'Nilaveli Beach, Sri Lanka',
+      id: 'este', aparte: true, nombre: 'Trincomalee y Arugam Bay', tiempo: '3 o 4 noches, de mayo a octubre', en: [8.6972, 81.1886], buscar: 'Nilaveli Beach, Sri Lanka', fotoMovil: f['trincomalee-rocas'],
       texto: 'La costa que funciona cuando la otra tiene monzón. Si viajas en verano, cambia Mirissa por esto y no lo pienses más.',
       ver: [
         { titulo: 'Nilaveli y Pigeon Island', texto: 'Arena larga y, enfrente, un islote para bucear con tubo entre peces y tiburones de arrecife. La entrada ronda las 4.000 rupias y el barco otras 2.000, pero los precios cambian: pregunta en tu hotel. Sal a las 8:00, antes de los grupos.' },
