@@ -220,7 +220,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   const frases = [
     propuesta.corto
       ? `Con ${euros(Number(datos.presupuesto))} no llego. Esto es lo mínimo que me sale.`
-      : ciudad ? `Hay ${propuesta.comparadas > 1e6 ? 'más de un millón de' : propuesta.comparadas.toLocaleString('es-ES')} maneras de repartir tus ${cuantas(propuesta.noches, 'noche', 'noches')}. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
+      : ciudad ? `Hay ${propuesta.comparadas > 1e6 ? 'más de un millón de' : propuesta.comparadas.toLocaleString('es-ES')} maneras de repartir ${propuesta.noches === 1 ? 'tu noche' : `tus ${propuesta.noches} noches`}. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
     busqueda === 'en marcha' ? 'Estoy mirando a cuánto han visto otros viajeros este vuelo.'
       : fechas || otros.length ? 'He encontrado esto para tus fechas o cerca. Compruébalo antes de comprar.'
       : busqueda === 'no' ? 'Ahora, el avión. Te lo dejo buscado y ordenado por precio.' : 'Nadie ha buscado hace poco un vuelo que te sirva. Míralo aquí, ya va con tus fechas.',
