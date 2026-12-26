@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Plan, Precio } from '@/src/data/planes/tipos'
 import { IATI_AFFILIATE_URL } from '@/src/lib/iati'
-import { enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar } from '@/src/lib/planear'
+import { enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar, type PrecioVuelo } from '@/src/lib/planear'
 import { salidas } from './salidas'
 
 type Datos = { desde: string; ida: string; vuelta: string; personas: number }
@@ -43,6 +43,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
   const [paso, setPaso] = useState(0)
   const [bolsillo, setBolsillo] = useState<Precio>('medio')
   const [aviso, setAviso] = useState('')
+  const [precios, setPrecios] = useState<{ fechas?: PrecioVuelo; otras?: PrecioVuelo }>({})
   const caja = useRef<HTMLDivElement>(null)
   const voz = useRef<HTMLParagraphElement>(null)
 
@@ -54,6 +55,19 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     setDatos(compartido)
     setMontado(Boolean(planear(plan, compartido.ida, compartido.vuelta)))
   }, [plan])
+
+  // Si no hay precios (sin clave, sin datos o sin red) quedan los buscadores, que no dependen de esto.
+  const { desde, ida, vuelta } = datos
+  useEffect(() => {
+    setPrecios({})
+    if (!montado) return
+    const corte = new AbortController()
+    fetch(`/api/vuelos?${new URLSearchParams({ desde, hasta: plan.aeropuerto.iata, ida, vuelta })}`, { signal: corte.signal })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setPrecios)
+      .catch(() => {})
+    return () => corte.abort()
+  }, [montado, desde, ida, vuelta, plan])
 
   const viaje = montado ? planear(plan, datos.ida, datos.vuelta) : null
   const cambiar = (nuevo: Partial<Datos>) => { setDatos((d) => ({ ...d, ...nuevo })); setFallo('') }
@@ -155,6 +169,19 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
           <div className="plan-cara">
             <h3>{origen} – {plan.aeropuerto.nombre}</h3>
             <p>{conDia(datos.ida)} – {conDia(datos.vuelta)}.{plan.aterriza > 0 && ' Cuento con que llegas al día siguiente de salir.'}</p>
+            {precios.fechas && (
+              <p className="plan-precio">
+                <span>Visto desde</span> <strong>{euros(precios.fechas.precio)}</strong>
+                <small>{precios.fechas.escalas ? cuantas(precios.fechas.escalas, 'escala', 'escalas') : 'Directo'}, ida y vuelta. <a href={precios.fechas.enlace} target="_blank" rel="noreferrer">Ver en Aviasales</a></small>
+              </p>
+            )}
+            {precios.otras && planear(plan, precios.otras.ida, precios.otras.vuelta) && (
+              <p className="plan-precio plan-precio-otras">
+                <span>Del {corta(precios.otras.ida)} al {corta(precios.otras.vuelta)}, desde</span> <strong>{euros(precios.otras.precio)}</strong>
+                <button type="button" onClick={() => cambiar({ ida: precios.otras!.ida, vuelta: precios.otras!.vuelta })}>Cambiar a esos días</button>
+              </p>
+            )}
+            {(precios.fechas || precios.otras) && <p className="plan-nota">Precios que encontraron otros viajeros en las últimas 48 horas. Pueden haber cambiado.</p>}
             <a className="plan-enlace" href={vuelos.fechas} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="fechas">
               <span><strong>Los más baratos en tus fechas</strong><small>Precio de ahora mismo, en Skyscanner</small></span><ArrowUpRight aria-hidden="true" />
             </a>

@@ -15,6 +15,9 @@ export type Estancia = { tramo: Tramo; entra: string; sale: string; noches: numb
 export type Jornada = { fecha: string; parada?: string; traslado?: string; plan?: string }
 export type Viaje = { noches: number; aviso?: string; estancias: Estancia[]; jornadas: Jornada[]; traslados: number }
 
+/** Precio visto por otros viajeros; las escalas, las del trayecto que más tiene. */
+export type PrecioVuelo = { precio: number; ida: string; vuelta: string; escalas: number; enlace: string }
+
 /** Reparte las noches entre las paradas. Devuelve `null` si el viaje es más corto o más largo de lo que cubre la guía. */
 export function planear(plan: Plan, ida: string, vuelta: string): Viaje | null {
   const llegada = sumar(ida, plan.aterriza)
