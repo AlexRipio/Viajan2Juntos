@@ -1,18 +1,21 @@
 'use client'
 
 import { ArrowRight, ArrowUpRight, ChevronDown, Share2 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import type { Plan, Precio } from '@/src/data/planes/tipos'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import type { Gusto, Plan, Precio } from '@/src/data/planes/tipos'
 import { IATI_AFFILIATE_URL } from '@/src/lib/iati'
-import { enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar, type PrecioVuelo } from '@/src/lib/planear'
+import { cuantas, elegirVuelos, enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar, type Encargo, type Estilo, type PrecioVuelo } from '@/src/lib/planear'
 import { salidas } from './salidas'
 
-type Datos = { desde: string; ida: string; vuelta: string; personas: number }
+type Datos = { desde: string; ida: string; vuelta: string; personas: number; gustos: Gusto[]; presupuesto: string; sin: string[]; con: string[] }
 /** Hoteles de la guía: parada, y dentro su nombre con lo que se dice de él. */
 type Hoteles = Record<string, Record<string, string>>
 
-const pasos = ['Vuelos', 'Ruta', 'Hoteles', 'Antes de ir'] as const
-const bolsillos: [Precio, string][] = [['barato', 'Económico'], ['medio', 'Medio'], ['especial', 'Especial']]
+const pasos = ['Opciones', 'Vuelos', 'Ruta', 'Hoteles', 'Antes'] as const
+const nombres: Record<Estilo, string> = { barato: 'La más barata', equilibrado: 'La equilibrada', comodo: 'La más cómoda' }
+const camas: Record<Precio, string> = { barato: 'Económico', medio: 'Precio medio', especial: 'Especial' }
+const gustos: [Gusto, string][] = [['playa', 'Playa'], ['naturaleza', 'Naturaleza'], ['cultura', 'Templos y ciudades']]
+const vacio: Datos = { desde: 'MAD', ida: '', vuelta: '', personas: 2, gustos: [], presupuesto: '', sin: [], con: [] }
 
 const formato = (opciones: Intl.DateTimeFormatOptions) => {
   const f = new Intl.DateTimeFormat('es-ES', { ...opciones, timeZone: 'UTC' })
@@ -22,54 +25,78 @@ const corta = formato({ day: 'numeric', month: 'short' })
 const conDia = formato({ weekday: 'short', day: 'numeric', month: 'short' })
 const enMes = formato({ month: 'long' })
 const euros = (n: number) => `${n.toLocaleString('es-ES', { useGrouping: 'always' })} €`
-const cuantas = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`
+const redondo = (n: number) => euros(Math.round(n / 10) * 10)
 const hoy = () => {
   const d = new Date()
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10)
 }
 
-function leer(): Datos | null {
+const encargar = (d: Datos): Encargo => ({ ida: d.ida, vuelta: d.vuelta, personas: d.personas, gustos: d.gustos, sin: d.sin, con: d.con, presupuesto: Number(d.presupuesto) || undefined })
+
+/** El viaje viaja en la dirección de la página: así se comparte sin guardar nada. */
+function escribir(d: Datos, estilo: Estilo) {
+  const q = new URLSearchParams({ desde: d.desde, ida: d.ida, vuelta: d.vuelta, personas: String(d.personas), estilo })
+  if (d.presupuesto) q.set('presupuesto', d.presupuesto)
+  for (const k of ['gustos', 'sin', 'con'] as const) if (d[k].length) q.set(k, d[k].join(','))
+  return q
+}
+
+function leer(plan: Plan): { datos: Datos; estilo: Estilo } | null {
   const q = new URLSearchParams(window.location.search)
-  const [desde, ida, vuelta, personas] = [q.get('desde'), q.get('ida'), q.get('vuelta'), Number(q.get('personas'))]
+  const [desde, ida, vuelta, personas, presupuesto] = [q.get('desde'), q.get('ida'), q.get('vuelta'), Number(q.get('personas')), Number(q.get('presupuesto'))]
   if (!salidas.some(([iata]) => iata === desde) || !esFecha(ida) || !esFecha(vuelta) || ida < hoy()) return null
-  return { desde: desde!, ida, vuelta, personas: personas >= 1 && personas <= 8 ? Math.floor(personas) : 2 }
+  const varios = (k: string, validos: string[]) => (q.get(k) ?? '').split(',').filter((v) => validos.includes(v))
+  const ids = plan.paradas.map((t) => t.parada)
+  const estilo = q.get('estilo') as Estilo
+  return {
+    estilo: estilo in nombres ? estilo : 'equilibrado',
+    datos: {
+      desde: desde!, ida, vuelta,
+      personas: personas >= 1 && personas <= 8 ? Math.floor(personas) : 2,
+      presupuesto: presupuesto > 0 ? String(Math.floor(presupuesto)) : '',
+      gustos: varios('gustos', gustos.map(([id]) => id)) as Gusto[],
+      sin: varios('sin', ids), con: varios('con', ids),
+    },
+  }
 }
 
 export function Planificador({ destino, plan, hoteles, mascota }: { destino: string; plan: Plan; hoteles: Hoteles; mascota: ReactNode }) {
-  const [datos, setDatos] = useState<Datos>({ desde: 'MAD', ida: '', vuelta: '', personas: 2 })
+  const [datos, setDatos] = useState<Datos>(vacio)
   const [minimo, setMinimo] = useState<string>()
   const [fallo, setFallo] = useState('')
   const [montado, setMontado] = useState(false)
   const [paso, setPaso] = useState(0)
-  const [bolsillo, setBolsillo] = useState<Precio>('medio')
+  const [estilo, setEstilo] = useState<Estilo>('equilibrado')
   const [aviso, setAviso] = useState('')
-  const [precios, setPrecios] = useState<{ fechas?: PrecioVuelo; otras?: PrecioVuelo }>({})
+  const [vistos, setVistos] = useState<PrecioVuelo[]>([])
   const caja = useRef<HTMLDivElement>(null)
   const voz = useRef<HTMLParagraphElement>(null)
 
   // Las fechas de hoy y las del enlace compartido solo se saben en el navegador.
   useEffect(() => {
     setMinimo(hoy())
-    const compartido = leer()
+    const compartido = leer(plan)
     if (!compartido) return
-    setDatos(compartido)
-    setMontado(Boolean(planear(plan, compartido.ida, compartido.vuelta)))
+    setDatos(compartido.datos)
+    setEstilo(compartido.estilo)
+    setMontado(Boolean(planear(plan, encargar(compartido.datos))?.viajes.length))
   }, [plan])
 
   // Si no hay precios (sin clave, sin datos o sin red) quedan los buscadores, que no dependen de esto.
   const { desde, ida, vuelta } = datos
   useEffect(() => {
-    setPrecios({})
+    setVistos([])
     if (!montado) return
     const corte = new AbortController()
     fetch(`/api/vuelos?${new URLSearchParams({ desde, hasta: plan.aeropuerto.iata, ida, vuelta })}`, { signal: corte.signal })
-      .then((r) => (r.ok ? r.json() : {}))
-      .then(setPrecios)
+      .then((r) => (r.ok ? r.json() : { vistos: [] }))
+      .then((r) => setVistos(Array.isArray(r.vistos) ? r.vistos : []))
       .catch(() => {})
     return () => corte.abort()
   }, [montado, desde, ida, vuelta, plan])
 
-  const viaje = montado ? planear(plan, datos.ida, datos.vuelta) : null
+  const propuesta = useMemo(() => (montado ? planear(plan, encargar(datos)) : null), [montado, datos, plan])
+  const viaje = propuesta?.viajes.find((v) => v.estilo === estilo) ?? propuesta?.viajes[0]
   const cambiar = (nuevo: Partial<Datos>) => { setDatos((d) => ({ ...d, ...nuevo })); setFallo('') }
 
   // Cada pantalla empieza por arriba, y el lector de pantalla la anuncia.
@@ -90,12 +117,22 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     const noches = entre(ida, vuelta) - plan.aterriza
     if (noches < min) return setFallo(`Te quedarían ${cuantas(Math.max(noches, 0), 'noche', 'noches')} allí. Para ${destino}, busca ${min} o más.`)
     if (noches > max) return setFallo(`Esta ruta llega hasta ${max} noches y ahí hay ${noches}. Prueba con menos días.`)
+    // Fechas nuevas, ruta nueva: lo que se quitó o se metió era para el viaje de antes.
+    setDatos((d) => ({ ...d, sin: [], con: [] }))
     setMontado(true)
     ir(0)
   }
 
+  // Quitar o meter una parada vuelve a buscar la mejor ruta con esa condición.
+  const probar = (sin: string[], con: string[]) => {
+    if (planear(plan, encargar({ ...datos, sin, con }))?.viajes.length) { cambiar({ sin, con }); setAviso('Ruta recalculada.') }
+    else setAviso('Con ese cambio no sale ninguna ruta buena. Prueba con otra parada.')
+  }
+  const quitar = (id: string) => probar([...datos.sin, id], datos.con.filter((x) => x !== id))
+  const meter = (id: string) => probar(datos.sin.filter((x) => x !== id), [...datos.con.filter((x) => x !== id), id])
+
   const compartir = async () => {
-    const q = new URLSearchParams({ desde: datos.desde, ida: datos.ida, vuelta: datos.vuelta, personas: String(datos.personas) })
+    const q = escribir(datos, viaje!.estilo)
     const url = `${window.location.origin}${window.location.pathname}?${q}#planificador`
     try {
       if (navigator.share) await navigator.share({ title: `Nuestro viaje a ${destino}`, url })
@@ -105,7 +142,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     }
   }
 
-  if (!viaje) {
+  if (!propuesta || !viaje) {
     return (
       <div className="plan" ref={caja}>
         <Presenta mascota={mascota} voz={voz}>¿Qué días tienes? Dímelo y te monto {destino} entera.</Presenta>
@@ -134,6 +171,21 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
               <button type="button" aria-label="Añadir una persona" disabled={datos.personas >= 8} onClick={() => cambiar({ personas: datos.personas + 1 })}>+</button>
             </div>
           </div>
+          <details className="plan-afinar">
+            <summary>Afinar, si quieres <ChevronDown aria-hidden="true" /></summary>
+            <div className="plan-campo" role="group" aria-label="Qué os gusta más">
+              <span>Nos tira más</span>
+              <div className="plan-gustos">
+                {gustos.map(([id, nombre]) => (
+                  <button type="button" key={id} aria-pressed={datos.gustos.includes(id)} onClick={() => cambiar({ gustos: datos.gustos.includes(id) ? datos.gustos.filter((g) => g !== id) : [...datos.gustos, id] })}>{nombre}</button>
+                ))}
+              </div>
+            </div>
+            <label className="plan-campo">
+              <span>Como mucho, entre todos y sin vuelos (€)</span>
+              <input type="text" inputMode="numeric" maxLength={6} placeholder="Sin tope" value={datos.presupuesto} onChange={(e) => cambiar({ presupuesto: e.target.value.replace(/\D/g, '') })} />
+            </label>
+          </details>
           <p className="plan-fallo" id="plan-fallo" role="alert">{fallo}</p>
           <button className="plan-boton" data-analytics-event="planner_build" data-analytics-label={destino}>Montar mi viaje <ArrowRight aria-hidden="true" /></button>
         </form>
@@ -143,12 +195,14 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
 
   const origen = salidas.find(([iata]) => iata === datos.desde)![1]
   const vuelos = enlacesVuelos({ ...datos, hasta: plan.aeropuerto.iata })
-  const habitaciones = Math.ceil(datos.personas / 2)
-  const [camaMin, camaMax] = plan.gastos.cama[bolsillo].map((n) => n * habitaciones * viaje.noches)
-  const [comidaMin, comidaMax] = plan.gastos.comida.map((n) => n * datos.personas * (viaje.noches + 1))
+  const { fechas, dias, aeropuerto } = elegirVuelos(vistos, datos, (v) => Boolean(planear(plan, encargar({ ...datos, ida: v.ida, vuelta: v.vuelta }))?.viajes.length))
+  const otros = [dias, aeropuerto].filter((v) => v !== undefined)
   const frases = [
-    'Primero, el avión. Te lo dejo buscado y ordenado por precio.',
-    `Con ${viaje.noches} noches te da para ${cuantas(viaje.estancias.length, 'sitio', 'sitios')}. Este sería el orden.`,
+    propuesta.corto
+      ? `Con ${euros(Number(datos.presupuesto))} no llego. Esto es lo mínimo que me sale.`
+      : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
+    'Ahora, el avión. Te lo dejo buscado y ordenado por precio.',
+    'Este es el orden que menos carretera te mete. Quita lo que no te guste y la rehago.',
     'Una cama en cada parada, con tus noches ya puestas.',
     'Y esto, antes de cerrar la maleta.',
   ]
@@ -167,21 +221,36 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
 
         {paso === 0 && (
           <div className="plan-cara">
+            <div className="plan-opciones" role="group" aria-label="Elige una opción">
+              {propuesta.viajes.map((v) => (
+                <button type="button" key={v.estilo} aria-pressed={v.estilo === viaje.estilo} onClick={() => setEstilo(v.estilo)}>
+                  <span><strong>{nombres[v.estilo]}</strong><b>{v.estancias.some((e) => e.cama === 'especial') ? 'desde' : 'unos'} {redondo(v.gastos.total)}</b></span>
+                  <small>{v.porque}</small>
+                </button>
+              ))}
+            </div>
+            <p className="plan-nota">{datos.personas === 1 ? 'Para ti' : `Para los ${datos.personas}`}, con camas, comidas, traslados y entradas. Sin vuelos y orientativo.</p>
+          </div>
+        )}
+
+        {paso === 1 && (
+          <div className="plan-cara">
             <h3>{origen} – {plan.aeropuerto.nombre}</h3>
             <p>{conDia(datos.ida)} – {conDia(datos.vuelta)}.{plan.aterriza > 0 && ' Cuento con que llegas al día siguiente de salir.'}</p>
-            {precios.fechas && (
+            {fechas && (
               <p className="plan-precio">
-                <span>Visto desde</span> <strong>{euros(precios.fechas.precio)}</strong>
-                <small>{precios.fechas.escalas ? cuantas(precios.fechas.escalas, 'escala', 'escalas') : 'Directo'}, ida y vuelta. <a href={precios.fechas.enlace} target="_blank" rel="noreferrer">Ver en Aviasales</a></small>
+                <span>Visto desde</span> <strong>{euros(fechas.precio)}</strong>
+                <small>{escalas(fechas)}, ida y vuelta. <a href={fechas.enlace} target="_blank" rel="noreferrer">Ver en Aviasales</a></small>
               </p>
             )}
-            {precios.otras && planear(plan, precios.otras.ida, precios.otras.vuelta) && (
-              <p className="plan-precio plan-precio-otras">
-                <span>Del {corta(precios.otras.ida)} al {corta(precios.otras.vuelta)}, desde</span> <strong>{euros(precios.otras.precio)}</strong>
-                <button type="button" onClick={() => cambiar({ ida: precios.otras!.ida, vuelta: precios.otras!.vuelta })}>Cambiar a esos días</button>
+            {otros.map((v) => (
+              <p className="plan-precio plan-precio-otras" key={v.desde + v.ida + v.vuelta}>
+                <span>{v.desde !== datos.desde && `Desde ${salidas.find(([iata]) => iata === v.desde)?.[1]}, `}{v.ida === datos.ida && v.vuelta === datos.vuelta ? 'en tus fechas' : `del ${corta(v.ida)} al ${corta(v.vuelta)}`}</span> <strong>{euros(v.precio)}</strong>
+                <small>{escalas(v)}{fechas && `, ${euros(fechas.precio - v.precio)} menos`}</small>
+                <button type="button" onClick={() => cambiar({ desde: v.desde, ida: v.ida, vuelta: v.vuelta })}>Cambiar mi viaje a este</button>
               </p>
-            )}
-            {(precios.fechas || precios.otras) && <p className="plan-nota">Precios que encontraron otros viajeros en las últimas 48 horas. Pueden haber cambiado.</p>}
+            ))}
+            {(fechas || otros.length > 0) && <p className="plan-nota">Precios que encontraron otros viajeros en las últimas 48 horas. Pueden haber cambiado.</p>}
             <a className="plan-enlace" href={vuelos.fechas} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="fechas">
               <span><strong>Los más baratos en tus fechas</strong><small>Precio de ahora mismo, en Skyscanner</small></span><ArrowUpRight aria-hidden="true" />
             </a>
@@ -191,39 +260,47 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
           </div>
         )}
 
-        {paso === 1 && (
+        {paso === 2 && (
           <div className="plan-cara">
-            {viaje.aviso && <p className="plan-aviso">{viaje.aviso}</p>}
+            {propuesta.avisos.map((a) => <p className="plan-aviso" key={a}>{a}</p>)}
             {viaje.estancias.map(({ tramo, entra, sale, noches }, i) => (
               <details className="plan-parada" key={tramo.parada} open={i === 0}>
                 <summary><span><strong>{tramo.nombre}</strong><small>{corta(entra)} – {corta(sale)} · {cuantas(noches, 'noche', 'noches')}</small></span><ChevronDown aria-hidden="true" /></summary>
                 <ol className="plan-dias">
-                  {viaje.jornadas.filter((j) => j.parada === tramo.nombre).map((j) => (
+                  {viaje.jornadas.filter((j) => j.parada === tramo.parada).map((j) => (
                     <li key={j.fecha}>
                       <time dateTime={j.fecha}>{conDia(j.fecha)}</time>
                       <div>{j.traslado && <small>{j.traslado}</small>}<p>{j.plan}</p></div>
                     </li>
                   ))}
                 </ol>
+                {viaje.estancias.length > 1 && <button type="button" className="plan-quitar" onClick={() => quitar(tramo.parada)}>Quitar {tramo.nombre}</button>}
               </details>
             ))}
             <p className="plan-nota">{conDia(datos.vuelta)}, de vuelta. {viaje.jornadas.at(-1)!.traslado}</p>
+            {viaje.fuera.length > 0 && (
+              <details className="plan-parada">
+                <summary><span><strong>Lo que se queda fuera</strong><small>{viaje.fuera.map((f) => f.nombre).join(', ')}</small></span><ChevronDown aria-hidden="true" /></summary>
+                <ul className="plan-fuera">
+                  {viaje.fuera.map((f) => (
+                    <li key={f.parada}><strong>{f.nombre}</strong><p>{f.porque}</p>{f.cabe && <button type="button" className="plan-quitar" onClick={() => meter(f.parada)}>Meter {f.nombre}</button>}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )}
 
-        {paso === 2 && (
+        {paso === 3 && (
           <div className="plan-cara">
-            <div className="plan-bolsillo" role="group" aria-label="Cuánto quieres gastar">
-              {bolsillos.map(([id, nombre]) => <button type="button" key={id} aria-pressed={bolsillo === id} onClick={() => setBolsillo(id)}>{nombre}</button>)}
-            </div>
             <ul className="plan-camas">
-              {viaje.estancias.map(({ tramo, entra, sale, noches }) => {
-                const hotel = plan.camas[tramo.parada]?.[bolsillo]
+              {viaje.estancias.map(({ tramo, entra, sale, noches, cama }) => {
+                const { hotel, precio } = tramo.camas[cama]
                 return (
                   <li key={tramo.parada}>
                     <small>{tramo.nombre} · {cuantas(noches, 'noche', 'noches')}, del {corta(entra)} al {corta(sale)}</small>
-                    <strong>{hotel ?? `Lo más barato en ${tramo.nombre}`}</strong>
-                    {hotel && <p>{hoteles[tramo.parada]?.[hotel]}</p>}
+                    <strong>{hotel ?? `Lo mejor de precio en ${tramo.nombre}`}</strong>
+                    <p>{hotel && hoteles[tramo.parada]?.[hotel]} {camas[cama]}, {cama === 'especial' ? 'desde' : 'sobre'} {euros(precio)} la noche.</p>
                     <a href={enlaceBooking({ hotel, zona: tramo.zona, entra, sale, personas: datos.personas })} target="_blank" rel="noreferrer" aria-label={`Ver ${hotel ?? tramo.nombre} en Booking con tus fechas`} data-analytics-event="planner_hotel" data-analytics-label={tramo.parada}>Ver precio en Booking <ArrowUpRight aria-hidden="true" /></a>
                   </li>
                 )
@@ -232,15 +309,15 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
           </div>
         )}
 
-        {paso === 3 && (
+        {paso === 4 && (
           <div className="plan-cara">
             <h3>Cuánto llevar, más o menos</h3>
             <dl className="plan-cuentas">
-              <div><dt>Dormir {viaje.noches} noches<small>{bolsillos.find(([id]) => id === bolsillo)![1]}, {cuantas(habitaciones, 'habitación', 'habitaciones')}</small></dt><dd>{camaMax ? `${euros(camaMin)} – ${euros(camaMax)}` : `desde ${euros(camaMin)}`}</dd></div>
-              <div><dt>Comer<small>{cuantas(datos.personas, 'persona', 'personas')}</small></dt><dd>{euros(comidaMin)} – {euros(comidaMax)}</dd></div>
-              <div><dt>Coche con conductor<small>{viaje.traslados} traslados</small></dt><dd>unos {euros(plan.gastos.coche * viaje.traslados)}</dd></div>
+              {([['Dormir', viaje.gastos.dormir], ['Comer', viaje.gastos.comer], ['Moverse', viaje.gastos.moverse], ['Entradas y excursiones', viaje.gastos.entradas], ['En total', viaje.gastos.total]] as const).map(([que, cuanto]) => (
+                <div key={que}><dt>{que}</dt><dd>{redondo(cuanto)}</dd></div>
+              ))}
             </dl>
-            <p className="plan-nota">Orientativo, con los precios de esta guía. {plan.gastos.aparte}</p>
+            <p className="plan-nota">{datos.personas === 1 ? 'Para ti' : `Para los ${datos.personas}`} y sin los vuelos. Son cuentas nuestras con precios medios de la guía: el de verdad lo ves al reservar.</p>
             <h3>Papeles</h3>
             <ul className="plan-papeles">
               {plan.papeles.map(({ titulo, texto, enlace }) => (
@@ -259,6 +336,8 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     </div>
   )
 }
+
+const escalas = (v: PrecioVuelo) => (v.escalas ? cuantas(v.escalas, 'escala', 'escalas') : 'Directo')
 
 function Presenta({ mascota, voz, children }: { mascota: ReactNode; voz: React.RefObject<HTMLParagraphElement | null>; children: ReactNode }) {
   return (

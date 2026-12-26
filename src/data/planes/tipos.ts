@@ -1,7 +1,11 @@
 /*
- * Lo que el planificador necesita saber de un destino para repartir las noches (src/lib/planear.ts).
+ * Lo que el planificador necesita saber de un destino (src/lib/planear.ts).
  * Las paradas y los hoteles son los de su guía: aquí solo se citan por su id y por su nombre.
+ * Los importes son en euros y orientativos.
  */
+export type Precio = 'barato' | 'medio' | 'especial'
+export type Gusto = 'playa' | 'naturaleza' | 'cultura'
+
 export type Tramo = {
   /** Id de la parada en la guía. */
   parada: string
@@ -9,36 +13,45 @@ export type Tramo = {
   nombre: string
   /** Dónde buscar cama. */
   zona: string
-  /** Qué hacer cada día; el primero es el de llegada. Si hay más noches que días, se repite el último. */
-  dias: string[]
+  noches: [min: number, max: number]
+  /** Criterio nuestro: cuánto suma al viaje quedarse el mínimo de noches, una más, dos más… Cada noche suma menos que la anterior. */
+  valor: number[]
+  /** De 0 a 1, cuánto tiene de cada cosa. */
+  gustos: Partial<Record<Gusto, number>>
+  /** Meses en los que no se propone, y por qué. */
+  fuera?: { meses: number[]; porque: string }
+  /** Meses en los que apetece menos: el valor se multiplica por `por`. */
+  floja?: { meses: number[]; por: number }
+  /** Qué hacer cada día y cuánto cuestan sus entradas por persona. El primero es el de llegada; si faltan días, se repite el último. */
+  dias: [plan: string, entradas: number][]
+  /** Hotel de la guía para cada bolsillo y precio de la doble por noche. Sin nombre, se busca la zona. */
+  camas: Record<Precio, { hotel?: string; precio: number }>
 }
 
-export type Variante = {
-  /** Meses del 1 al 12 en los que se usa. */
-  meses: number[]
-  aviso?: string
-  /** En el orden en que se recorren. */
-  tramos: Tramo[]
-  /**
-   * De lo imprescindible a lo que se añade si hay noches. Cada paso entra entero o no entra;
-   * con `si`, solo cuando esa parada ya está en la ruta.
-   */
-  crece: { noches: Record<string, number>; si?: string }[]
+export type Salto = {
+  horas: number
+  texto: string
+  /** Precio del coche con conductor, hasta cuatro personas. */
+  coche: number
+  /** Billete por persona cuando lo bueno es ir en tren también si llevas coche. */
+  tren?: number
+  /** En transporte público, por persona. */
+  publico: { horas: number; texto: string; precio: number }
 }
-
-export type Precio = 'barato' | 'medio' | 'especial'
 
 export type Plan = {
   aeropuerto: { iata: string; nombre: string }
   /** Días que pasan entre salir de casa y aterrizar. */
   aterriza: number
   noches: [min: number, max: number]
-  variantes: Variante[]
-  /** Cómo se va de una parada a la siguiente: «kandy>ella». El aeropuerto es «avion». */
-  traslados: Record<string, string>
-  /** Hotel de la guía para cada bolsillo. Sin ninguno, se enseña la zona ordenada por precio. */
-  camas: Record<string, Partial<Record<Precio, string>>>
-  /** En euros. La cama, por habitación doble y noche (mínimo y, si se sabe, máximo); la comida, por persona y día; el coche, por traslado. */
-  gastos: { cama: Record<Precio, number[]>; comida: [number, number]; coche: number; aparte: string }
+  /** En el orden en que se recorren. */
+  paradas: Tramo[]
+  /** Trayectos posibles, «kandy>ella»; el aeropuerto es «avion». Lo que no está aquí no se propone. */
+  saltos: Record<string, Salto>
+  avisos: { meses: number[]; texto: string }[]
+  /** Qué pasa los días de luna llena, si pasa algo. */
+  lunaLlena?: string
+  /** Comer, por persona y día. */
+  comida: Record<Precio, number>
   papeles: { titulo: string; texto: string; enlace?: [texto: string, url: string] }[]
 }

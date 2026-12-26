@@ -27,7 +27,7 @@
 
 .album .plan-resumen { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--suave); }
 .plan-resumen button { min-height: 44px; padding: 0 0 0 12px; border: 0; background: none; color: #a83a1f; font: 650 1.05rem/1 var(--letra); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.plan-pasos { display: flex; gap: 20px; margin: 0 -28px; padding: 0 28px; overflow-x: auto; box-shadow: inset 0 -2px 0 var(--raya); scrollbar-width: none; }
+.plan-pasos { display: flex; gap: 16px; margin: 0 -28px; padding: 0 28px; overflow-x: auto; box-shadow: inset 0 -2px 0 var(--raya); scrollbar-width: none; }
 .plan-pasos button { flex: none; min-height: 48px; padding: 8px 0 10px; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--suave); font: 900 1.25rem/1 var(--titular); cursor: pointer; }
 .plan-pasos [aria-current] { border-color: #a83a1f; color: var(--tinta); }
 
@@ -54,9 +54,20 @@
 
 .album .plan-dias small { display: block; margin: 1px 0 4px; color: var(--suave); }
 
-.plan-bolsillo { display: flex; gap: 8px; margin-bottom: 12px; }
-.plan-bolsillo button { flex: 1; min-height: 46px; padding: 0 8px; border: 0; border-radius: 99px; background: var(--crema); color: var(--tinta); font: 900 1.15rem/1 var(--titular); cursor: pointer; }
-.plan-bolsillo [aria-pressed=true] { background: var(--tinta); color: var(--crema); }
+.plan-gustos { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-gustos button { min-height: 48px; padding: 0 18px; border: 2px solid #8b6a58; border-radius: 99px; background: #fff; color: var(--tinta); font: 900 1.15rem/1 var(--titular); cursor: pointer; }
+.plan-gustos [aria-pressed=true] { border-color: var(--tinta); background: var(--tinta); color: var(--crema); }
+.album.album .plan-afinar { margin: 0 0 18px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; rotate: none; }
+.album .plan-afinar summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; list-style: none; color: #a83a1f; font: 650 1.08rem/1 var(--letra); cursor: pointer; } .plan-afinar[open] summary { margin-bottom: 12px; } .plan-afinar[open] summary svg { rotate: 180deg; }
+.album .plan-afinar summary::before, .album .plan-afinar summary::after { content: none; } .plan-afinar summary::-webkit-details-marker { display: none; }
+.plan-opciones { display: grid; gap: 12px; }
+.plan-opciones button { display: block; width: 100%; padding: 18px 20px; border: 0; border-radius: 18px; background: none; box-shadow: inset 0 0 0 2px var(--raya); color: var(--tinta); font: 480 1rem/1.45 var(--letra); text-align: left; cursor: pointer; }
+.plan-opciones [aria-pressed=true] { background: var(--sol); box-shadow: inset 0 0 0 3px var(--tinta); }
+.plan-opciones span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.album .plan-opciones strong { font: 900 1.5rem/1.1 var(--titular); } .album .plan-opciones b { flex: none; font: 900 1.25rem/1.1 var(--titular); } .album .plan-opciones small { display: block; margin-top: 6px; }
+.plan-quitar { min-height: 44px; margin: 0 0 12px; padding: 0; border: 0; background: none; color: #a83a1f; font: 650 1.02rem/1 var(--letra); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.plan-fuera { margin: 0; padding: 0; list-style: none; } .plan-fuera li { padding: 6px 0 10px; } .album .plan-fuera strong { font: 900 1.25rem/1.2 var(--titular); }
+.album .plan-cara .plan-aviso + .plan-aviso { margin-top: -10px; }
 .plan-camas li, .plan-papeles li { padding: 20px 0; border-bottom: 2px solid var(--raya); } :is(.plan-camas, .plan-papeles) li:last-child { border: 0; padding-bottom: 0; }
 .album .plan-camas small { display: block; color: var(--suave); } .album :is(.plan-camas, .plan-papeles) strong { display: block; margin: 2px 0 4px; font: 900 1.5rem/1.15 var(--titular); }
 .album .plan-camas a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #a83a1f; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
