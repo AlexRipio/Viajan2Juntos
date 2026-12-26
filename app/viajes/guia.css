@@ -27,10 +27,10 @@
 .album .paradas-indice a { display: inline-flex; align-items: center; min-height: 46px; padding: 6px 16px 8px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); font: 900 1.2rem/1 var(--titular); text-decoration: none; }
 .paradas { display: grid; gap: 48px; }
 .album .parada { --texto: var(--tinta); --acento: #8a2616; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 8px 0 var(--tinta); scroll-margin-top: 90px; }
-.parada figure { position: relative; margin: 0; border-bottom: 3px solid var(--tinta); }
-.album .parada figure img { display: block; width: 100%; height: auto; aspect-ratio: 21/9; object-fit: cover; }
-.album .parada figure figcaption { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px 9px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); font: 700 1.35rem/1.05 var(--mano); }
-.parada:not(:has(figure)) .parada-cabeza { margin: calc(-1 * clamp(22px, 4vw, 48px)) calc(-1 * clamp(22px, 4vw, 48px)) 0; padding: clamp(20px, 3vw, 34px) clamp(22px, 4vw, 48px); border-bottom: 3px solid var(--tinta); background: var(--sol); }
+.parada > figure { position: relative; margin: 0; border-bottom: 3px solid var(--tinta); }
+.album .parada > figure img { display: block; width: 100%; height: auto; aspect-ratio: 21/9; object-fit: cover; }
+.album .parada > figure figcaption { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px 9px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); font: 700 1.35rem/1.05 var(--mano); }
+.parada:not(:has(> figure:not(.parada-solo-movil))) .parada-cabeza { margin: calc(-1 * clamp(22px, 4vw, 48px)) calc(-1 * clamp(22px, 4vw, 48px)) 0; padding: clamp(20px, 3vw, 34px) clamp(22px, 4vw, 48px); border-bottom: 3px solid var(--tinta); background: var(--sol); }
 .parada-cuerpo { padding: clamp(22px, 4vw, 48px); }
 .parada-cabeza { display: grid; grid-template-columns: auto 1fr; gap: 4px 22px; align-items: center; }
 .album .parada-cabeza > b { grid-row: span 2; font: 900 clamp(4rem, 8vw, 6.6rem)/.85 var(--titular); color: #a83a1f; }
@@ -45,7 +45,10 @@
 .album .parada-truco p { margin: 0; }
 .album .parada-llegar { display: flex; gap: 12px; max-width: 74ch; margin: 0; }
 .parada-llegar svg { flex: none; width: 28px; height: 28px; color: #8a2616; }
-.parada-caras { display: flex; flex-wrap: wrap; gap: 36px 48px; } .parada-cara { flex: 1 1 380px; min-width: 0; } .pestanas + .parada-cara { flex-basis: 100%; }
+.parada-caras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 34px 48px; }
+.parada-caras > .pestanas + .cara-guia { grid-column: 1 / -1; margin-bottom: 2px; } .parada-caras > .pestanas + .cara-guia:last-child { margin-bottom: 36px; }
+.parada-caras > .cara-guia:nth-child(3):last-child { grid-column: 1 / -1; }
+.parada-solo-movil { display: none; }
 .album .parada-sitios h4 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 1.9rem; text-transform: uppercase; }
 .parada-sitios h4 svg { width: 30px; height: 30px; color: #8a2616; }
 .parada-sitios ul { margin: 0; padding: 0; list-style: none; }
@@ -57,10 +60,11 @@
 /* Itinerarios y presupuesto */
 .rutas-dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; align-items: start; }
 .album .ruta-dias { --texto: var(--tinta); --acento: #8a2616; padding: 26px 24px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); }
-.rutas-dias > :nth-child(2) .ruta-dias, .rutas-dias > .ruta-dias:nth-child(2) { background: var(--sol); }
-.rutas-dias > .ruta-dias:nth-child(3) { background: var(--menta); }
+.rutas-dias > .cara-guia { display: contents; }
+.album .cara-guia:nth-child(3) > .ruta-dias { background: var(--sol); }
+.album .cara-guia:nth-child(4) > .ruta-dias { background: var(--menta); }
 .album .ruta-dias h3 { font-size: 2.1rem; text-transform: uppercase; }
-.album .ruta-cabeza p { margin: 4px 0 14px; font: 700 1.5rem/1.1 var(--mano); color: #8a2616; }
+.album .ruta-dias > p { margin: 4px 0 14px; font: 700 1.5rem/1.1 var(--mano); color: #8a2616; }
 .ruta-dias dl { margin: 0; }
 .ruta-dias dl > div { padding: 11px 0; border-top: 2px dashed rgb(58 26 14 / .4); }
 .album .ruta-dias dt { font: 900 1.2rem/1.2 var(--titular); }
@@ -83,63 +87,115 @@
 @media (max-width: 760px) {
   .album .mapa-ruta { padding: 12px; } .album .mapa-botones button { padding: 6px 8px; gap: 0 8px; } .album .mapa-botones strong { font-size: 1.1rem; }
   .fuentes { grid-template-columns: 1fr; }
-  .parada-ver { grid-template-columns: 1fr; } .album .parada figure img { aspect-ratio: 4/3; }
+  .parada-ver { grid-template-columns: 1fr; } .album .parada > figure img { aspect-ratio: 4/3; }
   .parada-truco { grid-template-columns: 1fr; padding: 18px; }
   .cuentas :is(th, td) { padding: 12px 14px; }
 }
 @media (max-width: 359px) { .mapa-botones { grid-template-columns: 1fr; } }
 
-/* Guía plegada: en el móvil cada sección es una banda de color que se abre al tocarla */
-.plegable-banda, .pestanas { display: none; }
+/*
+ * La guía en el móvil: una portada con seis puertas y una pantalla para cada cosa (components/guia/guia-movil.tsx).
+ * Un solo color de papel, una foto por pantalla y aire. En ordenador no se ve nada de esto.
+ */
+.puertas, .capitulo-cabeza, .capitulo-pie, .pestanas, .paradas-indice :is(img, small) { display: none; }
 @media (max-width: 760px) {
-  html:has(.guia-plegada) { scroll-padding-top: 0; }
-  .guia-plegada { display: flex; flex-direction: column; }
-  /* Primero todas las bandas seguidas; las fotos, la frase y el seguro van detrás. */
-  .guia-plegada > :is(.living-statement-section, .galeria-doble, .section-shell, .iati-editorial-section, .journal-gallery, .franja-foto, .journal-neighbours, .site-footer, footer) { order: 1; }
-  .guia-plegada > .trip-section-nav { display: none; }
-  .guia-plegada .blog-intro-title { display: none; }
-  .guia-plegada .journal-facts { grid-template-columns: 1fr; gap: 10px; margin-top: 24px; } .guia-plegada .journal-facts > div { padding: 12px 16px; }
+  .album.guia-movil { display: flex; flex-direction: column; background: var(--crema); --aire: 24px; }
+  .guia-movil > section:not(.portada, .journal-gallery, [data-vista]), .guia-movil > :is(.trip-section-nav, .franja-foto, .galeria-doble, .section-shell) { display: none; }
+  .guia-movil[data-capitulo] > :is(.portada, .site-header, .puertas, .journal-gallery, .journal-neighbours, .site-footer, footer) { display: none; }
+  .guia-movil > * { order: 2; } .guia-movil > :is(.site-header, .portada, .puertas, .capitulo-cabeza) { order: 1; }
+  .guia-movil > :is(.capitulo-pie, .journal-neighbours, .site-footer, footer) { order: 3; }
 
-  .album > section.plegable { padding: 0; } .album > section.plegable[data-abierto] { padding-bottom: 60px; }
-  .album .plegable-banda { display: block; max-width: none; margin: 0; }
-  .album .plegable-banda button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; margin: 0; padding: 14px 20px 30px; border: 0; background: var(--fondo); color: var(--texto); text-align: left; cursor: pointer; }
-  .plegable-banda button > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
-  .album .plegable-banda strong { font: 900 2rem/1 var(--titular); text-transform: uppercase; color: inherit; }
-  .album .plegable-banda small { overflow: hidden; font: 700 1.35rem/1.15 var(--mano); color: var(--acento); white-space: nowrap; text-overflow: ellipsis; text-transform: none; }
-  .plegable-banda svg { flex: none; width: 34px; height: 34px; stroke-width: 3; transition: rotate 220ms cubic-bezier(.2, .7, .2, 1); }
-  .plegable[data-abierto] > .plegable-banda svg { rotate: 180deg; }
-  .album .plegable-banda button:focus-visible { outline-offset: -6px; }
-  .plegable:not([data-abierto]) > .plegable-cuerpo { display: none; }
-  /* Con la sección abierta su banda se queda arriba: dice dónde estás y la cierra. */
-  .album > section.plegable[data-abierto] > .plegable-banda { position: sticky; top: 0; z-index: 24; border-bottom: 3px solid; }
-  .album > section.plegable[data-abierto] > .plegable-banda button { min-height: 66px; padding-block: 8px 10px; } .album > section.plegable[data-abierto] > .plegable-banda small { display: none; }
-  .album > section.plegable { scroll-margin-top: 0; }
-  .album > section.plegable > .plegable-cuerpo { padding-top: 26px; }
-  .guia-plegada section.plegable :is(.blog-section-heading, .blog-faq-grid > :first-child) > :is(.eyebrow, h2:not(:only-child)) { display: none; }
-  .guia-plegada .blog-section-heading:not(:has(p, h2:only-child)), .guia-plegada .paradas-indice, .guia-plegada .blog-faq-grid > :first-child { display: none; }
-  .guia-plegada .blog-section-heading { margin-bottom: 22px; }
+  /* Portada: dos puertas grandes y cuatro pequeñas */
+  .puertas { display: block; padding: 56px var(--aire) 64px; }
+  .album .puertas h2 { margin: 0 0 28px; text-transform: none; font-size: 2.3rem; color: var(--tinta); }
+  .puertas ul { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 16px; margin: 0; padding: 0; list-style: none; }
+  .puertas li:nth-child(-n+2) { grid-column: 1 / -1; }
+  .album :is(.puertas, .paradas-indice) a { display: grid; gap: 4px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--tinta); text-decoration: none; }
+  .album :is(.puertas, .paradas-indice) img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; margin-bottom: 10px; object-fit: cover; border-radius: 18px; transition: scale 160ms; }
+  .album :is(.puertas, .paradas-indice) a:active img { scale: .98; }
+  .puertas li:nth-child(n+3) img { aspect-ratio: 1; }
+  .album .puertas strong, .album .paradas-indice span { font: 900 2.1rem/1 var(--titular); }
+  .album .puertas li:nth-child(n+3) strong { font-size: 1.6rem; }
+  .album .puertas small, .album .paradas-indice small { display: block; font: 500 1.05rem/1.35 var(--letra, inherit); color: #6d4a3a; }
 
-  /* Fichas de dentro: paradas y rutas */
-  .guia-plegada .paradas, .guia-plegada .rutas-dias { gap: 14px; }
-  .album .plegable.parada, .album .plegable.ruta-dias { padding: 0; overflow: hidden; scroll-margin-top: 82px; box-shadow: 0 5px 0 var(--tinta); }
-  .album :is(.parada, .ruta-dias) > .plegable-banda button { min-height: 72px; padding: 10px 14px 12px; background: none; }
-  .album :is(.parada, .ruta-dias) > .plegable-banda strong { font-size: 1.5rem; text-transform: none; }
-  .album :is(.parada, .ruta-dias) > .plegable-banda small { white-space: normal; }
-  .album .parada > .plegable-banda b { flex: none; min-width: 1.1em; font: 900 2.6rem/1 var(--titular); color: #a83a1f; }
-  .album :is(.parada, .ruta-dias)[data-abierto] > .plegable-banda { border-bottom: 3px solid var(--tinta); background: var(--sol); }
-  .guia-plegada :is(.parada-cabeza, .ruta-cabeza) { display: none; }
-  .album .ruta-dias > .plegable-cuerpo { padding: 6px 18px 18px; } .ruta-dias dl > div:first-child { border-top: 0; }
-  .parada-cuerpo { padding: 16px 16px 22px; }
-  .parada-caras { display: block; }
-  .pestanas { display: flex; gap: 8px; margin-bottom: 20px; }
-  .album .pestanas button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; margin: 0; padding: 4px 6px 6px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: none; color: var(--tinta); font: 900 1.2rem/1 var(--titular); }
-  .album .pestanas button[aria-pressed=true] { background: var(--tinta); color: var(--crema); }
-  .pestanas svg { width: 20px; height: 20px; }
-  .parada-cara[data-oculta], .parada-cara .parada-sitios h4 { display: none; }
-  .parada-cara .parada-sitios li:first-child { border-top: 0; padding-top: 0; }
-  .album .parada-texto { margin: 0 0 22px; }
+  /* Fotos: una fila que se desliza */
+  .album.guia-movil > .journal-gallery { --fondo: var(--crema); --texto: var(--tinta); padding: 0 0 72px; }
+  .album.guia-movil > section::before { content: none; }
+  .guia-movil .journal-gallery .eyebrow, .guia-movil .journal-gallery p { display: none; } .album.guia-movil .journal-gallery h2 { margin: 0 0 20px; font-size: 1.9rem; text-transform: none; } .guia-movil .journal-gallery .section-shell { width: auto; margin: 0; padding: 0 var(--aire); } .guia-movil .journal-gallery .journal-section-heading { margin: 0; }
+  .guia-movil .galeria-mosaico { display: flex; gap: 12px; overflow-x: auto; padding: 0 var(--aire); scroll-snap-type: x mandatory; scroll-padding: var(--aire); scrollbar-width: none; }
+  .album.guia-movil .galeria-mosaico button { flex: 0 0 68vw; height: 86vw; border-radius: 18px; scroll-snap-align: start; } .album.guia-movil .galeria-mosaico button > span { display: none; }
+
+  /* Título una vez: el nombre ya es el titular */
+  .guia-movil .portada-texto > p:first-child { display: none; }
+  /* Las fotos verticales se recortan por arriba para no dejar a nadie sin cabeza */
+  .album.guia-movil :is(.puertas, .paradas-indice, .capitulo-cabeza, .parada > figure) img { object-position: 50% 22%; }
+  .guia-movil:has(#paradas[data-vista]) .capitulo-cabeza > img { display: none; }
+
+  /* Una pantalla */
+  .guia-movil[data-capitulo] .capitulo-cabeza { display: block; padding-bottom: 28px; outline: none; } .guia-movil[data-ficha] .capitulo-cabeza { padding: 0; }
+  .guia-movil[data-capitulo] .capitulo-cabeza, .guia-movil[data-capitulo] { color: var(--tinta); }
+  .guia-movil[data-capitulo] .capitulo-cabeza { display: contents; }
+  .album .capitulo-volver { position: sticky; top: 0; z-index: 20; order: 1; display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 4px 14px; background: var(--crema); color: var(--tinta); font: 900 1.25rem/1 var(--titular); text-decoration: none; }
+  .capitulo-volver svg { width: 28px; height: 28px; stroke-width: 2.6; }
+  .album .capitulo-cabeza > img { order: 1; display: block; width: calc(100% - 2 * var(--aire)); height: auto; aspect-ratio: 16/10; margin: 0 var(--aire); object-fit: cover; border-radius: 18px; }
+  .album .capitulo-cabeza > h2 { order: 1; margin: 28px var(--aire) 6px; font-size: 3rem; text-transform: none; color: var(--tinta); }
+  .album .capitulo-cabeza > p { order: 1; margin: 0 var(--aire) 32px; font-size: 1.15rem; color: #6d4a3a; }
+  .capitulo-partes { order: 1; }
+  .capitulo-partes, .guia-movil .pestanas { display: flex; gap: 26px; margin: 0 0 32px; padding: 0 var(--aire); overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -2px rgb(58 26 14 / .14); }
+  .album :is(.capitulo-partes a, .guia-movil .pestanas button, .pestanas button) { flex: none; min-height: 48px; margin: 0; padding: 10px 0 12px; display: inline-flex; align-items: center; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: #6d4a3a; font: 900 1.25rem/1 var(--titular); text-decoration: none; }
+  .album :is(.capitulo-partes a[aria-current], .pestanas button[aria-pressed=true]) { border-color: #a83a1f; color: var(--tinta); }
+  .album .capitulo-pie { display: block; padding: 24px var(--aire) calc(40px + env(safe-area-inset-bottom)); }
+  .album .capitulo-pie a { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 20px 22px; border-radius: 18px; background: var(--sol); color: var(--tinta); text-decoration: none; }
+  .album .capitulo-pie small { font-size: 1rem; } .album .capitulo-pie strong { grid-row: 2; font: 900 1.7rem/1.1 var(--titular); } .capitulo-pie svg { grid-area: 1 / 2 / 3 / 3; width: 30px; height: 30px; }
+
+  /* La pantalla empieza por su cabecera también cuando se entra con un enlace directo, y su contenido sale ya puesto */
+  .guia-movil :is(section[data-vista], .parada[data-vista]) { scroll-margin-top: 200vh; }
+  .album.guia-movil section[data-vista] .v2-reveal { opacity: 1 !important; transform: none !important; }
+
+  /* Contenido: sin cajas, un color de papel y los títulos una sola vez */
+  .album.guia-movil > section[data-vista] { --fondo: var(--crema); --texto: var(--tinta); --acento: #a83a1f; padding: 0 0 48px; background: var(--crema); color: var(--tinta); }
+  .guia-movil > section[data-vista] .section-shell { width: auto; max-width: none; margin: 0; padding: 0 var(--aire); }
+  .guia-movil section[data-vista] :is(.blog-section-heading, .blog-intro-title, .blog-faq-grid > :first-child) { display: none; }
+  .guia-movil section[data-vista] .dos-bloques .blog-section-heading:has(h2:only-child) { display: block; margin: 0 0 20px; } .album.guia-movil .dos-bloques .blog-section-heading h2:only-child { font-size: 1.8rem; text-transform: none; }
+  .guia-movil section[data-vista] .pestanas { margin-inline: calc(-1 * var(--aire)); }
+  .guia-movil .cara-guia[data-oculta] { display: none !important; }
+  .album.guia-movil .journal-facts { grid-template-columns: 1fr; gap: 0; margin-top: 40px; }
+  .album.guia-movil .journal-facts > div { display: block; padding: 16px 0; border: 0; border-top: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; rotate: none; } .album.guia-movil .journal-facts small { display: block; font: 700 1.35rem/1.2 var(--mano); color: #a83a1f; }
+
+  .album.guia-movil .ruta-dias { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .guia-movil .ruta-dias h3 { display: none; }
+  .album.guia-movil .ruta-dias > p { margin: 0 0 8px; } .guia-movil .ruta-dias dl > div { padding: 18px 0; border-top: 0; border-bottom: 2px solid rgb(58 26 14 / .14); } .album.guia-movil .ruta-dias dt { margin-bottom: 4px; font-size: 1.4rem; color: #a83a1f; } .guia-movil .ruta-dias dd { font-size: 1.1rem; }
+
+  .album.guia-movil .mapa-ruta { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .album.guia-movil .mapa-ruta .real-route-map { border-width: 0; border-radius: 18px; }
+  .guia-movil .mapa-botones { display: none; } .album.guia-movil .mapa-ficha { border: 0; border-radius: 18px; background: none; } .album.guia-movil .mapa-ficha img { border: 0; border-radius: 18px; } .guia-movil .mapa-ficha > div > div { padding: 18px 0 0; }
+
+  /* Elegir ruta: botones redondos, para que no se confundan con las pestañas de arriba */
+  .guia-movil .rutas-dias { display: block; } .guia-movil .rutas-dias .pestanas { gap: 10px; margin-bottom: 24px; box-shadow: none; }
+  .album.guia-movil .rutas-dias .pestanas button { padding: 0 18px; border: 0; border-radius: 99px; background: #fffaf0; } .album.guia-movil .rutas-dias .pestanas button[aria-pressed=true] { background: var(--tinta); color: var(--crema); }
+
+  /* Tarjetas de una en una */
+  .album.guia-movil .carril-fila.honest-facts-grid { gap: 14px; margin-inline: calc(-1 * var(--aire)); padding: 0 var(--aire) 6px; scroll-padding: 0 var(--aire); }
+  .album.guia-movil .carril-fila.honest-facts-grid > * { flex-basis: 100%; min-height: 250px; padding: 30px 26px; border: 0; border-radius: 18px; background: #fffaf0; color: var(--tinta); box-shadow: none; rotate: none; }
+  .album.guia-movil .honest-facts-grid h3 { margin: 0 0 14px; font-size: 1.9rem; color: var(--tinta); } .album.guia-movil .honest-facts-grid p { font-size: 1.12rem; line-height: 1.6; }
+  .guia-movil .carril-mandos:not([hidden]) { margin-top: 20px; } .guia-movil .carril-mandos button { border: 0; box-shadow: none; }
+
+  .album.guia-movil .cuentas { border: 0; border-radius: 0; background: none; box-shadow: none; } .guia-movil .cuentas :is(th, td) { padding: 18px 0; } .guia-movil .cuentas td { padding-left: 16px; } .guia-movil .cuentas tr + tr > * { border-top: 2px solid rgb(58 26 14 / .14); }
+  .album.guia-movil .evitar li { padding: 14px 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; } .guia-movil .evitar { gap: 0; }
+  .album.guia-movil section[data-vista] details { padding: 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; } .album.guia-movil section[data-vista] summary { padding: 20px 0; }
+  .album.guia-movil .iati-editorial-card { border: 0; background: #fffaf0; box-shadow: none; }
+
+  /* Paradas: la lista con su foto y, al tocar, su pantalla */
+  .guia-movil .paradas-indice { display: grid; gap: 44px; margin: 0; }
+  .guia-movil .parada:not([data-vista]), .guia-movil[data-ficha] .paradas-indice { display: none; } .guia-movil .paradas { gap: 0; }
+  .album.guia-movil .parada { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .album.guia-movil .parada > figure { border: 0; } .album.guia-movil .parada > figure img { aspect-ratio: 4/3; border-radius: 18px; } .guia-movil .parada figcaption { display: none; }
+  .guia-movil .parada > .parada-solo-movil { display: block; }
+  .guia-movil .parada-cuerpo { padding: 28px 0 0; } .album.guia-movil .parada .parada-cuerpo > .parada-cabeza { display: block; margin: 0 0 26px; padding: 0; border: 0; background: none; } .guia-movil .parada-cabeza > b { display: none; }
+  .album.guia-movil .parada-cabeza h3 { font-size: 2.7rem; text-transform: none; } .album.guia-movil .parada-cabeza p { margin-top: 6px; }
+  .guia-movil .parada-caras { display: block; } .album.guia-movil .parada-texto { margin: 0 0 36px; font-size: 1.18rem; line-height: 1.6; }
+  .guia-movil .parada-ver { gap: 32px; } .album.guia-movil .parada h4 { font-size: 1.6rem; } .guia-movil .cara-guia .parada-sitios h4 { display: none; }
+  .album.guia-movil .parada-truco { margin: 40px 0; padding: 26px 24px; border: 0; border-radius: 18px; }
+  .guia-movil .parada-sitios li { padding: 20px 0; border-top: 0; border-bottom: 2px solid rgb(58 26 14 / .14); } .guia-movil .parada-sitios li:first-child { padding-top: 0; } .album.guia-movil .parada-sitios a { font-size: 1.5rem; } .album.guia-movil .parada-mas { border: 0; }
 }
 @media (max-width: 760px) and (scripting: none) {
-  .plegable:not([data-abierto]) > .plegable-cuerpo, .parada-cara[data-oculta] { display: block; } .pestanas { display: none; }
+  .guia-movil > section:not([data-vista]), .guia-movil .parada:not([data-vista]) { display: block !important; } .puertas, .pestanas { display: none !important; } .cara-guia[data-oculta] { display: block !important; }
 }
-@media (prefers-reduced-motion: reduce) { .plegable-banda svg { transition: none; } }

@@ -9,11 +9,12 @@ import { Carril } from '@/components/album/carril'
 import { colorDe } from '@/components/album/colores'
 import { Dibujo } from '@/components/album/dibujos'
 import { Foto } from '@/components/album/foto'
-import { FranjaFoto } from '@/components/album/foto-viaje'
+import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
+import { GuiaMovil, type Capitulo } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
-import { Plegable } from '@/components/guia/plegable'
+import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { JsonLd } from '@/components/json-ld'
 import { LivingStatement } from '@/components/living-statement'
@@ -25,9 +26,10 @@ import { SiteHeader } from '@/components/site-header'
 import { TripSectionNav } from '@/components/trip-section-nav'
 import { trips } from '@/data/site'
 import { fotoPublica } from '@/src/data/fotosLocales'
-import { fotosViajes } from '@/src/data/fotosViajes'
+import { fotosDestino, fotosViajes } from '@/src/data/fotosViajes'
 import { guias } from '@/src/data/guias'
 import type { Apunte } from '@/src/data/guias/tipos'
+import { images, type TripImage } from '@/src/data/images'
 import { siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
@@ -55,8 +57,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
-/** «Tren · Conductor · Autobús…»: lo que hay dentro de una sección, en una línea. */
-const nombres = (lista: string[], cuantos = 3) => lista.slice(0, cuantos).join(' · ') + (lista.length > cuantos ? '…' : '')
+/** Guías con la versión de móvil por pantallas. De momento, la de prueba. */
+const portadillas: Record<string, Record<'ruta' | 'paradas' | 'comer' | 'trucos' | 'preparar' | 'dudas', TripImage>> = {
+  'sri-lanka-2025': {
+    ruta: fotosDestino['ella-puente'],
+    paradas: fotosDestino['mirissa-palmeras'],
+    comer: fotosDestino['sri-lanka-arroz'],
+    trucos: images.sriLankaTea,
+    preparar: fotosDestino['ella-curva'],
+    dudas: fotosDestino['sigiriya-ladera'],
+  },
+}
 
 const fechaCorta = (fecha: string) => fecha.split('-').reverse().join('/')
 
@@ -82,8 +93,18 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const next = trips[(indice + 1) % trips.length]
   const puntos: PuntoRuta[] = guia.paradas.map((p) => ({ id: p.id, nombre: p.nombre, corto: p.tiempo, en: p.en, texto: p.texto, foto: p.foto, extra: p.aparte }))
 
+  const fotosMovil = portadillas[slug]
+  const capitulos: Capitulo[] = fotosMovil ? [
+    { id: 'ruta', titulo: 'La ruta', frase: 'Qué hacer cada día', foto: fotosMovil.ruta, partes: [{ id: 'rutas', nombre: 'Día a día' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'historia', nombre: 'Lo básico' }] },
+    { id: 'lugares', titulo: 'Las paradas', frase: 'Qué ver, dónde dormir y dónde comer', foto: fotosMovil.paradas, partes: [{ id: 'paradas', nombre: 'Paradas' }] },
+    { id: 'comer', titulo: 'Qué comer', frase: `${guia.platos.length} platos para probar`, foto: fotosMovil.comer, partes: [{ id: 'platos', nombre: 'Platos' }] },
+    { id: 'consejos', titulo: 'Trucos', frase: 'Lo que casi nadie cuenta', foto: fotosMovil.trucos, partes: [{ id: 'trucos', nombre: 'Trucos' }, { id: 'historias', nombre: 'Historias' }] },
+    { id: 'organizar', titulo: 'Preparar', frase: 'Fechas, transporte y precios', foto: fotosMovil.preparar, partes: [{ id: 'cuando', nombre: 'Cuándo' }, { id: 'moverse', nombre: 'Moverse' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'seguro', nombre: 'Seguro' }] },
+    { id: 'preguntas', titulo: 'Dudas', frase: 'Respuestas cortas', foto: fotosMovil.dudas, partes: [{ id: 'dudas', nombre: 'Dudas' }, { id: 'fuentes', nombre: 'Fuentes' }] },
+  ] : []
+
   return (
-    <main className="album travel-journal-page destination-blog-guide guia-plegada" style={{ '--destino': colorDe(slug) } as CSSProperties}>
+    <main className={`album travel-journal-page destination-blog-guide ${fotosMovil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
@@ -120,6 +141,14 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         </div>
       </Portada>
 
+      {fotosMovil && (
+        <GuiaMovil
+          destino={trip.title}
+          capitulos={capitulos}
+          fichas={{ capitulo: 'lugares', volver: 'Las paradas', siguiente: 'Siguiente parada', lista: guia.paradas.map(({ id, nombre }) => ({ id, nombre })) }}
+        />
+      )}
+
       <TripSectionNav
         ariaLabel={`Secciones de la guía de ${trip.title}`}
         items={[
@@ -138,7 +167,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         ]}
       />
 
-      <Plegable como="section" className="blog-intro-section" id="historia" grupo="secciones" titulo="Lo básico" resumen="Cuánto tiempo, cuándo y qué papeles">
+      <section className="blog-intro-section" id="historia">
         <div className="section-shell blog-intro-grid">
           <Reveal className="blog-intro-title">
             <span className="eyebrow">Antes de empezar</span>
@@ -152,28 +181,35 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         <div className="section-shell journal-facts">
           {guia.datos.map(([etiqueta, valor]) => <div key={etiqueta}><small>{etiqueta}</small><strong>{valor}</strong></div>)}
         </div>
-      </Plegable>
+      </section>
 
       <FranjaFoto image={fotos.franja} />
 
-      <Plegable como="section" id="rutas" grupo="secciones" titulo="Día a día" resumen={`${guia.rutas.length} rutas para copiar`}>
+      <section id="rutas">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Día a día</span>
             <h2>Rutas para copiar y cambiar.</h2>
           </Reveal>
           <div className="rutas-dias">
-            {guia.rutas.map((r, n) => (
-              <Plegable como="article" className="ruta-dias" id={`ruta-${n + 1}`} grupo="rutas" titulo={r.nombre} resumen={r.para} key={r.nombre}>
-                <div className="ruta-cabeza"><h3>{r.nombre}</h3><p>{r.para}</p></div>
-                <dl>{r.dias.map(([cuando, plan]) => <div key={cuando}><dt>{cuando}</dt><dd>{plan}</dd></div>)}</dl>
-              </Plegable>
-            ))}
+            <Pestanas
+              etiqueta="Elige una ruta"
+              caras={guia.rutas.map((r) => ({
+                nombre: r.nombre.split(',')[0],
+                dentro: (
+                  <article className="ruta-dias">
+                    <h3>{r.nombre}</h3>
+                    <p>{r.para}</p>
+                    <dl>{r.dias.map(([cuando, plan]) => <div key={cuando}><dt>{cuando}</dt><dd>{plan}</dd></div>)}</dl>
+                  </article>
+                ),
+              }))}
+            />
           </div>
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="mapa" grupo="secciones" titulo="Mapa" resumen={`${puntos.length} puntos, en orden`}>
+      <section id="mapa">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Toca un punto</span>
@@ -181,13 +217,13 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <MapaRuta puntos={puntos} destino={trip.title} nota={`La línea une las paradas en el orden de la guía. No es el recorrido exacto.${guia.paradas.some((p) => p.aparte) ? ' Lo que lleva un más queda fuera de la ruta principal.' : ''}`} />
         </div>
-      </Plegable>
+      </section>
 
       <section className="living-statement-section" aria-label="La idea del viaje">
         <Reveal className="section-shell"><LivingStatement {...guia.lema} /></Reveal>
       </section>
 
-      <Plegable como="section" id="paradas" grupo="secciones" titulo="Ver, dormir y comer" resumen={`${guia.paradas.length} paradas, una a una`}>
+      <section id="paradas">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Parada a parada</span>
@@ -195,17 +231,25 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <p>Los precios son por noche, para dos, si no dice otra cosa. Toca un nombre y se abre en Google Maps, con las opiniones de quien ha pasado por allí.</p>
           </Reveal>
           <nav aria-label="Paradas de la guía">
-            <ul className="paradas-indice">{guia.paradas.map((p) => <li key={p.id}><a href={`#${p.id}`}>{p.nombre}</a></li>)}</ul>
+            <ul className="paradas-indice">{guia.paradas.map((p) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`}>
+                  {fotosMovil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="92vw" />}
+                  <span>{p.nombre}</span>
+                  {fotosMovil && <small>{p.tiempo}</small>}
+                </a>
+              </li>
+            ))}</ul>
           </nav>
           <div className="paradas">
             {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} key={p.id} />)}
           </div>
         </div>
-      </Plegable>
+      </section>
 
       <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
 
-      <Plegable como="section" id="platos" grupo="secciones" titulo="Platos" resumen={nombres(guia.platos.map((p) => p.nombre))}>
+      <section id="platos">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">A la mesa</span>
@@ -215,9 +259,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             {guia.platos.map((p) => <Reveal key={p.nombre}><h3>{p.nombre}</h3><p>{p.texto}</p>{p.precio && <strong>{p.precio}</strong>}</Reveal>)}
           </Carril>
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="trucos" grupo="secciones" titulo="Trucos" resumen={`${guia.trucos.length} que casi nadie cuenta`}>
+      <section id="trucos">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Fuera de lo típico</span>
@@ -225,9 +269,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <Apuntes lista={guia.trucos} slug={slug} etiqueta={`Trucos para ${trip.title}`} />
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="historias" grupo="secciones" titulo="Historias" resumen={nombres(guia.historias.map((h) => h.titulo), 1)}>
+      <section id="historias">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow"><NotebookPen aria-hidden="true" /> Más que una lista</span>
@@ -235,11 +279,11 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <Apuntes lista={guia.historias} slug={slug} etiqueta={`Historias de ${trip.title}`} />
         </div>
-      </Plegable>
+      </section>
 
       <div className="section-shell"><AdSpace /></div>
 
-      <Plegable como="section" id="moverse" grupo="secciones" titulo="Cómo moverse" resumen={nombres(guia.moverse.map((m) => m.titulo))}>
+      <section id="moverse">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Transporte</span>
@@ -247,9 +291,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <Apuntes lista={guia.moverse} slug={slug} etiqueta={`Cómo moverse por ${trip.title}`} />
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="cuando" grupo="secciones" titulo="Cuándo ir" resumen={nombres(guia.cuando.map((c) => c.titulo))}>
+      <section id="cuando">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">El tiempo</span>
@@ -257,9 +301,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <Apuntes lista={guia.cuando} slug={slug} etiqueta={`Cuándo viajar a ${trip.title}`} />
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="presupuesto" grupo="secciones" titulo="Precios" resumen="Qué cuesta cada cosa">
+      <section id="presupuesto">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Dinero</span>
@@ -271,9 +315,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </table>
           <p className="cuentas-nota">{guia.presupuesto.nota}</p>
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="preparar" grupo="secciones" titulo="Antes de salir" resumen={nombres(guia.preparar.map((x) => x.titulo))}>
+      <section id="preparar">
         <div className="section-shell dos-bloques">
           <div>
             <Reveal className="blog-section-heading">
@@ -287,7 +331,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <ul className="evitar">{guia.evitar.map((e) => <li key={e}><X aria-hidden="true" /><span>{e}</span></li>)}</ul>
           </div>
         </div>
-      </Plegable>
+      </section>
 
       <IatiEditorialCard slug={slug} scope={trip.scope} destination={trip.title} />
 
@@ -302,7 +346,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         <GaleriaFotos forma="mosaico" fotos={fotos.galeria} etiqueta={`Fotos de ${trip.title}`} />
       </section>
 
-      <Plegable como="section" className="blog-faq-section" id="dudas" grupo="secciones" titulo="Dudas" resumen={`${guia.dudas.length} respuestas cortas`}>
+      <section className="blog-faq-section" id="dudas">
         <div className="section-shell blog-faq-grid">
           <Reveal>
             <span className="eyebrow">Dudas</span>
@@ -310,9 +354,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           </Reveal>
           <div>{guia.dudas.map(({ pregunta, respuesta }) => <details key={pregunta}><summary>{pregunta}</summary><p>{respuesta}</p></details>)}</div>
         </div>
-      </Plegable>
+      </section>
 
-      <Plegable como="section" id="fuentes" grupo="secciones" titulo="Fuentes" resumen={`${guia.fuentes.length}, con su fecha`}>
+      <section id="fuentes">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">De dónde sale</span>
@@ -332,7 +376,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             </ul>
           </details>
         </div>
-      </Plegable>
+      </section>
 
       <FranjaFoto image={fotos.cierre} />
 

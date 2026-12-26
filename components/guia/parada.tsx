@@ -1,9 +1,8 @@
-import { BedDouble, Eye, Lightbulb, Navigation, Utensils } from 'lucide-react'
+import { BedDouble, Lightbulb, Navigation, Utensils } from 'lucide-react'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { enMapa } from '@/src/data/guias'
 import type { Parada, Sitio } from '@/src/data/guias/tipos'
 import { Pestanas } from './pestanas'
-import { Plegable } from './plegable'
 
 /** Lo que es una zona, un puesto suelto o un consejo no se puede buscar por su nombre en el mapa. */
 const sinFicha = /^(zona|junto|en el|tu pensión|los puestos|el kottu|las carinderias|mercado nocturno|hostal|hotel de|apartamento|barras|puestos|desayuno|la fuente|borgo|città|veronetta|san zeno|cittadella|pueblo|madfouna|plaza)/i
@@ -27,12 +26,11 @@ function Sitios({ titulo, icono, sitios, mas, zona }: { titulo: string; icono: R
 }
 
 export function FichaParada({ parada, numero }: { parada: Parada; numero: number }) {
-  const { foto } = parada
+  const foto = parada.foto ?? parada.fotoMovil
   const marca = parada.aparte ? '+' : numero
   const caras = [
     {
       nombre: 'Ver',
-      icono: <Eye aria-hidden="true" />,
       dentro: (
         <>
           <p className="parada-texto">{parada.texto}</p>
@@ -49,20 +47,18 @@ export function FichaParada({ parada, numero }: { parada: Parada; numero: number
     },
     ...(parada.dormir.length || parada.dormirMas ? [{
       nombre: 'Dormir',
-      icono: <BedDouble aria-hidden="true" />,
       dentro: <Sitios titulo="Dormir" icono={<BedDouble aria-hidden="true" />} sitios={parada.dormir} mas={parada.dormirMas} zona={parada.buscar} />,
     }] : []),
     ...(parada.comer.length || parada.comerMas ? [{
       nombre: 'Comer',
-      icono: <Utensils aria-hidden="true" />,
       dentro: <Sitios titulo="Comer" icono={<Utensils aria-hidden="true" />} sitios={parada.comer} mas={parada.comerMas} zona={parada.buscar} />,
     }] : []),
   ]
 
   return (
-    <Plegable como="article" className="parada" id={parada.id} grupo="paradas" titulo={parada.nombre} resumen={parada.tiempo} marca={<b aria-hidden="true">{marca}</b>}>
+    <article className="parada" id={parada.id}>
       {foto && (
-        <figure>
+        <figure className={parada.foto ? undefined : 'parada-solo-movil'}>
           <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 1180px" />
           <figcaption>{foto.location}</figcaption>
         </figure>
@@ -75,6 +71,6 @@ export function FichaParada({ parada, numero }: { parada: Parada; numero: number
         </header>
         <div className="parada-caras"><Pestanas etiqueta={`Qué quieres saber de ${parada.nombre}`} caras={caras} /></div>
       </div>
-    </Plegable>
+    </article>
   )
 }
