@@ -370,7 +370,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
                 <div key={que}><dt>{que}</dt><dd>{redondo(cuanto)}</dd></div>
               ))}
             </dl>
-            <p className="plan-nota">{datos.personas === 1 ? 'Para ti' : `Para los ${datos.personas}`} y sin los vuelos. Son cuentas nuestras con precios medios de la guía: el de verdad lo ves al reservar.</p>
+            <p className="plan-nota">{datos.personas === 1 ? 'Para ti' : `Para los ${datos.personas}`} y sin los vuelos. Son cuentas nuestras con precios medios: el de verdad lo ves al reservar.</p>
             <h3>Papeles</h3>
             <ul className="plan-papeles">
               {plan.papeles.map(({ titulo, texto, enlace }) => (
