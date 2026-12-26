@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import type { TripImage } from '@/src/data/images'
+import { cuidarFotos } from './cuidar-fotos'
 
 export type Capitulo = {
   id: string
@@ -55,6 +56,11 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
     return () => { window.removeEventListener('hashchange', mirar); window.removeEventListener('scroll', apuntar) }
   }, [])
 
+  useEffect(() => {
+    const guia = cabeza.current?.closest<HTMLElement>('.guia-movil')
+    return guia ? cuidarFotos(guia) : undefined
+  }, [])
+
   alPintar(() => {
     const guia = cabeza.current?.closest<HTMLElement>('.guia-movil')
     if (!guia) return
@@ -87,10 +93,10 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
       <nav className="puertas" aria-label={`La guía de ${destino}`}>
         <h2>¿Por dónde empezamos?</h2>
         <ul>
-          {capitulos.map((c) => (
+          {capitulos.map((c, n) => (
             <li key={c.id}>
               <a href={`#${c.id}`}>
-                <FotoViaje image={c.foto} alt="" loading="lazy" sizes="92vw" />
+                <FotoViaje image={c.foto} alt="" loading={n < 2 ? 'eager' : 'lazy'} sizes={n < 2 ? '66vw' : '44vw'} />
                 <strong>{c.titulo}</strong>
                 <small>{c.frase}</small>
               </a>
@@ -107,7 +113,7 @@ export function GuiaMovil({ destino, capitulos, fichas }: Props) {
             </a>
             {!donde.ficha && (
               <>
-                <FotoViaje image={donde.capitulo.foto} alt="" sizes="100vw" />
+                <FotoViaje key={donde.capitulo.id} image={donde.capitulo.foto} alt="" sizes="66vw" />
                 <h2>{donde.capitulo.titulo}</h2>
                 <p>{donde.capitulo.frase}</p>
                 {donde.capitulo.partes.length > 1 && (

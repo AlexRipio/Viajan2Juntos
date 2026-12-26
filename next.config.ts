@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         ],
       },
+      // Las fotos se guardan una semana en el móvil: al volver a una pantalla ya están puestas.
+      {
+        source: '/fotos/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
       // Zona privada: ni buscadores, ni terceros, ni marcos de otras webs.
       {
         source: '/estudio/:path*',

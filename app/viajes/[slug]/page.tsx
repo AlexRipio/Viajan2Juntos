@@ -234,7 +234,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <ul className="paradas-indice">{guia.paradas.map((p) => (
               <li key={p.id}>
                 <a href={`#${p.id}`}>
-                  {fotosMovil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="92vw" />}
+                  {fotosMovil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="66vw" />}
                   <span>{p.nombre}</span>
                   {fotosMovil && <small>{p.tiempo}</small>}
                 </a>

@@ -59,7 +59,7 @@ export function FichaParada({ parada, numero }: { parada: Parada; numero: number
     <article className="parada" id={parada.id}>
       {foto && (
         <figure className={parada.foto ? undefined : 'parada-solo-movil'}>
-          <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 1180px" />
+          <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 66vw, 1180px" />
           <figcaption>{foto.location}</figcaption>
         </figure>
       )}
