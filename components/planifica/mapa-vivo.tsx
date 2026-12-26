@@ -7,6 +7,9 @@ import type { Mapa, Punto } from './datos'
 const ANCHO = 600
 const ALTO = 640
 
+/** Borde de la hoja cuando solo se enseña una zona: un papel cortado a mano. */
+const HOJA = 'M26 40Q30 22 50 22L300 16 552 24Q576 24 578 46L586 320 576 594Q576 616 552 616L290 622 46 614Q24 614 24 592L16 330Z'
+
 type Ruta = Mapa['rutas'][number]
 type Nodo = { x: number; y: number; vx: number; vy: number; w: number; vw: number; noches: number }
 
@@ -30,10 +33,18 @@ function juntar(antes: string[], ahora: string[]): string[] | null {
 }
 
 /** Separa lo justo las chinchetas que se pisarían: es un mapa para entenderse, no para medir. */
-function separar(paradas: Mapa['paradas'], minimo: number) {
+function separar({ paradas, aeropuerto, vuelve }: Mapa, minimo: number) {
   const sitios = new Map(Object.entries(paradas).map(([id, { en }]) => [id, [...en] as Punto]))
   const puntos = [...sitios.values()]
+  // Los aeropuertos no se mueven, pero también piden sitio: ahí aparca el avión.
+  const fijos = [aeropuerto, vuelve].filter((p) => p !== undefined)
   for (let vuelta = 0; vuelta < 40; vuelta++) {
+    puntos.forEach((a) => fijos.forEach((f) => {
+      const [dx, dy] = [a[0] - f[0], a[1] - f[1]]
+      const lejos = Math.hypot(dx, dy) || 1
+      const falta = Math.max(0, minimo - lejos)
+      a[0] += (dx / lejos) * falta; a[1] += (dy / lejos) * falta
+    }))
     puntos.forEach((a, i) => puntos.slice(i + 1).forEach((b) => {
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
       const lejos = Math.hypot(dx, dy) || 1
@@ -47,7 +58,7 @@ function separar(paradas: Mapa['paradas'], minimo: number) {
 }
 
 /** Coloca cada nombre a un lado de su chincheta, donde no pise a otra chincheta, a otro nombre ni al hilo. */
-function rotular(sitios: { id: string; en: Punto; largo: number }[], hilo: Punto[], casa: Punto, k: number) {
+function rotular(sitios: { id: string; en: Punto; largo: number }[], hilo: Punto[], casa: Punto, k: number, borde: number) {
   const alto = 24 * k
   const lejos = 24 * k
   const puestos: number[][] = []
@@ -61,7 +72,7 @@ function rotular(sitios: { id: string; en: Punto; largo: number }[], hilo: Punto
     ] as [number, number, string][]).map(([dx, dy, ancla], orden) => {
       const x0 = x + dx - (ancla === 'end' ? largo : ancla === 'middle' ? largo / 2 : 0)
       const caja = [x0, y + dy - alto / 2, x0 + largo, y + dy + alto / 2]
-      const fuera = Math.max(0, 4 - caja[0]) + Math.max(0, caja[2] - ANCHO + 4) + Math.max(0, 4 - caja[1]) + Math.max(0, caja[3] - ALTO + 4)
+      const fuera = Math.max(0, borde - caja[0]) + Math.max(0, caja[2] - ANCHO + borde) + Math.max(0, borde - caja[1]) + Math.max(0, caja[3] - ALTO + borde)
       const coste = fuera * 90 + orden * 12
         + pines.reduce((t, p, i) => t + (i === propio ? 0 : pisa(caja, p) * 3), 0)
         + puestos.reduce((t, p) => t + pisa(caja, p) * 4, 0)
@@ -98,7 +109,7 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
 
     const nodos = new Map<string, Nodo>()
     let k = 1
-    let sitios = separar(mapa.paradas, 0)
+    let sitios = separar(mapa, 0)
     let meta: Ruta = primera.current
     let orden: string[] = []
     let largoHilo = 0 // de 0, recogido, a 1, dando la vuelta entera
@@ -112,12 +123,13 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
     let reloj = 0
 
     const casa: Punto = mapa.aeropuerto ?? mapa.paradas[meta[0][0]].en
+    const fin: Punto = mapa.vuelve ?? casa
     const sitio = (id: string) => sitios.get(id)!
     const activa = (id: string) => meta.some(([m]) => m === id)
 
     /** Adónde tira el hilo en cada nodo: a su parada o, si se ha quitado, a la recta entre sus vecinas. */
     const destinos = () => {
-      const fijos = [casa, ...orden.map((id) => (activa(id) ? sitio(id) : null)), casa]
+      const fijos = [casa, ...orden.map((id) => (activa(id) ? sitio(id) : null)), fin]
       return orden.map((_, n) => {
         const i = n + 1
         if (fijos[i]) return fijos[i]!
@@ -131,7 +143,7 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
 
     const rotulos = () => {
       const puestas = meta.map(([id]) => ({ id, en: sitio(id), largo: pines.get(id)!.nombre.getComputedTextLength() * k }))
-      for (const [id, { dx, dy, ancla }] of rotular(puestas, [casa, ...puestas.map(({ en }) => en), casa], casa, k)) {
+      for (const [id, { dx, dy, ancla }] of rotular(puestas, [casa, ...puestas.map(({ en }) => en), fin], casa, k, mapa.vecinos === undefined ? 4 : 32)) {
         const { rotulo, nombre } = pines.get(id)!
         rotulo.style.transform = `translate(${dx / k}px, ${dy / k}px)`
         nombre.setAttribute('text-anchor', ancla)
@@ -139,10 +151,13 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
     }
 
     const pintar = () => {
-      const puntos: Punto[] = [casa, ...orden.map((id): Punto => { const n = nodos.get(id)!; return [n.x, n.y] }), casa]
+      const puntos: Punto[] = [casa, ...orden.map((id): Punto => { const n = nodos.get(id)!; return [n.x, n.y] }), fin]
+      // Si se vuelve desde otra ciudad, el avión regresa solo: ese tramo no lleva hilo.
+      const conHilo = puntos.length
+      if (mapa.vuelve) puntos.push(casa)
       const pasos = puntos.map((p, i) => (i ? Math.hypot(p[0] - puntos[i - 1][0], p[1] - puntos[i - 1][1]) : 0))
       const total = pasos.reduce((a, b) => a + b, 0) || 1
-      const d = `M${puntos.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`
+      const d = `M${puntos.slice(0, conHilo).map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`
       for (const trazo of [hilo, sombra]) {
         trazo.setAttribute('d', d)
         trazo.style.strokeDasharray = largoHilo >= 1 ? 'none' : `${total * largoHilo} ${total}`
@@ -269,7 +284,7 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
       // El nodo nuevo nace sobre el hilo, entre sus vecinas, y de ahí sale tirando.
       const actuales = new Map(nodos)
       const puntos = junto.map((id): Punto | null => { const n = actuales.get(id); return n ? [n.x, n.y] : null })
-      const cadena = [casa, ...puntos, casa]
+      const cadena = [casa, ...puntos, fin]
       junto.forEach((id, n) => {
         if (actuales.has(id)) return
         let a = n + 1
@@ -288,7 +303,7 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
       const nuevo = Math.max(1, 520 / (raiz.clientWidth || ANCHO))
       if (nuevo === k && raiz.style.getPropertyValue('--k')) return
       k = nuevo
-      sitios = separar(mapa.paradas, 40 * k)
+      sitios = separar(mapa, 40 * k)
       raiz.querySelectorAll<SVGCircleElement>('.pv-pendiente').forEach((c) => { const [x, y] = sitio(c.dataset.id!); c.setAttribute('cx', String(x)); c.setAttribute('cy', String(y)) })
       raiz.style.setProperty('--k', String(k))
       if (fase !== 'espera') rotulos()
@@ -325,13 +340,24 @@ export function MapaVivo({ mapa, ruta, alVolar }: { mapa: Mapa; ruta: Ruta; alVo
   const resumen = `Mapa de ${mapa.nombre} con la ruta: ${ruta.map(([id, n]) => `${mapa.paradas[id].nombre}, ${n} ${n === 1 ? 'noche' : 'noches'}`).join('; ')}.`
   return (
     <svg className="pv-mapa" ref={svg} viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img" aria-label={resumen}>
-      <g className="pv-olas" aria-hidden="true">
+      {mapa.vecinos === undefined && <g className="pv-olas" aria-hidden="true">
         {[[70, 150], [470, 70], [40, 420], [30, 560], [560, 330]].map(([x, y]) => <path key={y} d={`M${x} ${y}q9-10 18 0t18 0t18 0`} />)}
+      </g>}
+      {mapa.vecinos !== undefined && (
+        <>
+          <clipPath id={`pv-hoja-${mapa.slug}`}><path d={HOJA} /></clipPath>
+          <path className="pv-canto" d={HOJA} transform="translate(0 9)" />
+          <path className="pv-mar" d={HOJA} />
+        </>
+      )}
+      <g clipPath={mapa.vecinos !== undefined ? `url(#pv-hoja-${mapa.slug})` : undefined}>
+        <path className="pv-orilla" d={(mapa.vecinos ?? '') + mapa.tierra} />
+        {mapa.vecinos ? <path className="pv-vecinos" d={mapa.vecinos} /> : mapa.vecinos === undefined && <path className="pv-canto" d={mapa.tierra} transform="translate(0 9)" />}
+        <path className="pv-tierra" d={mapa.tierra} />
       </g>
+      {mapa.vecinos !== undefined && <path className="pv-marco" d={HOJA} />}
+      {mapa.vuelve && <circle className="pv-fin" cx={mapa.vuelve[0]} cy={mapa.vuelve[1]} />}
       <image className="pv-lamina" href={rutaLamina(mapa.slug, 720)} x={mapa.lamina[0]} y={mapa.lamina[1]} width="200" height="200" />
-      <path className="pv-orilla" d={mapa.tierra} />
-      <path className="pv-canto" d={mapa.tierra} transform="translate(0 9)" />
-      <path className="pv-tierra" d={mapa.tierra} />
       {Object.entries(mapa.paradas).map(([id, { en: [x, y] }]) => <circle className="pv-pendiente" data-id={id} key={id} cx={x} cy={y} />)}
       <path className="pv-hilo-sombra" />
       <path className="pv-hilo" />

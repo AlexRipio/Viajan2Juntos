@@ -1,7 +1,9 @@
 'use client'
 
 import { ArrowRight, Minus, Plus } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Dibujo } from '@/components/album/dibujos'
 import { Nube } from '@/components/mascota/nube'
 import type { GestoNube } from '@/components/mascota/nube-viva'
 import { salidas } from '@/components/planificador/salidas'
@@ -12,7 +14,7 @@ import { MapaVivo } from './mapa-vivo'
 const textos = {
   cintillo: 'Planificador de viajes',
   titular: <>Estira los días y mira <em>hasta dónde llegas.</em></>,
-  saludo: (rutas: number) => `He comparado ${rutas.toLocaleString('es-ES', { useGrouping: 'always' })} rutas y me quedo con esta. Mueve los días y la cambio.`,
+  saludo: (rutas: number) => (rutas < 20 ? 'Esta es la ruta que mejor te encaja. Mueve los días y la cambio.' : `He comparado ${rutas.toLocaleString('es-ES', { useGrouping: 'always' })} rutas y me quedo con esta. Mueve los días y la cambio.`),
   boton: 'Montar mi viaje',
   despues: 'Te llevas la ruta día a día, los vuelos buscados y una cama en cada parada.',
 }
@@ -75,6 +77,13 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
     else if (crece) setFrase(`Con ${d} días, ${crece[1]} noches en ${nombre(crece[0])}.`)
     else setFrase(`Con ${d} días, una noche menos y las mismas paradas.`)
   }
+  const cambiarDestino = (m: Mapa) => {
+    // Si allí no caben tantos días, se empieza a medias para que quede hilo que estirar.
+    const nuevo = dias >= m.dias[0] && dias <= m.dias[1] ? dias : Math.round((m.dias[0] + m.dias[1]) / 2)
+    contar({ mapa: m, dias: nuevo })
+    setDias(nuevo)
+    setSlug(m.slug)
+  }
   const cambiarDias = (d: number) => {
     const nuevo = Math.min(max, Math.max(min, d))
     if (nuevo === dias) return
@@ -89,6 +98,17 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
       <div className="pv-titulo">
         <span className="eyebrow">{textos.cintillo}</span>
         <h2 id="planifica-titulo">{textos.titular}</h2>
+        {mapas.length > 1 && (
+          <div className="pv-destinos" role="radiogroup" aria-label="Adónde vas">
+            {mapas.map((m) => (
+              <label key={m.slug}>
+                <input type="radio" name="pv-destino" value={m.slug} checked={m.slug === slug} onChange={() => cambiarDestino(m)} />
+                <Dibujo slug={m.slug} sizes="84px" />
+                <span>{m.nombre}</span>
+              </label>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="pv-nube">
@@ -96,7 +116,13 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
         <p aria-live="polite"><span key={frase}>{frase || textos.saludo(comparadas)}</span></p>
       </div>
 
-      <div className="pv-tablero"><MapaVivo key={mapa.slug} mapa={mapa} ruta={ruta} alVolar={seguir} /></div>
+      <div className="pv-tablero">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={mapa.slug} initial={{ opacity: 0, scale: 0.94, rotate: 1.5 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14 } }} transition={{ type: 'spring', duration: 0.5, bounce: 0.25 }}>
+            <MapaVivo mapa={mapa} ruta={ruta} alVolar={seguir} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       <form className="pv-mandos" action={`/viajes/${mapa.slug}#planificador`} method="get" onSubmit={() => hacer('aplaude')}>
         <label className="pv-dias" htmlFor="pv-dias">Tengo <output htmlFor="pv-dias" key={dias}>{dias}</output> días</label>
@@ -118,13 +144,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
             <CampoFecha name="ida" aria-label="Qué día sales" required value={ida} min={minimo} onChange={(e) => { setIda(e.target.value); if (valida(e.target.value)) contar({ ida: e.target.value }) }} />
           </Hueco>{' '}
           hacia{' '}
-          {mapas.length > 1 ? (
-            <Hueco texto={mapa.nombre}>
-              <select aria-label="Adónde vas" value={slug} onChange={(e) => { contar({ mapa: mapas.find((m) => m.slug === e.target.value) }); setSlug(e.target.value) }}>
-                {mapas.map((m) => <option value={m.slug} key={m.slug}>{m.nombre}</option>)}
-              </select>
-            </Hueco>
-          ) : <strong>{mapa.nombre}</strong>}.
+          <strong>{mapa.nombre}</strong>.
         </p>
         <input type="hidden" name="vuelta" value={valida(ida) ? mas(ida, dias - 1) : ''} />
         <input type="hidden" name="personas" value="2" />
