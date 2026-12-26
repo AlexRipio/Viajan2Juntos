@@ -36,6 +36,7 @@ import { LivingStatement } from '@/components/living-statement'
 import { GoogleRouteCard } from '@/components/google-route-card'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { Carril } from '@/components/album/carril'
+import { SeccionPlanificador } from '@/components/planificador/seccion'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -100,6 +101,7 @@ const tripSectionNavItems = [
   { href: '#experiencia', label: 'Experiencia real' },
   { href: '#seguro', label: 'Seguro' },
   { href: '#diario-visual', label: 'Diario visual' },
+  { href: '#planificador', label: 'Tu viaje' },
   { href: '#galeria-fotos', label: 'Galería' },
   { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
@@ -483,6 +485,8 @@ export default function CostaRicaPage() {
       </section>
 
       <div className="section-shell"><AdSpace compact /></div>
+
+      <SeccionPlanificador slug="costa-rica-2026" destino="Costa Rica" />
 
       <section className="trip-closing">
         <Reveal>
