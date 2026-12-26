@@ -19,6 +19,23 @@ export const coloresDestino: Record<string, string> = {
   albania: '#2b5f75',
 }
 
+/* El papel de cada guía en el móvil: un tono claro que recuerda al sitio. Encima van la tinta y, en carpetas y botones, el color de arriba. */
+const papeles: Record<string, string> = {
+  'costa-rica-2026': '#c0e0ab', // selva
+  'roma-2026': '#f6c592', // fachadas al sol
+  'italia-2025': '#bcd6cf', // agua de los canales
+  'sri-lanka-2025': '#f6d671', // azafrán
+  'filipinas-2024': '#9fe0d8', // lagunas
+  'marrakech-desierto': '#d9c6ef', // la noche del desierto
+  malaga: '#aeddf3', // cielo y mar
+  sevilla: '#f3bfd3', // buganvilla
+  'asturias-luarca': '#d5de98', // prados
+  calpe: '#fbc6b8', // Muralla Roja
+  albania: '#bccdf5', // mar Jónico
+}
+
+export const papelDe = (slug: string) => papeles[slug] ?? '#f6e9d2'
+
 /* Un destino nuevo toma los colores de su propia portada en cuanto se carga. */
 const aprendidos = new Map<string, { fondo: string; letra: string }>()
 

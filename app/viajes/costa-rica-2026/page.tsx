@@ -1,3 +1,4 @@
+import '../guia.css'
 import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import {
@@ -21,11 +22,13 @@ import Link from 'next/link'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
-import { colorDe } from '@/components/album/colores'
+import { colorDe, papelDe } from '@/components/album/colores'
 import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
 import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
+import { Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { GuiaMovil } from '@/components/guia/guia-movil'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -43,9 +46,11 @@ import { TravelAutoCarousel } from '@/components/travel-auto-carousel'
 import { TripItineraryPlanner } from '@/components/trip-itinerary-planner'
 import { TripTimeline } from '@/components/trip-timeline'
 import { TripUpdateSignup } from '@/components/trip-update-signup'
+import { extraStops } from '@/src/data/costaRicaExtras'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaExperienceFaq } from '@/src/data/costaRicaExperience'
 import { fotosBanco, fotosGuia } from '@/src/data/fotosGuia'
+import { costaRicaMovil } from '@/src/data/guias/movil/costa-rica'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
 import { fotoPublica } from '@/src/data/fotosLocales'
@@ -82,7 +87,7 @@ const contents = [
   { number: '03', title: 'Conoce en detalle cada parada', text: 'Qué hay, dónde está y cuántos días darle.', href: '#destinos' },
   { number: '04', title: 'Consejos', text: 'Coche, clima, dinero, reservas y comida.', href: '#preparar' },
   { number: '05', title: 'Recomendaciones: dónde fuimos nosotros', text: 'Hoteles, sodas y lugares enlazados a Maps.', href: '#mapa-lugares' },
-  { number: '06', title: 'Mira otras rutas', text: 'Paradas recomendadas que nosotros no hicimos.', href: '#extras' },
+  { number: '06', title: 'Mira otras rutas', text: 'Cinco paradas para sumar o cambiar.', href: '#extras' },
   { number: '07', title: 'Haz la maleta', text: 'Una lista completa en su propia página.', href: '/viajes/costa-rica-2026/maleta' },
 ]
 
@@ -102,69 +107,11 @@ const tripSectionNavItems = [
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
 ]
 
-const extraStops = [
-  {
-    name: 'Corcovado',
-    foto: images.corcovadoSirena,
-    area: 'Península de Osa · Pacífico Sur',
-    ideal: '3–4 días extra',
-    fit: 'Para una ruta de 20 días o más',
-    text: 'La alternativa más salvaje. Merece una ruta propia con base en Drake Bay o Puerto Jiménez; no lo añadiríamos como excursión rápida desde Manuel Antonio.',
-    practical: 'Reserva previa obligatoria. Para las travesías largas se necesita guía y SINAC recomienda contratar guía local para las caminatas.',
-    source: 'https://www.sinac.go.cr/ES/ac/acosa/pnc/Paginas/default.aspx',
-    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Corcovado+Costa+Rica',
-  },
-  {
-    name: 'Tortuguero',
-    foto: fotosBanco.tortugueroPlaya,
-    area: 'Caribe Norte',
-    ideal: '2–3 noches',
-    fit: 'Mejor al principio o al final',
-    text: 'Canales, selva y observación de fauna. No encaja como una parada de coche convencional: el último tramo se hace en lancha y obliga a reorganizar la ruta.',
-    practical: 'Se llega únicamente por agua o aire. Las entradas del parque se compran en el sistema oficial de SINAC.',
-    source: 'https://www.sinac.go.cr/ES/ac/acto/pnt/Paginas/default.aspx',
-    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Tortuguero+Costa+Rica',
-  },
-  {
-    name: 'Río Celeste',
-    foto: fotosBanco.rioCeleste,
-    area: 'Bijagua · Volcán Tenorio',
-    ideal: '1–2 noches',
-    fit: 'El extra más fácil de encajar',
-    text: 'Una parada razonable si se añade Bijagua cerca de la etapa de Arenal. Dormir allí evita convertir el sendero y la carretera en una carrera contra el reloj.',
-    practical: 'El acceso al sendero cierra a las 14:00 y la entrada se compra únicamente en la web oficial de SINAC.',
-    source: 'https://www.sinac.go.cr/ES/ac/acat/pnvt/Paginas/default.aspx',
-    map: 'https://www.google.com/maps/search/?api=1&query=Rio+Celeste+Volcan+Tenorio+Costa+Rica',
-  },
-  {
-    name: 'Uvita',
-    foto: fotosBanco.uvitaAtardecer,
-    area: 'Costa Ballena · Pacífico Sur',
-    ideal: '1–2 noches',
-    fit: 'Después de Manuel Antonio',
-    text: 'Playas, la Cola de Ballena y opciones de avistamiento según la temporada. Es la ampliación más natural si se quiere seguir bajando por la costa sin llegar hasta Corcovado.',
-    practical: 'Consulta la tabla de mareas: solo se puede caminar hasta la Cola de Ballena durante la marea baja.',
-    source: 'https://sinac.go.cr/es/ac/acosa/pnmb/paginas/default.aspx',
-    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Marino+Ballena+Uvita',
-  },
-  {
-    name: 'Rincón de la Vieja',
-    foto: images.rinconVieja,
-    area: 'Guanacaste',
-    ideal: '1–2 noches',
-    fit: 'Como ruta alternativa por el norte',
-    text: 'Fumarolas, pailas de barro, bosque seco y senderos volcánicos. Está fuera del trazado actual y funciona mejor sustituyendo otra zona, no sumándolo a la fuerza.',
-    practical: 'El sector Las Pailas cierra los lunes. Las entradas se adquieren en el sistema oficial de reservas.',
-    source: 'https://sinac.go.cr/ES/ac/acg/pnrv/Paginas/default.aspx',
-    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Rincon+de+la+Vieja+Costa+Rica',
-  },
-]
-
 export default function CostaRicaPage() {
   const trip = initialTripData
 
   return (
-    <main className="album costa-rica-public costa-rica-blog">
+    <main className="album costa-rica-public costa-rica-blog guia-movil" style={{ '--destino': colorDe('costa-rica-2026'), '--papel-guia': papelDe('costa-rica-2026') } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
@@ -209,6 +156,8 @@ export default function CostaRicaPage() {
           <li><strong>$$$</strong> no es barato</li>
         </ul>
       </Portada>
+
+      <GuiaMovil destino="Costa Rica" capitulos={costaRicaMovil.capitulos} grupos={gruposDeEstantes(costaRicaMovil.estantes)} />
 
       <TripSectionNav ariaLabel="Secciones de la guía de Costa Rica" items={tripSectionNavItems} />
 
@@ -268,7 +217,7 @@ export default function CostaRicaPage() {
         </div>
       </section>
 
-      <section className="honest-facts-section">
+      <section className="honest-facts-section" id="esencial">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow eyebrow-light">Lo primero que debes saber</span>
@@ -361,10 +310,10 @@ export default function CostaRicaPage() {
         <div className="section-shell">
           <Reveal className="extra-stops-heading">
             <span className="eyebrow">Más allá de nuestra ruta</span>
-            <h2>No estuvimos aquí.<br /><em>Pero merece la pena tenerlos en cuenta.</em></h2>
+            <h2>Cinco sitios más.<br /><em>Para cuando te sobren días.</em></h2>
             <p>
-              Estas no son recomendaciones basadas en nuestra experiencia. Son alternativas que aparecen de forma
-              recurrente en rutas de viajeros y que hemos contrastado con la información oficial de los parques.
+              Aparecen una y otra vez en las rutas de otros viajeros. Hemos contrastado accesos y horarios con la
+              información oficial de los parques.
             </p>
           </Reveal>
           <Carril className="extra-stops-grid" etiqueta="Lugares fuera de nuestra ruta">
@@ -376,7 +325,7 @@ export default function CostaRicaPage() {
                 </figure>
                 <div className="extra-stop-topline">
                   <span>{String(index + 1).padStart(2, '0')}</span>
-                  <small>No estuvimos aquí</small>
+                  <small>Para sumar días</small>
                 </div>
                 <p className="extra-stop-area"><MapPin /> {stop.area}</p>
                 <h3>{stop.name}</h3>
@@ -481,6 +430,8 @@ export default function CostaRicaPage() {
           </Carril>
         </div>
       </section>
+
+      <Estantes estantes={costaRicaMovil.estantes} />
 
       <CostaRicaExperienceGuide />
 

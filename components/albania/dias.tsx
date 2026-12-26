@@ -39,9 +39,11 @@ export function Dias() {
         <span className="dias-lugar" key={va}>{dias[va].foto.location}</span>
       </div>
       <ol ref={lista}>
-        {dias.map(({ dia, titulo, texto, dato }, n) => (
+        {dias.map(({ dia, titulo, texto, dato, foto }, n) => (
           <li key={dia}>
             <article className="dia" data-activo={n === va || undefined}>
+              {/* En el móvil no hay foto de fondo: cada día lleva la suya */}
+              <div className="dia-foto"><FotoViaje image={foto} sizes="92vw" loading="lazy" /></div>
               <span className="dia-numero" aria-hidden="true">{n + 1}</span>
               <span className="nota">{dia} de mayo</span>
               <h3>{titulo}</h3>

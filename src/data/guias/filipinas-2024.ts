@@ -46,7 +46,7 @@ export const filipinas: Guia = {
       comerMas: 'SAVA, JE JE Bistro, Punta Playa, Tutto Passa, Bella Vita y Yonido completan la lista de sitios recomendados.',
     },
     {
-      id: 'port-barton', nombre: 'Port Barton', tiempo: '2 noches', en: [10.4047, 119.1833], buscar: 'Port Barton, Palawan',
+      id: 'port-barton', nombre: 'Port Barton', tiempo: '2 noches', en: [10.4047, 119.1833], buscar: 'Port Barton, Palawan', fotoMovil: f['port-barton'],
       texto: 'Lo que muchos esperan de El Nido y ya no encuentran: una playa con cuatro calles de tierra detrás. Queda justo a medio camino entre Puerto Princesa y El Nido.',
       ver: [
         { titulo: 'Tour de islas', texto: 'Entre 25 y 35 $ con comida. Tortugas, estrellas de mar y bancos de arena, con pocos barcos alrededor.' },
@@ -65,7 +65,7 @@ export const filipinas: Guia = {
       ],
     },
     {
-      id: 'coron', nombre: 'Corón', tiempo: '3 noches', en: [11.9986, 120.2043], buscar: 'Coron, Palawan',
+      id: 'coron', nombre: 'Corón', tiempo: '3 noches', en: [11.9986, 120.2043], buscar: 'Coron, Palawan', fotoMovil: f['coron-kayangan'],
       texto: 'Lagos de agua transparente encajados en la roca y barcos japoneses de la Segunda Guerra Mundial hundidos en la bahía. El pueblo tiene poca gracia, pero se come mejor que en El Nido.',
       ver: [
         { titulo: 'Kayangan, Barracuda y Twin Lagoon', texto: 'Las entradas van sueltas: 300, 250 y 200 pesos. El tour que las junta todas, el Ultimate, está entre 1.500 y 2.000 (22–29 €). Pide empezar por Kayangan.' },
@@ -91,7 +91,7 @@ export const filipinas: Guia = {
       comerMas: 'Altrove para pizza, Om’s Thai, Brujita y Pacifico.',
     },
     {
-      id: 'bohol', nombre: 'Bohol y Panglao', tiempo: '3 noches', en: [9.8297, 124.1397], buscar: 'Bohol, Philippines',
+      id: 'bohol', nombre: 'Bohol y Panglao', tiempo: '3 noches', en: [9.8297, 124.1397], buscar: 'Bohol, Philippines', fotoMovil: f['bohol-colinas'],
       texto: 'Una isla grande para alquilar moto o coche y meterse hacia dentro. La mayoría duerme en Panglao, por la playa, y hace el interior en un día de circuito. Tiene bastante más.',
       ver: [
         { titulo: 'Chocolate Hills', texto: 'Más de mil colinas redondas que se ponen marrones en la estación seca. Mirador: 100 pesos, con subida anunciada a 150 sin confirmar. Mejor a primera hora.' },
@@ -112,7 +112,7 @@ export const filipinas: Guia = {
       comerMas: 'Para tener varios sitios juntos y no complicarte, acércate a Moadto, en Panglao.',
     },
     {
-      id: 'siquijor', nombre: 'Siquijor', tiempo: '2 o 3 noches', en: [9.1999, 123.5952], buscar: 'Siquijor, Philippines',
+      id: 'siquijor', nombre: 'Siquijor', tiempo: '2 o 3 noches', en: [9.1999, 123.5952], buscar: 'Siquijor, Philippines', fotoMovil: f['siquijor-cambugahay'],
       texto: 'La isla de los curanderos, con fama de brujería en el resto del país. Se da la vuelta en moto en un día, sin prisa, entre cascadas y playas donde te bañas casi solo.',
       ver: [
         { titulo: 'Cambugahay', texto: 'Tres cascadas de agua turquesa con lianas para saltar. A las 8:00 están vacías; a las 11:00 hay cola para la cuerda.' },
@@ -134,7 +134,7 @@ export const filipinas: Guia = {
       comerMas: 'Gayuma y Warung Balay para variar.',
     },
     {
-      id: 'moalboal', nombre: 'Moalboal y Kawasan', tiempo: '2 noches', en: [9.9469, 123.3978], buscar: 'Moalboal, Cebu',
+      id: 'moalboal', nombre: 'Moalboal y Kawasan', tiempo: '2 noches', en: [9.9469, 123.3978], buscar: 'Moalboal, Cebu', fotoMovil: f['moalboal-kawasan'],
       texto: 'En la costa oeste de Cebú hay millones de sardinas a treinta metros de la arena. No hace falta barco ni botella: gafas, tubo y madrugar.',
       ver: [
         { titulo: 'Las sardinas', texto: 'Entra desde la playa de Panagsama entre las 6 y las 8. Es gratis y a esa hora solo hay unos pocos bañistas. A veces pasa una tortuga por debajo.' },
@@ -155,7 +155,7 @@ export const filipinas: Guia = {
       ],
     },
     {
-      id: 'siargao', nombre: 'Siargao', tiempo: '4 noches', en: [9.7821, 126.1553], buscar: 'General Luna, Siargao',
+      id: 'siargao', nombre: 'Siargao', tiempo: '4 noches', en: [9.7821, 126.1553], buscar: 'General Luna, Siargao', fotoMovil: f['siargao-isla'],
       texto: 'Palmeras hasta donde llega la vista, olas y motos con la tabla al lado. Tiene la rutina más fácil del país: surf, siesta, moto y cena.',
       ver: [
         { titulo: 'Cloud 9', texto: 'La ola famosa. Rompe sobre arrecife y no es para empezar: mírala desde la pasarela de madera, 50–100 pesos. Para aprender está Jacking Horse, justo al lado.' },

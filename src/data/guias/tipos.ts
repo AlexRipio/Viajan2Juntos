@@ -20,7 +20,7 @@ export type Parada = {
   /** Cómo se busca en Google Maps. */
   buscar: string
   foto?: TripImage
-  /** Foto que de momento solo sale en la guía de móvil; al aprobarla para ordenador, pasa a `foto`. */
+  /** Foto de la guía de móvil, si es otra. En ordenador sale solo `foto`. */
   fotoMovil?: TripImage
   /** Para sumar o cambiar: no entra en la línea de la ruta. */
   aparte?: true

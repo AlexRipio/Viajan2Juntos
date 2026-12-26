@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AdSpace } from '@/components/ad-space'
 import { Carril } from '@/components/album/carril'
-import { colorDe } from '@/components/album/colores'
+import { colorDe, papelDe } from '@/components/album/colores'
 import { Dibujo } from '@/components/album/dibujos'
 import { Foto } from '@/components/album/foto'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
@@ -86,7 +86,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const movil = guiasMovil[slug]
 
   return (
-    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
+    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug), '--papel-guia': papelDe(slug) } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
@@ -210,7 +210,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <ul className="paradas-indice">{guia.paradas.map((p) => (
               <li key={p.id}>
                 <a href={`#${p.id}`}>
-                  {movil && (p.foto ?? p.fotoMovil) && <FotoViaje image={(p.foto ?? p.fotoMovil)!} alt="" loading="lazy" sizes="66vw" />}
+                  {movil && (p.fotoMovil ?? p.foto) && <FotoViaje image={(p.fotoMovil ?? p.foto)!} alt="" loading="lazy" sizes="66vw" />}
                   <span>{p.nombre}</span>
                   {movil && <small>{p.tiempo}</small>}
                 </a>

@@ -75,7 +75,7 @@ export const malaga: Guia = {
       comerMas: 'El Cachalote en El Palo y Las Acacias en Pedregalejo.',
     },
     {
-      id: 'montes', nombre: 'Los montes y La Concepción', tiempo: 'Media jornada', en: [36.7606, -4.4269], buscar: 'Jardín Botánico La Concepción, Málaga',
+      id: 'montes', nombre: 'Los montes y La Concepción', tiempo: 'Media jornada', en: [36.7606, -4.4269], buscar: 'Jardín Botánico La Concepción, Málaga', fotoMovil: f['malaga-montes'],
       texto: 'Detrás de la ciudad empieza el monte. En veinte minutos pasas de la playa a un puchero.',
       ver: [
         { titulo: 'Jardín de La Concepción', texto: '5,20 €. Gratis los domingos por la tarde: de 14:00 a 17:30 de octubre a marzo, y de 16:30 a 20:30 de abril a septiembre. La glicinia florece a finales de marzo.' },
@@ -91,7 +91,7 @@ export const malaga: Guia = {
       ],
     },
     {
-      id: 'excursiones', aparte: true, nombre: 'Caminito del Rey, Ronda y El Torcal', tiempo: '1 día cada una', en: [36.9153, -4.7728], buscar: 'Caminito del Rey, Málaga',
+      id: 'excursiones', aparte: true, nombre: 'Caminito del Rey, Ronda y El Torcal', tiempo: '1 día cada una', en: [36.9153, -4.7728], buscar: 'Caminito del Rey, Málaga', fotoMovil: f['malaga-caminito'],
       texto: 'Si tienes un cuarto día, sal. Las tres se hacen en una jornada y son muy distintas entre sí.',
       ver: [
         { titulo: 'Caminito del Rey', texto: '10 €, o 18 € con guía. Se anda en un solo sentido y la lanzadera de vuelta cuesta 2,50 €. No entran menores de 8 años. Cierra los lunes. Reserva con semanas.' },
