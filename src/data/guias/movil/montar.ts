@@ -3,11 +3,9 @@ import type { Guia } from '../tipos'
 import { buscarEnBooking } from './booking'
 import type { Capitulo, Enlace, GuiaMovil } from './tipos'
 
-type Paso = { foto: TripImage; frase: string; relato: string; puente?: string; titulo?: string }
+type Paso = { foto: TripImage; frase: string; relato: string; titulo?: string }
 
 type Montaje = {
-  /** Nombre de la fase central: «Ya en Roma». */
-  alli: string
   pasos: { antes: Paso; ruta: Paso; visitar: Paso; dormir: Paso; comer: Paso; moverte: Paso; consejos: Paso; preguntas: Paso }
   /** Por parada: el título que tiene en «ver», cómo se busca en Google Maps y su foto. Los consejos se quedan en la ficha de la parada. */
   visitar: Record<string, [titulo: string, mapa: string, foto?: TripImage][]>
@@ -23,7 +21,7 @@ type Montaje = {
 const tituloDe = { antes: 'Fechas y papeles', ruta: 'La ruta', visitar: 'Qué visitar', dormir: 'Dónde dormir', comer: 'Qué comer', moverte: 'Moverte', consejos: 'Trucos', preguntas: 'Dudas' }
 
 const partesDe: Record<keyof Montaje['pasos'], Capitulo['partes']> = {
-  antes: [{ id: 'cuando', nombre: 'Cuándo' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro' }],
+  antes: [{ id: 'cuando', nombre: 'Cuándo ir' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
   ruta: [{ id: 'rutas', nombre: 'Día a día' }, { id: 'paradas', nombre: 'Paradas' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'historia', nombre: 'Lo básico' }],
   visitar: [{ id: 'visitar-zonas', nombre: 'Qué visitar' }],
   dormir: [{ id: 'dormir-zonas', nombre: 'Dónde dormir' }],
@@ -44,7 +42,6 @@ const enId = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/
 /** Monta la versión de móvil con los textos de la ficha, para no escribir nada dos veces. Si un nombre no coincide, la web no compila. */
 export function montar(guia: Guia, m: Montaje): GuiaMovil {
   const ids = Object.keys(partesDe) as (keyof Montaje['pasos'])[]
-  const faseDe = (id: string) => (id === 'antes' || id === 'ruta' ? 'Antes de salir' : id === 'consejos' || id === 'preguntas' ? 'Para rematar' : m.alli)
 
   const booking: Record<string, Enlace[]> = {}
   for (const parada of guia.paradas) {
@@ -62,7 +59,7 @@ export function montar(guia: Guia, m: Montaje): GuiaMovil {
   if (sueltos.length) throw new Error(`Guía de móvil: platos sin carpeta: ${sueltos.map(({ nombre }) => nombre).join(', ')}`)
 
   return {
-    capitulos: ids.map((id) => ({ id, fase: faseDe(id), titulo: tituloDe[id], partes: partesDe[id], ...m.pasos[id] })),
+    capitulos: ids.map((id) => ({ id, titulo: tituloDe[id], partes: partesDe[id], ...m.pasos[id] })),
     visitar: Object.entries(m.visitar).map(([id, lugares]) => {
       const parada = busca(guia.paradas, (p) => p.id === id, id)
       return {

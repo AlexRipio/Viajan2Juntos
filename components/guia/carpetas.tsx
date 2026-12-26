@@ -7,18 +7,20 @@ import type { Guia, Parada } from '@/src/data/guias/tipos'
 import type { TripImage } from '@/src/data/images'
 import { sitioEnMapa } from './parada'
 
-type Carpeta = { id: string; nombre: string; cuenta: string; foto: TripImage; dentro: ReactNode }
+type Seccion = { id: string; nombre: string; cuenta: string; foto: TripImage; dentro: ReactNode }
 
-/** Una estantería de carpetas con foto. Al tocar una se abre en su propia pantalla (components/guia/guia-movil.tsx). */
-export function Estanteria({ id, etiqueta, carpetas }: { id: string; etiqueta: string; carpetas: Carpeta[] }) {
+/** Secciones con foto. Al tocar una se entra en su propia pantalla (components/guia/guia-movil.tsx). */
+export function Estanteria({ id, etiqueta, carpetas }: { id: string; etiqueta: string; carpetas: Seccion[] }) {
   return (
     <div className="solo-guia-movil" id={id} role="region" aria-label={etiqueta}>
-      <ul className="carpetas">
+      <h3 className="secciones-titulo">{etiqueta}</h3>
+      <ul className="secciones">
         {carpetas.map((c) => (
           <li key={c.id}>
             <a href={`#${c.id}`}>
               <FotoViaje image={c.foto} alt="" loading="lazy" sizes="66vw" />
               <span><strong>{c.nombre}</strong><small>{c.cuenta}</small></span>
+              <ArrowRight aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -123,7 +125,7 @@ export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
       />
       <Estanteria
         id="restaurantes"
-        etiqueta="Dónde comer, por zonas"
+        etiqueta="Dónde probarlos"
         carpetas={conMesa(guia, movil).map((p) => ({
           id: `restaurantes-${p.id}`, nombre: p.nombre, foto: fotoDe(p), cuenta: cuantos(p.comer.length, 'sitio', 'sitios'),
           dentro: (
@@ -140,9 +142,9 @@ export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
 
 /** Las pantallas que cuelgan de cada paso, en el orden en que se pasan con «Siguiente». */
 export const gruposDeFichas = (guia: Guia, movil: GuiaMovil) => [
-  { parte: 'paradas', volver: 'Las paradas', siguiente: 'Siguiente parada', lista: guia.paradas.map(({ id, nombre }) => ({ id, nombre })) },
-  { parte: 'visitar-zonas', volver: 'Qué visitar', siguiente: 'Siguiente zona', lista: movil.visitar.map(({ id, nombre }) => ({ id, nombre })) },
-  { parte: 'dormir-zonas', volver: 'Dónde dormir', siguiente: 'Dormir en', lista: conCama(guia).map(({ id, nombre }) => ({ id: `dormir-${id}`, nombre })) },
-  { parte: 'platos-carpetas', volver: 'Qué comer', siguiente: 'Más platos', lista: movil.platos.map(({ id, nombre }) => ({ id, nombre })) },
-  { parte: 'restaurantes', volver: 'Restaurantes', siguiente: 'Comer en', lista: conMesa(guia, movil).map(({ id, nombre }) => ({ id: `restaurantes-${id}`, nombre })) },
+  { parte: 'paradas', siguiente: 'Siguiente parada', lista: guia.paradas.map(({ id, nombre }) => ({ id, nombre })) },
+  { parte: 'visitar-zonas', siguiente: 'Siguiente zona', lista: movil.visitar.map(({ id, nombre }) => ({ id, nombre })) },
+  { parte: 'dormir-zonas', siguiente: 'Dormir en', lista: conCama(guia).map(({ id, nombre }) => ({ id: `dormir-${id}`, nombre })) },
+  { parte: 'platos-carpetas', siguiente: 'Más platos', lista: movil.platos.map(({ id, nombre }) => ({ id, nombre })) },
+  { parte: 'restaurantes', siguiente: 'Comer en', lista: conMesa(guia, movil).map(({ id, nombre }) => ({ id: `restaurantes-${id}`, nombre })) },
 ]

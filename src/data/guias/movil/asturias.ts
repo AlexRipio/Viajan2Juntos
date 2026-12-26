@@ -3,16 +3,15 @@ import { asturias } from '../asturias-luarca'
 import { montar } from './montar'
 
 export const asturiasMovil = montar(asturias, {
-  alli: 'Ya en Asturias',
   pasos: {
     antes: { foto: f['asturias-puerto'], frase: 'Cuándo ir y cuánto cuesta', relato: 'Va a llover algún día. Con eso claro, elige mes y mira cuándo se puede subir en coche a los lagos.' },
-    ruta: { foto: f['asturias-costa'], frase: '4 o 7 días, con plan de lluvia', relato: 'Una base en el oeste y otra cerca de Picos. Así conduces menos y comes con calma.', puente: 'Ya tienes fechas. Toca repartir los días.' },
-    visitar: { foto: f['asturias-silencio'], frase: 'Puertos, acantilados, playas y lagos', relato: 'Abre la carpeta de una zona. Dentro tienes cada sitio, cómo se llega y su mapa.', puente: 'Con la ruta hecha, mira qué te espera en cada parada.' },
-    dormir: { foto: f['luarca-vista'], frase: 'Casonas y hoteles, con su enlace', relato: 'Aquí se duerme en casas de indianos y en prados con vistas. Compara con tus fechas.', puente: 'Ya sabes qué ver. Ahora, dónde dejar la maleta.' },
-    comer: { foto: f['luarca-puerto'], frase: '10 platos y dónde pedirlos', relato: 'Pescado del puerto, cuchara y sidra. Las raciones son para dos aunque no lo avisen.', puente: 'La cama está. Falta la cena.' },
-    moverte: { foto: f['asturias-covadonga'], frase: 'Coche, autobuses y los lagos', relato: 'Aquí el coche sí hace falta. Menos para los lagos, que tienen sus normas.', puente: 'Con la tripa llena, a la carretera.' },
-    consejos: { foto: f['asturias-casas'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.', puente: 'Lo grande ya está. Quedan los detalles.' },
-    preguntas: { foto: f['gijon-laboral'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.', puente: '¿Te queda alguna pregunta?' },
+    ruta: { foto: f['asturias-costa'], frase: '4 o 7 días, con plan de lluvia', relato: 'Una base en el oeste y otra cerca de Picos. Así conduces menos y comes con calma.' },
+    visitar: { foto: f['asturias-silencio'], frase: 'Puertos, acantilados, playas y lagos', relato: 'Elige una zona y entra. Tienes cada sitio, cómo se llega y su mapa.' },
+    dormir: { foto: f['luarca-vista'], frase: 'Casonas y hoteles, con su enlace', relato: 'Aquí se duerme en casas de indianos y en prados con vistas. Compara con tus fechas.' },
+    comer: { foto: f['luarca-puerto'], frase: '10 platos y dónde pedirlos', relato: 'Pescado del puerto, cuchara y sidra. Las raciones son para dos aunque no lo avisen.' },
+    moverte: { foto: f['asturias-covadonga'], frase: 'Coche, autobuses y los lagos', relato: 'Aquí el coche sí hace falta. Menos para los lagos, que tienen sus normas.' },
+    consejos: { foto: f['asturias-casas'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.' },
+    preguntas: { foto: f['gijon-laboral'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.' },
   },
   visitar: {
     luarca: [

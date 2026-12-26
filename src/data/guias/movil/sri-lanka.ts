@@ -3,57 +3,47 @@ import { images } from '../../images'
 import { paginasDeBooking } from './booking'
 import type { GuiaMovil } from './tipos'
 
-const antes = 'Antes de salir'
-const alli = 'Ya en la isla'
-const final = 'Para rematar'
 
 export const sriLankaMovil: GuiaMovil = {
   capitulos: [
     {
-      id: 'antes', fase: antes, titulo: 'Fechas y papeles', frase: 'Cuándo ir, permisos y dinero', foto: f['sri-lanka-cascada'],
+      id: 'antes', titulo: 'Fechas y papeles', frase: 'Cuándo ir, permisos y dinero', foto: f['sri-lanka-cascada'],
       relato: 'Primero las fechas y el permiso de entrada. El resto se decide después.',
-      partes: [{ id: 'cuando', nombre: 'Cuándo' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro' }],
+      partes: [{ id: 'cuando', nombre: 'Cuándo ir' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
     },
     {
-      id: 'ruta', fase: antes, titulo: 'La ruta', frase: '10 o 14 días, uno a uno', foto: f['ella-puente'],
+      id: 'ruta', titulo: 'La ruta', frase: '10 o 14 días, uno a uno', foto: f['ella-puente'],
       relato: 'La isla parece pequeña y la carretera dice lo contrario. Así se reparten los días.',
-      puente: 'Ya tienes fechas. Toca repartir los días.',
       partes: [{ id: 'rutas', nombre: 'Día a día' }, { id: 'paradas', nombre: 'Paradas' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'historia', nombre: 'Lo básico' }],
     },
     {
-      id: 'visitar', fase: alli, titulo: 'Qué visitar', frase: 'Templos, rocas, té, elefantes y playas', foto: f['sigiriya-aire'],
-      relato: 'Abre la carpeta de una zona. Dentro tienes cada sitio con su foto, lo que cuesta y cómo llegar.',
-      puente: 'Con la ruta hecha, mira qué te espera en cada parada.',
+      id: 'visitar', titulo: 'Qué visitar', frase: 'Templos, rocas, té, elefantes y playas', foto: f['sigiriya-aire'],
+      relato: 'Elige una zona y entra. Tienes cada sitio con su foto, lo que cuesta y cómo llegar.',
       partes: [{ id: 'visitar-zonas', nombre: 'Qué visitar' }],
     },
     {
-      id: 'dormir', fase: alli, titulo: 'Dónde dormir', frase: 'Hoteles por zona, con su enlace', foto: f['sl-little-adams'],
+      id: 'dormir', titulo: 'Dónde dormir', frase: 'Hoteles por zona, con su enlace', foto: f['sl-little-adams'],
       relato: 'Elige la zona y compara. Los precios se mueven: míralos con tus fechas.',
-      puente: 'Ya sabes qué ver. Ahora, dónde dejar la mochila.',
       partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir' }],
     },
     {
-      id: 'comer', fase: alli, titulo: 'Qué comer', frase: '10 platos y dónde pedirlos', foto: f['plato-hoppers'],
+      id: 'comer', titulo: 'Qué comer', frase: '10 platos y dónde pedirlos', foto: f['plato-hoppers'],
       relato: 'Hoppers para desayunar, arroz con curry a mediodía y kottu de cena.',
-      puente: 'La cama está. Falta la cena.',
       partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
     },
     {
-      id: 'moverte', fase: alli, titulo: 'Moverte', frase: 'Tren, coche, autobús y tuk-tuk', foto: f['ella-curva'],
+      id: 'moverte', titulo: 'Moverte', frase: 'Tren, coche, autobús y tuk-tuk', foto: f['ella-curva'],
       relato: 'Pocos kilómetros y muchas horas. Conviene saber qué tramo va en qué.',
-      puente: 'Con la tripa llena, al tren.',
       partes: [{ id: 'moverse', nombre: 'Moverte' }],
     },
     {
-      id: 'consejos', fase: final, titulo: 'Trucos', frase: 'Lo que casi nadie cuenta', foto: images.sriLankaTea,
+      id: 'consejos', titulo: 'Trucos', frase: 'Lo que casi nadie cuenta', foto: images.sriLankaTea,
       relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.',
-      puente: 'Lo grande ya está. Quedan los detalles.',
       partes: [{ id: 'trucos', nombre: 'Trucos' }, { id: 'historias', nombre: 'Historias' }],
     },
     {
-      id: 'preguntas', fase: final, titulo: 'Dudas', frase: 'Respuestas cortas', foto: f['galle-faro'],
+      id: 'preguntas', titulo: 'Dudas', frase: 'Respuestas cortas', foto: f['galle-faro'],
       relato: 'Lo que se suele preguntar antes de comprar el vuelo.',
-      puente: '¿Te queda alguna pregunta?',
       partes: [{ id: 'dudas', nombre: 'Dudas' }, { id: 'fuentes', nombre: 'Fuentes' }],
     },
   ],

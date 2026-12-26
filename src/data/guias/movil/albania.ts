@@ -5,9 +5,6 @@ import type { TripImage } from '../../images'
 import { buscarEnBooking } from './booking'
 import type { Capitulo, Estante } from './tipos'
 
-const antes = 'Antes de salir'
-const alli = 'Ya en Albania'
-const final = 'Para rematar'
 
 const enMapa = (texto: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(texto)}`
 
@@ -31,50 +28,43 @@ const deDonde = 'Las notas son de Google, recogidas por Himara.net en octubre de
 
 const capitulos: Capitulo[] = [
   {
-    id: 'antes', fase: antes, titulo: 'Fechas y papeles', frase: 'Cuándo ir, DNI y dinero', foto: f.sombrillas,
+    id: 'antes', titulo: 'Fechas y papeles', frase: 'Cuándo ir, DNI y dinero', foto: f.sombrillas,
     relato: 'Con el DNI entras, pero el móvil y la tarjeta sanitaria no funcionan como en casa.',
-    partes: [{ id: 'clima', nombre: 'Cuándo' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'cuentas', nombre: 'Vuelo y cama' }, { id: 'presupuesto', nombre: 'Tu cuenta' }, { id: 'seguro', nombre: 'Seguro' }],
+    partes: [{ id: 'clima', nombre: 'Cuándo ir' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'cuentas', nombre: 'Vuelo y cama' }, { id: 'presupuesto', nombre: 'Tu cuenta' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
   },
   {
-    id: 'la-ruta', fase: antes, titulo: 'La ruta', frase: 'Una semana, día a día', foto: f.islotes,
+    id: 'la-ruta', titulo: 'La ruta', frase: 'Una semana, día a día', foto: f.islotes,
     relato: 'Una sola cama en Ksamil y salidas de ida y vuelta. No hay que rehacer la maleta.',
-    puente: 'Ya tienes fechas. Toca repartir los días.',
     partes: [{ id: 'ruta', nombre: 'Día a día' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'empezar', nombre: 'Lo básico' }],
   },
   {
-    id: 'visitar', fase: alli, titulo: 'Qué visitar', frase: 'Islotes, ruinas y ciudades de piedra', foto: f.pulebardha,
-    relato: 'Abre una carpeta. Dentro tienes cada sitio con su foto, lo que cuesta y su mapa.',
-    puente: 'Con la ruta hecha, mira qué te espera.',
+    id: 'visitar', titulo: 'Qué visitar', frase: 'Islotes, ruinas y ciudades de piedra', foto: f.pulebardha,
+    relato: 'Elige y entra. Tienes cada sitio con su foto, lo que cuesta y su mapa.',
     partes: [{ id: 'visitar-zonas', nombre: 'Qué visitar', alias: ['paradas', 'extras', ...paradas.map(({ id }) => id)] }],
   },
   {
-    id: 'dormir', fase: alli, titulo: 'Dónde dormir', frase: 'Por precio, con su enlace', foto: f.aire,
+    id: 'dormir', titulo: 'Dónde dormir', frase: 'Por precio, con su enlace', foto: f.aire,
     relato: 'La base es Ksamil. Los precios se mueven mucho en verano: míralos con tus fechas.',
-    puente: 'Ya sabes qué ver. Ahora, dónde dejar la maleta.',
     partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir' }],
   },
   {
-    id: 'a-la-mesa', fase: alli, titulo: 'Qué comer', frase: '6 platos y dónde pedirlos', foto: fotosDestino['plato-byrek'],
+    id: 'a-la-mesa', titulo: 'Qué comer', frase: '6 platos y dónde pedirlos', foto: fotosDestino['plato-byrek'],
     relato: 'Hojaldre para desayunar, pescado en la costa y guisos en la montaña.',
-    puente: 'La cama está. Falta la cena.',
     partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['comer'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
   },
   {
-    id: 'moverte', fase: alli, titulo: 'Moverte', frase: 'Autobuses, taxi y la vuelta', foto: f.llogara,
+    id: 'moverte', titulo: 'Moverte', frase: 'Autobuses, taxi y la vuelta', foto: f.llogara,
     relato: 'El tramo largo es el del aeropuerto. Luego casi todo queda en la misma esquina.',
-    puente: 'Con la tripa llena, al autobús.',
-    partes: [{ id: 'moverse', nombre: 'Moverte' }, { id: 'vuelta', nombre: 'La vuelta' }],
+    partes: [{ id: 'moverse', nombre: 'De un sitio a otro' }, { id: 'vuelta', nombre: 'La vuelta' }],
   },
   {
-    id: 'consejos', fase: final, titulo: 'Lek y palabras', frase: 'Cambio y ocho palabras', foto: f.bazar,
+    id: 'consejos', titulo: 'Lek y palabras', corto: 'Lek', frase: 'Cambio y ocho palabras', foto: f.bazar,
     relato: 'Cuánto es eso en euros y cómo se da las gracias.',
-    puente: 'Lo grande ya está. Quedan los detalles.',
     partes: [{ id: 'dinero-frases', nombre: 'Lek y palabras' }],
   },
   {
-    id: 'preguntas', fase: final, titulo: 'Dudas', frase: 'Respuestas cortas', foto: f.palomas,
+    id: 'preguntas', titulo: 'Dudas', frase: 'Respuestas cortas', foto: f.palomas,
     relato: 'Lo que se suele preguntar antes de comprar el vuelo.',
-    puente: '¿Te queda alguna pregunta?',
     partes: [{ id: 'dudas', nombre: 'Dudas' }, { id: 'fuentes', nombre: 'Fuentes' }],
   },
 ]
@@ -128,7 +118,7 @@ const estantes: Estante[] = [
     ],
   },
   {
-    id: 'platos-carpetas', etiqueta: 'Qué comer', siguiente: 'Más platos',
+    id: 'platos-carpetas', etiqueta: 'Platos típicos', siguiente: 'Más platos',
     carpetas: [
       {
         id: 'platos-calle', nombre: 'Al paso', foto: fotosDestino['plato-byrek'], uno: 'plato', varios: 'platos',
@@ -145,7 +135,7 @@ const estantes: Estante[] = [
     ],
   },
   {
-    id: 'restaurantes', etiqueta: 'Restaurantes', siguiente: 'Comer',
+    id: 'restaurantes', etiqueta: 'Dónde probarlos', siguiente: 'Comer',
     carpetas: [
       {
         id: 'restaurantes-ksamil', nombre: 'Ksamil', foto: f.sombrillas, uno: 'sitio', varios: 'sitios', nota: `${deDonde} Una cena de marisco con vino ronda los 15–25 € por persona, más en primera línea en agosto.`,

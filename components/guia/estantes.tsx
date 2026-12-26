@@ -36,5 +36,5 @@ export function Estantes({ estantes }: { estantes: Estante[] }) {
 }
 
 export const gruposDeEstantes = (estantes: Estante[]) => estantes.flatMap((e) => 'carpetas' in e
-  ? [{ parte: e.id, volver: e.etiqueta, siguiente: e.siguiente, lista: e.carpetas.map(({ id, nombre }) => ({ id, nombre })) }]
+  ? [{ parte: e.id, siguiente: e.siguiente, lista: e.carpetas.map(({ id, nombre }) => ({ id, nombre })) }]
   : [])

@@ -4,16 +4,15 @@ import { malaga } from '../malaga'
 import { montar } from './montar'
 
 export const malagaMovil = montar(malaga, {
-  alli: 'Ya en Málaga',
   pasos: {
     antes: { foto: f['malaga-atardecer'], frase: 'Cuándo ir y cuánto cuesta', relato: 'Se puede ir todo el año. Si cuadras un domingo, varios museos salen gratis.' },
-    ruta: { foto: f['malaga-tejados'], frase: '2 o 3 días, y uno para salir', relato: 'Centro por la mañana, mar por la tarde. Con un día más, montaña.', puente: 'Ya tienes fechas. Toca repartir los días.' },
-    visitar: { foto: f['malaga-alcazaba'], frase: 'Fortaleza, museos, playa y sierra', relato: 'Abre la carpeta de una zona. Dentro tienes cada sitio, lo que cuesta y su mapa.', puente: 'Con los días repartidos, mira qué hay en cada zona.' },
-    dormir: { foto: f['malaga-calle'], frase: 'Por zonas, con su enlace', relato: 'Centro para ir a pie, Soho para dormir algo más, Pedregalejo para oír el mar.', puente: 'Ya sabes qué ver. Ahora, dónde dejar la maleta.' },
-    comer: { foto: f['plato-espeto'], frase: '9 platos y dónde pedirlos', relato: 'Sardinas con los dedos, sopas frías y vino dulce en vaso pequeño.', puente: 'La cama está. Falta la cena.' },
-    moverte: { foto: f['malaga-noche'], frase: 'A pie, bus, tren y coche', relato: 'La ciudad se anda. El coche solo hace falta para la sierra.', puente: 'Con la tripa llena, a moverse.' },
-    consejos: { foto: f['malaga-plaza-toros'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al segundo día y vienen mejor el primero.', puente: 'Lo grande ya está. Quedan los detalles.' },
-    preguntas: { foto: images.malagaMalagueta, frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.', puente: '¿Te queda alguna pregunta?' },
+    ruta: { foto: f['malaga-tejados'], frase: '2 o 3 días, y uno para salir', relato: 'Centro por la mañana, mar por la tarde. Con un día más, montaña.' },
+    visitar: { foto: f['malaga-alcazaba'], frase: 'Fortaleza, museos, playa y sierra', relato: 'Elige una zona y entra. Tienes cada sitio, lo que cuesta y su mapa.' },
+    dormir: { foto: f['malaga-calle'], frase: 'Por zonas, con su enlace', relato: 'Centro para ir a pie, Soho para dormir algo más, Pedregalejo para oír el mar.' },
+    comer: { foto: f['plato-espeto'], frase: '9 platos y dónde pedirlos', relato: 'Sardinas con los dedos, sopas frías y vino dulce en vaso pequeño.' },
+    moverte: { foto: f['malaga-noche'], frase: 'A pie, bus, tren y coche', relato: 'La ciudad se anda. El coche solo hace falta para la sierra.' },
+    consejos: { foto: f['malaga-plaza-toros'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al segundo día y vienen mejor el primero.' },
+    preguntas: { foto: images.malagaMalagueta, frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.' },
   },
   visitar: {
     centro: [

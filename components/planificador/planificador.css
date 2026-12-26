@@ -87,8 +87,6 @@
   .plan-hoja { padding: 0; border-radius: 0; background: none; }
   .plan-pasos { margin: 0 -24px; padding: 0 24px; }
   .plan-presenta { gap: 12px; } .plan-mascota { width: clamp(100px, 33.8vw, 132px); }
-  /* Con la guía por pantallas (PR del móvil), va en la portada, detrás de las puertas, y no dentro de cada pantalla. */
-  .album.guia-movil:not([data-capitulo]) > section.planificador { display: block; order: 3; padding: 0 0 150px; }
 }
 @media (max-width: 360px) { .plan-fechas { grid-template-columns: 1fr; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .plan-cara { animation: none; } .plan-boton { transition: none; } }
