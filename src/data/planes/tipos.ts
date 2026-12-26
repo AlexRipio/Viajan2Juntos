@@ -1,0 +1,57 @@
+/*
+ * Lo que el planificador necesita saber de un destino (src/lib/planear.ts).
+ * Las paradas y los hoteles son los de su guía: aquí solo se citan por su id y por su nombre.
+ * Los importes son en euros y orientativos.
+ */
+export type Precio = 'barato' | 'medio' | 'especial'
+export type Gusto = 'playa' | 'naturaleza' | 'cultura'
+
+export type Tramo = {
+  /** Id de la parada en la guía. */
+  parada: string
+  /** Nombre corto para la ruta. */
+  nombre: string
+  /** Dónde buscar cama. */
+  zona: string
+  noches: [min: number, max: number]
+  /** Criterio nuestro: cuánto suma al viaje quedarse el mínimo de noches, una más, dos más… Cada noche suma menos que la anterior. */
+  valor: number[]
+  /** De 0 a 1, cuánto tiene de cada cosa. */
+  gustos: Partial<Record<Gusto, number>>
+  /** Meses en los que no se propone, y por qué. */
+  fuera?: { meses: number[]; porque: string }
+  /** Meses en los que apetece menos: el valor se multiplica por `por`. */
+  floja?: { meses: number[]; por: number }
+  /** Qué hacer cada día y cuánto cuestan sus entradas por persona. El primero es el de llegada; si faltan días, se repite el último. */
+  dias: [plan: string, entradas: number][]
+  /** Hotel de la guía para cada bolsillo y precio de la doble por noche. Sin nombre, se busca la zona. */
+  camas: Record<Precio, { hotel?: string; precio: number }>
+}
+
+export type Salto = {
+  horas: number
+  texto: string
+  /** Precio del coche con conductor, hasta cuatro personas. */
+  coche: number
+  /** Billete por persona cuando lo bueno es ir en tren también si llevas coche. */
+  tren?: number
+  /** En transporte público, por persona. */
+  publico: { horas: number; texto: string; precio: number }
+}
+
+export type Plan = {
+  aeropuerto: { iata: string; nombre: string }
+  /** Días que pasan entre salir de casa y aterrizar. */
+  aterriza: number
+  noches: [min: number, max: number]
+  /** En el orden en que se recorren. */
+  paradas: Tramo[]
+  /** Trayectos posibles, «kandy>ella»; el aeropuerto es «avion». Lo que no está aquí no se propone. */
+  saltos: Record<string, Salto>
+  avisos: { meses: number[]; texto: string }[]
+  /** Qué pasa los días de luna llena, si pasa algo. */
+  lunaLlena?: string
+  /** Comer, por persona y día. */
+  comida: Record<Precio, number>
+  papeles: { titulo: string; texto: string; enlace?: [texto: string, url: string] }[]
+}
