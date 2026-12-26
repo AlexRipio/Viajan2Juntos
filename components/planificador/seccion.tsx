@@ -12,7 +12,6 @@ export function SeccionPlanificador({ slug, destino, guia }: { slug: string; des
   return (
     <section className="planificador" id="planificador">
       <div className="section-shell">
-        <h2>Tu viaje, montado</h2>
         <Planificador destino={destino} plan={plan} hoteles={hoteles} />
       </div>
     </section>
