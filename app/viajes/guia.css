@@ -212,6 +212,12 @@
   .album .boton-mapa { background: #fffaf0; color: var(--tinta); box-shadow: inset 0 0 0 2px rgb(58 26 14 / .2); } .album .boton-booking { background: #123f63; color: #fff; }
   .ficha-nota { margin: 34px 0 0; } .ficha-mas { display: grid; gap: 6px; margin: 44px 0 0; } .album .ficha-mas a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font: 900 1.25rem/1.1 var(--titular); color: var(--fuerte); }
 
+  /* El planificador y la despedida cierran la portada con el mismo papel */
+  .album.guia-movil > :is(.planificador, .trip-closing) { --fondo: var(--papel-guia); --texto: var(--tinta); --acento: var(--fuerte); background: var(--papel-guia); color: var(--tinta); }
+  .album.album.guia-movil > section.planificador { --suave: color-mix(in srgb, var(--tinta) 88%, var(--papel-guia)); --acento: var(--fuerte); }
+  .album.guia-movil .planificador :is(.plan-afinar summary, .plan-resumen button, .plan-precio button, .plan-quitar, .plan-camas a, .plan-papeles a, .plan-dias time) { color: var(--fuerte); }
+  .album.guia-movil > .trip-closing { order: 3; padding-block: 0 130px; } .album.guia-movil .trip-closing :is(h2, .v2-reveal > span) { color: var(--tinta); }
+
   /* Lo propio de Costa Rica y Albania, también sin cajas dentro de cajas */
   .guia-movil > .galeria-mosaico { margin-bottom: 72px; }
   .album.guia-movil :is(.route-planner, .real-story-map, .google-route-card, .costa-prices-panel, .clima, .presupuesto-mandos) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; rotate: none; }
