@@ -4,11 +4,11 @@ import { planes } from '@/src/data/planes'
 import { entre, esFecha, origenes, sumar, type PrecioVuelo } from '@/src/lib/planear'
 
 /*
- * Precios de vuelos vistos por usuarios de Aviasales en las últimas 48 h (Aviasales Data API, de Travelpayouts;
+ * Precios de vuelos vistos hace poco por usuarios de Aviasales, para un adulto (Aviasales Data API, de Travelpayouts;
  * support.travelpayouts.com/hc/en-us/articles/203956163, consultado el 26/12/2026). No son precios en firme.
  *
  * Solo guarda la clave y junta respuestas: quien elige es el navegador (elegirVuelos). Así, para cambiar de servidor
- * basta con rehacer este archivo. Sin TRAVELPAYOUTS_TOKEN responde vacío y quedan los buscadores.
+ * basta con rehacer este archivo. Sin TRAVELPAYOUTS_TOKEN no responde precios y quedan los buscadores.
  */
 type Billete = { price: number; departure_at?: string; return_at?: string; transfers?: number; return_transfers?: number; link?: string }
 
@@ -48,16 +48,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Datos no válidos' }, { status: 400 })
   }
   const token = process.env.TRAVELPAYOUTS_TOKEN
-  if (!token) return NextResponse.json({ vistos: [] })
+  if (!token) return NextResponse.json({})
 
-  const meses = (fecha: string) => [...new Set([-7, 0, 7].map((n) => sumar(fecha, n).slice(0, 7)))].filter((m) => m >= hoy.slice(0, 7))
+  const meses = (fecha: string) => [...new Set([-14, 0, 14].map((n) => sumar(fecha, n).slice(0, 7)))].filter((m) => m >= hoy.slice(0, 7))
   const listas = await Promise.all(origenes(desde!).flatMap((origen) => [
     pedir(token, origen, hasta!, ida, vuelta),
     ...(origen === desde
       ? meses(ida).flatMap((a) => meses(vuelta).filter((b) => b >= a).map((b) => pedir(token, origen, hasta!, a, b)))
       : [pedir(token, origen, hasta!, ida.slice(0, 7), vuelta.slice(0, 7))]),
   ]))
-  // Hasta una semana antes o después, y tres noches más o menos.
-  const vistos = listas.flat().filter((v) => v.ida > hoy && Math.abs(entre(ida, v.ida)) <= 7 && Math.abs(entre(v.ida, v.vuelta) - entre(ida, vuelta)) <= 3)
+  // Hay pocos precios por trayecto: hasta dos semanas antes o después, y cuatro noches más o menos.
+  const vistos = listas.flat().filter((v) => v.ida > hoy && Math.abs(entre(ida, v.ida)) <= 14 && Math.abs(entre(v.ida, v.vuelta) - entre(ida, vuelta)) <= 4)
   return NextResponse.json({ vistos }, { headers: { 'Cache-Control': 'public, max-age=600, s-maxage=3600' } })
 }

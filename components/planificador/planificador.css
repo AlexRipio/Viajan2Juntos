@@ -4,8 +4,8 @@
 .album .planificador h2 { margin: 0 0 28px; font-size: clamp(2.6rem, 5vw, 3.8rem); text-transform: none; }
 
 .plan-presenta { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; margin-bottom: 26px; }
-.plan-mascota { display: grid; place-items: center; width: 92px; height: 92px; }
-.album .plan-mascota img { width: 100%; height: 100%; object-fit: contain; }
+.plan-mascota { width: 176px; aspect-ratio: 176 / 146; }
+.plan-mascota canvas { display: block; width: 100%; height: 100%; }
 .album .plan-presenta p { position: relative; margin: 0; padding: 16px 20px; border-radius: 18px; background: var(--sol); font-size: 1.15rem; line-height: 1.4; font-weight: 600; outline: none; }
 .plan-presenta p::before { content: ''; position: absolute; top: 50%; left: -8px; width: 18px; height: 18px; border-radius: 3px; background: inherit; transform: translateY(-50%) rotate(45deg); }
 
@@ -41,7 +41,7 @@
 .album .plan-cara .plan-precio { margin-top: 20px; } .plan-precio + .plan-precio { padding-top: 16px; border-top: 2px solid var(--raya); }
 .album .plan-precio strong { display: block; font: 900 3rem/1 var(--titular); } .album .plan-precio-otras strong { font-size: 2rem; } .album .plan-precio small { display: block; margin-top: 4px; }
 .plan-precio button { min-height: 44px; padding: 0; border: 0; background: none; color: #a83a1f; font: 650 1.05rem/1 var(--letra); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .album .plan-precio a { color: #a83a1f; }
-.album .plan-aviso { margin-bottom: 22px; padding: 16px 18px; border-radius: 14px; background: var(--cielo); }
+.album .plan-aviso { margin-bottom: 30px; padding: 16px 18px; border-radius: 14px; background: var(--cielo); }
 
 .plan-dias, .plan-camas, .plan-papeles { margin: 0; padding: 0; list-style: none; } .plan-dias { padding-bottom: 14px; }
 .album.album .plan-parada, .album.album .plan-parada[open] { padding: 0; border: 0; border-bottom: 2px solid var(--raya); border-radius: 0; background: none; box-shadow: none; rotate: none; }
@@ -81,7 +81,7 @@
   .album .planificador .section-shell { width: auto; margin: 0 24px; }
   .plan-hoja { padding: 0; border-radius: 0; background: none; }
   .plan-pasos { margin: 0 -24px; padding: 0 24px; }
-  .plan-presenta { gap: 16px; } .plan-mascota { width: 76px; height: 76px; }
+  .plan-presenta { gap: 12px; } .plan-mascota { width: clamp(100px, 33.8vw, 132px); }
   /* Con la guía por pantallas (PR del móvil), va en la portada, detrás de las puertas, y no dentro de cada pantalla. */
   .album.guia-movil:not([data-capitulo]) > section.planificador { display: block; order: 3; padding: 0 0 150px; }
 }

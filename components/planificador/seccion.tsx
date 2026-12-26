@@ -13,8 +13,7 @@ export function SeccionPlanificador({ slug, destino, guia }: { slug: string; des
     <section className="planificador" id="planificador">
       <div className="section-shell">
         <h2>Tu viaje, montado</h2>
-        {/* Hueco de la mascota: de momento, el icono de la marca. */}
-        <Planificador destino={destino} plan={plan} hoteles={hoteles} mascota={<img src="/brand/icono-v2.svg" alt="" width="96" height="96" loading="lazy" />} />
+        <Planificador destino={destino} plan={plan} hoteles={hoteles} />
       </div>
     </section>
   )

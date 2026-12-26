@@ -4,6 +4,8 @@ import type { Plan } from './tipos'
  * Precios y tiempos que no están en la guía, consultados el 26/12/2026 (1 € ≈ 355 rupias, 1 $ ≈ 0,93 €):
  * - Coche: Rome2Rio (Kandy–Mirissa, Trincomalee–Kandy), srilankatravel.ai (Kandy–Sigiriya, Nuwara Eliya y Ella, Galle–Mirissa),
  *   ceylonconnects.com (aeropuerto–Sigiriya, Galle–aeropuerto) y Lakpura (tiempos hasta Galle y el aeropuerto).
+ *   Desde Sigiriya sin pasar por Kandy: taxigo.lk (Nuwara Eliya, Ella y aeropuerto) y ceylonexplora.com (Mirissa, y 0,50 $ por km para
+ *   Nuwara Eliya–costa y Trincomalee–Ella); tiempos de gotourride.com, daytrip.com y slride.com. Trincomalee–aeropuerto: Rome2Rio y colomboairporttransfers.com.
  *   Donde nadie da precio, 50 € por trayecto, que es el día de coche con conductor de la guía.
  * - Autobús: tarifas oficiales del 06/07/2026 citadas por reservations.lk e induwara.lk (Colombo–Galle 496 rupias, Kandy–Trincomalee 775,
  *   Matara–Badulla 989) y tiempos de yalu.travel. Se redondea hacia arriba y se cuentan los transbordos.
@@ -66,15 +68,25 @@ export const sriLanka: Plan = {
   saltos: {
     'avion>sigiriya': { horas: 3.5, coche: 80, texto: 'Del aeropuerto directo a Sigiriya, 3 o 4 h en coche.', publico: { horas: 6, precio: 5, texto: 'Autobuses hasta Dambulla y Sigiriya, con transbordo. Se te va medio día.' } },
     'avion>kandy': { horas: 3.5, coche: 60, texto: 'Del aeropuerto a Kandy, de 2 h 30 min a 5 h según el tráfico.', publico: { horas: 5, precio: 3, texto: 'Autobús a Kandy. En coche son de 2 h 30 min a 5 h; cuenta con algo más.' } },
+    'avion>este': { horas: 4.5, coche: 115, texto: 'Del aeropuerto directo a la costa este, unas 4 h sin tráfico.', publico: { horas: 7, precio: 5, texto: 'Autobús a Colombo y otro a Trincomalee. Cuenta con el día entero.' } },
     'avion>costa-sur': { horas: 3, coche: 75, texto: 'Del aeropuerto a la costa por autopista, unas 3 h.', publico: { horas: 5.5, precio: 5, texto: 'Autobús a Colombo y otro a Mirissa, de 3 a 4 h el segundo.' } },
     'sigiriya>kandy': { horas: 2.5, coche: 45, texto: 'A Kandy, unas 2 h 30 min.', publico: { horas: 2.5, precio: 2, texto: 'Autobús a Kandy, de 2 a 3 h.' } },
     'sigiriya>este': { horas: 2, coche: 50, texto: 'A la costa este, unas 2 h.', publico: { horas: 3, precio: 3, texto: 'Autobús por Dambulla a la costa este. En coche son unas 2 h; cuenta con algo más.' } },
+    'sigiriya>nuwara-eliya': { horas: 4.7, coche: 95, texto: 'A Nuwara Eliya, algo menos de 5 h por carretera.', publico: { horas: 6.5, precio: 4, texto: 'Autobús a Kandy y otro a Nuwara Eliya. Es un día entero de viaje.' } },
+    'sigiriya>ella': { horas: 4.3, coche: 88, texto: 'A Ella por carretera, unas 4 h 20 min sin paradas.', publico: { horas: 8.5, precio: 5, texto: 'Autobús a Kandy y otro a Ella. Es un día entero de viaje.' } },
+    'sigiriya>costa-sur': { horas: 6, coche: 140, texto: 'A la costa sur, de 5 a 7 h de coche. Es el traslado largo del viaje.', publico: { horas: 9.5, precio: 7, texto: 'Autobuses por Kandy y Colombo hasta la costa. Es un día entero de viaje.' } },
+    'sigiriya>galle': { horas: 5.5, coche: 140, texto: 'A Galle, de 5 a 6 h de coche. Es el traslado largo del viaje.', publico: { horas: 9, precio: 6, texto: 'Autobuses por Kandy y Colombo hasta Galle. Es un día entero de viaje.' } },
+    'sigiriya>avion': { horas: 3.5, coche: 80, texto: 'Al aeropuerto, 3 o 4 h en coche. Sal con margen.', publico: { horas: 6, precio: 5, texto: 'Autobuses por Dambulla hacia Colombo y el aeropuerto. Sal con mucho margen.' } },
+    'este>ella': { horas: 6.8, coche: 125, texto: 'A Ella, casi 7 h de coche. Es el traslado largo del viaje.', publico: { horas: 10, precio: 6, texto: 'Autobús a Kandy y otro a Ella. Es un día entero de viaje, saliendo muy temprano.' } },
+    'este>avion': { horas: 4.5, coche: 115, texto: 'Al aeropuerto, unas 4 h sin tráfico. Sal con mucho margen.', publico: { horas: 7, precio: 5, texto: 'Autobús de Trincomalee hacia Colombo y otro al aeropuerto. Cuenta con el día entero.' } },
     'este>kandy': { horas: 3.2, coche: 50, texto: 'A Kandy, algo más de 3 h.', publico: { horas: 5, precio: 3, texto: 'Autobús de Trincomalee a Kandy. En coche son más de 3 h; cuenta con bastante más.' } },
     'kandy>nuwara-eliya': { horas: 3.5, coche: 45, texto: 'Subida a las montañas, 3 o 4 h por carretera.', publico: { horas: 3.5, precio: 2, texto: 'Autobús a Nuwara Eliya, unas 3 h.' } },
     'kandy>ella': { horas: 5.5, coche: 75, texto: 'A Ella por carretera, 5 o 6 h.', publico: { horas: 5.5, precio: 3, texto: 'Autobús a Ella, 5 h o más.' } },
     'kandy>costa-sur': { horas: 4, coche: 115, texto: 'A la costa sur, unas 4 h.', publico: { horas: 7, precio: 5, texto: 'Autobús a Colombo y otro a la costa. Es un día entero de viaje.' } },
     'kandy>galle': { horas: 4.4, coche: 115, texto: 'A Galle, unas 4 h 30 min.', publico: { horas: 6.5, precio: 4, texto: 'Autobús a Colombo y otro a Galle. Es un día entero de viaje.' } },
     'nuwara-eliya>ella': { horas: 2.8, coche: 0, tren: 4, texto: 'Tren de Nanu Oya a Ella, unas 2 h 15 min.', publico: { horas: 2.8, precio: 4, texto: 'Tren de Nanu Oya a Ella, unas 2 h 15 min.' } },
+    'nuwara-eliya>costa-sur': { horas: 6, coche: 115, texto: 'A la costa sur, de 5 a 7 h de coche.', publico: { horas: 8.5, precio: 5, texto: 'Autobuses con transbordo hasta la costa. En coche son de 5 a 7 h: es un día entero de viaje.' } },
+    'nuwara-eliya>galle': { horas: 6, coche: 115, texto: 'A Galle, de 5 a 7 h de coche.', publico: { horas: 8.5, precio: 5, texto: 'Autobuses con transbordo hasta Galle. En coche son de 5 a 7 h: es un día entero de viaje.' } },
     'ella>udawalawe': { horas: 1.5, coche: 50, texto: 'A Udawalawe, 1 h 30 min.', publico: { horas: 2.5, precio: 2, texto: 'Autobús a Udawalawe. En coche es 1 h 30 min; cuenta con más.' } },
     'ella>costa-sur': { horas: 3.5, coche: 75, texto: 'A la costa sur, 3 o 4 h.', publico: { horas: 5, precio: 4, texto: 'Autobús a Matara y otro a Mirissa. En coche son 3 o 4 h; cuenta con más.' } },
     'ella>galle': { horas: 4, coche: 75, texto: 'A Galle, entre 3 y 5 h.', publico: { horas: 6, precio: 4, texto: 'Autobús a Matara y otro a Galle. En coche son entre 3 y 5 h; cuenta con más.' } },

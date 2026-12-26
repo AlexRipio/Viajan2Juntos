@@ -281,14 +281,12 @@ export function enlaceBooking({ hotel, zona, entra, sale, personas }: { hotel?: 
   return `https://www.booking.com/searchresults.es.html?${datos}`
 }
 
-const cerca: Record<string, string[]> = {
-  MAD: ['BCN', 'VLC'], BCN: ['MAD', 'VLC'], VLC: ['MAD', 'BCN'], ALC: ['VLC', 'MAD'], RMU: ['ALC', 'MAD'], LEI: ['AGP', 'MAD'], AGP: ['SVQ', 'MAD'],
-  GRX: ['AGP', 'MAD'], SVQ: ['AGP', 'MAD'], XRY: ['SVQ', 'AGP'], OVD: ['MAD', 'SDR'], SDR: ['BIO', 'MAD'], BIO: ['MAD', 'BCN'], ZAZ: ['MAD', 'BCN'],
-  SCQ: ['OPO', 'MAD'], VGO: ['OPO', 'MAD'], LCG: ['OPO', 'MAD'], OPO: ['LIS', 'MAD'], LIS: ['OPO', 'MAD'], PMI: ['BCN', 'MAD'], IBZ: ['BCN', 'MAD'], MAH: ['BCN', 'MAD'],
-  TFN: ['TFS', 'MAD'], TFS: ['TFN', 'MAD'], LPA: ['MAD', 'BCN'], ACE: ['MAD', 'BCN'], FUE: ['MAD', 'BCN'],
+const cerca: Record<string, string> = {
+  ALC: 'VLC', RMU: 'ALC', LEI: 'AGP', AGP: 'SVQ', GRX: 'AGP', SVQ: 'AGP', XRY: 'SVQ', OVD: 'SDR', SDR: 'BIO', BIO: 'SDR',
+  SCQ: 'OPO', VGO: 'OPO', LCG: 'SCQ', OPO: 'LIS', LIS: 'OPO', TFN: 'TFS', TFS: 'TFN',
 }
-/** Desde dónde merece la pena mirar vuelos: el aeropuerto elegido y otros dos. */
-export const origenes = (desde: string) => [desde, ...(cerca[desde] ?? [])]
+/** Desde dónde merece la pena mirar vuelos: el aeropuerto elegido, su vecino y los dos grandes, que son los que más precios traen. */
+export const origenes = (desde: string) => [...new Set([desde, cerca[desde] ?? desde, 'MAD', 'BCN'])]
 
 /** De todos los precios vistos: el de esas fechas y, si de verdad ahorran, otros días y otro aeropuerto. */
 export function elegirVuelos(vistos: PrecioVuelo[], { desde, ida, vuelta }: { desde: string; ida: string; vuelta: string }, vale: (v: PrecioVuelo) => boolean) {
@@ -296,7 +294,8 @@ export function elegirVuelos(vistos: PrecioVuelo[], { desde, ida, vuelta }: { de
   const peso = (v: PrecioVuelo) => v.precio + v.escalas * 60
   const orden = vistos.filter(vale).sort((a, b) => peso(a) - peso(b))
   const mismas = (v: PrecioVuelo) => v.ida === ida && v.vuelta === vuelta
-  const fechas = orden.find((v) => v.desde === desde && mismas(v))
+  // En sus fechas, el más barato sin más: es el precio que espera ver.
+  const fechas = orden.filter((v) => v.desde === desde && mismas(v)).sort((a, b) => a.precio - b.precio)[0]
   const ahorra = (tope: PrecioVuelo | undefined, minimo: number) => (v: PrecioVuelo) => !tope || tope.precio - v.precio >= minimo
   const dias = orden.find((v) => v.desde === desde && !mismas(v) && ahorra(fechas, 15)(v))
   // Cambiar de aeropuerto cuesta tiempo y dinero: pide un ahorro mayor.

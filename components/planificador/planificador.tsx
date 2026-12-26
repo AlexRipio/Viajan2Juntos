@@ -2,6 +2,8 @@
 
 import { ArrowRight, ArrowUpRight, ChevronDown, Share2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import type { EstadoNube, GestoNube } from '@/components/mascota/nube-viva'
+import { Nube } from '@/components/mascota/nube'
 import type { Gusto, Plan, Precio } from '@/src/data/planes/tipos'
 import { IATI_AFFILIATE_URL } from '@/src/lib/iati'
 import { cuantas, elegirVuelos, enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar, type Encargo, type Estilo, type PrecioVuelo } from '@/src/lib/planear'
@@ -23,6 +25,7 @@ const formato = (opciones: Intl.DateTimeFormatOptions) => {
 }
 const corta = formato({ day: 'numeric', month: 'short' })
 const conDia = formato({ weekday: 'short', day: 'numeric', month: 'short' })
+const mayuscula = (t: string) => t[0].toUpperCase() + t.slice(1)
 const enMes = formato({ month: 'long' })
 const euros = (n: number) => `${n.toLocaleString('es-ES', { useGrouping: 'always' })} €`
 const redondo = (n: number) => euros(Math.round(n / 10) * 10)
@@ -41,17 +44,20 @@ function escribir(d: Datos, estilo: Estilo) {
   return q
 }
 
-function leer(plan: Plan): { datos: Datos; estilo: Estilo } | null {
+/** Lo que traiga el enlace. Lo que falte o no valga se queda como en el formulario vacío. */
+function leer(plan: Plan): { datos: Datos; estilo: Estilo; completo: boolean } {
   const q = new URLSearchParams(window.location.search)
   const [desde, ida, vuelta, personas, presupuesto] = [q.get('desde'), q.get('ida'), q.get('vuelta'), Number(q.get('personas')), Number(q.get('presupuesto'))]
-  if (!salidas.some(([iata]) => iata === desde) || !esFecha(ida) || !esFecha(vuelta) || ida < hoy()) return null
+  const conocido = salidas.some(([iata]) => iata === desde)
+  const fechas = esFecha(ida) && esFecha(vuelta) && ida >= hoy() && vuelta > ida
   const varios = (k: string, validos: string[]) => (q.get(k) ?? '').split(',').filter((v) => validos.includes(v))
   const ids = plan.paradas.map((t) => t.parada)
   const estilo = q.get('estilo') as Estilo
   return {
+    completo: conocido && fechas,
     estilo: estilo in nombres ? estilo : 'equilibrado',
     datos: {
-      desde: desde!, ida, vuelta,
+      desde: conocido ? desde! : vacio.desde, ida: fechas ? ida : '', vuelta: fechas ? vuelta : '',
       personas: personas >= 1 && personas <= 8 ? Math.floor(personas) : 2,
       presupuesto: presupuesto > 0 ? String(Math.floor(presupuesto)) : '',
       gustos: varios('gustos', gustos.map(([id]) => id)) as Gusto[],
@@ -60,7 +66,7 @@ function leer(plan: Plan): { datos: Datos; estilo: Estilo } | null {
   }
 }
 
-export function Planificador({ destino, plan, hoteles, mascota }: { destino: string; plan: Plan; hoteles: Hoteles; mascota: ReactNode }) {
+export function Planificador({ destino, plan, hoteles }: { destino: string; plan: Plan; hoteles: Hoteles }) {
   const [datos, setDatos] = useState<Datos>(vacio)
   const [minimo, setMinimo] = useState<string>()
   const [fallo, setFallo] = useState('')
@@ -69,6 +75,9 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
   const [estilo, setEstilo] = useState<Estilo>('equilibrado')
   const [aviso, setAviso] = useState('')
   const [vistos, setVistos] = useState<PrecioVuelo[]>([])
+  const [busqueda, setBusqueda] = useState<'no' | 'en marcha' | 'con precios' | 'sin precios'>('no')
+  const [gesto, setGesto] = useState<{ nombre: GestoNube; vez: number }>({ nombre: 'saluda', vez: 0 })
+  const hacer = (nombre: GestoNube) => setGesto((g) => ({ nombre, vez: g.vez + 1 }))
   const caja = useRef<HTMLDivElement>(null)
   const voz = useRef<HTMLParagraphElement>(null)
 
@@ -76,22 +85,27 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
   useEffect(() => {
     setMinimo(hoy())
     const compartido = leer(plan)
-    if (!compartido) return
     setDatos(compartido.datos)
     setEstilo(compartido.estilo)
-    setMontado(Boolean(planear(plan, encargar(compartido.datos))?.viajes.length))
+    setMontado(compartido.completo && Boolean(planear(plan, encargar(compartido.datos))?.viajes.length))
   }, [plan])
 
   // Si no hay precios (sin clave, sin datos o sin red) quedan los buscadores, que no dependen de esto.
   const { desde, ida, vuelta } = datos
   useEffect(() => {
     setVistos([])
+    setBusqueda('no')
     if (!montado) return
+    setBusqueda('en marcha')
     const corte = new AbortController()
     fetch(`/api/vuelos?${new URLSearchParams({ desde, hasta: plan.aeropuerto.iata, ida, vuelta })}`, { signal: corte.signal })
-      .then((r) => (r.ok ? r.json() : { vistos: [] }))
-      .then((r) => setVistos(Array.isArray(r.vistos) ? r.vistos : []))
-      .catch(() => {})
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(({ vistos }: { vistos?: PrecioVuelo[] }) => {
+        if (!Array.isArray(vistos)) return setBusqueda('no')
+        setVistos(vistos)
+        setBusqueda(vistos.length ? 'con precios' : 'sin precios')
+      })
+      .catch(() => { if (!corte.signal.aborted) setBusqueda('no') })
     return () => corte.abort()
   }, [montado, desde, ida, vuelta, plan])
 
@@ -105,7 +119,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     const arriba = caja.current?.getBoundingClientRect().top ?? 0
     if (arriba < 0 || arriba > window.innerHeight / 2) window.scrollBy({ top: arriba - 90, behavior: 'instant' })
   })
-  const ir = (n: number) => { setPaso(n); setAviso(''); subir() }
+  const ir = (n: number) => { setPaso(n); setAviso(''); hacer(n === 1 && busqueda === 'con precios' ? 'encontrado' : 'siguiente'); subir() }
 
   const montar = (e: FormEvent) => {
     e.preventDefault()
@@ -135,6 +149,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
     const q = escribir(datos, viaje!.estilo)
     const url = `${window.location.origin}${window.location.pathname}?${q}#planificador`
     try {
+      hacer('aplaude')
       if (navigator.share) await navigator.share({ title: `Nuestro viaje a ${destino}`, url })
       else { await navigator.clipboard.writeText(url); setAviso('Enlace copiado.') }
     } catch (error) {
@@ -145,7 +160,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
   if (!propuesta || !viaje) {
     return (
       <div className="plan" ref={caja}>
-        <Presenta mascota={mascota} voz={voz}>¿Qué días tienes? Dímelo y te monto {destino} entera.</Presenta>
+        <Presenta mascota={<Nube estado="fechas" gesto={gesto} />} voz={voz}>¿Qué días tienes? Dímelo y te monto {destino} entera.</Presenta>
         <form className="plan-hoja" onSubmit={montar} noValidate>
           <label className="plan-campo">
             <span>Salgo de</span>
@@ -156,11 +171,11 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
           <div className="plan-fechas">
             <label className="plan-campo">
               <span>Ida</span>
-              <input type="date" value={datos.ida} min={minimo} onChange={(e) => cambiar({ ida: e.target.value })} aria-describedby="plan-fallo" />
+              <input type="date" value={datos.ida} min={minimo} onChange={(e) => { cambiar({ ida: e.target.value }); hacer('fechaelegida') }} aria-describedby="plan-fallo" />
             </label>
             <label className="plan-campo">
               <span>Vuelta</span>
-              <input type="date" value={datos.vuelta} min={esFecha(datos.ida) ? sumar(datos.ida, 1) : minimo} onChange={(e) => cambiar({ vuelta: e.target.value })} aria-describedby="plan-fallo" />
+              <input type="date" value={datos.vuelta} min={esFecha(datos.ida) ? sumar(datos.ida, 1) : minimo} onChange={(e) => { cambiar({ vuelta: e.target.value }); hacer('fechaelegida') }} aria-describedby="plan-fallo" />
             </label>
           </div>
           <div className="plan-campo" role="group" aria-label="Cuántos vais">
@@ -197,19 +212,23 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
   const vuelos = enlacesVuelos({ ...datos, hasta: plan.aeropuerto.iata })
   const { fechas, dias, aeropuerto } = elegirVuelos(vistos, datos, (v) => Boolean(planear(plan, encargar({ ...datos, ida: v.ida, vuelta: v.vuelta }))?.viajes.length))
   const otros = [dias, aeropuerto].filter((v) => v !== undefined)
+  const hayVuelo = Boolean(fechas || otros.length)
+  const pose: EstadoNube = (['reposo', busqueda === 'en marcha' ? 'buscando' : busqueda === 'no' || hayVuelo ? 'reposo' : 'sinresultados', 'ruta', 'hoteles', 'salir'] as const)[paso]
   const frases = [
     propuesta.corto
       ? `Con ${euros(Number(datos.presupuesto))} no llego. Esto es lo mínimo que me sale.`
       : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
-    'Ahora, el avión. Te lo dejo buscado y ordenado por precio.',
-    'Este es el orden que menos carretera te mete. Quita lo que no te guste y la rehago.',
+    busqueda === 'en marcha' ? 'Estoy mirando a cuánto han visto otros viajeros este vuelo.'
+      : fechas || otros.length ? 'He encontrado esto para tus fechas o muy cerca. Compruébalo antes de comprar.'
+      : busqueda === 'no' ? 'Ahora, el avión. Te lo dejo buscado y ordenado por precio.' : 'Nadie ha buscado hace poco un vuelo que te sirva. Míralo aquí, ya va con tus fechas.',
+    'Este es el orden que mejor te cuadra. Quita lo que no te guste y rehago la ruta.',
     'Una cama en cada parada, con tus noches ya puestas.',
     'Y esto, antes de cerrar la maleta.',
   ]
 
   return (
     <div className="plan" ref={caja}>
-      <Presenta mascota={mascota} voz={voz}>{frases[paso]}</Presenta>
+      <Presenta mascota={<Nube estado={pose} gesto={gesto} />} voz={voz}>{frases[paso]}</Presenta>
       <div className="plan-hoja">
         <p className="plan-resumen">
           <span>{corta(datos.ida)} – {corta(datos.vuelta)} · {cuantas(datos.personas, 'persona', 'personas')}</span>
@@ -236,21 +255,21 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
         {paso === 1 && (
           <div className="plan-cara">
             <h3>{origen} – {plan.aeropuerto.nombre}</h3>
-            <p>{conDia(datos.ida)} – {conDia(datos.vuelta)}.{plan.aterriza > 0 && ' Cuento con que llegas al día siguiente de salir.'}</p>
+            <p>{mayuscula(conDia(datos.ida))} – {conDia(datos.vuelta)}.{plan.aterriza > 0 && ' Cuento con que llegas al día siguiente de salir.'}</p>
             {fechas && (
               <p className="plan-precio">
                 <span>Visto desde</span> <strong>{euros(fechas.precio)}</strong>
-                <small>{escalas(fechas)}, ida y vuelta. <a href={fechas.enlace} target="_blank" rel="noreferrer">Ver en Aviasales</a></small>
+                <small>{escalas(fechas)}, ida y vuelta, por persona. <a href={fechas.enlace} target="_blank" rel="noreferrer">Ver en Aviasales</a></small>
               </p>
             )}
             {otros.map((v) => (
               <p className="plan-precio plan-precio-otras" key={v.desde + v.ida + v.vuelta}>
-                <span>{v.desde !== datos.desde && `Desde ${salidas.find(([iata]) => iata === v.desde)?.[1]}, `}{v.ida === datos.ida && v.vuelta === datos.vuelta ? 'en tus fechas' : `del ${corta(v.ida)} al ${corta(v.vuelta)}`}</span> <strong>{euros(v.precio)}</strong>
-                <small>{escalas(v)}{fechas && `, ${euros(fechas.precio - v.precio)} menos`}</small>
-                <button type="button" onClick={() => cambiar({ desde: v.desde, ida: v.ida, vuelta: v.vuelta })}>Cambiar mi viaje a este</button>
+                <span>{v.desde !== datos.desde && `Desde ${salidas.find(([iata]) => iata === v.desde)?.[1]}, `}{v.ida === datos.ida && v.vuelta === datos.vuelta ? 'En tus fechas' : `Del ${corta(v.ida)} al ${corta(v.vuelta)}`}</span> <strong>{euros(v.precio)}</strong>
+                <small>{escalas(v)}, por persona{fechas && `, ${euros(fechas.precio - v.precio)} menos`}</small>
+                <button type="button" onClick={() => { cambiar({ desde: v.desde, ida: v.ida, vuelta: v.vuelta }); hacer(fechas ? 'chollo' : 'encontrado') }}>Cambiar mi viaje a este</button>
               </p>
             ))}
-            {(fechas || otros.length > 0) && <p className="plan-nota">Precios que encontraron otros viajeros en las últimas 48 horas. Pueden haber cambiado.</p>}
+            {(fechas || otros.length > 0) && <p className="plan-nota">Precios que encontraron otros viajeros en los últimos días. Pueden haber cambiado.</p>}
             <a className="plan-enlace" href={vuelos.fechas} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="fechas">
               <span><strong>Los más baratos en tus fechas</strong><small>Precio de ahora mismo, en Skyscanner</small></span><ArrowUpRight aria-hidden="true" />
             </a>
@@ -277,7 +296,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
                 {viaje.estancias.length > 1 && <button type="button" className="plan-quitar" onClick={() => quitar(tramo.parada)}>Quitar {tramo.nombre}</button>}
               </details>
             ))}
-            <p className="plan-nota">{conDia(datos.vuelta)}, de vuelta. {viaje.jornadas.at(-1)!.traslado}</p>
+            <p className="plan-nota">{mayuscula(conDia(datos.vuelta))}, de vuelta. {viaje.jornadas.at(-1)!.traslado}</p>
             {viaje.fuera.length > 0 && (
               <details className="plan-parada">
                 <summary><span><strong>Lo que se queda fuera</strong><small>{viaje.fuera.map((f) => f.nombre).join(', ')}</small></span><ChevronDown aria-hidden="true" /></summary>
@@ -299,7 +318,7 @@ export function Planificador({ destino, plan, hoteles, mascota }: { destino: str
                 return (
                   <li key={tramo.parada}>
                     <small>{tramo.nombre} · {cuantas(noches, 'noche', 'noches')}, del {corta(entra)} al {corta(sale)}</small>
-                    <strong>{hotel ?? `Lo mejor de precio en ${tramo.nombre}`}</strong>
+                    <strong>{hotel ?? `Una habitación en ${tramo.nombre}`}</strong>
                     <p>{hotel && hoteles[tramo.parada]?.[hotel]} {camas[cama]}, {cama === 'especial' ? 'desde' : 'sobre'} {euros(precio)} la noche.</p>
                     <a href={enlaceBooking({ hotel, zona: tramo.zona, entra, sale, personas: datos.personas })} target="_blank" rel="noreferrer" aria-label={`Ver ${hotel ?? tramo.nombre} en Booking con tus fechas`} data-analytics-event="planner_hotel" data-analytics-label={tramo.parada}>Ver precio en Booking <ArrowUpRight aria-hidden="true" /></a>
                   </li>
