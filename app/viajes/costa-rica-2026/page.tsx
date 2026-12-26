@@ -22,7 +22,7 @@ import Link from 'next/link'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
-import { colorDe } from '@/components/album/colores'
+import { colorDe, papelDe } from '@/components/album/colores'
 import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
@@ -109,7 +109,7 @@ export default function CostaRicaPage() {
   const trip = initialTripData
 
   return (
-    <main className="album costa-rica-public costa-rica-blog guia-movil">
+    <main className="album costa-rica-public costa-rica-blog guia-movil" style={{ '--destino': colorDe('costa-rica-2026'), '--papel-guia': papelDe('costa-rica-2026') } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({

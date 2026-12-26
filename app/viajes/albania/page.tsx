@@ -1,6 +1,7 @@
 import '../guia.css'
 import './albania.css'
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import { ArrowDown, ArrowRight, Backpack, BookOpen, Car, HeartPulse, IdCard, MapPin, ShieldCheck, WalletCards, Wifi } from 'lucide-react'
 import Link from 'next/link'
 import { AdSpace } from '@/components/ad-space'
@@ -11,6 +12,7 @@ import { Frases } from '@/components/albania/frases'
 import { MapaAlbania } from '@/components/albania/mapa'
 import { Conversor, Presupuesto } from '@/components/albania/presupuesto'
 import { Carril } from '@/components/album/carril'
+import { colorDe, papelDe } from '@/components/album/colores'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
@@ -64,7 +66,7 @@ const secciones = [
 
 export default function AlbaniaPage() {
   return (
-    <main className="album albania guia-movil">
+    <main className="album albania guia-movil" style={{ '--destino': colorDe('albania'), '--papel-guia': papelDe('albania') } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({

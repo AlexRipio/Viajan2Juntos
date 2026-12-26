@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AdSpace } from '@/components/ad-space'
 import { Carril } from '@/components/album/carril'
-import { colorDe } from '@/components/album/colores'
+import { colorDe, papelDe } from '@/components/album/colores'
 import { Dibujo } from '@/components/album/dibujos'
 import { Foto } from '@/components/album/foto'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
@@ -85,7 +85,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const movil = guiasMovil[slug]
 
   return (
-    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug) } as CSSProperties}>
+    <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug), '--papel-guia': papelDe(slug) } as CSSProperties}>
       <JsonLd
         data={grafo(
           articulo({
