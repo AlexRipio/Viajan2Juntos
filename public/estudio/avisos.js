@@ -2,6 +2,7 @@
 import { el, icono } from './dom.js'
 
 const GRUPOS = {
+  calendario: ['NO SE TE OLVIDE', ''],
   hecho: ['CON TUS CAMBIOS HECHOS', 'míralo y dale el visto bueno'],
   respuesta: ['TE HAN CONTESTADO', 'hay respuesta a tu nota'],
   estilo: ['PORTADA POR ELEGIR', 'elige la que más te guste'],
@@ -11,8 +12,11 @@ const GRUPOS = {
 }
 const COMPARTIR = 'M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2'
 const MAS = 'M4 4h16v16H4zM12 8.500v7M8.500 12h7'
-// Los avisos quedan atados a la dirección en la que se activan: siempre en la definitiva.
+// Los avisos quedan atados a la dirección en la que se activan: mejor en la definitiva. Quien ya
+// tiene la app en la pantalla de inicio con la anterior los activa donde está, sin volver a instalarla.
 const CASA = 'viajan2juntos.es'
+const instalada = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
+const DESCANSO = 3 * 24 * 60 * 60 * 1000 // tras decir que no, se vuelve a ofrecer a los tres días
 const local = location.hostname === 'localhost'
 
 export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca, ir, pedir, refrescar }) {
@@ -43,7 +47,7 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     const pieza = ficha(id)
     return el('li', {}, el('button', { type: 'button', onclick: () => { dialogo.close(); ir(id) } },
       pieza.laminas ? el('img', { src: portada(pieza), alt: '', width: 1080, height: 1350 }) : el('span', { class: 'sin-foto' }, barca()),
-      el('span', {}, el('b', {}, pieza.ejemplo ? `${ficha(pieza.ejemplo.de)?.titulo ?? pieza.titulo} ${pieza.ejemplo.opcion}` : pieza.titulo), pieza.avisos?.[tipo] ?? GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
+      el('span', {}, el('b', {}, pieza.ejemplo ? `${ficha(pieza.ejemplo.de)?.titulo ?? pieza.titulo} ${pieza.ejemplo.opcion}` : pieza.titulo), novedad.falta ?? pieza.avisos?.[tipo] ?? GRUPOS[tipo][1]), icono('M9 4l8 8-8 8')))
   }
 
   function pintarLista() {
@@ -113,12 +117,12 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     const activos = admite && Notification.permission === 'granted' && await suscrito()
     if (activos) {
       const nombre = localStorage.getItem('avisos')
-      decir(el('p', {}, `Activados${nombre ? ` para ${nombre}` : ''}. Como mucho uno por hora, y nunca de noche. `,
+      decir(el('p', {}, `Activados${nombre ? ` para ${nombre}` : ''}. Llegan al momento, y nunca de noche. `,
         el('button', { class: 'enlace', type: 'button', onclick: quitar }, 'quitar')))
       return cuerpo.after(movil)
     }
     if (!desplegado) return plegar()
-    if (location.hostname !== CASA && !local) {
+    if (location.hostname !== CASA && !local && !instalada) {
       return decir(el('p', {}, 'Entérate sin entrar. Se activan una vez, en la dirección nueva.'),
         el('a', { class: 'boton lleno', href: `https://${CASA}${location.pathname}#avisos` }, 'ACTIVAR AVISOS'))
     }
@@ -130,7 +134,7 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     }
     if (!admite) return decir(el('p', {}, 'Este navegador no admite avisos. En el iPhone hace falta iOS 16.4 o posterior.'))
     if (Notification.permission === 'denied') return decir(el('p', {}, 'Están bloqueados. Permítelos en los ajustes del móvil, en Notificaciones.'))
-    decir(el('p', {}, 'Un solo aviso cuando haya algo por ver. Nunca de noche.'), alerta, boton('ACTIVAR AVISOS', activar))
+    decir(el('p', {}, 'Te avisamos cuando estén tus cambios, haya álbumes nuevos o falte algo por programar. Nunca de noche.'), alerta, boton('ACTIVAR AVISOS', activar))
   }
 
   function abrir() {
@@ -140,10 +144,21 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
     dialogo.scrollTop = 0
   }
 
+  /** En la app ya instalada basta un toque para activarlos: se ofrece sin tener que buscar la campana. */
+  async function convieneOfrecerlos() {
+    if (!instalada || !admite || Notification.permission === 'denied') return false
+    if (Date.now() - Number(localStorage.getItem('avisos-luego')) < DESCANSO) return false
+    return !(Notification.permission === 'granted' && await suscrito())
+  }
+
   /** Quien llega tocando un aviso, o a activarlos, encuentra la campana abierta. */
-  function alEntrar() {
-    if (location.hash !== '#avisos') return
-    history.replaceState(null, '', location.pathname)
+  async function alEntrar() {
+    if (location.hash === '#avisos') history.replaceState(null, '', location.pathname)
+    else if (await convieneOfrecerlos()) {
+      dialogo.addEventListener('close', async () => {
+        if (!(await suscrito())) localStorage.setItem('avisos-luego', Date.now())
+      }, { once: true })
+    } else return
     desplegado = true
     abrir()
   }

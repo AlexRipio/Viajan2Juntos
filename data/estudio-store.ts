@@ -51,8 +51,11 @@ export const IDEAS = 'ideas'
 export const ESTADOS_IDEA = ['recibida', 'en-marcha', 'hecha', 'mas-adelante'] as const
 export type EstadoIdea = (typeof ESTADOS_IDEA)[number]
 
-/** Conversaciones que no son de una pieza: ninguna pieza puede llamarse así. */
-export const reservado = (id: string) => id === WEB || id === IDEAS
+/** Los recordatorios del calendario se dan por vistos con este id. */
+export const CALENDARIO = 'calendario'
+
+/** Lo que no es una pieza: ninguna puede llamarse así. */
+export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO
 
 /** A qué sitio de la web nueva se refiere un comentario. */
 export type Lugar = {
@@ -119,6 +122,7 @@ const claves = {
   vistos: `${prefijo}:vistos`,
   moviles: `${prefijo}:moviles`,
   avisados: `${prefijo}:avisados`,
+  turno: `${prefijo}:turno-avisos`,
   llaves: `${prefijo}:llaves-avisos`,
   decisiones: `${prefijo}:decisiones`,
   plan: `${prefijo}:plan`,
@@ -243,9 +247,13 @@ export async function leerAvisados() {
   return (await redis().hgetall<Record<string, string>>(claves.avisados)) ?? {}
 }
 
-export async function marcarAvisado(autor: Autor) {
-  await redis().hset(claves.avisados, { [autor]: new Date().toISOString() })
+export async function marcarAvisado(autor: Autor, hasta = new Date().toISOString()) {
+  await redis().hset(claves.avisados, { [autor]: hasta })
 }
+
+/** Quien coge el turno avisa por toda la tanda. Caduca solo por si el servidor se para a medias. */
+export const tomarTurno = async (segundos: number) => (await redis().set(claves.turno, 1, { nx: true, ex: segundos })) === 'OK'
+export const soltarTurno = () => redis().del(claves.turno)
 
 /** Van en su propia lista para que nada que publique o planifique piezas pueda cogerlos. */
 export async function listarEstilos(): Promise<EstiloCompleto[]> {

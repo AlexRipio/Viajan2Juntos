@@ -453,6 +453,7 @@ function elCalendario() {
 function pintarCalendario() {
   elCalendario().pintar()
   vista.replaceChildren(calendario.nodo)
+  darPorVisto({ id: 'calendario' })
 }
 
 function irAlCalendario(id) {
@@ -510,7 +511,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === ideas.id ? ideas : id === web.id ? { titulo: 'WEB NUEVA' } : buscar(id)),
+  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? { titulo: 'WEB NUEVA' } : buscar(id)),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
