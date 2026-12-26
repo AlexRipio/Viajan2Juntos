@@ -201,8 +201,8 @@
 
   .album.guia-movil .cuentas { border: 0; border-radius: 0; background: none; box-shadow: none; } .guia-movil .cuentas :is(th, td) { padding: 18px 0; } .guia-movil .cuentas td { padding-left: 16px; } .guia-movil .cuentas tr + tr > * { border-top: 2px solid rgb(58 26 14 / .14); }
   .album.guia-movil .evitar li { padding: 14px 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; } .guia-movil .evitar { gap: 0; }
-  .album.guia-movil section[data-vista] details { padding: 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; } .album.guia-movil section[data-vista] summary { padding: 20px 0; }
-  .album.guia-movil section[data-vista] summary { padding-right: 40px; }
+  .album.guia-movil section[data-vista]:not(.planificador) details { padding: 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; } .album.guia-movil section[data-vista]:not(.planificador) summary { padding: 20px 0; }
+  .album.guia-movil section[data-vista]:not(.planificador) summary { padding-right: 40px; }
   .album.guia-movil .iati-editorial-card { border: 0; background: #fffaf0; box-shadow: none; }
 
   /* Sitios, hoteles, platos y restaurantes */
@@ -221,9 +221,6 @@
 
   /* El planificador es el último paso; la despedida cierra la portada. Los dos, con el mismo papel */
   .album.guia-movil > :is(.planificador, .trip-closing) { --fondo: var(--papel-guia); --texto: var(--tinta); --acento: var(--fuerte); background: var(--papel-guia); color: var(--tinta); }
-  .album.album.guia-movil > section.planificador { --suave: color-mix(in srgb, var(--tinta) 88%, var(--papel-guia)); --acento: var(--fuerte); }
-  .album.guia-movil .planificador > .section-shell > h2 { display: none; }
-  .album.guia-movil .planificador :is(.plan-afinar summary, .plan-resumen button, .plan-precio button, .plan-quitar, .plan-camas a, .plan-papeles a, .plan-dias time) { color: var(--fuerte); }
   .album.guia-movil > .trip-closing { order: 3; padding-block: 0 130px; } .album.guia-movil .trip-closing :is(h2, .v2-reveal > span) { color: var(--tinta); }
 
   /* Lo propio de Costa Rica y Albania, también sin cajas dentro de cajas */
