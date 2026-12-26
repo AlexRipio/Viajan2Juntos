@@ -4,6 +4,6 @@ export function crearNube(canvas: HTMLCanvasElement, opciones?: { base?: string 
   estado(nombre: EstadoNube): void
   gesto(nombre: GestoNube): void
   /** Hacia dónde mira, en coordenadas de la ventana. */
-  mirar(x: number, y: number): void
+  mirar(x?: number, y?: number): void
   destruir(): void
 }
