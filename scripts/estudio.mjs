@@ -7,6 +7,8 @@
 //   node scripts/estudio.mjs responder <id> <texto>   contesta en la conversación de una pieza
 //   node scripts/estudio.mjs hecho <id> [texto]       avisa al entrar de que todos sus cambios ya están puestos
 //   node scripts/estudio.mjs avisar            manda un aviso al móvil a quien tenga algo nuevo por ver
+//                                              (subir, responder y hecho ya avisan solos un minuto después, agrupados y nunca de noche;
+//                                              «avisar» recoge lo que quede y los recordatorios del calendario, y dice cuántos móviles hay)
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //   node scripts/estudio.mjs idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto]  dice cómo va una idea
 //                                              (las ideas salen en «pendientes»; se contestan con «responder <idea-…> <texto>»)
