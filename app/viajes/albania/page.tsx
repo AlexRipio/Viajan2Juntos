@@ -14,6 +14,8 @@ import { Carril } from '@/components/album/carril'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
+import { Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { GuiaMovil } from '@/components/guia/guia-movil'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { IatiEditorialCard } from '@/components/iati-affiliate'
 import { JsonLd } from '@/components/json-ld'
@@ -27,6 +29,7 @@ import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { cuentas, dudas, extras, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
 import { fotosAlbania as f } from '@/src/data/fotosAlbania'
 import { fotoPublica } from '@/src/data/fotosLocales'
+import { albaniaMovil } from '@/src/data/guias/movil/albania'
 import { siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
@@ -61,7 +64,7 @@ const secciones = [
 
 export default function AlbaniaPage() {
   return (
-    <main className="album albania">
+    <main className="album albania guia-movil">
       <JsonLd
         data={grafo(
           articulo({
@@ -102,6 +105,8 @@ export default function AlbaniaPage() {
           <li><strong>Mayo</strong> de 2027</li>
         </ul>
       </Portada>
+
+      <GuiaMovil destino="Albania" capitulos={albaniaMovil.capitulos} grupos={gruposDeEstantes(albaniaMovil.estantes)} />
 
       <TripSectionNav ariaLabel="Secciones de la guía de Albania" items={secciones} />
 
@@ -219,6 +224,8 @@ export default function AlbaniaPage() {
           </Carril>
         </div>
       </section>
+
+      <Estantes estantes={albaniaMovil.estantes} />
 
       <GaleriaFotos fotos={[f.busto, f.sarandaMar]} forma="doble" etiqueta="Butrint y Sarandë" />
 

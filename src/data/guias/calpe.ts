@@ -89,7 +89,7 @@ export const calpe: Guia = {
       dormir: [], comer: [],
     },
     {
-      id: 'alrededores', aparte: true, nombre: 'Altea, Guadalest y Fuentes del Algar', tiempo: '1 día', en: [38.5989, -0.0514], buscar: 'Altea, Alicante',
+      id: 'alrededores', aparte: true, nombre: 'Altea, Guadalest y Fuentes del Algar', tiempo: '1 día', en: [38.5989, -0.0514], buscar: 'Altea, Alicante', fotoMovil: f['altea-iglesia'],
       texto: 'Tres pueblos y un río en un radio de media hora. Con coche los juntas en un día.',
       ver: [
         { titulo: 'Fuentes del Algar', texto: 'Cascadas y pozas heladas. Unos 5 € de mediados de junio a mediados de octubre, y 4 € el resto. En invierno cierran pronto, sobre las 15:30.' },

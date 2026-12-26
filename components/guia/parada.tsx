@@ -2,6 +2,7 @@ import { BedDouble, Lightbulb, Navigation, Utensils } from 'lucide-react'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { enMapa } from '@/src/data/guias'
 import type { Parada, Sitio } from '@/src/data/guias/tipos'
+import type { TripImage } from '@/src/data/images'
 import { Pestanas } from './pestanas'
 
 /** Lo que es una zona, un puesto suelto o un consejo no se puede buscar por su nombre en el mapa. */
@@ -29,8 +30,14 @@ function Sitios({ titulo, icono, sitios, mas, zona }: { titulo: 'Dormir' | 'Come
   )
 }
 
+const FotoParada = ({ image, clase }: { image: TripImage; clase?: string }) => (
+  <figure className={clase}>
+    <FotoViaje image={image} loading="lazy" sizes="(max-width: 760px) 66vw, 1180px" />
+    <figcaption>{image.location}</figcaption>
+  </figure>
+)
+
 export function FichaParada({ parada, numero }: { parada: Parada; numero: number }) {
-  const foto = parada.foto ?? parada.fotoMovil
   const marca = parada.aparte ? '+' : numero
   const caras = [
     {
@@ -61,12 +68,8 @@ export function FichaParada({ parada, numero }: { parada: Parada; numero: number
 
   return (
     <article className="parada" id={parada.id}>
-      {foto && (
-        <figure className={parada.foto ? undefined : 'parada-solo-movil'}>
-          <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 66vw, 1180px" />
-          <figcaption>{foto.location}</figcaption>
-        </figure>
-      )}
+      {parada.foto && <FotoParada image={parada.foto} clase={parada.fotoMovil && 'parada-solo-ancho'} />}
+      {parada.fotoMovil && <FotoParada image={parada.fotoMovil} clase="parada-solo-movil" />}
       <div className="parada-cuerpo">
         <header className="parada-cabeza">
           <b aria-hidden="true">{marca}</b>

@@ -18,8 +18,9 @@ export type Capitulo = {
 
 export type Lugar = {
   nombre: string
-  foto: TripImage
-  dato: string
+  /** Sin foto si no hay ninguna que sea de ese sitio. */
+  foto?: TripImage
+  dato?: string
   texto: string
   /** Cómo se busca en Google Maps. */
   mapa: string
@@ -31,16 +32,39 @@ export type Zona = { id: string; nombre: string; foto: TripImage; lugares: Lugar
 export type CarpetaPlatos = {
   id: string
   nombre: string
-  /** Nombre del plato en la ficha, su foto y, si no es exactamente ese plato, el aviso. */
-  platos: { nombre: string; foto: TripImage; aviso?: string }[]
+  /** Nombre del plato en la ficha, su foto y, si no es exactamente ese plato, el aviso. Al menos uno lleva foto: es la de la carpeta. */
+  platos: { nombre: string; foto?: TripImage; aviso?: string }[]
 }
+
+export type Enlace = { texto: string; href: string }
 
 export type GuiaMovil = {
   capitulos: Capitulo[]
   visitar: Zona[]
   platos: CarpetaPlatos[]
-  /** Página de Booking de cada alojamiento, localizada con un buscador (Booking no deja abrirlas de forma automática). Son enlaces normales, sin afiliación. */
-  booking: Record<string, string>
+  /** Enlaces a Booking de cada alojamiento (movil/booking.ts). */
+  booking: Record<string, Enlace[]>
   /** Paradas en las que no hay restaurantes que recomendar, sino un consejo. */
   sinRestaurantes: string[]
 }
+
+/** Lo que se lista dentro de una carpeta. `mapa` y `booking` son enlaces ya hechos. */
+export type Ficha = { nombre: string; foto?: TripImage; aviso?: string; dato?: string; texto: string; mapa?: string; booking?: Enlace[] }
+
+type CarpetaSuelta = {
+  id: string
+  nombre: string
+  foto: TripImage
+  /** Cómo se cuenta lo de dentro: sitio, plato, opción. */
+  uno: string
+  varios: string
+  lista: Ficha[]
+  nota?: string
+  mas?: { texto: string; href: string }
+}
+
+/** Una pantalla de la guía hecha de carpetas o, si es corta, de una sola lista. */
+export type Estante = { id: string; etiqueta: string } & (
+  | { carpetas: CarpetaSuelta[]; siguiente: string }
+  | { lista: Ficha[]; nota?: string }
+)

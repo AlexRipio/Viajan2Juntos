@@ -91,7 +91,7 @@ export const roma: Guia = {
       ],
     },
     {
-      id: 'testaccio-aventino', nombre: 'Testaccio y Aventino', tiempo: 'Media jornada', en: [41.8781, 12.4756], buscar: 'Mercato Testaccio, Roma',
+      id: 'testaccio-aventino', nombre: 'Testaccio y Aventino', tiempo: 'Media jornada', en: [41.8781, 12.4756], buscar: 'Mercato Testaccio, Roma', fotoMovil: f['roma-naranjos'],
       texto: 'El antiguo barrio del matadero, donde nació la cocina de casquería, y al lado una colina de conventos y rosales. Aquí vienen a comer los romanos.',
       ver: [
         { titulo: 'Mercado de Testaccio', texto: 'Puestos de fruta y puestos que cocinan. Ve a mediodía, entre semana, con hambre y sin plan.' },

@@ -14,7 +14,7 @@ export const asturias: Guia = {
   datos: [['Tiempo ideal', '7 días con dos bases; 4 solo para el oeste'], ['Mejor época', 'Mayo, junio y septiembre'], ['Cómo moverse', 'En coche'], ['Aeropuerto', 'Junto a Avilés, cerca de Cudillero']],
   paradas: [
     {
-      id: 'luarca', nombre: 'Luarca', tiempo: '2 o 3 noches', en: [43.5436, -6.5357], buscar: 'Luarca, Asturias', foto: f['asturias-costa'],
+      id: 'luarca', nombre: 'Luarca', tiempo: '2 o 3 noches', en: [43.5436, -6.5357], buscar: 'Luarca, Asturias', foto: f['asturias-costa'], fotoMovil: f['luarca-vista'],
       texto: 'La villa blanca. Un río con siete puentes que acaba en un puerto redondo, casas de indianos y un cementerio con las mejores vistas de la costa. Vive de la pesca y se nota.',
       ver: [
         { titulo: 'La Atalaya', texto: 'Faro, ermita y cementerio blanco colgado sobre el mar. Aquí está enterrado Severo Ochoa, premio Nobel y vecino. Ve al atardecer y en silencio.' },
@@ -40,7 +40,7 @@ export const asturias: Guia = {
       comerMas: 'Báltico y La Farola para menú; Casa Consuelo, en Otur, para cocina de cuchara junto a la carretera.',
     },
     {
-      id: 'busto-cadavedo', nombre: 'Cabo Busto, Cadavedo y Barayo', tiempo: '1 día', en: [43.5686, -6.4711], buscar: 'Cabo Busto, Asturias', foto: f['asturias-arco'],
+      id: 'busto-cadavedo', nombre: 'Cabo Busto, Cadavedo y Barayo', tiempo: '1 día', en: [43.5686, -6.4711], buscar: 'Cabo Busto, Asturias', foto: f['asturias-arco'], fotoMovil: f['asturias-costa'],
       texto: 'El día de andar poco y mirar mucho. Acantilados con prado hasta el borde, una ermita con hórreo y playas a las que hay que bajar.',
       ver: [
         { titulo: 'Ruta de cabo Busto', texto: 'Circular, unos 7 km casi llanos junto al precipicio. Dos o tres horas. Con viento, lejos del borde.' },
@@ -75,7 +75,7 @@ export const asturias: Guia = {
       ],
     },
     {
-      id: 'oviedo-gijon', nombre: 'Oviedo y Gijón', tiempo: '1 día', en: [43.3619, -5.8494], buscar: 'Calle Gascona, Oviedo',
+      id: 'oviedo-gijon', nombre: 'Oviedo y Gijón', tiempo: '1 día', en: [43.3619, -5.8494], buscar: 'Calle Gascona, Oviedo', fotoMovil: f['gijon-laboral'],
       texto: 'Oviedo es piedra limpia, señoras con abrigo y confiterías. Gijón es puerto, playa y ruido bueno. Están a media hora.',
       ver: [
         { titulo: 'Prerrománico del Naranco', texto: 'Santa María del Naranco y San Miguel de Lillo, del siglo IX, en una ladera sobre Oviedo. Más viejos que casi cualquier catedral.' },
@@ -106,7 +106,7 @@ export const asturias: Guia = {
       comer: [['El Molín de Mingo', 'cerca de Arriondas, precio medio', 'Fabada, tortos y pitu de caleya en un molino al final de una carretera estrecha. Reserva.']],
     },
     {
-      id: 'oriente', nombre: 'Gulpiyuri y los bufones', tiempo: '1 día', en: [43.4475, -4.8861], buscar: 'Playa de Gulpiyuri, Asturias',
+      id: 'oriente', nombre: 'Gulpiyuri y los bufones', tiempo: '1 día', en: [43.4475, -4.8861], buscar: 'Playa de Gulpiyuri, Asturias', fotoMovil: f['asturias-arco'],
       texto: 'Una playa sin mar a la vista, en mitad de un prado, y agujeros por los que el Cantábrico respira.',
       ver: [
         { titulo: 'Gulpiyuri', texto: 'El agua entra por debajo de la roca. Con marea baja no queda más que arena: ve cerca de la pleamar.' },

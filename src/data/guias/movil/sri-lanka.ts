@@ -1,5 +1,6 @@
 import { fotosDestino as f } from '../../fotosViajes'
 import { images } from '../../images'
+import { paginasDeBooking } from './booking'
 import type { GuiaMovil } from './tipos'
 
 const antes = 'Antes de salir'
@@ -132,7 +133,7 @@ export const sriLankaMovil: GuiaMovil = {
     },
   ],
 
-  booking: {
+  booking: paginasDeBooking('lk', {
     'Galaxy View Homestay': 'galaxy-view-home-stay-sigiriya',
     'The Hideout Sigiriya': 'gues-house-the-hideout-sigiriya',
     'Water Garden Sigiriya': 'water-garden-sigiriya',
@@ -157,6 +158,6 @@ export const sriLankaMovil: GuiaMovil = {
     'Sirene Galle Fort': 'sirene-galle-fort',
     'Yaalu Maalu Chill': 'yaalu-maalu-chill-cabana-and-restaurant',
     'Hangten SurfSkate Hostel': 'hangten-hostel',
-  },
+  }),
   sinRestaurantes: ['ciudades-antiguas', 'udawalawe'],
 }

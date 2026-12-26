@@ -36,7 +36,7 @@ export const sevilla: Guia = {
       ],
     },
     {
-      id: 'triana', nombre: 'Triana', tiempo: 'Media jornada', en: [37.3847, -6.0036], buscar: 'Triana, Sevilla', foto: f['sevilla-torre-oro'],
+      id: 'triana', nombre: 'Triana', tiempo: 'Media jornada', en: [37.3847, -6.0036], buscar: 'Triana, Sevilla', foto: f['sevilla-torre-oro'], fotoMovil: f['sevilla-triana'],
       texto: 'Barrio de alfareros, marineros y flamencos. Cruza el puente por la mañana para el mercado y vuelve al atardecer, que la ciudad se mira desde este lado.',
       ver: [
         { titulo: 'Mercado y castillo de San Jorge', texto: 'De lunes a sábado, hasta las 15:00. Debajo están las ruinas de la sede de la Inquisición, y se visitan gratis.' },

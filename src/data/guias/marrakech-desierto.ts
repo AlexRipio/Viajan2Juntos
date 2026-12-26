@@ -44,7 +44,7 @@ export const marrakech: Guia = {
       ],
     },
     {
-      id: 'gueliz', nombre: 'Majorelle y la ciudad nueva', tiempo: 'Media jornada', en: [31.6416, -8.0031], buscar: 'Jardin Majorelle, Marrakech',
+      id: 'gueliz', nombre: 'Majorelle y la ciudad nueva', tiempo: 'Media jornada', en: [31.6416, -8.0031], buscar: 'Jardin Majorelle, Marrakech', fotoMovil: f['marrakech-majorelle'],
       texto: 'Avenidas, cafés y galerías. Un buen descanso de la medina a media estancia.',
       ver: [
         { titulo: 'Jardín Majorelle', texto: 'Desde 170 dírhams (15,70 €), solo con entrada comprada en internet para una hora concreta. Primera o última franja.' },
@@ -73,7 +73,7 @@ export const marrakech: Guia = {
       comer: [['Madfouna', 'pídela antes', 'La llaman pizza bereber: pan relleno de carne, cebolla y especias, hecho en la brasa.']],
     },
     {
-      id: 'agafay-zagora', aparte: true, nombre: 'Agafay o Zagora, si no hay tiempo', tiempo: '1 tarde o 2 días', en: [31.4333, -8.1667], buscar: 'Agafay Desert, Marrakech',
+      id: 'agafay-zagora', aparte: true, nombre: 'Agafay o Zagora, si no hay tiempo', tiempo: '1 tarde o 2 días', en: [31.4333, -8.1667], buscar: 'Agafay Desert, Marrakech', fotoMovil: f['marrakech-agafay'],
       texto: 'Dos atajos, y ninguno sustituye a Merzouga. Agafay son colinas de piedra a 45 minutos de la ciudad, con el Atlas nevado de fondo. Zagora tiene arena, pero dunas bajas, y está a siete horas.',
       ver: [
         { titulo: 'Atardecer y cena en Agafay', texto: 'Desde unos 18 € con transporte y cena. Funciona muy bien para la última noche.' },
