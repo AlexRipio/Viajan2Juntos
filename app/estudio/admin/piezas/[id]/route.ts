@@ -1,6 +1,10 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
+import { avisarPronto } from '@/data/estudio-reparto'
 import { borrarPieza, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, reservado, type Pieza } from '@/data/estudio-store'
+
+/** El aviso espera a que acabe la tanda de subidas. */
+export const maxDuration = 120
 
 type Contexto = { params: Promise<{ id: string }> }
 type Registro = Record<string, unknown>
@@ -41,9 +45,11 @@ export async function PUT(request: Request, { params }: Contexto) {
     ...(cuerpo.tipo === 'estilo' ? { tipo: 'estilo' as const } : {}),
     ...(cuerpo.tipo === 'ejemplo' ? { tipo: 'ejemplo' as const, ejemplo: { de, opcion } } : {}),
   }
-  return conAlmacen(async () =>
-    (await guardarPieza(pieza)) ? json({ pieza }) : json({ error: 'Faltan láminas por subir' }, 409),
-  )
+  return conAlmacen(async () => {
+    if (!(await guardarPieza(pieza))) return json({ error: 'Faltan láminas por subir' }, 409)
+    avisarPronto()
+    return json({ pieza })
+  })
 }
 
 /** Cambia lo que acompaña a la pieza sin tocar su versión: la decisión se conserva. */
