@@ -4,6 +4,7 @@ import { AnimatedNumber } from '@/components/animated-number'
 import { Intro } from '@/components/album/intro'
 import { Avion, Planeta } from '@/components/album/planeta'
 import { Expositor } from '@/components/expositor'
+import { SeccionPlanifica } from '@/components/planifica/seccion'
 import { KineticWords, Reveal } from '@/components/reveal'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
@@ -45,6 +46,8 @@ export default function HomePage() {
           <Reveal className="cuadro" delay={0.2}><figure><img src="/about/atardecer-playa.webp" width="900" height="1200" loading="lazy" alt="Andrea y Alejandro frente a un atardecer en la playa" /><figcaption>Playa Santa Teresa</figcaption></figure></Reveal>
         </div>
       </section>
+
+      <SeccionPlanifica />
 
       <ScrollStory />
 
