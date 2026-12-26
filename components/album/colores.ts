@@ -19,7 +19,7 @@ export const coloresDestino: Record<string, string> = {
   albania: '#2b5f75',
 }
 
-/* El papel de cada guía en el móvil: un tono claro que recuerda al sitio. Encima van la tinta y, en carpetas y botones, el color de arriba. */
+/* El papel de cada guía en el móvil: un tono claro que recuerda al sitio. Encima van la tinta y, en el menú y los botones, el color de arriba. */
 const papeles: Record<string, string> = {
   'costa-rica-2026': '#c0e0ab', // selva
   'roma-2026': '#f6c592', // fachadas al sol

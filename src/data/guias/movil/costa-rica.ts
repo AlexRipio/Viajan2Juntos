@@ -9,58 +9,48 @@ import { images, type TripImage } from '../../images'
 import { buscarEnBooking } from './booking'
 import type { Capitulo, Estante } from './tipos'
 
-const antes = 'Antes de salir'
-const alli = 'Ya en Costa Rica'
-const final = 'Para rematar'
 
 const enMapa = (texto: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${texto}, Costa Rica`)}`
 
 const capitulos: Capitulo[] = [
   {
-    id: 'antes', fase: antes, titulo: 'Antes de comprar', frase: 'Clima, coche, dinero y maleta', foto: b.arenalTarde,
+    id: 'antes', titulo: 'Antes de comprar', frase: 'Clima, coche, dinero y maleta', foto: b.arenalTarde,
     relato: 'Lo que nos habría gustado saber antes de pagar los vuelos.',
-    partes: [{ id: 'esencial', nombre: 'Lo primero' }, { id: 'preparar', nombre: 'Preparar' }, { id: 'seguro', nombre: 'Seguro' }],
+    partes: [{ id: 'esencial', nombre: 'Lo primero' }, { id: 'preparar', nombre: 'Papeles y maleta' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
   },
   {
-    id: 'la-ruta', fase: antes, titulo: 'La ruta', frase: '10, 15 o 20 días', foto: b.arenalReflejo,
+    id: 'la-ruta', titulo: 'La ruta', frase: '10, 15 o 20 días', foto: b.arenalReflejo,
     relato: 'Las carreteras cambian todos los cálculos. Elige menos sitios y dales más tiempo.',
-    puente: 'Ya tienes lo básico. Toca repartir los días.',
-    partes: [{ id: 'itinerarios', nombre: 'Itinerarios' }, { id: 'diario', nombre: 'La nuestra' }, { id: 'mapa-ruta', nombre: 'Mapa' }, { id: 'empezar', nombre: 'La guía' }],
+    partes: [{ id: 'itinerarios', nombre: 'Itinerarios' }, { id: 'diario', nombre: 'Nuestra ruta' }, { id: 'mapa-ruta', nombre: 'Mapa' }, { id: 'empezar', nombre: 'Lo básico' }],
   },
   {
-    id: 'visitar', fase: alli, titulo: 'Qué visitar', frase: 'Volcanes, selva y dos mares', foto: b.manuelAntonioPunta,
-    relato: 'Seis paradas de nuestra ruta y cinco más por si te sobran días. Abre una carpeta.',
-    puente: 'Con la ruta hecha, mira qué te espera en cada parada.',
+    id: 'visitar', titulo: 'Qué visitar', frase: 'Volcanes, selva y dos mares', foto: b.manuelAntonioPunta,
+    relato: 'Seis paradas de nuestra ruta y cinco más por si te sobran días. Elige y entra.',
     partes: [{ id: 'visitar-zonas', nombre: 'Qué visitar', alias: ['destinos', 'extras'] }],
   },
   {
-    id: 'dormir', fase: alli, titulo: 'Dónde dormir', frase: 'Dónde dormimos y otras opciones', foto: b.monteverdeMirador,
-    relato: 'El primero de cada carpeta es donde dormimos nosotros. Debajo, alternativas de más y de menos precio.',
-    puente: 'Ya sabes qué ver. Ahora, dónde dejar la mochila.',
+    id: 'dormir', titulo: 'Dónde dormir', frase: 'Dónde dormimos y otras opciones', foto: b.monteverdeMirador,
+    relato: 'El primero de cada zona es donde dormimos nosotros. Debajo, alternativas de más y de menos precio.',
     partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir', alias: ['mapa-lugares'] }],
   },
   {
-    id: 'comer', fase: alli, titulo: 'Qué comer', frase: 'Platos ticos y sodas', foto: f['plato-casado'],
+    id: 'comer', titulo: 'Qué comer', frase: 'Platos ticos y sodas', foto: f['plato-casado'],
     relato: 'Busca una soda, pide el casado y deja las cenas con vistas para un día señalado.',
-    puente: 'La cama está. Falta la cena.',
     partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
   },
   {
-    id: 'moverte', fase: alli, titulo: 'Moverte', frase: 'Coche, ferry y tramos largos', foto: b.montezumaCosta,
+    id: 'moverte', titulo: 'Moverte', frase: 'Coche, ferry y tramos largos', foto: b.montezumaCosta,
     relato: 'Los kilómetros engañan. Estos son los tiempos que nos salieron a nosotros.',
-    puente: 'Con la tripa llena, a la carretera.',
     partes: [{ id: 'moverse', nombre: 'Moverte' }],
   },
   {
-    id: 'consejos', fase: final, titulo: 'Lo aprendido', frase: 'Lo que pagamos y lo que cambiaríamos', foto: images.personalMonkeyManuelAntonio,
+    id: 'consejos', titulo: 'Lo aprendido', corto: 'Lo aprendido', frase: 'Lo que pagamos y lo que cambiaríamos', foto: images.personalMonkeyManuelAntonio,
     relato: 'Con la ruta ya hecha, esto es lo que te contaríamos con un café delante.',
-    puente: 'Lo grande ya está. Quedan los detalles.',
-    partes: [{ id: 'experiencia', nombre: 'Lo aprendido' }, { id: 'diario-visual', nombre: 'Nuestras fotos', alias: ['galeria-fotos'] }],
+    partes: [{ id: 'experiencia', nombre: 'Qué cambiaríamos' }, { id: 'diario-visual', nombre: 'Nuestras fotos', alias: ['galeria-fotos'] }],
   },
   {
-    id: 'preguntas', fase: final, titulo: 'Dudas', frase: 'Respuestas cortas', foto: b.cahuitaPerezoso,
+    id: 'preguntas', titulo: 'Dudas', frase: 'Respuestas cortas', foto: b.cahuitaPerezoso,
     relato: 'Lo que nos preocupaba antes de ir y ahora podemos responder.',
-    puente: '¿Te queda alguna pregunta?',
     partes: [{ id: 'dudas-experiencia', nombre: 'Dudas' }],
   },
 ]
@@ -124,7 +114,7 @@ const estantes: Estante[] = [
     })),
   },
   {
-    id: 'platos-carpetas', etiqueta: 'Qué comer', siguiente: 'Más platos',
+    id: 'platos-carpetas', etiqueta: 'Platos típicos', siguiente: 'Más platos',
     carpetas: [
       {
         id: 'platos-soda', nombre: 'En una soda', foto: f['plato-casado'], uno: 'plato', varios: 'platos',
@@ -145,7 +135,7 @@ const estantes: Estante[] = [
     ],
   },
   {
-    id: 'restaurantes', etiqueta: 'Restaurantes', siguiente: 'Comer en',
+    id: 'restaurantes', etiqueta: 'Dónde probarlos', siguiente: 'Comer en',
     carpetas: zonas.map(({ guia, extra, fotos }) => ({
       id: `restaurantes-${guia.slug}`, nombre: guia.title, foto: fotos.doble[0], uno: 'sitio', varios: 'sitios',
       lista: extra.eatRecommendations.map(recomendado),

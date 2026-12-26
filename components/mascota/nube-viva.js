@@ -334,7 +334,7 @@ export function crearNube(canvas, { base = '/mascota/', manual = false, sufijo =
   });
   const limpia = [];
   if (!manual) {
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting && !document.hidden; arranca(); }); io.observe(canvas);
+    const io = new IntersectionObserver((avisos) => { visible = avisos[avisos.length - 1].isIntersecting && !document.hidden; arranca(); }); io.observe(canvas);
     const ro = new ResizeObserver(() => { tam(); if (img) dibuja(); }); ro.observe(canvas);
     const vis = () => { visible = !document.hidden; arranca(); }, mv = (e) => { if (e.pointerType === 'mouse') mirar(e.clientX, e.clientY); };
     document.addEventListener('visibilitychange', vis); canvas.addEventListener('click', tocar); addEventListener('pointermove', mv, { passive: true });

@@ -3,16 +3,15 @@ import { filipinas } from '../filipinas-2024'
 import { montar } from './montar'
 
 export const filipinasMovil = montar(filipinas, {
-  alli: 'Ya en las islas',
   pasos: {
     antes: { foto: f['el-nido-bahia'], frase: 'Cuándo ir, papeles y dinero', relato: 'Aquí el tiempo decide la ruta. Mira primero el mes y luego las islas.' },
-    ruta: { foto: f['el-nido-barca'], frase: '14 o 21 días, isla a isla', relato: 'Son más de siete mil islas. Elige una zona, dos como mucho, y deja un día suelto por si el mar se pone serio.', puente: 'Ya tienes fechas. Toca elegir islas.' },
-    visitar: { foto: f['el-nido-laguna'], frase: 'Lagunas, cascadas, colinas y olas', relato: 'Abre la carpeta de una isla. Dentro tienes cada sitio, lo que cuesta y su mapa.', puente: 'Con las islas elegidas, mira qué hay en cada una.' },
-    dormir: { foto: f['siquijor-playa'], frase: 'De hostel a resort, con su enlace', relato: 'Elige la isla y compara. Los precios se mueven: míralos con tus fechas.', puente: 'Ya sabes qué ver. Ahora, dónde dejar la mochila.' },
-    comer: { foto: f['plato-adobo'], frase: '10 platos y dónde pedirlos', relato: 'Mucho cerdo, mucho vinagre y arroz con todo. El pescado, a la brasa y del día.', puente: 'La cama está. Falta la cena.' },
-    moverte: { foto: f['el-nido-helicopter'], frase: 'Vuelos, ferris, furgonetas y moto', relato: 'Lo que más tiempo se come del viaje. Cuéntalo antes de reservar nada.', puente: 'Con la tripa llena, al ferry.' },
-    consejos: { foto: f['siargao-pasarela'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.', puente: 'Lo grande ya está. Quedan los detalles.' },
-    preguntas: { foto: f['el-nido-kayak'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de comprar el vuelo.', puente: '¿Te queda alguna pregunta?' },
+    ruta: { foto: f['el-nido-barca'], frase: '14 o 21 días, isla a isla', relato: 'Son más de siete mil islas. Elige una zona, dos como mucho, y deja un día suelto por si el mar se pone serio.' },
+    visitar: { foto: f['el-nido-laguna'], frase: 'Lagunas, cascadas, colinas y olas', relato: 'Elige una isla y entra. Tienes cada sitio, lo que cuesta y su mapa.' },
+    dormir: { foto: f['siquijor-playa'], frase: 'De hostel a resort, con su enlace', relato: 'Elige la isla y compara. Los precios se mueven: míralos con tus fechas.' },
+    comer: { foto: f['plato-adobo'], frase: '10 platos y dónde pedirlos', relato: 'Mucho cerdo, mucho vinagre y arroz con todo. El pescado, a la brasa y del día.' },
+    moverte: { foto: f['el-nido-helicopter'], frase: 'Vuelos, ferris, furgonetas y moto', relato: 'Lo que más tiempo se come del viaje. Cuéntalo antes de reservar nada.' },
+    consejos: { foto: f['siargao-pasarela'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.' },
+    preguntas: { foto: f['el-nido-kayak'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de comprar el vuelo.' },
   },
   visitar: {
     'el-nido': [

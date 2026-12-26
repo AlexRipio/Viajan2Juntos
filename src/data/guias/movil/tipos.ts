@@ -1,18 +1,17 @@
 import type { TripImage } from '../../images'
 
-/** Uno de los pasos en que se cuenta el viaje. Cada uno abre su pantalla. */
+/** Uno de los pasos en que se cuenta el viaje. Cada uno abre su pantalla; el orden y las fases los pone movil/recorrido.ts. */
 export type Capitulo = {
   id: string
-  fase: string
   titulo: string
+  /** Nombre en el menú de arriba, si no vale el de siempre (movil/recorrido.ts). */
+  corto?: string
   /** Lo que se lee en la portada, debajo del título. */
   frase: string
   /** Lo que se lee al entrar. */
   relato: string
-  /** Lo que lleva hasta este paso desde el anterior. */
-  puente?: string
   foto: TripImage
-  /** Secciones de la página que forman el paso. Con más de una, salen pestañas. `alias` son anclas que también llevan ahí. */
+  /** Secciones de la página que forman el paso. Con más de una, el paso abre con la lista para entrar en cada una. `alias` son anclas que también llevan ahí. */
   partes: { id: string; nombre: string; alias?: string[] }[]
 }
 
@@ -63,7 +62,7 @@ type CarpetaSuelta = {
   mas?: { texto: string; href: string }
 }
 
-/** Una pantalla de la guía hecha de carpetas o, si es corta, de una sola lista. */
+/** Una pantalla de la guía hecha de secciones o, si es corta, de una sola lista. */
 export type Estante = { id: string; etiqueta: string } & (
   | { carpetas: CarpetaSuelta[]; siguiente: string }
   | { lista: Ficha[]; nota?: string }

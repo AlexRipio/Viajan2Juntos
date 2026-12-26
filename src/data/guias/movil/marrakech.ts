@@ -3,16 +3,15 @@ import { marrakech } from '../marrakech-desierto'
 import { montar } from './montar'
 
 export const marrakechMovil = montar(marrakech, {
-  alli: 'Ya en Marruecos',
   pasos: {
     antes: { foto: f['marrakech-atlas'], frase: 'Cuándo ir, papeles y dirhams', relato: 'Mira el calor y el calendario de Ramadán antes de comprar nada. Luego, el pasaporte.' },
-    ruta: { foto: f['merzouga-caravana'], frase: '3 días de ciudad o 6 con dunas', relato: 'La duda es siempre la misma: si te da tiempo a ir al desierto. Aquí tienes las dos versiones.', puente: 'Ya tienes fechas. Toca repartir los días.' },
-    visitar: { foto: f['marrakech-ben-youssef'], frase: 'Palacios, zocos, jardines y dunas', relato: 'Abre la carpeta de una zona. Dentro tienes cada sitio, lo que cuesta y su mapa.', puente: 'Con la ruta hecha, mira qué hay en cada sitio.' },
-    dormir: { foto: f['marrakech-azulejos'], frase: 'Riads y jaimas, con su enlace', relato: 'En la medina se duerme en un riad: puerta fea, patio precioso. En las dunas, en jaima.', puente: 'Ya sabes qué ver. Ahora, dónde dejar la mochila.' },
-    comer: { foto: f['plato-tajin'], frase: '8 platos y dónde pedirlos', relato: 'Guisos de horas, pan para mojar y té muy dulce. El plato de la ciudad es la tanjia, no el tajín.', puente: 'La cama está. Falta la cena.' },
-    moverte: { foto: f['marrakech-calle'], frase: 'Taxis, autobuses y el desierto', relato: 'Dentro de la medina, a pie. Para lo demás conviene saber el precio antes de subirse.', puente: 'Con la tripa llena, al camino.' },
-    consejos: { foto: f['marrakech-especias'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.', puente: 'Lo grande ya está. Quedan los detalles.' },
-    preguntas: { foto: f['merzouga-descanso'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de comprar el vuelo.', puente: '¿Te queda alguna pregunta?' },
+    ruta: { foto: f['merzouga-caravana'], frase: '3 días de ciudad o 6 con dunas', relato: 'La duda es siempre la misma: si te da tiempo a ir al desierto. Aquí tienes las dos versiones.' },
+    visitar: { foto: f['marrakech-ben-youssef'], frase: 'Palacios, zocos, jardines y dunas', relato: 'Elige una zona y entra. Tienes cada sitio, lo que cuesta y su mapa.' },
+    dormir: { foto: f['marrakech-azulejos'], frase: 'Riads y jaimas, con su enlace', relato: 'En la medina se duerme en un riad: puerta fea, patio precioso. En las dunas, en jaima.' },
+    comer: { foto: f['plato-tajin'], frase: '8 platos y dónde pedirlos', relato: 'Guisos de horas, pan para mojar y té muy dulce. El plato de la ciudad es la tanjia, no el tajín.' },
+    moverte: { foto: f['marrakech-calle'], frase: 'Taxis, autobuses y el desierto', relato: 'Dentro de la medina, a pie. Para lo demás conviene saber el precio antes de subirse.' },
+    consejos: { foto: f['marrakech-especias'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al tercer día y vienen mejor el primero.' },
+    preguntas: { foto: f['merzouga-descanso'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de comprar el vuelo.' },
   },
   visitar: {
     medina: [

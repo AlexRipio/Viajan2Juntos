@@ -49,7 +49,7 @@ export function cuidarFotos(guia: HTMLElement) {
   const adelantar = () => {
     const red = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     if (red?.saveData || !window.matchMedia('(max-width: 760px)').matches) return
-    for (const foto of guia.querySelectorAll<HTMLImageElement>('.puertas img, .carpetas img')) {
+    for (const foto of guia.querySelectorAll<HTMLImageElement>('.puertas img, .secciones img')) {
       foto.fetchPriority = 'low'
       foto.loading = 'eager'
     }

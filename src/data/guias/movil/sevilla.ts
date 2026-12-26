@@ -3,16 +3,15 @@ import { sevilla } from '../sevilla'
 import { montar } from './montar'
 
 export const sevillaMovil = montar(sevilla, {
-  alli: 'Ya en Sevilla',
   pasos: {
     antes: { foto: f['sevilla-calle'], frase: 'Cuándo ir y cuánto cuesta', relato: 'En agosto se vive de noche; en Semana Santa y Feria se reserva con meses. Empieza por el calendario.' },
-    ruta: { foto: f['sevilla-setas-aire'], frase: '2, 3 o 4 días', relato: 'Lo grande a primera hora, la siesta en serio y la calle cuando cae el sol.', puente: 'Ya tienes fechas. Toca repartir los días.' },
-    visitar: { foto: f['sevilla-alcazar'], frase: 'Patios, torres, azulejos y barrios', relato: 'Abre la carpeta de una zona. Dentro tienes cada sitio, lo que cuesta y su mapa.', puente: 'Con los días repartidos, mira qué hay en cada barrio.' },
-    dormir: { foto: f['sevilla-giralda'], frase: 'Hoteles por barrio, con su enlace', relato: 'Santa Cruz para estar en medio, Triana para el río, la Alameda para salir.', puente: 'Ya sabes qué ver. Ahora, dónde dejar la maleta.' },
-    comer: { foto: f['plato-salmorejo'], frase: '9 tapas y dónde pedirlas', relato: 'Una tapa y una caña en cada bar, y al siguiente. Sentarse a cenar es opcional.', puente: 'La cama está. Falta la cena.' },
-    moverte: { foto: f['sevilla-torre-oro'], frase: 'A pie, tranvía y bici', relato: 'Es plana y se anda entera. Lo que hay que esquivar son las horas de sol.', puente: 'Con la tripa llena, a la calle.' },
-    consejos: { foto: f['sevilla-barcas'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al segundo día y vienen mejor el primero.', puente: 'Lo grande ya está. Quedan los detalles.' },
-    preguntas: { foto: f['sevilla-puente'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.', puente: '¿Te queda alguna pregunta?' },
+    ruta: { foto: f['sevilla-setas-aire'], frase: '2, 3 o 4 días', relato: 'Lo grande a primera hora, la siesta en serio y la calle cuando cae el sol.' },
+    visitar: { foto: f['sevilla-alcazar'], frase: 'Patios, torres, azulejos y barrios', relato: 'Elige una zona y entra. Tienes cada sitio, lo que cuesta y su mapa.' },
+    dormir: { foto: f['sevilla-giralda'], frase: 'Hoteles por barrio, con su enlace', relato: 'Santa Cruz para estar en medio, Triana para el río, la Alameda para salir.' },
+    comer: { foto: f['plato-salmorejo'], frase: '9 tapas y dónde pedirlas', relato: 'Una tapa y una caña en cada bar, y al siguiente. Sentarse a cenar es opcional.' },
+    moverte: { foto: f['sevilla-torre-oro'], frase: 'A pie, tranvía y bici', relato: 'Es plana y se anda entera. Lo que hay que esquivar son las horas de sol.' },
+    consejos: { foto: f['sevilla-barcas'], frase: 'Lo que casi nadie cuenta', relato: 'Cosas que se aprenden al segundo día y vienen mejor el primero.' },
+    preguntas: { foto: f['sevilla-puente'], frase: 'Respuestas cortas', relato: 'Lo que se suele preguntar antes de reservar.' },
   },
   visitar: {
     'alcazar-santa-cruz': [

@@ -124,8 +124,6 @@
   .album .planificador .section-shell { width: auto; margin: 0 12px; }
   .plan-casilla, .plan-boton, .album .plan summary, .plan-opciones button, .album .plan-enlace { padding-inline: 20px; }
   .album .plan :is(.plan-resumen, .plan-fallo, .plan-nota, h3, .plan-aviso), .album .plan-cara > p, .plan-dias li, .plan-cambios, .plan-fuera, .plan-cuentas, :is(.plan-camas, .plan-papeles) li { padding-inline: 20px; } .plan .plan-parada > .plan-quitar { margin-inline: 20px; }
-  /* Va en la portada de la guía, detrás de las puertas, y no dentro de cada pantalla. */
-  .album.guia-movil:not([data-capitulo]) > section.planificador { display: block; order: 3; padding: 0 0 150px; }
 }
 @media (max-width: 360px) { .plan-casilla { padding-inline: 14px; } .album .plan-casilla > strong { font-size: 1.35rem; } .plan-pasos button { font-size: .92rem; } }
 @media (prefers-reduced-motion: reduce) { .plan-cara, .plan[data-piensa]::before { animation: none; } .plan *, .plan::before { transition: none; } }
