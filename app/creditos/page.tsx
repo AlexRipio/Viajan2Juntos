@@ -86,6 +86,10 @@ export default function CreditsPage() {
         </ul>
       </section>
       <section>
+        <h2>Mapas del planificador</h2>
+        <p>Los planos de las ciudades de la portada (ríos, costa, parques y barrios) están dibujados con datos de © colaboradores de OpenStreetMap, disponibles con la licencia Open Database License (ODbL). <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Ver la licencia <ExternalLink /></a></p>
+      </section>
+      <section>
         <h2>Imágenes de alojamientos</h2>
         <p>Las tarjetas públicas de alojamientos utilizan imágenes oficiales del propio hotel o de sus plataformas de reserva, se muestran como referencia editorial del establecimiento y pertenecen a sus respectivos titulares. No usamos fotografías genéricas para representar hoteles. Si un titular desea solicitar una corrección o retirada puede escribir a <a href="mailto:hola@viajan2juntos.es">hola@viajan2juntos.es</a>.</p>
       </section>

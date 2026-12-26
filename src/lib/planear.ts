@@ -34,8 +34,8 @@ export type Viaje = {
   noches: number
   estancias: Estancia[]
   jornadas: Jornada[]
-  /** En las ciudades, lo que se visita. */
-  visitas?: { id: string; nombre: string }[]
+  /** En las ciudades, lo que se visita y qué día de la estancia, empezando por el 1. */
+  visitas?: { id: string; nombre: string; dia: number }[]
   gastos: Gastos
   /** Horas de traslados, del aeropuerto al aeropuerto. */
   horas: number
@@ -352,7 +352,7 @@ function planearCiudad(plan: Plan, { ida, vuelta, personas, gustos = [], presupu
       if (cabe) return { ...dato, porque: '', cabe }
       return { ...dato, porque: dias.every((d) => v.cierra?.includes(d)) ? 'Esos días está cerrado.' : (v.mitades ?? 1) > 1 ? 'Pide más días.' : 'No cuadra con el horario de esos días.', cabe }
     })
-    return { estilo, noches, horas: 0, porque, gastos, estancias, jornadas, visitas: colocadas.map(({ visita }) => ({ id: visita.id, nombre: visita.nombre })), fuera }
+    return { estilo, noches, horas: 0, porque, gastos, estancias, jornadas, visitas: colocadas.map(({ visita, hueco }) => ({ id: visita.id, nombre: visita.nombre, dia: diaDe(hueco) + 1 })), fuera }
   })
   return { noches, comparadas, avisos: avisosDe(plan, mes, llegada, vuelta), corto, viajes }
 }

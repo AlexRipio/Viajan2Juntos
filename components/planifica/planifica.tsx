@@ -17,6 +17,7 @@ const textos = {
   saludo: (rutas: number) => (rutas < 20 ? 'Esta es la ruta que mejor te encaja. Mueve los días y la cambio.' : `He comparado ${rutas.toLocaleString('es-ES', { useGrouping: 'always' })} rutas y me quedo con esta. Mueve los días y la cambio.`),
   boton: 'Montar mi viaje',
   despues: 'Te llevas la ruta día a día, los vuelos buscados y una cama en cada parada.',
+  despuesCiudad: 'Te llevas las visitas repartidas por días, los vuelos buscados y dónde dormir.',
 }
 
 const DIAS_DE_INICIO = 14
@@ -26,7 +27,7 @@ const mas = (fecha: string, dias: number) => iso(new Date(Date.parse(fecha) + di
 const valida = (fecha: string) => /^\d{4}-\d{2}-\d{2}$/.test(fecha) && !Number.isNaN(Date.parse(fecha))
 const hoy = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))) }
 
-const lista = (cosas: string[]) => (cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} y ${cosas.at(-1)}`)
+const lista = (cosas: string[]) => (cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} ${/^h?[ií]/i.test(cosas.at(-1)!) ? 'e' : 'y'} ${cosas.at(-1)}`)
 
 /** Un sábado de aquí a dos meses: algo sensato con lo que empezar. */
 function salidaInicial() {
@@ -38,7 +39,17 @@ function rutaDe(mapa: Mapa, dias: number, ida: string) {
   const noches = dias - 1 - mapa.aterriza
   const mitad = valida(ida) ? Number(mas(ida, mapa.aterriza + Math.floor(noches / 2)).slice(5, 7)) - 1 : 1
   const i = dias - mapa.dias[0]
-  return { ruta: mapa.rutas[mapa.cual[mitad][i]], aviso: mapa.avisos[mitad], comparadas: mapa.comparadas[mitad][i] }
+  // En una ciudad, el día de la semana cambia lo que está abierto.
+  const fila = mapa.ciudad ? mitad * 7 + (valida(ida) ? new Date(ida).getUTCDay() : 6) : mitad
+  return { ruta: mapa.rutas[mapa.cual[fila][i]], aviso: mapa.avisos[mitad], comparadas: mapa.comparadas[fila][i] }
+}
+
+/** En el móvil los destinos van en una tira: el elegido se queda a la vista. */
+function centrar(ficha: HTMLElement) {
+  const tira = ficha.parentElement!
+  const [a, b] = [ficha.getBoundingClientRect(), tira.getBoundingClientRect()]
+  const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  tira.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: calma ? 'auto' : 'smooth' })
 }
 
 export function Planifica({ mapas }: { mapas: Mapa[] }) {
@@ -66,7 +77,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
     const d = Math.min(m.dias[1], Math.max(m.dias[0], nuevos.dias ?? dias))
     const luego = rutaDe(m, d, nuevos.ida ?? ida)
     if (m === mapa && luego.ruta === ruta && luego.aviso === aviso) return
-    if (m !== mapa) { hacer('siguiente'); return setFrase(`${m.nombre}, ${d} días. Esta sería la ruta.`) }
+    if (m !== mapa) { hacer('siguiente'); return setFrase(m.ciudad ? `${m.nombre}, ${d} días. Cada color es un día.` : `${m.nombre}, ${d} días. Esta sería la ruta.`) }
     if (nuevos.ida) { hacer('fechaelegida'); return setFrase(luego.aviso ?? `Saliendo el ${formato.format(new Date(nuevos.ida))}, con ${d} días te queda así.`) }
     const nombre = (id: string) => m.paradas[id].nombre
     const entra = luego.ruta.filter(([id]) => !ruta.some(([r]) => r === id)).map(([id]) => nombre(id))
@@ -74,6 +85,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
     const crece = luego.ruta.find(([id, n]) => n > (ruta.find(([r]) => r === id)?.[1] ?? n))
     if (entra.length) setFrase(`Con ${d} días ya ${entra.length > 1 ? 'caben' : 'cabe'} ${lista(entra)}.`)
     else if (sale.length) setFrase(`Con ${d} días, ${lista(sale)} se ${sale.length > 1 ? 'quedan' : 'queda'} para otra vez.`)
+    else if (m.ciudad) setFrase(`Con ${d} días, las mismas visitas repartidas de otra manera.`)
     else if (crece) setFrase(`Con ${d} días, ${crece[1]} noches en ${nombre(crece[0])}.`)
     else setFrase(`Con ${d} días, una noche menos y las mismas paradas.`)
   }
@@ -102,7 +114,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
           <div className="pv-destinos" role="radiogroup" aria-label="Adónde vas">
             {mapas.map((m) => (
               <label key={m.slug}>
-                <input type="radio" name="pv-destino" value={m.slug} checked={m.slug === slug} onChange={() => cambiarDestino(m)} />
+                <input type="radio" name="pv-destino" value={m.slug} checked={m.slug === slug} onChange={(e) => { cambiarDestino(m); centrar(e.currentTarget.parentElement!) }} />
                 <Dibujo slug={m.slug} sizes="84px" />
                 <span>{m.nombre}</span>
               </label>
@@ -149,7 +161,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
         <input type="hidden" name="vuelta" value={valida(ida) ? mas(ida, dias - 1) : ''} />
         <input type="hidden" name="personas" value="2" />
         <button className="button" data-analytics-event="planner_home_start" data-analytics-label={mapa.nombre}>{textos.boton} <ArrowRight aria-hidden="true" /></button>
-        <p className="pv-despues">{textos.despues}</p>
+        <p className="pv-despues">{mapa.ciudad ? textos.despuesCiudad : textos.despues}</p>
       </form>
     </div>
   )
