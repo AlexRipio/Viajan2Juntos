@@ -7,6 +7,10 @@
 .pv-destinos label { position: relative; flex: 0 0 auto; display: grid; justify-items: center; gap: 4px; align-content: start; min-width: 96px; padding: 8px 10px 9px; border-radius: 16px; cursor: pointer; touch-action: manipulation; transition: background-color 160ms ease, scale 140ms var(--sale); }
 .pv-destinos label:active { scale: .96; } .pv-destinos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .album .pv-destinos .dibujo { width: 68px; } .album .pv-destinos span { max-width: 124px; font: 900 1.12rem/1.05 var(--titular); text-align: center; text-wrap: balance; }
+@media (min-width: 861px) {
+  .pv-destinos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+  .pv-destinos label { min-width: 0; padding: 8px 2px 9px; } .album .pv-destinos .dibujo { width: 58px; } .album .pv-destinos span { font-size: 1rem; }
+}
 .pv-destinos label:has(:checked) { background: var(--crema); } .pv-destinos label:has(:focus-visible) { outline: 4px solid var(--tinta); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) { .pv-destinos label:not(:has(:checked)):hover { background: rgb(255 255 255 / .4); } }
 
@@ -22,6 +26,9 @@
 .pv-tablero { aspect-ratio: 600 / 640; }
 .pv-mar { fill: #8ccbdf; } .pv-marco { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
 .pv-vecinos { fill: #e6d6b6; stroke: var(--tinta); stroke-width: 2; stroke-linejoin: round; }
+.pv-suelo { fill: #fbefd3; } .pv-barrio { fill: #f3cfa0; stroke: #b9743a; stroke-width: 3; stroke-dasharray: 9 6; }
+.pv-verde { fill: #b9d38f; } .pv-agua { fill: #8ccbdf; stroke: #8ccbdf; stroke-width: 4; stroke-linejoin: round; fill-rule: evenodd; }
+.pv-fuente { fill: var(--tinta); opacity: .72; font: 600 calc(12px * var(--k)) var(--texto, sans-serif); }
 .pv-fin { r: calc(8px * var(--k)); fill: #fff; stroke: var(--tinta); stroke-width: calc(3px * var(--k)); }
 .pv-olas path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; animation: pv-ola 5s ease-in-out infinite alternate; }
 .pv-olas path:nth-child(even) { animation-delay: -2.4s; animation-duration: 6.4s; }
@@ -34,7 +41,7 @@
 .pv-hilo, .pv-hilo-sombra { fill: none; stroke: #c8432a; stroke-width: calc(5px * var(--k)); stroke-linejoin: round; stroke-linecap: round; visibility: hidden; }
 .pv-hilo-sombra { stroke: rgb(58 26 14 / .16); transform: translate(3px, 6px); }
 .pv-pin { visibility: hidden; }
-.pv-cuerpo circle { fill: var(--tinta); }
+.pv-cuerpo circle, .pv-flecha { fill: var(--dia, var(--tinta)); transition: fill 200ms ease; }
 .pv-noches { fill: var(--crema); font: 900 21px/1 var(--titular); }
 .pv-rotulo { transition: transform 260ms var(--sale); }
 .pv-nombre { fill: var(--tinta); stroke: var(--crema); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; font: 900 23px/1 var(--titular); }
