@@ -19,6 +19,15 @@ const LAMINA = 200
 /** Dónde aterriza cada plan [longitud, latitud]. Sin su aeropuerto aquí, la ruta empieza en la primera parada. */
 const aeropuertos: Record<string, [number, number]> = {
   CMB: [79.8841, 7.1808],
+  MNL: [121.0194, 14.5086],
+  RAK: [-8.0363, 31.6069],
+  FCO: [12.2508, 41.8003],
+  BGY: [9.7042, 45.6739],
+  VCE: [12.3519, 45.5053],
+  SVQ: [-5.8931, 37.418],
+  AGP: [-4.4991, 36.6749],
+  ALC: [-0.5582, 38.2822],
+  OVD: [-6.0346, 43.5636],
 }
 
 export type Punto = [x: number, y: number]
@@ -27,7 +36,11 @@ export type Mapa = {
   nombre: string
   /** Contorno del país. */
   tierra: string
+  /** Si la ruta ocupa solo un trozo del país, el mapa es una hoja recortada y estos son los países de al lado. */
+  vecinos?: string
   aeropuerto?: Punto
+  /** Aeropuerto de vuelta, si es otro. */
+  vuelve?: Punto
   aterriza: number
   /** Días de viaje, contando el de salida y el de vuelta. */
   dias: [min: number, max: number]
@@ -52,14 +65,24 @@ const paises = (feature(mundo as never, (mundo as never as { objects: { countrie
     return geoArea(trozo) > 2 * Math.PI ? { ...trozo, geometry: { type: 'Polygon', coordinates: coordinates.map((anillo) => [...anillo].reverse()) } } : trozo
   }))
 
-/** El país donde cae la ruta, sin los islotes que ni se verían ni se pisan en este viaje. */
-function contorno(sitios: Punto[]): Feature<MultiPolygon> {
+const unir = (trozos: Trozo[]): Feature<MultiPolygon> => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: trozos.map((t) => t.geometry.coordinates) } })
+
+/** El país donde cae la ruta, y ese mismo país sin los islotes que ni se verían ni se pisan en este viaje. */
+function contorno(sitios: Punto[]) {
   const pisa = (trozo: Trozo) => sitios.filter((p) => geoContains(trozo, p)).length
   const votos = paises.map((trozos) => trozos.reduce((n, t) => n + pisa(t), 0))
   const trozos = paises[votos.indexOf(Math.max(...votos))]
   const grande = Math.max(...trozos.map((t) => geoArea(t)))
   const quedan = trozos.filter((t) => geoArea(t) > grande * 0.02 || pisa(t))
-  return { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: quedan.map((t) => t.geometry.coordinates) } }
+  return { trozos, pais: unir(quedan) }
+}
+
+const LEJOS = 60
+const limitar = (v: number, max: number) => Math.min(max + LEJOS, Math.max(-LEJOS, v))
+/** Si la caja que ocupan esos puntos toca el papel. */
+const asoma = (puntos: Punto[]) => {
+  const [xs, ys] = [puntos.map((p) => p[0]), puntos.map((p) => p[1])]
+  return Math.max(...xs) > 0 && Math.min(...xs) < ANCHO && Math.max(...ys) > 0 && Math.min(...ys) < ALTO
 }
 
 /** Quita los dientes de sierra de la costa y redondea las esquinas, para que parezca dibujada a mano. */
@@ -67,11 +90,13 @@ function dibujar(pais: Feature<MultiPolygon>, poner: (p: Punto) => Punto) {
   return pais.geometry.coordinates.map(([costa]) => {
     const puntos: Punto[] = []
     for (const p of costa) {
-      const nuevo = poner(p as Punto)
+      // Lo que cae fuera del papel no se ve: se pega al borde y casi todo se funde en un punto.
+      const [x, y] = poner(p as Punto)
+      const nuevo: Punto = [limitar(x, ANCHO), limitar(y, ALTO)]
       const previo = puntos.at(-1)
       if (!previo || Math.hypot(nuevo[0] - previo[0], nuevo[1] - previo[1]) > PASO) puntos.push(nuevo)
     }
-    if (puntos.length < 4) return ''
+    if (puntos.length < 4 || !asoma(puntos)) return ''
     const medio = (i: number) => { const [a, b] = [puntos[i], puntos[(i + 1) % puntos.length]]; return `${redondo((a[0] + b[0]) / 2)} ${redondo((a[1] + b[1]) / 2)}` }
     return `M${medio(puntos.length - 1)}${puntos.map((p, i) => `Q${p.join(' ')} ${medio(i)}`).join('')}Z`
   }).join('')
@@ -81,7 +106,8 @@ const redondo = (n: number) => Math.round(n * 10) / 10
 
 function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   const paradas = guias[slug]?.paradas
-  if (!paradas) return null
+  // Las ciudades se planean por visitas, no por paradas: todavía no tienen dibujo aquí.
+  if (!paradas || plan.visitas) return null
   const donde = new Map(paradas.map(({ id, en: [lat, lon] }) => [id, [lon, lat] as Punto]))
 
   const [min, max] = plan.noches
@@ -100,8 +126,10 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
       const viaje = propuesta?.viajes.find(({ estilo }) => estilo === 'equilibrado')
       if (!viaje) return -1
       comparadas[mes][i] = propuesta!.comparadas
-      for (const { tramo } of viaje.estancias) nombres.set(tramo.parada, tramo.nombre)
-      const ruta = viaje.estancias.map(({ tramo, noches }) => [tramo.parada, noches] as [string, number])
+      // Las noches de paso, junto al aeropuerto, no son una parada del viaje.
+      const estancias = viaje.estancias.filter(({ tramo }) => !tramo.fija)
+      for (const { tramo } of estancias) nombres.set(tramo.parada, tramo.nombre)
+      const ruta = estancias.map(({ tramo, noches }) => [tramo.parada, noches] as [string, number])
       const clave = JSON.stringify(ruta)
       if (!vistas.has(clave)) vistas.set(clave, rutas.push(ruta) - 1)
       return vistas.get(clave)!
@@ -110,24 +138,33 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   if (cual.flat().includes(-1) || [...nombres.keys()].some((id) => !donde.has(id))) return null
 
   const pista = aeropuertos[plan.aeropuerto.iata]
-  const sitios = [...[...nombres.keys()].map((id) => donde.get(id)!), ...(pista ? [pista] : [])]
-  const pais = contorno(sitios)
+  const otra = plan.vuelve && aeropuertos[plan.vuelve.iata]
+  const sitios = [...[...nombres.keys()].map((id) => donde.get(id)!), ...(pista ? [pista] : []), ...(otra ? [otra] : [])]
+  const { trozos, pais } = contorno(sitios)
   const caja: [Punto, Punto] = [[MARGEN, MARGEN], [ANCHO - MARGEN, ALTO - MARGEN]]
   const proyeccion = geoMercator().fitExtent(caja, pais)
+  const lado = (eje: 0 | 1) => { const v = sitios.map((p) => proyeccion(p)![eje]); return Math.max(...v) - Math.min(...v) }
+  // Si en el país entero las paradas quedarían apelotonadas, se acerca el mapa a la zona.
+  const cerca = lado(0) < ANCHO * 0.45 && lado(1) < ALTO * 0.45
+  if (cerca) proyeccion.fitExtent([[100, 150], [ANCHO - 130, ALTO - 150]], { type: 'MultiPoint', coordinates: sitios })
   const poner = (p: Punto): Punto => proyeccion(p)!.map(redondo) as Punto
 
   // La lámina va donde menos país y menos paradas tapa.
-  const costa = pais.geometry.coordinates.flatMap(([anillo]) => anillo.map((p) => poner(p as Punto)))
-  const esquinas: Punto[] = [[ANCHO - LAMINA + 40, ALTO - LAMINA + 10], [ANCHO - LAMINA + 40, 10], [-30, ALTO - LAMINA + 10], [-30, 10]]
+  const costa = (cerca ? [] : pais.geometry.coordinates.flatMap(([anillo]) => anillo.map((p) => poner(p as Punto))))
+  const marcas = sitios.map(poner)
+  const esquinas: Punto[] = cerca ? [[ANCHO - LAMINA - 6, ALTO - LAMINA - 6], [ANCHO - LAMINA - 6, 6], [6, ALTO - LAMINA - 6], [6, 6]] : [[ANCHO - LAMINA + 40, ALTO - LAMINA + 10], [ANCHO - LAMINA + 40, 10], [-30, ALTO - LAMINA + 10], [-30, 10]]
   const tapa = ([x, y]: Punto) => costa.filter(([a, b]) => a > x - 20 && a < x + LAMINA + 20 && b > y - 20 && b < y + LAMINA + 20).length
-    + (geoContains(pais, proyeccion.invert!([x + LAMINA / 2, y + LAMINA / 2])!) ? 1e4 : 0)
+    + (geoContains(pais, proyeccion.invert!([x + LAMINA / 2, y + LAMINA / 2])!) ? (cerca ? 0.5 : 1e4) : 0)
+    + marcas.filter(([a, b]) => a > x - 90 && a < x + LAMINA + 90 && b > y - 40 && b < y + LAMINA + 40).length * 1e3
 
   return {
     slug,
     nombre,
-    tierra: dibujar(pais, poner),
+    tierra: dibujar(cerca ? unir(trozos) : pais, poner),
+    vecinos: cerca ? paises.filter((p) => p !== trozos).map((p) => dibujar(unir(p), poner)).join('') : undefined,
     lamina: esquinas.reduce((a, b) => (tapa(b) < tapa(a) ? b : a)),
     aeropuerto: pista && poner(pista),
+    vuelve: otra && poner(otra),
     aterriza: plan.aterriza,
     dias: [min + plan.aterriza + 1, max + plan.aterriza + 1],
     paradas: Object.fromEntries([...nombres].map(([id, nombre]) => [id, { nombre, en: poner(donde.get(id)!) }])),
@@ -138,8 +175,9 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   }
 }
 
-/** Un mapa por cada guía que ya tiene planificador. */
-export const mapas: Mapa[] = trips.flatMap(({ slug, title }) => {
-  const mapa = planes[slug] && mapaDe(slug, title, planes[slug])
+/** Un mapa por cada guía que ya tiene planificador, en el orden de `planes`. */
+export const mapas: Mapa[] = Object.entries(planes).flatMap(([slug, plan]) => {
+  const viaje = trips.find((t) => t.slug === slug)
+  const mapa = viaje && mapaDe(slug, viaje.title, plan)
   return mapa ? [mapa] : []
 })

@@ -18,6 +18,7 @@ import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { IatiEditorialCard } from '@/components/iati-affiliate'
 import { JsonLd } from '@/components/json-ld'
 import { LivingStatement } from '@/components/living-statement'
+import { SeccionPlanificador } from '@/components/planificador/seccion'
 import { Reveal } from '@/components/reveal'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { SiteFooter } from '@/components/site-footer'
@@ -56,6 +57,7 @@ const secciones = [
   { href: '#comer', label: 'Comer' },
   { href: '#preparar', label: 'Preparar' },
   { href: '#seguro', label: 'Seguro' },
+  { href: '#planificador', label: 'Tu viaje' },
   { href: '#dudas', label: 'Dudas' },
 ]
 
@@ -387,6 +389,8 @@ export default function AlbaniaPage() {
           </details>
         </div>
       </section>
+
+      <SeccionPlanificador slug="albania" destino="Albania" />
 
       <section className="trip-closing">
         <Reveal>
