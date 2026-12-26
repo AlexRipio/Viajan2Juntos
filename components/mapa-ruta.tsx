@@ -31,6 +31,7 @@ export function MapaRuta({ puntos, destino, inicial = puntos[0].id, encuadre, se
 
   useEffect(() => {
     let fuera = false
+    let ojo: ResizeObserver | undefined
     void import('leaflet').then((L) => {
       if (fuera || !caja.current || mapa.current) return
       const m = L.map(caja.current, { scrollWheelZoom: false })
@@ -46,11 +47,20 @@ export function MapaRuta({ puntos, destino, inicial = puntos[0].id, encuadre, se
         }).on('click', () => setElegido(p.id)).addTo(m)
       })
       const dentro = encuadre ? puntos.filter((p) => encuadre.includes(p.id)).map((p) => p.en) : linea
-      m.fitBounds(L.latLngBounds(dentro), { animate: false, padding: [40, 40] })
+      const encuadrar = () => m.fitBounds(L.latLngBounds(dentro), { animate: false, padding: [40, 40] })
+      encuadrar()
       mapa.current = m
+      // Dentro de una sección plegada nace sin tamaño: se encuadra al abrirla.
+      let ancho = caja.current.clientWidth
+      ojo = new ResizeObserver(([{ contentRect }]) => {
+        if (!ancho && contentRect.width) { m.invalidateSize({ animate: false }); encuadrar() }
+        ancho = contentRect.width
+      })
+      ojo.observe(caja.current)
     })
     return () => {
       fuera = true
+      ojo?.disconnect()
       mapa.current?.remove()
       mapa.current = null
     }
