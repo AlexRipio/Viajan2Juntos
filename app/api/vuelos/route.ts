@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
   const [desde, hasta, ida, vuelta] = ['desde', 'hasta', 'ida', 'vuelta'].map((k) => q.get(k))
   const hoy = new Date().toISOString().slice(0, 10)
   // Solo los trayectos de las guías: esto no es una puerta abierta a la API.
-  const conocido = salidas.some(([iata]) => iata === desde) && Object.values(planes).some((p) => p.aeropuerto.iata === hasta)
+  const conocido = desde !== hasta && salidas.some(([iata]) => iata === desde) && Object.values(planes).some((p) => p.aeropuerto.iata === hasta)
   if (!conocido || !esFecha(ida) || !esFecha(vuelta) || vuelta <= ida || entre(ida, vuelta) > 60 || ida < sumar(hoy, -1) || ida > sumar(hoy, 400)) {
     return NextResponse.json({ error: 'Datos no válidos' }, { status: 400 })
   }
@@ -51,13 +51,14 @@ export async function GET(request: NextRequest) {
   if (!token) return NextResponse.json({})
 
   const meses = (fecha: string) => [...new Set([-14, 0, 14].map((n) => sumar(fecha, n).slice(0, 7)))].filter((m) => m >= hoy.slice(0, 7))
-  const listas = await Promise.all(origenes(desde!).flatMap((origen) => [
+  const listas = await Promise.all(origenes(desde!).filter((o) => o !== hasta).flatMap((origen) => [
     pedir(token, origen, hasta!, ida, vuelta),
     ...(origen === desde
       ? meses(ida).flatMap((a) => meses(vuelta).filter((b) => b >= a).map((b) => pedir(token, origen, hasta!, a, b)))
       : [pedir(token, origen, hasta!, ida.slice(0, 7), vuelta.slice(0, 7))]),
   ]))
-  // Hay pocos precios por trayecto: hasta dos semanas antes o después, y cuatro noches más o menos.
-  const vistos = listas.flat().filter((v) => v.ida > hoy && Math.abs(entre(ida, v.ida)) <= 14 && Math.abs(entre(v.ida, v.vuelta) - entre(ida, vuelta)) <= 4)
+  // En un viaje largo hay pocos precios y caben más cambios: dos semanas y cuatro noches arriba o abajo. En una escapada, una semana y una noche.
+  const [margen, holgura] = entre(ida, vuelta) >= 8 ? [14, 4] : [7, 1]
+  const vistos = listas.flat().filter((v) => v.ida > hoy && Math.abs(entre(ida, v.ida)) <= margen && Math.abs(entre(v.ida, v.vuelta) - entre(ida, vuelta)) <= holgura)
   return NextResponse.json({ vistos }, { headers: { 'Cache-Control': 'public, max-age=600, s-maxage=3600' } })
 }

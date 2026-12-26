@@ -19,6 +19,14 @@ const LAMINA = 200
 /** Dónde aterriza cada plan [longitud, latitud]. Sin su aeropuerto aquí, la ruta empieza en la primera parada. */
 const aeropuertos: Record<string, [number, number]> = {
   CMB: [79.8841, 7.1808],
+  MNL: [121.0194, 14.5086],
+  RAK: [-8.0363, 31.6069],
+  FCO: [12.2508, 41.8003],
+  BGY: [9.7042, 45.6739],
+  SVQ: [-5.8931, 37.418],
+  AGP: [-4.4991, 36.6749],
+  ALC: [-0.5582, 38.2822],
+  OVD: [-6.0346, 43.5636],
 }
 
 export type Punto = [x: number, y: number]

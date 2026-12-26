@@ -1,4 +1,7 @@
+import { asturias } from './asturias'
 import { calpe } from './calpe'
+import { filipinas } from './filipinas'
+import { italia } from './italia'
 import { malaga } from './malaga'
 import { marrakech } from './marrakech'
 import { roma } from './roma'
@@ -9,9 +12,12 @@ import type { Plan } from './tipos'
 /** Guías con planificador al final. */
 export const planes: Record<string, Plan> = {
   'sri-lanka-2025': sriLanka,
+  'filipinas-2024': filipinas,
   'marrakech-desierto': marrakech,
   'roma-2026': roma,
+  'italia-2025': italia,
   'sevilla': sevilla,
   'malaga': malaga,
   'calpe': calpe,
+  'asturias-luarca': asturias,
 }

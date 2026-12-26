@@ -164,7 +164,7 @@ export const cuantas = (n: number, una: string, varias: string) => `${n} ${n ===
 function enTemporada(plan: Plan, mes: number): Plan {
   const { alta } = plan
   if (!alta?.meses.includes(mes)) return plan
-  const sube = (cama: { hotel?: string; precio: number }) => ({ ...cama, precio: Math.round((cama.precio * alta.por) / 5) * 5 })
+  const sube = (cama: Tramo['camas'][Precio]) => ({ ...cama, precio: Math.round((cama.precio * alta.por) / 5) * 5 })
   return { ...plan, paradas: plan.paradas.map((t) => ({ ...t, camas: { barato: sube(t.camas.barato), medio: sube(t.camas.medio), especial: sube(t.camas.especial) } })) }
 }
 
@@ -212,13 +212,14 @@ export function planear(guia: Plan, encargo: Encargo): Propuesta | null {
     const publico = enPublico(plan, estilo)
     const horas = Math.round(horasDe(plan, ruta, publico))
     const caprichos = estilo === 'equilibrado' ? ruta.filter((_, i) => camas[i] === 'especial').map(({ tramo }) => tramo.nombre) : []
-    const sitios = cuantas(ruta.length, 'sitio', 'sitios')
-    const menos = base ? base.ruta.length - ruta.length : 0
+    const paradas = (r: Ruta) => r.filter(({ tramo }) => !tramo.fija).length
+    const sitios = cuantas(paradas(ruta), 'sitio', 'sitios')
+    const menos = base ? paradas(base.ruta) - paradas(ruta) : 0
     const hoteles = camas.every((c) => c === 'especial') ? 'hoteles especiales' : 'las mejores camas que caben en tu presupuesto'
     const porque = {
       barato: `${sitios}, ${medios.publico} y con camas sencillas. Son unas ${horas} h de viaje en total.`,
-      equilibrado: `${sitios} y unas ${horas} h de viaje, ${medios.coche}. ${caprichos.length ? `Con lo que sobra, un hotel especial en ${lista(caprichos)}.` : ruta.length > 3 ? 'Es el mejor reparto entre ver y moverte.' : 'Pocas maletas y tiempo en cada sitio.'}`,
-      comodo: `${sitios}${menos > 0 ? ` en vez de ${base!.ruta.length}` : ''}, ${medios.coche} y con ${hoteles}.`,
+      equilibrado: `${sitios} y unas ${horas} h de viaje, ${medios.coche}. ${caprichos.length ? `Con lo que sobra, un hotel especial en ${lista(caprichos)}.` : paradas(ruta) > 3 ? 'Es el mejor reparto entre ver y moverte.' : 'Pocas maletas y tiempo en cada sitio.'}`,
+      comodo: `${sitios}${menos > 0 ? ` en vez de ${paradas(base!.ruta)}` : ''}, ${medios.coche} y con ${hoteles}.`,
     }[estilo]
     return { estilo, noches, horas, porque, gastos, ...calendario(plan, ruta, camas, publico, ida, vuelta), fuera: descartes(plan, estilo, ruta, posibles, mes, encargo) }
   })
@@ -227,7 +228,7 @@ export function planear(guia: Plan, encargo: Encargo): Propuesta | null {
 
 /** Por qué no está cada parada que falta, comparando con la mejor ruta que sí la lleva. */
 function descartes(plan: Plan, estilo: Estilo, ruta: Ruta, posibles: Ruta[], mes: number, encargo: Encargo): Viaje['fuera'] {
-  return plan.paradas.filter((t) => !ruta.some((r) => r.tramo === t)).map((t) => {
+  return plan.paradas.filter((t) => !t.fija && !ruta.some((r) => r.tramo === t)).map((t) => {
     const dato = { parada: t.parada, nombre: t.nombre }
     if (t.fuera?.meses.includes(mes)) return { ...dato, porque: t.fuera.porque, cabe: false }
     if (encargo.sin?.includes(t.parada)) return { ...dato, porque: 'La has quitado tú.', cabe: true }
@@ -336,7 +337,7 @@ function planearCiudad(plan: Plan, { ida, vuelta, personas, gustos = [], presupu
         plan: '',
         mitades: deHoy.map(({ visita, hueco }) => {
           const seguido = dia - diaDe(hueco)
-          if (seguido) return { cuando: `Día ${seguido + 1}`, plan: `${visita.nombre}.` }
+          if (seguido) return { cuando: `Día ${seguido + 1}`, plan: visita.siguen?.[seguido - 1] ?? `${visita.nombre}.` }
           return { cuando: visita.mitades ? (visita.mitades > 2 ? 'Día 1' : 'Todo el día') : dia === noches ? 'Si vuelas por la tarde' : esTarde(hueco) ? 'Tarde' : 'Mañana', plan: visita.plan }
         }),
       }
@@ -377,11 +378,14 @@ export function lunasLlenas(desde: string, hasta: string): string[] {
 }
 
 /** Enlaces oficiales de Skyscanner para webs (developers.skyscanner.net/docs/referrals, consultado el 26/12/2026). */
-export function enlacesVuelos({ desde, hasta, ida, vuelta, personas }: { desde: string; hasta: string; ida: string; vuelta: string; personas: number }) {
-  const enlace = (vista: string, datos: Record<string, string>) =>
-    `https://www.skyscanner.net/g/referrals/v1/flights/${vista}/?${new URLSearchParams({ origin: desde, destination: hasta, adultsv2: String(personas), market: 'ES', locale: 'es-ES', currency: 'EUR', ...datos })}`
+export function enlacesVuelos({ desde, hasta, vuelve, ida, vuelta, personas }: { desde: string; hasta: string; vuelve?: string; ida: string; vuelta: string; personas: number }) {
+  const enlace = (vista: string, datos: Record<string, string>, origin = desde, destination = hasta) =>
+    `https://www.skyscanner.net/g/referrals/v1/flights/${vista}/?${new URLSearchParams({ origin, destination, adultsv2: String(personas), market: 'ES', locale: 'es-ES', currency: 'EUR', ...datos })}`
+  const dia = { cabinclass: 'economy', sortby: 'cheapest' }
   return {
-    fechas: enlace('day-view', { outboundDate: ida, inboundDate: vuelta, cabinclass: 'economy', sortby: 'cheapest' }),
+    // Si se vuelve desde otra ciudad, son dos billetes sueltos.
+    sueltos: vuelve ? [enlace('day-view', { outboundDate: ida, ...dia }), enlace('day-view', { outboundDate: vuelta, ...dia }, vuelve, desde)] : null,
+    fechas: enlace('day-view', { outboundDate: ida, inboundDate: vuelta, ...dia }),
     mes: enlace('calendar-month-view', { oym: ida.slice(0, 7), iym: vuelta.slice(0, 7), rtn: '1' }),
   }
 }

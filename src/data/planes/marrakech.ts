@@ -20,7 +20,7 @@ export const marrakech: Plan = {
     { id: 'sidi-ghanem', nombre: 'Sidi Ghanem', plan: 'Talleres de Sidi Ghanem: cerámica y lámparas con precio marcado.', entradas: 0, valor: 4, zona: 'gueliz', cierra: [0], gustos: { cultura: 0.5 } },
     { id: 'menara', nombre: 'Jardines de la Menara', plan: 'Jardines de la Menara, con el Atlas detrás.', entradas: 0, valor: 3, zona: 'gueliz', cuando: 'tarde', gustos: { naturaleza: 0.7 } },
     { id: 'agafay', nombre: 'Agafay', plan: 'Atardecer y cena en el desierto de piedra de Agafay.', entradas: 18, valor: 7.8, zona: 'fuera', cuando: 'tarde', gustos: { naturaleza: 1 } },
-    { id: 'merzouga', nombre: 'Merzouga y las dunas', plan: 'Sales hacia las dunas de Merzouga, en excursión de tres días: Atlas, Aït Ben Haddou y noche en el valle del Dades.', entradas: 147, valor: 46, zona: 'fuera', mitades: 6, nochesFuera: 2, floja: { meses: [6, 7, 8], por: 0.3 }, gustos: { naturaleza: 1, cultura: 0.5 } },
+    { id: 'merzouga', nombre: 'Merzouga y las dunas', plan: 'Sales hacia las dunas de Merzouga, en excursión de tres días: Atlas, Aït Ben Haddou y noche en el valle del Dades.', entradas: 147, valor: 46, zona: 'fuera', mitades: 6, nochesFuera: 2, siguen: ['Gargantas del Todra y llegada a las dunas al atardecer. Noche en el campamento.', 'Amanecer en la duna y carretera de vuelta. Es un día largo.'], floja: { meses: [6, 7, 8], por: 0.3 }, gustos: { naturaleza: 1, cultura: 0.5 } },
   ],
   saltos: {
     'avion>medina': { horas: 0.4, coche: 12, texto: 'Taxi a la medina. Acuerda el precio antes de subir: 100–150 dírhams.', publico: { horas: 0.6, precio: 2.8, texto: 'Autobús 19 del aeropuerto a la medina, 30 dírhams.' } },

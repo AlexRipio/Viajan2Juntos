@@ -48,7 +48,7 @@ function escribir(d: Datos, estilo: Estilo) {
 function leer(plan: Plan): { datos: Datos; estilo: Estilo; completo: boolean } {
   const q = new URLSearchParams(window.location.search)
   const [desde, ida, vuelta, personas, presupuesto] = [q.get('desde'), q.get('ida'), q.get('vuelta'), Number(q.get('personas')), Number(q.get('presupuesto'))]
-  const conocido = salidas.some(([iata]) => iata === desde)
+  const conocido = desde !== plan.aeropuerto.iata && salidas.some(([iata]) => iata === desde)
   const fechas = esFecha(ida) && esFecha(vuelta) && ida >= hoy() && vuelta > ida
   const varios = (k: string, validos: string[]) => (q.get(k) ?? '').split(',').filter((v) => validos.includes(v))
   const ids = plan.visitas?.map((v) => v.id) ?? plan.paradas.map((t) => t.parada)
@@ -95,7 +95,8 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   useEffect(() => {
     setVistos([])
     setBusqueda('no')
-    if (!montado) return
+    // Los precios son de ida y vuelta al mismo aeropuerto: si se vuelve desde otro, no sirven.
+    if (!montado || plan.vuelve) return
     setBusqueda('en marcha')
     const corte = new AbortController()
     fetch(`/api/vuelos?${new URLSearchParams({ desde, hasta: plan.aeropuerto.iata, ida, vuelta })}`, { signal: corte.signal })
@@ -165,7 +166,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
           <label className="plan-campo">
             <span>Salgo de</span>
             <select value={datos.desde} onChange={(e) => cambiar({ desde: e.target.value })}>
-              {salidas.map(([iata, nombre]) => <option value={iata} key={iata}>{nombre}</option>)}
+              {salidas.filter(([iata]) => iata !== plan.aeropuerto.iata).map(([iata, nombre]) => <option value={iata} key={iata}>{nombre}</option>)}
             </select>
           </label>
           <div className="plan-fechas">
@@ -209,7 +210,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   }
 
   const origen = salidas.find(([iata]) => iata === datos.desde)![1]
-  const vuelos = enlacesVuelos({ ...datos, hasta: plan.aeropuerto.iata })
+  const vuelos = enlacesVuelos({ ...datos, hasta: plan.aeropuerto.iata, vuelve: plan.vuelve?.iata })
   const { fechas, dias, aeropuerto } = elegirVuelos(vistos, datos, (v) => Boolean(planear(plan, encargar({ ...datos, ida: v.ida, vuelta: v.vuelta }))?.viajes.length))
   const otros = [dias, aeropuerto].filter((v) => v !== undefined)
   const ciudad = plan.visitas !== undefined
@@ -221,7 +222,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
       ? `Con ${euros(Number(datos.presupuesto))} no llego. Esto es lo mínimo que me sale.`
       : ciudad ? `Hay ${propuesta.comparadas > 1e6 ? 'más de un millón de' : propuesta.comparadas.toLocaleString('es-ES')} maneras de repartir tus ${cuantas(propuesta.noches, 'noche', 'noches')}. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
     busqueda === 'en marcha' ? 'Estoy mirando a cuánto han visto otros viajeros este vuelo.'
-      : fechas || otros.length ? 'He encontrado esto para tus fechas o muy cerca. Compruébalo antes de comprar.'
+      : fechas || otros.length ? 'He encontrado esto para tus fechas o cerca. Compruébalo antes de comprar.'
       : busqueda === 'no' ? 'Ahora, el avión. Te lo dejo buscado y ordenado por precio.' : 'Nadie ha buscado hace poco un vuelo que te sirva. Míralo aquí, ya va con tus fechas.',
     ciudad ? 'Tus días, mirando qué abre y qué queda cerca. Quita lo que no te guste y los rehago.' : 'Este es el orden que mejor te cuadra. Quita lo que no te guste y rehago la ruta.',
     ciudad ? 'Tu cama, con las noches ya puestas.' : 'Una cama en cada parada, con tus noches ya puestas.',
@@ -257,6 +258,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
         {paso === 1 && (
           <div className="plan-cara">
             <h3>{origen} – {plan.aeropuerto.nombre}</h3>
+            {plan.vuelve && <p>Y a la vuelta, desde {plan.vuelve.nombre}: así no deshaces el camino.</p>}
             <p>{mayuscula(conDia(datos.ida))} – {conDia(datos.vuelta)}.{plan.aterriza > 0 && ' Cuento con que llegas al día siguiente de salir.'}</p>
             {fechas && (
               <p className="plan-precio">
@@ -272,17 +274,22 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
               </p>
             ))}
             {(fechas || otros.length > 0) && <p className="plan-nota">Precios que encontraron otros viajeros en los últimos días. Pueden haber cambiado.</p>}
-            <a className="plan-enlace" href={vuelos.fechas} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="fechas">
+            {vuelos.sueltos?.map((url, i) => (
+              <a className="plan-enlace" key={url} href={url} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label={i ? 'vuelta' : 'ida'}>
+                <span><strong>{i ? `Vuelta desde ${plan.vuelve!.nombre}` : `Ida a ${plan.aeropuerto.nombre}`}</strong><small>{mayuscula(conDia(i ? datos.vuelta : datos.ida))}, por precio, en Skyscanner</small></span><ArrowUpRight aria-hidden="true" />
+              </a>
+            ))}
+            {!vuelos.sueltos && <a className="plan-enlace" href={vuelos.fechas} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="fechas">
               <span><strong>Los más baratos en tus fechas</strong><small>Precio de ahora mismo, en Skyscanner</small></span><ArrowUpRight aria-hidden="true" />
-            </a>
+            </a>}
             {plan.sinAvion && (
               <a className="plan-enlace plan-enlace-otro" href={plan.sinAvion.url} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="tren">
                 <span><strong>{plan.sinAvion.titulo}</strong><small>{plan.sinAvion.texto}</small></span><ArrowUpRight aria-hidden="true" />
               </a>
             )}
-            <a className="plan-enlace" href={vuelos.mes} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="mes">
+            {!vuelos.sueltos && <a className="plan-enlace" href={vuelos.mes} target="_blank" rel="noreferrer" data-analytics-event="planner_flights" data-analytics-label="mes">
               <span><strong>¿Puedes mover un día?</strong><small>Mira qué días de {enMes(datos.ida)} salen más baratos</small></span><ArrowUpRight aria-hidden="true" />
-            </a>
+            </a>}
           </div>
         )}
 
@@ -320,7 +327,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
                     </li>
                   ))}
                 </ol>
-                {viaje.estancias.length > 1 && <button type="button" className="plan-quitar" onClick={() => quitar(tramo.parada)}>Quitar {tramo.nombre}</button>}
+                {viaje.estancias.length > 1 && !tramo.fija && <button type="button" className="plan-quitar" onClick={() => quitar(tramo.parada)}>Quitar {tramo.nombre}</button>}
               </details>
             ))}
             {!ciudad && <p className="plan-nota">{mayuscula(conDia(datos.vuelta))}, de vuelta. {viaje.jornadas.at(-1)!.traslado}</p>}
@@ -341,13 +348,13 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
           <div className="plan-cara">
             <ul className="plan-camas">
               {viaje.estancias.map(({ tramo, entra, sale, noches, cama }) => {
-                const { hotel, precio } = tramo.camas[cama]
+                const { hotel, precio, busca } = tramo.camas[cama]
                 return (
                   <li key={entra}>
                     <small>{tramo.nombre} · {cuantas(noches, 'noche', 'noches')}, del {corta(entra)} al {corta(sale)}</small>
                     <strong>{hotel ?? `Una habitación en ${tramo.nombre}`}</strong>
                     <p>{hotel && hoteles[tramo.parada]?.[hotel]} {camas[cama]}, {cama === 'especial' ? 'desde' : 'sobre'} {euros(precio)} la noche.</p>
-                    <a href={enlaceBooking({ hotel, zona: tramo.zona, entra, sale, personas: datos.personas })} target="_blank" rel="noreferrer" aria-label={`Ver ${hotel ?? tramo.nombre} en Booking con tus fechas`} data-analytics-event="planner_hotel" data-analytics-label={tramo.parada}>Ver precio en Booking <ArrowUpRight aria-hidden="true" /></a>
+                    <a href={enlaceBooking({ hotel, zona: busca ?? tramo.zona, entra, sale, personas: datos.personas })} target="_blank" rel="noreferrer" aria-label={`Ver ${hotel ?? tramo.nombre} en Booking con tus fechas`} data-analytics-event="planner_hotel" data-analytics-label={tramo.parada}>Ver precio en Booking <ArrowUpRight aria-hidden="true" /></a>
                   </li>
                 )
               })}
