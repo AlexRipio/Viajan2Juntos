@@ -16,8 +16,9 @@ export function Nube({ estado = 'reposo', gesto, alListar }: { estado?: EstadoNu
   useEffect(() => {
     let viva: NubeViva | undefined
     let fuera = false
-    const vigia = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
+    const vigia = new IntersectionObserver((avisos) => {
+      // Si su pantalla se abre justo al cargar, llegan juntos «no se ve» y «ya se ve».
+      if (!avisos.some((a) => a.isIntersecting)) return
       vigia.disconnect()
       import('./nube-viva.js').then(({ crearNube }) => {
         if (fuera || !lienzo.current) return
