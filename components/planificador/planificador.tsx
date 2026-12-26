@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, ArrowUpRight, ChevronDown, Share2, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Share2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { EstadoNube, GestoNube } from '@/components/mascota/nube-viva'
 import { Nube } from '@/components/mascota/nube'
@@ -26,6 +26,7 @@ const formato = (opciones: Intl.DateTimeFormatOptions) => {
 const corta = formato({ day: 'numeric', month: 'short' })
 const conDia = formato({ weekday: 'short', day: 'numeric', month: 'short' })
 const mayuscula = (t: string) => t[0].toUpperCase() + t.slice(1)
+const dia = formato({ weekday: 'long' })
 const enMes = formato({ month: 'long' })
 const euros = (n: number) => `${n.toLocaleString('es-ES', { useGrouping: 'always' })} €`
 const redondo = (n: number) => euros(Math.round(n / 10) * 10)
@@ -74,6 +75,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   const [paso, setPaso] = useState(0)
   const [estilo, setEstilo] = useState<Estilo>('equilibrado')
   const [aviso, setAviso] = useState('')
+  const [calcula, setCalcula] = useState(0)
   const [vistos, setVistos] = useState<PrecioVuelo[]>([])
   const [busqueda, setBusqueda] = useState<'no' | 'en marcha' | 'con precios' | 'sin precios'>('no')
   const [gesto, setGesto] = useState<{ nombre: GestoNube; vez: number }>({ nombre: 'saluda', vez: 0 })
@@ -110,6 +112,13 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
     return () => corte.abort()
   }, [montado, desde, ida, vuelta, plan])
 
+  // Al montar el viaje, la luz del borde da una vuelta larga.
+  useEffect(() => {
+    if (!calcula) return
+    const reloj = setTimeout(() => setCalcula(0), 1600)
+    return () => clearTimeout(reloj)
+  }, [calcula])
+
   const propuesta = useMemo(() => (montado ? planear(plan, encargar(datos)) : null), [montado, datos, plan])
   const viaje = propuesta?.viajes.find((v) => v.estilo === estilo) ?? propuesta?.viajes[0]
   const cambiar = (nuevo: Partial<Datos>) => { setDatos((d) => ({ ...d, ...nuevo })); setFallo('') }
@@ -135,12 +144,13 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
     // Fechas nuevas, ruta nueva: lo que se quitó o se metió era para el viaje de antes.
     setDatos((d) => ({ ...d, sin: [], con: [] }))
     setMontado(true)
+    setCalcula(Date.now())
     ir(0)
   }
 
   // Quitar o meter una parada vuelve a buscar la mejor ruta con esa condición.
   const probar = (sin: string[], con: string[]) => {
-    if (planear(plan, encargar({ ...datos, sin, con }))?.viajes.length) { cambiar({ sin, con }); setAviso(plan.visitas ? 'Días recalculados.' : 'Ruta recalculada.') }
+    if (planear(plan, encargar({ ...datos, sin, con }))?.viajes.length) { cambiar({ sin, con }); setCalcula(Date.now()); setAviso(plan.visitas ? 'Días recalculados.' : 'Ruta recalculada.') }
     else setAviso('Con ese cambio no sale ninguna ruta buena. Prueba con otra parada.')
   }
   const quitar = (id: string) => probar([...datos.sin, id], datos.con.filter((x) => x !== id))
@@ -161,27 +171,22 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   if (!propuesta || !viaje) {
     return (
       <div className="plan" ref={caja}>
-        <Presenta mascota={<Nube estado="fechas" gesto={gesto} />} voz={voz}>¿Qué días tienes? Dímelo y te monto {destino} entera.</Presenta>
+        <Presenta destino={destino} mascota={<Nube estado="fechas" gesto={gesto} />} voz={voz}>¿Qué días tienes? Dímelo y te monto el viaje entero.</Presenta>
         <form className="plan-hoja" onSubmit={montar} noValidate>
-          <label className="plan-campo">
+          <label className="plan-casilla">
             <span>Salgo de</span>
+            <strong aria-hidden="true">{salidas.find(([iata]) => iata === datos.desde)![1]} <small>{datos.desde}</small><ChevronDown /></strong>
             <select value={datos.desde} onChange={(e) => cambiar({ desde: e.target.value })}>
               {salidas.filter(([iata]) => iata !== plan.aeropuerto.iata).map(([iata, nombre]) => <option value={iata} key={iata}>{nombre}</option>)}
             </select>
           </label>
           <div className="plan-fechas">
-            <label className="plan-campo">
-              <span>Ida</span>
-              <input type="date" value={datos.ida} min={minimo} onChange={(e) => { cambiar({ ida: e.target.value }); hacer('fechaelegida') }} aria-describedby="plan-fallo" />
-            </label>
-            <label className="plan-campo">
-              <span>Vuelta</span>
-              <input type="date" value={datos.vuelta} min={esFecha(datos.ida) ? sumar(datos.ida, 1) : minimo} onChange={(e) => { cambiar({ vuelta: e.target.value }); hacer('fechaelegida') }} aria-describedby="plan-fallo" />
-            </label>
+            <Fecha nombre="Ida" valor={datos.ida} minimo={minimo} alElegir={(ida) => { cambiar({ ida }); hacer('fechaelegida') }} />
+            <Fecha nombre="Vuelta" valor={datos.vuelta} minimo={esFecha(datos.ida) ? sumar(datos.ida, 1) : minimo} alElegir={(vuelta) => { cambiar({ vuelta }); hacer('fechaelegida') }} />
           </div>
-          <div className="plan-campo" role="group" aria-label="Cuántos vais">
-            <span>Vamos</span>
-            <div className="plan-cuantos">
+          <div className="plan-casilla plan-cuantos" role="group" aria-label="Cuántos vais">
+            <span>Viajeros</span>
+            <div>
               <button type="button" aria-label="Quitar una persona" disabled={datos.personas <= 1} onClick={() => cambiar({ personas: datos.personas - 1 })}>−</button>
               <output aria-live="polite">{datos.personas}</output>
               <button type="button" aria-label="Añadir una persona" disabled={datos.personas >= 8} onClick={() => cambiar({ personas: datos.personas + 1 })}>+</button>
@@ -189,7 +194,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
           </div>
           <details className="plan-afinar">
             <summary>Afinar, si quieres <ChevronDown aria-hidden="true" /></summary>
-            <div className="plan-campo" role="group" aria-label="Qué os gusta más">
+            <div className="plan-casilla" role="group" aria-label="Qué os gusta más">
               <span>Nos tira más</span>
               <div className="plan-gustos">
                 {gustos.filter(([id]) => [...plan.paradas, ...(plan.visitas ?? [])].some((t) => t.gustos[id])).map(([id, nombre]) => (
@@ -197,7 +202,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
                 ))}
               </div>
             </div>
-            <label className="plan-campo">
+            <label className="plan-casilla plan-tope">
               <span>Como mucho, entre todos y sin vuelos (€)</span>
               <input type="text" inputMode="numeric" maxLength={6} placeholder="Sin tope" value={datos.presupuesto} onChange={(e) => cambiar({ presupuesto: e.target.value.replace(/\D/g, '') })} />
             </label>
@@ -220,7 +225,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   const frases = [
     propuesta.corto
       ? `Con ${euros(Number(datos.presupuesto))} no llego. Esto es lo mínimo que me sale.`
-      : ciudad ? `Hay ${propuesta.comparadas > 1e6 ? 'más de un millón de' : propuesta.comparadas.toLocaleString('es-ES')} maneras de repartir ${propuesta.noches === 1 ? 'tu noche' : `tus ${propuesta.noches} noches`}. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : propuesta.comparadas > 1 ? `He comparado ${propuesta.comparadas} rutas para tus ${propuesta.noches} noches. Me quedo con ${propuesta.viajes.length === 1 ? 'esta' : 'estas'}.` : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
+      : ciudad ? <>Hay {propuesta.comparadas > 1e6 ? 'más de un millón de' : <Cifra n={propuesta.comparadas} />} maneras de repartir {propuesta.noches === 1 ? 'tu noche' : `tus ${propuesta.noches} noches`}. Me quedo con {propuesta.viajes.length === 1 ? 'esta' : 'estas'}.</> : propuesta.comparadas > 1 ? <>He comparado <Cifra n={propuesta.comparadas} /> rutas para tus {propuesta.noches} noches. Me quedo con {propuesta.viajes.length === 1 ? 'esta' : 'estas'}.</> : `Con ${propuesta.noches} noches solo sale una ruta. Es esta.`,
     busqueda === 'en marcha' ? 'Estoy mirando a cuánto han visto otros viajeros este vuelo.'
       : fechas || otros.length ? 'He encontrado esto para tus fechas o cerca. Compruébalo antes de comprar.'
       : busqueda === 'no' ? 'Ahora, el avión. Te lo dejo buscado y ordenado por precio.' : 'Nadie ha buscado hace poco un vuelo que te sirva. Míralo aquí, ya va con tus fechas.',
@@ -230,8 +235,8 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   ]
 
   return (
-    <div className="plan" ref={caja}>
-      <Presenta mascota={<Nube estado={pose} gesto={gesto} />} voz={voz}>{frases[paso]}</Presenta>
+    <div className="plan" ref={caja} data-piensa={calcula > 0 || (paso === 1 && busqueda === 'en marcha') || undefined}>
+      <Presenta destino={destino} mascota={<Nube estado={pose} gesto={gesto} />} voz={voz}>{frases[paso]}</Presenta>
       <div className="plan-hoja">
         <p className="plan-resumen">
           <span>{corta(datos.ida)} – {corta(datos.vuelta)} · {cuantas(datos.personas, 'persona', 'personas')}</span>
@@ -392,11 +397,53 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
 
 const escalas = (v: PrecioVuelo) => (v.escalas ? cuantas(v.escalas, 'escala', 'escalas') : 'Directo')
 
-function Presenta({ mascota, voz, children }: { mascota: ReactNode; voz: React.RefObject<HTMLParagraphElement | null>; children: ReactNode }) {
+/** La pantalla del módulo: la nube proyectada y lo que va diciendo. */
+function Presenta({ destino, mascota, voz, children }: { destino: string; mascota: ReactNode; voz: React.RefObject<HTMLParagraphElement | null>; children: ReactNode }) {
   return (
-    <div className="plan-presenta">
-      <div className="plan-mascota" aria-hidden="true">{mascota}</div>
-      <p ref={voz} tabIndex={-1}>{children}</p>
+    <div className="plan-pantalla">
+      <div className="plan-fija">
+        <h2>Planifica tu viaje a {destino}</h2>
+        <div className="plan-mascota" aria-hidden="true">{mascota}</div>
+        <p className="plan-voz" ref={voz} tabIndex={-1}>{children}</p>
+      </div>
     </div>
   )
+}
+
+/** La fecha la escribimos nosotros: cada navegador coloca la suya a su manera, y en el iPhone se salía de la casilla. */
+function Fecha({ nombre, valor, minimo, alElegir }: { nombre: string; valor: string; minimo?: string; alElegir: (fecha: string) => void }) {
+  const hay = esFecha(valor)
+  return (
+    <label className="plan-casilla">
+      <span>{nombre}{hay && `, ${dia(valor)}`}</span>
+      <strong className={hay ? undefined : 'plan-vacia'} aria-hidden="true">{hay ? corta(valor) : 'Elegir'}<CalendarDays /></strong>
+      <input
+        className="plan-encima" type="date" aria-label={nombre} aria-describedby="plan-fallo" value={valor} min={minimo}
+        onChange={(e) => alElegir(e.target.value)}
+        onClick={(e) => {
+          // Con ratón, el calendario solo se abre desde su icono, que aquí no se ve.
+          if (window.matchMedia('(pointer: fine)').matches) try { e.currentTarget.showPicker() } catch { /* ya está abierto o no se puede */ }
+        }}
+      />
+    </label>
+  )
+}
+
+/** Un número que sube hasta su valor. El lector de pantalla oye solo el final. */
+function Cifra({ n }: { n: number }) {
+  const cifra = useRef<HTMLSpanElement>(null)
+  const texto = n.toLocaleString('es-ES')
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let cuadro = 0
+    const empieza = performance.now()
+    const sube = (ahora: number) => {
+      const t = Math.min(1, (ahora - empieza) / 900)
+      if (cifra.current) cifra.current.textContent = Math.round(n * (1 - (1 - t) ** 3)).toLocaleString('es-ES')
+      if (t < 1) cuadro = requestAnimationFrame(sube)
+    }
+    cuadro = requestAnimationFrame(sube)
+    return () => { cancelAnimationFrame(cuadro); if (cifra.current) cifra.current.textContent = n.toLocaleString('es-ES') }
+  }, [n])
+  return <><span className="plan-oculto">{texto}</span><span className="plan-cifra" aria-hidden="true" ref={cifra}>{texto}</span></>
 }
