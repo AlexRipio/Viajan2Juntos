@@ -17,6 +17,7 @@ import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affilia
 import { JsonLd } from '@/components/json-ld'
 import { LivingStatement } from '@/components/living-statement'
 import { MapaRuta, type PuntoRuta } from '@/components/mapa-ruta'
+import { SeccionPlanificador } from '@/components/planificador/seccion'
 import { Reveal } from '@/components/reveal'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { SiteFooter } from '@/components/site-footer'
@@ -332,6 +333,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
       </section>
 
       <FranjaFoto image={fotos.cierre} />
+
+      <SeccionPlanificador slug={slug} destino={trip.title} guia={guia} />
 
       <nav className="journal-neighbours section-shell" aria-label="Otras guías">
         <Link href={`/viajes/${previous.slug}`} style={{ '--fondo': colorDe(previous.slug) } as CSSProperties}><Dibujo slug={previous.slug} /><span><small>Guía anterior</small>{previous.title}</span></Link>
