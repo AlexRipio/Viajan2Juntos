@@ -1,0 +1,76 @@
+/* Planificador a pantalla completa: la misma máquina encendida de las guías, ahora con el mundo entero dentro. */
+@font-face { font-family: Oxanium; src: url(/album/oxanium.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+
+body:has(.viaje-pantalla) { background: #14090a; }
+body:has(.viaje-pantalla) .page-progress { display: none; }
+.album.album.viaje-pantalla > section.vj { margin: 0; padding: 0; background: radial-gradient(120% 90% at 78% 40%, color-mix(in oklab, var(--destino) 62%, var(--casco)), var(--casco) 62%); }
+.album.album.viaje-pantalla > section.vj::before, .album.album.viaje-pantalla > section.vj::after { content: none; }
+.vj {
+  --letra: Oxanium, 'Trebuchet MS', sans-serif;
+  --casco: color-mix(in oklab, var(--destino) 30%, #0d0a0c); --hueco: color-mix(in oklab, var(--destino) 16%, #070506); --luz: color-mix(in oklab, var(--destino) 34%, #fff);
+  --claro: #fbf4e8; --suave: color-mix(in oklab, var(--luz) 45%, #d9cfc4); --raya: color-mix(in oklab, var(--luz) 26%, transparent);
+  position: relative; min-height: 100svh; color: var(--claro); font-family: var(--letra); isolation: isolate; overflow: clip; transition: background-color 900ms ease;
+}
+@supports (color: oklch(from red l c h)) { .vj { --luz: oklch(from var(--destino) .87 .13 h); --casco: oklch(from var(--destino) .23 .05 h); --hueco: oklch(from var(--destino) .16 .035 h); } }
+.vj :is(button, a, summary, li):focus-visible { outline: 3px solid var(--luz); outline-offset: 3px; }
+
+.globo { position: absolute; z-index: -1; top: 50%; right: -9vh; width: min(96svh, 62vw); aspect-ratio: 1; translate: 0 -53%; color: var(--luz); touch-action: pan-y; cursor: grab; transition: color 900ms ease; }
+.globo:active { cursor: grabbing; }
+
+.vj-pedir { display: grid; grid-template-rows: 1fr auto; min-height: 100svh; pointer-events: none; }
+.vj-pedir > * > * { pointer-events: auto; }
+.vj-pregunta { align-self: center; width: min(620px, 48vw); padding: 104px 0 28px clamp(24px, 5vw, 84px); }
+.album .vj h1 { margin: 0; color: var(--claro); font: 780 clamp(3.6rem, min(7.4vw, 13svh), 7.4rem)/.94 var(--letra); letter-spacing: -.035em; text-transform: none; pointer-events: none; }
+
+.vj-buscador { position: relative; z-index: 5; display: flex; align-items: center; gap: 14px; margin-top: 34px; min-height: 76px; padding: 0 10px 0 22px; border: 2px solid var(--luz); border-radius: 22px; background: var(--hueco); transition: box-shadow 200ms ease; }
+.vj-buscador:focus-within { box-shadow: 0 0 0 5px color-mix(in oklab, var(--luz) 28%, transparent); }
+.vj-buscador > svg { flex: none; color: var(--luz); }
+.vj-buscador input { flex: 1; min-width: 0; height: 72px; margin: 0; padding: 0; border: 0; background: none; color: var(--claro); font: 650 1.65rem/1 var(--letra); appearance: none; outline: none; }
+.album .vj .vj-buscador input:focus-visible { outline: none; } .vj-buscador input::placeholder { color: var(--suave); opacity: 1; font-weight: 500; }
+.vj-buscador > button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 14px; background: none; color: var(--suave); cursor: pointer; }
+.vj-buscador ul { position: absolute; z-index: 9; top: calc(100% + 8px); left: -2px; right: -2px; margin: 0; padding: 8px; border: 2px solid var(--luz); border-radius: 22px; background: var(--hueco); list-style: none; }
+.album .vj-buscador li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 14px; border-radius: 14px; font: 500 1rem/1.25 var(--letra); cursor: pointer; }
+.vj-buscador li[aria-selected=true] { background: color-mix(in oklab, var(--luz) 18%, transparent); }
+.album .vj-buscador li strong { font: 650 1.2rem/1.2 var(--letra); } .vj-buscador li span { overflow: hidden; color: var(--suave); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+
+.album .vj-guias p { margin: 26px 0 10px; color: var(--suave); font: 550 1rem/1.2 var(--letra); }
+.vj-guias > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.vj-guias button { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 3px 15px 3px 4px; border: 1px solid var(--raya); border-radius: 14px; background: color-mix(in oklab, var(--hueco) 82%, transparent); color: var(--claro); font: 600 1rem/1 var(--letra); white-space: nowrap; cursor: pointer; transition: scale 140ms var(--sale), background-color 160ms ease; }
+.vj-guias button:active { scale: .96; } .vj-guias img { width: 38px; height: 38px; border-radius: 11px; object-fit: cover; }
+.vj-guias [aria-pressed=true] { border-color: var(--luz); background: var(--luz); color: #14090a; }
+
+.vj-consola { position: relative; z-index: 3; margin: 0 clamp(12px, 2vw, 28px) clamp(12px, 2vw, 28px); border: 2px solid color-mix(in oklab, var(--luz) 42%, var(--casco)); border-radius: 26px; background: var(--hueco); overflow: hidden; }
+.vj-mandos { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 1.25fr 1.4fr; }
+.vj-celda { position: relative; display: grid; align-content: center; gap: 6px; min-width: 0; min-height: 96px; padding: 14px 22px; border: 0; border-right: 1px solid var(--raya); background: none; color: var(--claro); text-align: left; overflow: hidden; }
+.album .vj-celda > span { color: var(--suave); font: 550 1rem/1.2 var(--letra); } .album .vj-celda > span::first-letter { text-transform: uppercase; }
+.album .vj-celda > strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow: hidden; color: var(--claro); font: 700 1.3rem/1.15 var(--letra); white-space: nowrap; text-overflow: ellipsis; } .vj-celda > strong svg { flex: none; width: 21px; color: var(--luz); }
+.vj-celda > :is(select, input) { position: absolute; inset: 0; width: 100%; max-width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.vj-celda option { background: #fff; color: #111; } .vj-celda:has(:is(select, input):focus-visible) { box-shadow: inset 0 0 0 3px var(--luz); } .vj-mas { cursor: pointer; } .vj-celda.vj-mas:focus-visible { outline-offset: -4px; }
+.vj-contador > div { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -4px 0 -4px -6px; }
+.vj-contador button { height: 44px; padding: 0; border: 1px solid var(--raya); border-radius: 13px; background: none; color: var(--claro); font: 600 1.5rem/1 var(--letra); cursor: pointer; touch-action: manipulation; transition: scale 140ms var(--sale); } .vj-contador button:active { scale: .93; } .vj-contador button:disabled { opacity: .38; cursor: default; }
+.vj-contador output { font: 750 1.5rem/1 var(--letra); font-variant-numeric: tabular-nums; text-align: center; }
+.vj-montar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border: 0; background: var(--luz); color: #14090a; font: 750 1.4rem/1.1 var(--letra); text-align: left; cursor: pointer; transition: background-color 160ms ease; } .vj-montar svg { flex: none; transition: translate 200ms var(--sale); }
+.vj .vj-montar:focus-visible { outline-color: #14090a; outline-offset: -6px; }
+@media (hover: hover) and (pointer: fine) { .vj-montar:hover { background: color-mix(in oklab, var(--luz) 60%, #fff); } .vj-montar:hover svg { translate: 5px 0; } .vj-celda:hover { background: color-mix(in oklab, var(--luz) 8%, transparent); } .vj-guias button:not([aria-pressed=true]):hover { background: color-mix(in oklab, var(--luz) 20%, var(--hueco)); } }
+
+.vj-afinar { display: grid; grid-template-columns: auto auto 1fr; gap: 8px 44px; padding: 20px 22px; border-bottom: 1px solid var(--raya); animation: vj-sube 220ms var(--sale); } @keyframes vj-sube { from { opacity: 0; transform: translateY(10px); } }
+.album :is(.vj-grupo, .vj-tope) > span { display: block; margin-bottom: 9px; color: var(--suave); font: 550 1rem/1.2 var(--letra); }
+.vj-grupo > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.vj-grupo button { min-height: 46px; padding: 0 16px; border: 1px solid var(--raya); border-radius: 14px; background: none; color: var(--claro); font: 600 1.02rem/1 var(--letra); cursor: pointer; } .vj-grupo [aria-pressed=true] { border-color: var(--luz); background: var(--luz); color: #14090a; }
+.vj-tope input { width: 100%; max-width: 220px; height: 46px; margin: 0; padding: 0 14px; border: 1px solid var(--raya); border-radius: 14px; background: none; color: var(--claro); font: 650 1.15rem/1 var(--letra); } .vj-tope input::placeholder { color: var(--suave); opacity: 1; }
+.album .vj-fallo { margin: 0; padding: 14px 22px; background: #ffd9c9; color: #7a1606; font: 650 1.05rem/1.35 var(--letra); } .album .vj-fallo:empty { padding: 0; }
+
+@media (max-width: 1100px) { .vj-mandos { grid-template-columns: repeat(4, 1fr); } .vj-mas, .vj-montar { grid-column: span 2; border-top: 1px solid var(--raya); } .vj-montar { min-height: 84px; } .vj-celda:nth-child(4) { border-right: 0; } }
+@media (max-width: 760px) {
+  .globo { top: 60px; right: auto; left: 50%; width: min(118vw, 60svh); translate: -28% 0; }
+  .vj-pregunta { align-self: stretch; display: flex; flex-direction: column; width: auto; min-width: 0; padding: 88px 14px 14px; }
+  .album .vj h1 { padding-left: 4px; font-size: clamp(3rem, 15.5vw, 4.4rem); }
+  .vj-buscador { margin-top: auto; min-height: 66px; padding: 0 6px 0 16px; border-radius: 20px; } .vj-buscador input { height: 62px; font-size: 1.35rem; } .vj-buscador ul { top: auto; bottom: calc(100% + 8px); }
+  .album .vj-guias p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .vj-guias > div { flex-wrap: nowrap; margin: 10px -14px 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
+  .vj-consola { margin: 0 14px max(14px, env(safe-area-inset-bottom)); border-radius: 22px; }
+  .vj-mandos { grid-template-columns: 1fr 1fr; } .vj-celda { min-height: 74px; padding: 9px 14px; border-top: 1px solid var(--raya); } .vj-celda:nth-child(-n+2) { border-top: 0; } .vj-celda:nth-child(even) { border-right: 0; } .album .vj-celda > strong { font-size: 1.18rem; }
+  .vj-mas { grid-template-columns: auto 1fr; align-items: center; min-height: 54px; } .album .vj-mas > strong { font-size: 1.02rem; justify-content: flex-end; } .vj-montar { min-height: 66px; padding-inline: 18px; }
+  .vj-afinar { grid-template-columns: 1fr; gap: 14px; padding: 16px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .vj, .vj *, .globo { transition: none; animation: none; } }
