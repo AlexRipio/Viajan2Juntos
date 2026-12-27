@@ -13,7 +13,7 @@ import type { Lugar, Pedido } from '@/src/lib/viaje/tipos'
 import type { Cambios, Vista } from '@/src/lib/viaje/vista'
 import { Globo, type Sitio } from './globo'
 import { Nube, type EstadoNube } from './nube'
-import type { Nube3D } from './nube3d/nube3d'
+import type { Nube3D } from '@/components/mascota/nube3d/nube3d'
 import { Pedir } from './pedir'
 import { Viaje } from './viaje'
 
@@ -67,7 +67,6 @@ export function Pantalla({ guias, deGuia }: { guias: Lugar[]; deGuia: Record<str
 
   const cambiar = useCallback((nuevo: Partial<Pedido>) => {
     setPedido((p) => ({ ...p, ...nuevo })); setFallo(''); setEstado('reposo')
-    if (nuevo.lugar) nube.current?.gesto('destino')
   }, [])
   const tocar = useCallback((num: number) => {
     paises().then((filas) => { const fila = filas.find((f) => f[1] === num); if (fila) cambiar({ lugar: dePais(fila) }) }).catch(() => {})
@@ -99,9 +98,9 @@ export function Pantalla({ guias, deGuia }: { guias: Lugar[]; deGuia: Record<str
 
   return (
     <section className="vj" id="contenido" data-vista={vista ? 'viaje' : 'pedir'} data-estado={estado} style={{ '--destino': color } as CSSProperties}>
-      {!vista && <Globo desde={desde} hasta={lugar?.en} pais={lugar?.num} alTocar={tocar} />}
+      {!vista && <Globo desde={desde} hasta={lugar?.en} pais={lugar?.num} alTocar={tocar} quieto={!!lugar} />}
       <div className="vj-nube">
-        <Nube estado={estado} color={color} dias={pedido.dias} clima={vista?.clima?.tipo} alListar={alListar} />
+        <Nube estado={estado} color={color} destino={lugar?.nombre} dias={pedido.dias} clima={vista?.clima?.tipo} alListar={alListar} />
         <p role="status" data-mal={fallo ? '' : undefined}>{dice}</p>
       </div>
       {vista

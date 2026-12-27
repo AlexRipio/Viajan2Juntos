@@ -12,6 +12,8 @@ type Props = {
   pais?: number
   /** Al tocar tierra: el país del punto más cercano. */
   alTocar?: (pais: number) => void
+  /** Al llegar al destino se para, para dejarle el sitio a la nube. */
+  quieto?: boolean
 }
 
 const RAD = Math.PI / 180
@@ -19,17 +21,17 @@ const vector = ([lat, lon]: Sitio) => [Math.cos(lat * RAD) * Math.sin(lon * RAD)
 const corto = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 
 /** El mundo, hecho de puntos de luz. Gira despacio, se arrastra y se toca; con destino, vuela hasta él y traza el vuelo. */
-export function Globo({ desde, hasta, pais, alTocar }: Props) {
+export function Globo({ desde, hasta, pais, alTocar, quieto = false }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null)
-  const vivo = useRef({ desde, hasta, pais, alTocar, cambio: 0 })
+  const vivo = useRef({ desde, hasta, pais, alTocar, quieto, cambio: 0 })
   const pide = useRef(() => {})
 
   useEffect(() => {
     const v = vivo.current
     if (v.hasta?.join() !== hasta?.join() || v.desde.join() !== desde.join()) v.cambio = performance.now()
-    Object.assign(v, { desde, hasta, pais, alTocar })
+    Object.assign(v, { desde, hasta, pais, alTocar, quieto })
     pide.current()
-  }, [desde, hasta, pais, alTocar])
+  }, [desde, hasta, pais, alTocar, quieto])
 
   useEffect(() => {
     const el = lienzo.current!
@@ -57,6 +59,7 @@ export function Globo({ desde, hasta, pais, alTocar }: Props) {
       return [ancho / 2 + x1 * r, alto / 2 - (y * g.ca - z1 * g.sa) * r, y * g.sa + z1 * g.ca] as const
     }
 
+    const parado = (t: number) => vivo.current.quieto && !!vivo.current.hasta && t - vivo.current.cambio > 2400
     const pinta = (t: number) => {
       marco = 0
       const dt = Math.min(60, t - previo); previo = t
@@ -97,7 +100,7 @@ export function Globo({ desde, hasta, pais, alTocar }: Props) {
         c.globalAlpha = 1; c.fillStyle = '#fff'
         c.beginPath(); c.arc(x, y, grande ? 5.5 : 4, 0, 7); c.fill()
         if (!grande) return
-        const onda = calma.matches ? 0.4 : (t / 1500) % 1
+        const onda = calma.matches || parado(t) ? 0.4 : (t / 1500) % 1
         c.globalAlpha = 1 - onda; c.strokeStyle = luz; c.lineWidth = 2
         c.beginPath(); c.arc(x, y, 7 + onda * 24, 0, 7); c.stroke()
       }
@@ -120,7 +123,8 @@ export function Globo({ desde, hasta, pais, alTocar }: Props) {
         if (hecho < 1 && punta) { c.fillStyle = '#fff'; c.globalAlpha = 1; c.beginPath(); c.arc(punta[0], punta[1], 4.5, 0, 7); c.fill() } else marca(hasta, true)
       }
       c.globalAlpha = 1
-      if (visible && !document.hidden && !calma.matches) marco = requestAnimationFrame(pinta)
+      const llego = parado(t) && !dedo
+      if (visible && !document.hidden && !calma.matches && !llego) marco = requestAnimationFrame(pinta)
     }
     pide.current = () => {
       const estilo = getComputedStyle(el)
@@ -154,6 +158,7 @@ export function Globo({ desde, hasta, pais, alTocar }: Props) {
     }
     const suelta = (e: PointerEvent) => {
       const d = dedo; dedo = null
+      if (vivo.current.quieto) { vivo.current.cambio = performance.now() - 1600; pide.current() }
       if (!d || d.movido || !vivo.current.alTocar) return
       const caja = el.getBoundingClientRect(), g = giro(), r = radio()
       let cerca = 22, cual = 0
