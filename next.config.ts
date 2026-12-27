@@ -52,8 +52,6 @@ const nextConfig: NextConfig = {
               // Para guardarla en la pantalla de inicio y recibir avisos.
               "manifest-src 'self'",
               "worker-src 'self'",
-              // La web nueva se ve en un marco, servida desde aquí mismo.
-              "frame-src 'self'",
               "form-action 'self'",
               "base-uri 'none'",
               "frame-ancestors 'none'",

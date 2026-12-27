@@ -12,7 +12,7 @@
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //   node scripts/estudio.mjs idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto]  dice cómo va una idea
 //                                              (las ideas salen en «pendientes»; se contestan con «responder <idea-…> <texto>»)
-//                                              (el id «web» es la conversación sobre la web nueva)
+//                                              (el id «web» es la conversación sobre la web)
 //   node scripts/estudio.mjs sin-fecha <id>    la saca del calendario y conserva la decisión
 //   node scripts/estudio.mjs fecha <id> <AAAA-MM-DD> <HH:MM>  la pone en el calendario o la mueve; no cambia la decisión
 //   node scripts/estudio.mjs anterior <id> <AAAA-MM-DD|no>  avisa de que otra versión ya salió en TikTok ese día

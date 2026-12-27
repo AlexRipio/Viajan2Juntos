@@ -6,7 +6,6 @@ import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
 import { chapa, TIPOS, tipoDe } from './tipos.js'
 import { escuchar, grabacionAPcm } from './voz.js'
-import { crearWeb } from './web.js'
 
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
@@ -43,8 +42,8 @@ let estilos = [] // muestras entre las que elegir; cada lámina es una opción
 let ejemplos = [] // el carrusel entero de cada opción
 let dias = {}
 let calendario
-let laWeb // la web nueva, mientras se está viendo
-// Los comentarios de la web nueva son una conversación más, como la de un álbum.
+const LA_WEB = 'https://viajan2juntos.es'
+// Los comentarios de la web son una conversación más, como la de un álbum.
 const web = { id: 'web', titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
 // Las ideas para contenidos nuevos no van con ningún álbum.
 const ideas = { id: 'ideas', titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
@@ -462,25 +461,18 @@ function pintarCalendario() {
   darPorVisto({ id: 'calendario' })
 }
 
-/* ---------- Web nueva ---------- */
+/* ---------- Web ---------- */
 
-function pintarWeb() {
-  laWeb = crearWeb({
-    pase: () => pedir('/estudio/web/pase', { method: 'POST' }),
-    comentar: (sitio) => abrirHoja(web, 'contestar', sitio),
-    volver: () => ir(''),
-    firma,
-    logo: campanaYLogo,
-    quieto: () => sinMovimiento.matches,
-    anunciar,
-  })
-  $('panel-titulo').textContent = web.titulo
-  $('panel-cuerpo').replaceChildren(el('div', { id: 'pegado' }))
-  vista.replaceChildren(laWeb.nodo)
-  $('abrir-panel').addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0 })
-  pintarHilo(web)
+/** El botón WEB abre la web publicada aparte. Aquí, detrás, quedan las notas: se ven al volver. */
+function pintarWeb(nuevo) {
+  const notas = web.hilo.toReversed() // la más nueva, arriba
+  vista.replaceChildren(el('section', { class: 'ideas' }, titular('LA WEB'),
+    el('p', {}, '¿Has visto algo que cambiarías? Cuéntamelo aquí.'),
+    el('div', { class: 'lanzar' },
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => abrirHoja(web, 'contestar') }, icono(TRAZO.micro), 'COMENTAR'),
+      el('a', { class: 'boton', href: LA_WEB, target: '_blank', rel: 'noopener' }, 'VER LA WEB')),
+    notas.length > 0 && el('ul', { class: 'hilo', 'aria-label': 'Notas de la web' }, ...notas.map((mensaje, i) => notaPegada(mensaje, nuevo && !i, web)))))
   darPorVisto(web)
-  laWeb.abrir()
 }
 
 /* ---------- Ideas ---------- */
@@ -512,7 +504,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? { titulo: 'WEB NUEVA' } : buscar(id)),
+  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? web : buscar(id)),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
@@ -679,7 +671,7 @@ function notaPegada({ de, texto, lamina: n, autor, lugar }, nueva, pieza) {
   const donde = lugar ? lugar.titulo.toUpperCase() : n ? nombreLamina(pieza, n) : 'EN GENERAL'
   const firma = de === 'claude' ? 'CLAUDE' : [autor?.toUpperCase(), donde].filter(Boolean).join(' · ')
   return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto,
-    lugar && el('button', { class: 'enlace', type: 'button', onclick: () => { panel.close(); laWeb.irA(lugar) } }, lugar.trozo ? `ver «${lugar.trozo}»` : 'ver la página'))
+    lugar && el('a', { class: 'enlace', href: LA_WEB + lugar.ruta, target: '_blank', rel: 'noopener' }, lugar.trozo ? `ver «${lugar.trozo}»` : 'ver la página'))
 }
 
 /** La conversación vive en el panel. El botón de la cabecera avisa de que la hay. */
@@ -690,9 +682,9 @@ function pintarHilo(pieza, nuevo) {
     hilo.at(-1).de !== 'claude' && el('p', { class: 'recibida' }, icono(TRAZO.si), 'Recibida. Claude te contesta aquí.'),
     el('button', { class: 'boton contestar', type: 'button', onclick: () => { panel.close(); abrirHoja(pieza, 'contestar') } }, icono(TRAZO.micro),
       hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
-  ] : pieza === web ? [el('p', {}, 'Todavía no hay notas. Toca COMENTAR y señala lo que quieras cambiar.')] : []))
+  ] : []))
   const boton = $('abrir-panel')
-  boton.textContent = hilo.length ? `NOTAS ${hilo.length}` : pieza === web ? 'NOTAS' : 'TEXTO'
+  boton.textContent = hilo.length ? `NOTAS ${hilo.length}` : 'TEXTO'
   boton.classList.toggle('lleno', hilo.at(-1)?.de === 'claude')
   boton.classList.toggle('salta', Boolean(nuevo))
 }
@@ -780,7 +772,8 @@ async function contestar(pieza, cuerpo) {
   try {
     pieza.hilo = (await publicar(pieza, 'mensajes', cuerpo)).hilo
     hoja.close()
-    if (abierta() === pieza || (pieza === web && laWeb)) pintarHilo(pieza, true)
+    if (abierta() === pieza) pintarHilo(pieza, true)
+    if (pieza === web && location.hash === '#web') pintarWeb(true)
     if (pieza === ideas && location.hash === '#ideas') pintarLasIdeas(!cuerpo.sobre)
     anunciar(pieza === ideas ? 'Idea enviada' : 'Comentario enviado')
     return true
@@ -824,7 +817,7 @@ async function decidir(pieza, decision, enPantalla = pieza) {
 
 let modo = 'cambios'
 let notaDe // la pieza de la que se está escribiendo
-let lugar // el sitio de la web nueva o la idea de la que se habla
+let lugar // la idea de la que se habla
 let clave // con qué nombre se guarda lo que está a medias
 
 /** Lo escrito sin enviar se queda en su pieza mientras dure la pestaña. */
@@ -845,11 +838,10 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   clave = sitio?.sobre ? `${pieza.id}:${sitio.sobre}` : pieza.id
   $('nota').value = borrador(clave)
   $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
-  const esWeb = pieza === web
-  const suelta = esWeb || pieza === ideas // no habla de ninguna foto
+  const suelta = pieza === web || pieza === ideas // no habla de ninguna foto
   $('donde').hidden = suelta
   $('donde-guia').hidden = pieza === ideas
-  $('donde-guia').textContent = !esWeb ? '¿En qué foto?' : sitio ? [sitio.titulo, sitio.trozo ? `«${sitio.trozo}»` : 'toda la página'].join(' · ') : 'Sobre la web en general'
+  $('donde-guia').textContent = pieza === web ? 'Di en qué página lo has visto.' : '¿En qué foto?'
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
@@ -1066,7 +1058,7 @@ $('grabar').addEventListener('click', () => {
   if (toma?.grabadora?.state === 'recording') toma.grabadora.stop()
   else if (!toma) grabar()
 })
-hoja.addEventListener('close', () => { dejarDeEscribir(); cancelarVoz(); guardarBorrador(); laWeb?.desclavar() })
+hoja.addEventListener('close', () => { dejarDeEscribir(); cancelarVoz(); guardarBorrador() })
 $('nota').addEventListener('input', () => { guardarBorrador(); if (escribiendo()) pintarDonde() })
 
 /** Con una grabación en marcha la hoja no se cierra por un toque fuera: se perdería. */
@@ -1097,7 +1089,7 @@ document.addEventListener('click', ({ target }) => {
   }
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
-for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
+for (const boton of document.querySelectorAll('.secciones > *')) boton.addEventListener('click', () => ir(boton.dataset.ir))
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
 for (const dialogo of [hoja, panel, $('dia'), $('avisos')]) {
   dialogo.addEventListener('click', (evento) => {
@@ -1119,7 +1111,7 @@ $('cambios').addEventListener('submit', async (evento) => {
   const donde = notaDe === web || notaDe === ideas ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
-    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : { lugar }) })
+    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : {}) })
   if (enviada) {
     $('nota').value = ''
     guardarBorrador()
@@ -1136,12 +1128,10 @@ function pintar() {
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   const enIdeas = !pieza && location.hash === '#ideas'
-  if (enWeb && laWeb) return pintarHilo(web)
-  laWeb?.cerrar()
-  laWeb = undefined
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : letra || estilo ? 'abc' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
+  document.querySelector('.secciones a').toggleAttribute('data-aqui', enWeb)
   if (pieza) pintarPieza(pieza)
   else if (letra) pintarLetra(letra)
   else if (estilo) pintarEstilo(estilo)
@@ -1208,7 +1198,6 @@ let puestoAlDia = Date.now()
 async function ponerAlDia() {
   if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
   puestoAlDia = Date.now()
-  laWeb?.refrescar()
   const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo])
   const antes = todo()
   try {
