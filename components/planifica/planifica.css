@@ -15,7 +15,11 @@
 @media (hover: hover) and (pointer: fine) { .pv-destinos label:not(:has(:checked)):hover { background: rgb(255 255 255 / .4); } }
 
 .pv-nube { grid-area: nube; display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; gap: 12px; margin: 20px 0 16px -14px; }
-.pv-nube canvas { display: block; width: 196px; height: 163px; cursor: pointer; touch-action: manipulation; }
+.pv-nube canvas:not(.pv-nube-3d) { display: block; width: 196px; height: 163px; cursor: pointer; touch-action: manipulation; }
+/* En 3D el lienzo es cuadrado y lleva aire alrededor: sobresale de su caja sin mover el texto. */
+.pv-nube > div { position: relative; }
+.pv-nube .pv-nube-3d { position: absolute; bottom: -12%; left: 50%; width: 118%; height: auto; aspect-ratio: 1; translate: -50% 0; touch-action: pan-y; }
+.pv-nube > div:has(.pv-nube-3d) { aspect-ratio: 196 / 163; }
 .album .pv-nube p { position: relative; display: grid; align-items: center; min-height: 104px; margin: 0; padding: 14px 20px; border-radius: 20px; background: var(--sol); font-size: 1.18rem; line-height: 1.36; font-weight: 600; }
 .pv-nube p::before { content: ''; position: absolute; top: 50%; left: -8px; width: 18px; height: 18px; border-radius: 3px; background: inherit; transform: translateY(-50%) rotate(45deg); }
 .pv-nube p span { animation: pv-dice 260ms var(--sale); }
@@ -69,11 +73,11 @@
 @media (max-width: 860px) {
   .pv { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'titulo' 'nube' 'mapa' 'mandos'; }
   .pv-nube { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; margin: 22px 0 14px -8px; }
-  .pv-nube canvas { width: 132px; height: 110px; }
+  .pv-nube canvas:not(.pv-nube-3d) { width: 132px; height: 110px; }
   .album .pv-nube p { min-height: 122px; padding: 12px 16px; font-size: 1.09rem; }
   .pv-tablero { width: min(100%, 520px); margin: 0 auto 10px; }
   .pv-lamina { display: none; }
   .album .pv-mandos .button { width: 100%; }
 }
-@media (max-width: 350px) { .pv-nube { grid-template-columns: 96px minmax(0, 1fr); } .pv-nube canvas { width: 96px; height: 80px; } }
+@media (max-width: 350px) { .pv-nube { grid-template-columns: 96px minmax(0, 1fr); } .pv-nube canvas:not(.pv-nube-3d) { width: 96px; height: 80px; } }
 @media (prefers-reduced-motion: reduce) { .pv-olas path, .pv-lamina, .pv-nube p span, .pv-dias output { animation: none; } .pv-rotulo { transition: none; } }

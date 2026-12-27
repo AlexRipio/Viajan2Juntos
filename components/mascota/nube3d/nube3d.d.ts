@@ -5,6 +5,9 @@ export type Nube3D = {
   mirar(x: number, y: number): void
   senala(x?: number, y?: number): void
   color(hex: string): void
+  /** Cambia de color y se moldea en algo de allí. */
+  destino(nombre: string, hex: string): void
+  transforma(forma: string, quedarse?: boolean): void
   dias(total: number): void
   clima(cual: 'sol' | 'lluvia' | 'frio' | ''): void
   destruir(): void

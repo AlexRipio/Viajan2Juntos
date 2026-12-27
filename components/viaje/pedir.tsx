@@ -119,6 +119,8 @@ export function Buscador({ lugar, elegir, guias, buscar, ayuda = 'Cualquier siti
   const [abierto, setAbierto] = useState(false)
   const [marcado, setMarcado] = useState(0)
   const caja = useRef<HTMLInputElement>(null)
+  /** Le ha dado a Intro antes de que saliera la lista: en cuanto salga, se toma el primero. */
+  const deprisa = useRef(false)
   const id = useId()
 
   useEffect(() => { setTexto(lugar?.nombre ?? '') }, [lugar])
@@ -138,7 +140,13 @@ export function Buscador({ lugar, elegir, guias, buscar, ayuda = 'Cualquier siti
     }
     paises().then((filas) => { cerca = [...cerca, ...filas.map(dePais).filter(empieza).slice(0, 4)]; unir([]) }).catch(() => unir([]))
     const reloj = setTimeout(() => {
-      buscar(texto, corte.signal).then((otros) => { unir(otros); if (!corte.signal.aborted) setEstado(cerca.length + otros.length ? 'quieto' : 'nada') })
+      buscar(texto, corte.signal).then((otros) => {
+        if (corte.signal.aborted) return
+        unir(otros); setEstado(cerca.length + otros.length ? 'quieto' : 'nada')
+        const primero = cerca[0] ?? otros[0]
+        if (deprisa.current && primero) tomar(primero)
+        deprisa.current = false
+      })
         .catch(() => { if (!corte.signal.aborted) setEstado(cerca.length ? 'quieto' : 'nada') })
     }, 220)
     return () => { corte.abort(); clearTimeout(reloj) }
@@ -156,10 +164,11 @@ export function Buscador({ lugar, elegir, guias, buscar, ayuda = 'Cualquier siti
         autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={ayuda} value={texto}
         onFocus={(e) => { setAbierto(true); e.currentTarget.select() }}
         onBlur={() => setTimeout(() => setAbierto(false), 120)}
-        onChange={(e) => { setTexto(e.target.value); setAbierto(true); if (lugar) elegir(undefined) }}
+        onChange={(e) => { deprisa.current = false; setTexto(e.target.value); setAbierto(true); if (lugar) elegir(undefined) }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setMarcado((m) => (m + (e.key === 'ArrowDown' ? 1 : lista.length - 1)) % Math.max(1, lista.length)) }
           if (e.key === 'Enter' && salen && lista[marcado]) { e.preventDefault(); tomar(lista[marcado]) }
+          else if (e.key === 'Enter' && !lugar && estado === 'buscando') { e.preventDefault(); deprisa.current = true }
           if (e.key === 'Escape') setAbierto(false)
         }}
       />

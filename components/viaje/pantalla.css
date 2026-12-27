@@ -148,7 +148,7 @@ body:has(.viaje-pantalla) .page-progress { display: none; }
   .vj-mandos { grid-template-columns: 1fr 1fr; } .vj-celda { min-height: 74px; padding: 9px 14px; border-top: 1px solid var(--raya); } .vj-celda:nth-child(-n+2) { border-top: 0; } .vj-celda:nth-child(even) { border-right: 0; } .album .vj-celda > strong { font-size: 1.18rem; }
   .vj-mas { grid-template-columns: auto 1fr; align-items: center; min-height: 54px; } .album .vj-mas > strong { font-size: 1.02rem; justify-content: flex-end; } .vj-montar { min-height: 66px; padding-inline: 18px; }
   .vj-afinar { grid-template-columns: 1fr; gap: 14px; padding: 16px 14px; }
-  .vj-nube { top: auto; right: auto; left: 4px; bottom: 412px; justify-items: start; width: 190px; } .vj-nube canvas { width: 190px; margin: 0 0 -28px; }
+  .vj-nube { top: auto; right: auto; left: 4px; bottom: 428px; justify-items: start; width: 190px; } .vj-nube canvas { width: 190px; margin: 0 0 -28px; }
   .album .vj-nube p { position: absolute; bottom: 44px; left: 172px; width: max-content; max-width: calc(100vw - 196px); padding: 9px 13px; font-size: .98rem; text-align: left; }
   .vj-entrada { grid-template-columns: 1fr 1fr; margin-top: 12px; } .vj-entrada .vj-buscador { grid-column: 1 / -1; min-height: 56px; padding-left: 14px; border-bottom: 1px solid var(--raya); border-radius: 0; } .vj-entrada .vj-buscador input { height: 54px; font-size: 1.12rem; }
   .vj-entrada-dias { grid-template-columns: 40px 1fr 40px; min-height: 54px; padding: 0 7px; border: 0; } .vj-entrada-dias button { height: 40px; } .vj-entrada-sale { display: none; } .vj-entrada-va { justify-content: center; padding: 0 12px; border-radius: 0 0 19px 0; font-size: 1.15rem; }
@@ -160,6 +160,6 @@ body:has(.viaje-pantalla) .page-progress { display: none; }
   .vj-horas li { grid-template-columns: 1fr; gap: 8px; scroll-margin-top: calc(46svh + 90px); } .vj-hora { display: flex; align-items: center; gap: 10px; padding: 8px 0 0; } .vj-hora > span { margin: 0; }
   .vj-foto img { height: 190px; } .vj-estilos button { padding: 11px 10px; } .album .vj-estilos strong { font-size: 1.2rem; }
 }
-@media (max-width: 760px) and (max-height: 700px) { .album .planeta-enlaces, .album .vj .vj-lema { display: none; } .album .vj .vj-pregunta h1 { font-size: 2.7rem; } [data-vista=pedir] .vj-nube { bottom: 400px; } [data-vista=pedir] .vj-nube, [data-vista=pedir] .vj-nube canvas { width: 130px; } [data-vista=pedir] .vj-nube p { left: 122px; bottom: 34px; max-width: calc(100vw - 144px); } }
+@media (max-width: 760px) and (max-height: 700px) { .album .planeta-enlaces, .album .vj .vj-lema { display: none; } .album .vj .vj-pregunta h1 { font-size: 2.7rem; } [data-vista=pedir] .vj-nube { bottom: 410px; } [data-vista=pedir] .vj-nube, [data-vista=pedir] .vj-nube canvas { width: 130px; } [data-vista=pedir] .vj-nube p { left: 122px; bottom: 34px; max-width: calc(100vw - 144px); } }
 @media (prefers-reduced-motion: reduce) { .vj, .vj *, .globo { transition: none; animation: none; } }
 @media (max-width: 350px) { .vj-entrada-dias { grid-template-columns: 34px 1fr 34px; padding: 0 5px; } .vj-entrada-dias output { font-size: 1rem; } }
