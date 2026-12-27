@@ -1,5 +1,6 @@
 import './planificador.css'
 import type { Guia } from '@/src/data/guias/tipos'
+import { colorDe } from '@/components/album/colores'
 import { planes } from '@/src/data/planes'
 import { Planificador } from './planificador'
 
@@ -12,7 +13,7 @@ export function SeccionPlanificador({ slug, destino, guia }: { slug: string; des
   return (
     <section className="planificador" id="planificador">
       <div className="section-shell">
-        <Planificador destino={destino} plan={plan} hoteles={hoteles} />
+        <Planificador destino={destino} color={colorDe(slug)} plan={plan} hoteles={hoteles} />
       </div>
     </section>
   )

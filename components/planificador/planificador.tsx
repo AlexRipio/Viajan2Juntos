@@ -3,7 +3,7 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Share2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { EstadoNube, GestoNube } from '@/components/mascota/nube-viva'
-import { Nube } from '@/components/mascota/nube'
+import { Nube } from './nube'
 import type { Gusto, Plan, Precio } from '@/src/data/planes/tipos'
 import { IATI_AFFILIATE_URL } from '@/src/lib/iati'
 import { cuantas, elegirVuelos, enlaceBooking, enlacesVuelos, entre, esFecha, planear, sumar, type Encargo, type Estilo, type PrecioVuelo } from '@/src/lib/planear'
@@ -67,7 +67,7 @@ function leer(plan: Plan): { datos: Datos; estilo: Estilo; completo: boolean } {
   }
 }
 
-export function Planificador({ destino, plan, hoteles }: { destino: string; plan: Plan; hoteles: Hoteles }) {
+export function Planificador({ destino, color, plan, hoteles }: { destino: string; color: string; plan: Plan; hoteles: Hoteles }) {
   const [datos, setDatos] = useState<Datos>(vacio)
   const [minimo, setMinimo] = useState<string>()
   const [fallo, setFallo] = useState('')
@@ -171,7 +171,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
   if (!propuesta || !viaje) {
     return (
       <div className="plan" ref={caja}>
-        <Presenta destino={destino} mascota={<Nube estado="fechas" gesto={gesto} />} voz={voz}>¿Qué días tienes? Dímelo y te monto el viaje entero.</Presenta>
+        <Presenta destino={destino} mascota={<Nube destino={destino} color={color} estado="fechas" gesto={gesto} />} voz={voz}>¿Qué días tienes? Dímelo y te monto el viaje entero.</Presenta>
         <form className="plan-hoja" onSubmit={montar} noValidate>
           <label className="plan-casilla">
             <span>Salgo de</span>
@@ -236,7 +236,7 @@ export function Planificador({ destino, plan, hoteles }: { destino: string; plan
 
   return (
     <div className="plan" ref={caja} data-piensa={calcula > 0 || (paso === 1 && busqueda === 'en marcha') || undefined}>
-      <Presenta destino={destino} mascota={<Nube estado={pose} gesto={gesto} />} voz={voz}>{frases[paso]}</Presenta>
+      <Presenta destino={destino} mascota={<Nube destino={destino} color={color} estado={pose} gesto={gesto} />} voz={voz}>{frases[paso]}</Presenta>
       <div className="plan-hoja">
         <p className="plan-resumen">
           <span>{corta(datos.ida)} – {corta(datos.vuelta)} · {cuantas(datos.personas, 'persona', 'personas')}</span>
