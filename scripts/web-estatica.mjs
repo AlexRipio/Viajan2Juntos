@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Genera la web pública para un alojamiento con Apache y PHP, sin Node.js: páginas fijas y tres archivos PHP
-// (revistas, formularios de correo y precios de vuelos). No necesita conexión ni claves.
+// Genera la web pública para un alojamiento con Apache y PHP, sin Node.js: páginas fijas y dos archivos PHP,
+// uno para los precios de vuelos y otro que pide a Vercel lo que sigue allí (/estudio, /revistas, el formulario
+// de correo y la zona familiar). No necesita conexión ni claves.
 //
 //   node scripts/web-estatica.mjs     deja la web lista para subir en web-publica/
 //
-// Quedan fuera /estudio, la zona familiar y su editor. Las claves del servidor: servidor-php/config.ejemplo.php.
+// La clave de los vuelos: servidor-php/config.ejemplo.php.
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,13 +37,11 @@ for (const ruta of ['app/manifest.ts', 'app/robots.ts', 'app/sitemap.ts']) {
 mkdirSync(enObra('app/datos-php'), { recursive: true })
 writeFileSync(enObra('app/datos-php/route.ts'), `
 import { salidas } from '@/components/planificador/salidas'
-import { destinos } from '@/data/revistas'
 import pistas from '@/public/planifica/aeropuertos.json'
 import { origenes } from '@/src/lib/planear'
 
 export const dynamic = 'force-static'
 export const GET = () => Response.json({
-  destinos,
   origenes: Object.fromEntries(salidas.map(([iata]) => [iata, origenes(iata)])),
   aeropuertos: (pistas as unknown[][]).map(([iata]) => iata),
 })

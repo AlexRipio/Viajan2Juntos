@@ -4,7 +4,7 @@ import { trips } from '@/data/site'
 import type { Carrusel } from '@/src/data/carruseles'
 
 const sinTildes = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-')
-export const destinos = trips.map(({ slug, country }) => ({ slug, nombre: sinTildes(country) }))
+const destinos = trips.map(({ slug, country }) => ({ slug, nombre: sinTildes(country) }))
 
 const relojMadrid = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'short' })
 

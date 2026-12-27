@@ -2,8 +2,6 @@
 // Lo que comparten los archivos de /api en un servidor sin Node.js. PHP 7.4 o superior.
 declare(strict_types=1);
 
-const PREFIJO_ESTUDIO = 'viajan2juntos:estudio:v1';
-
 function carpeta_privada(): string
 {
     return getenv('V2J_PRIVADO') ?: dirname(rtrim($_SERVER['DOCUMENT_ROOT'], '/')) . '/v2j-privado';
@@ -26,37 +24,6 @@ function responder($datos, int $estado = 200, string $cache = 'no-store'): void
     header('Cache-Control: ' . $cache);
     echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
-}
-
-/** Varias órdenes de Redis en un solo viaje. Lanza si algo falla. */
-function redis(array ...$ordenes): array
-{
-    if (config('redis_url') === '' || config('redis_token') === '') throw new RuntimeException('Redis no está configurado');
-    $c = curl_init(rtrim(config('redis_url'), '/') . '/pipeline');
-    curl_setopt_array($c, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($ordenes, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . config('redis_token'), 'Content-Type: application/json'],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10,
-    ]);
-    $cuerpo = curl_exec($c);
-    $estado = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
-    curl_close($c);
-    $respuestas = is_string($cuerpo) ? json_decode($cuerpo, true) : null;
-    if ($estado !== 200 || !is_array($respuestas)) throw new RuntimeException("Redis: $estado");
-    return array_map(static function ($r) {
-        if (!is_array($r) || isset($r['error'])) throw new RuntimeException('Redis: orden rechazada');
-        return $r['result'];
-    }, $respuestas);
-}
-
-/** HGETALL llega como lista plana: clave, valor, clave, valor. */
-function tabla(?array $plana): array
-{
-    $tabla = [];
-    for ($i = 0; $i + 1 < count($plana ?? []); $i += 2) $tabla[$plana[$i]] = json_decode($plana[$i + 1], true);
-    return $tabla;
 }
 
 function archivo_cache(string $nombre): string
