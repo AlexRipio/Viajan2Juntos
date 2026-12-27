@@ -1,13 +1,13 @@
 import { planes } from '../../data/planes'
 import { cuantas, planear, sumar } from '../planear'
 import type { Pedido, Punto } from './tipos'
-import { nombresEstilo, NoSale, type Bloque, type Cambios, type Vista } from './vista'
+import { nombresEstilo, NoSale, type Bloque, type Cambios, type Foto, type Vista } from './vista'
 
-/** Dónde está cada parada o visita de las guías, por su id. Lo prepara el servidor. */
-export type Donde = Record<string, Record<string, Punto>>
+/** Lo que hace falta de cada guía y no está en su plan. Lo prepara el servidor. */
+export type DeGuia = { donde: Record<string, Punto>; pista?: Punto; fotos: Record<string, Foto> }
 
 /** El viaje de una guía nuestra: manda su plan escrito a mano. */
-export function deGuia(slug: string, nombre: string, pedido: Pedido, { sin, con, estilo }: Cambios, donde: Record<string, Punto>, pista?: Punto): Vista {
+export function deGuia(slug: string, nombre: string, pedido: Pedido, { sin, con, estilo }: Cambios, { donde, pista, fotos }: DeGuia): Vista {
   const plan = planes[slug]
   const [min, max] = plan.noches
   const noches = pedido.dias - 1 - plan.aterriza
@@ -31,7 +31,7 @@ export function deGuia(slug: string, nombre: string, pedido: Pedido, { sin, con,
     titulo: nombre, guia: slug, vuelve: plan.vuelve, ida: pedido.ida, vuelta, aterriza: plan.aterriza,
     pista: pista && { ...plan.aeropuerto, en: pista },
     etapas: viaje.estancias.map(({ tramo, entra, sale, noches, cama }) => ({
-      id: tramo.parada, nombre: tramo.nombre, en: ciudad ? mediaCiudad ?? centro(tramo.parada) : centro(tramo.parada), entra, sale, noches,
+      id: tramo.parada, foto: fotos[tramo.parada], nombre: tramo.nombre, en: ciudad ? mediaCiudad ?? centro(tramo.parada) : centro(tramo.parada), entra, sale, noches,
       cama: { nivel: cama, hotel: tramo.camas[cama].hotel, zona: tramo.camas[cama].busca ?? tramo.zona, precio: tramo.camas[cama].precio },
       quitar: !ciudad && !tramo.fija && viaje.estancias.length > 1 ? true : undefined,
     })),

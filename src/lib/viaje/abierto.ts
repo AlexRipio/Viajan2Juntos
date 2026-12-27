@@ -1,11 +1,11 @@
 import type { Precio } from '../../data/planes/tipos'
-import { cuantas, sumar, type Estilo, type Gastos } from '../planear'
+import { sumar, type Estilo, type Gastos } from '../planear'
 import { destinosDe, precios, verCerca, type Destino } from './datos'
 import { km, reloj, sol, vuelo, type Suelo, type Traslado } from './geo'
 import { clases, encaje, repartirDias, ritmos, type Clase, type Hueco, type Interes, type Jornada } from './jornadas'
 import { aeropuertos, traer, type FilaAeropuerto } from './lugares'
 import { mejorRuta, type Base, type Ruta } from './ruta'
-import type { Lugar, Pedido, Punto, Ritmo } from './tipos'
+import type { Lugar, Pedido, Punto } from './tipos'
 import { nombresEstilo, NoSale, type Bloque, type Cambios, type Dia, type Vista } from './vista'
 
 /* Un viaje a donde no hay guía nuestra: la ruta y los días se calculan con datos abiertos, y lo que es una estimación se dice. */
@@ -240,7 +240,7 @@ export async function abierto(pedido: Pedido, { sin, con, estilo }: Cambios): Pr
     pista: cercaDeCasa || !pista ? undefined : { iata: pista[0], nombre: ciudadDe(pista), en: enPista },
     vuelve: ruta.salida ? { iata: regreso[0], nombre: ciudadDe(regreso) } : undefined,
     etapas: ruta.etapas.map(({ base, noches: n }, i) => ({
-      id: base.id, nombre: base.nombre, en: base.en, noches: n, entra: sumar(llegada, partes[i].primero), sale: sumar(llegada, partes[i].primero + n),
+      id: base.id, qid: Number(base.id.slice(1)), nombre: base.nombre, en: base.en, noches: n, entra: sumar(llegada, partes[i].primero), sale: sumar(llegada, partes[i].primero + n),
       cama: { nivel: nivelDe[opcion.id], zona: `${base.nombre}, ${lugar.tipo === 'pais' ? lugar.nombre : lugar.que}`, precio: cinco(camas[nivelDe[opcion.id]] * k) },
       quitar: ruta.etapas.length > 1 ? true : undefined,
     })),
@@ -257,6 +257,4 @@ export async function abierto(pedido: Pedido, { sin, con, estilo }: Cambios): Pr
   }
 }
 
-const como = ({ horas, km: d, medio }: Traslado) => `unas ${horas < 1 ? dura(horas * 60).replace(/^/, '') : `${horas.toLocaleString('es-ES', { maximumFractionDigits: horas < 5 ? 1 : 0 })} h`} ${medio === 'carretera' ? `por carretera (${Math.round(d)} km)` : medio === 'barco' ? 'en barco, con las esperas' : medio === 'tren' ? 'en tren rápido, si hay directo' : 'en avión, puerta a puerta'}`
-export type { Ritmo }
-export const textoNoches = (n: number) => cuantas(n, 'noche', 'noches')
+const como = ({ horas, km: d, medio }: Traslado) => `unas ${horas < 1 ? dura(horas * 60) : `${horas.toLocaleString('es-ES', { maximumFractionDigits: horas < 5 ? 1 : 0 })} h`} ${medio === 'carretera' ? `por carretera (${Math.round(d)} km)` : medio === 'barco' ? 'en barco, con las esperas' : medio === 'tren' ? 'en tren rápido, si hay directo' : 'en avión, puerta a puerta'}`

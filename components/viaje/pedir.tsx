@@ -21,11 +21,13 @@ type Props = {
   minimo?: string
   buscar: (texto: string, corte: AbortSignal) => Promise<Lugar[]>
   montar: () => void
-  fallo: string
+  ocupado: boolean
+  /** Lo que falla lo cuenta la nube. */
+  mal: boolean
 }
 
 /** La primera pantalla: un sitio, unos días y a volar. */
-export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, fallo }: Props) {
+export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, ocupado, mal }: Props) {
   const [afinar, setAfinar] = useState(false)
   const origen = salidas.find(([iata]) => iata === pedido.desde)![1]
   const extras = [pedido.ritmo !== 'normal' && nombresRitmo.find(([r]) => r === pedido.ritmo)![1], ...pedido.gustos.map((g) => nombresGusto.find(([id]) => id === g)![1]), pedido.presupuesto && `${pedido.presupuesto} €`].filter(Boolean)
@@ -34,6 +36,7 @@ export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, fallo }:
     <form className="vj-pedir" noValidate onSubmit={(e) => { e.preventDefault(); montar() }}>
       <div className="vj-pregunta">
         <h1>¿Adónde <br />vamos?</h1>
+        <p className="vj-lema">Nace de nuestras guías de viaje, no de las respuestas de una IA genérica.</p>
         <Buscador lugar={pedido.lugar} elegir={(lugar) => cambiar({ lugar })} guias={guias} buscar={buscar} />
         <div className="vj-guias" role="group" aria-label="Destinos con guía nuestra">
           <p>Con guía nuestra</p>
@@ -62,7 +65,6 @@ export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, fallo }:
             </label>
           </div>
         )}
-        <p className="vj-fallo" id="vj-fallo" role="alert">{fallo}</p>
         <div className="vj-mandos">
           <label className="vj-celda">
             <span>Salgo de</span>
@@ -75,7 +77,7 @@ export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, fallo }:
             <span>{esFecha(pedido.ida) ? diaSemana.format(new Date(pedido.ida)) : 'El día'}</span>
             <strong aria-hidden="true">{esFecha(pedido.ida) ? fechaCorta.format(new Date(pedido.ida)) : 'Elegir'}<CalendarDays /></strong>
             <input
-              type="date" aria-label="Qué día sales" aria-describedby="vj-fallo" value={pedido.ida} min={minimo} onChange={(e) => cambiar({ ida: e.target.value })}
+              type="date" aria-label="Qué día sales" aria-invalid={mal || undefined} value={pedido.ida} min={minimo} onChange={(e) => cambiar({ ida: e.target.value })}
               onClick={(e) => { if (window.matchMedia('(pointer: fine)').matches) try { e.currentTarget.showPicker() } catch { /* ya está abierto o no se puede */ } }}
             />
           </label>
@@ -85,7 +87,7 @@ export function Pedir({ pedido, cambiar, guias, minimo, buscar, montar, fallo }:
             <span>A mi gusto</span>
             <strong>{extras.length ? extras.join(', ') : 'Ritmo y gustos'}<SlidersHorizontal aria-hidden="true" /></strong>
           </button>
-          <button className="vj-montar" data-analytics-event="planner_build" data-analytics-label={pedido.lugar?.nombre ?? ''}>Montar mi viaje <ArrowRight aria-hidden="true" /></button>
+          <button className="vj-montar" disabled={ocupado} data-analytics-event="planner_build" data-analytics-label={pedido.lugar?.nombre ?? ''}>{ocupado ? 'Montándolo…' : 'Montar mi viaje'} <ArrowRight aria-hidden="true" /></button>
         </div>
       </div>
     </form>
@@ -130,8 +132,8 @@ export function Buscador({ lugar, elegir, guias, buscar }: { lugar?: Lugar; eleg
     let cerca: Lugar[] = guias.filter(empieza)
     const unir = (otros: Lugar[]) => {
       if (corte.signal.aborted) return
-      const vistos = new Set(cerca.map((l) => llano(l.nombre)))
-      setLista([...cerca, ...otros.filter((l) => !vistos.has(llano(l.nombre)))].slice(0, 7))
+      // Granada es una ciudad y es un país: solo sobra lo que se llama igual y está en el mismo sitio.
+      setLista([...cerca, ...otros.filter((l) => !cerca.some((c) => llano(c.nombre) === llano(l.nombre) && Math.abs(c.en[0] - l.en[0]) + Math.abs(c.en[1] - l.en[1]) < 1.5))].slice(0, 7))
       setMarcado(0)
     }
     paises().then((filas) => { cerca = [...cerca, ...filas.map(dePais).filter(empieza).slice(0, 4)]; unir([]) }).catch(() => unir([]))
@@ -151,7 +153,7 @@ export function Buscador({ lugar, elegir, guias, buscar }: { lugar?: Lugar; eleg
       <input
         ref={caja} type="text" role="combobox" aria-label="Adónde quieres ir" aria-expanded={salen} aria-controls={id} aria-autocomplete="list"
         aria-activedescendant={salen && lista[marcado] ? `${id}-${marcado}` : undefined}
-        autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder="Una ciudad, un país…" value={texto}
+        autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder="Cualquier sitio del mundo" value={texto}
         onFocus={(e) => { setAbierto(true); e.currentTarget.select() }}
         onBlur={() => setTimeout(() => setAbierto(false), 120)}
         onChange={(e) => { setTexto(e.target.value); setAbierto(true); if (lugar) elegir(undefined) }}

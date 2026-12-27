@@ -5,6 +5,7 @@ import type { Punto } from './tipos'
 
 /* El viaje montado, igual de donde venga: de una guía nuestra o de los datos abiertos. Es lo único que conoce la pantalla. */
 
+export type Foto = { src: string; alt: string; autor?: string; licencia?: string; ficha?: string; wiki?: string }
 export type Bloque = {
   id: string
   /** «9:40», «Tarde», «Todo el día». */
@@ -33,6 +34,8 @@ export type Etapa = {
   cama: { nivel: Precio; hotel?: string; zona: string; precio: number }
   porque?: string
   quitar?: true
+  qid?: number
+  foto?: Foto
 }
 export type Opcion = { id: Estilo; nombre: string; porque: string; gastos: Gastos }
 export type Vista = {
