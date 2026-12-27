@@ -4,11 +4,11 @@ import { ArrowRight, Minus, Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { Dibujo } from '@/components/album/dibujos'
-import { Nube } from '@/components/mascota/nube'
 import type { GestoNube } from '@/components/mascota/nube-viva'
 import { salidas } from '@/components/planificador/salidas'
 import type { Mapa } from './datos'
 import { MapaVivo } from './mapa-vivo'
+import { Nube } from './nube'
 
 /* Los textos fijos, juntos, para cambiarlos sin tocar lo demás. */
 const textos = {
@@ -64,6 +64,8 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
   const [frase, setFrase] = useState('')
   const [gesto, setGesto] = useState<{ nombre: GestoNube; vez: number }>({ nombre: 'saluda', vez: 0 })
   const nube = useRef<{ mirar: (x?: number, y?: number) => void } | null>(null)
+
+  const alListar = useCallback((viva: { mirar: (x?: number, y?: number) => void }) => { nube.current = viva }, [])
 
   // La fecha de hoy solo se sabe en el navegador: la página está hecha de antes.
   useEffect(() => { setMinimo(hoy()); setIda(salidaInicial()) }, [])
@@ -124,7 +126,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
       </div>
 
       <div className="pv-nube">
-        <Nube gesto={gesto} alListar={(viva) => { nube.current = viva }} />
+        <div><Nube slug={mapa.slug} nombre={mapa.nombre} dias={dias} gesto={gesto} alListar={alListar} /></div>
         <p aria-live="polite"><span key={frase}>{frase || textos.saludo(comparadas)}</span></p>
       </div>
 
