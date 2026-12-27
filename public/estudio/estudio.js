@@ -122,17 +122,24 @@ function presencia(que) {
 }
 document.addEventListener('visibilitychange', () => presencia(document.hidden ? 'sale' : 'entra'))
 
-function rotularFirma(boton) {
-  if (!quien) return
-  boton.replaceChildren(el('span', { class: 'soy' }, 'soy '), quien)
-  boton.setAttribute('aria-label', `soy ${quien}. Cambiar a ${PERSONAS.find((persona) => persona !== quien)}`)
+function rotularFirma(rotulo) {
+  if (quien) rotulo.replaceChildren(el('span', { class: 'soy' }, 'soy '), quien)
 }
 
-/** Dice quién eres y, al tocarla, cambia a la otra persona. */
+/** Dice quién eres. Solo se cambia saliendo desde el inicio, para no firmar por la otra persona sin querer. */
 function firma() {
-  const boton = el('button', { class: 'enlace firma', type: 'button' })
-  rotularFirma(boton)
-  return boton
+  const rotulo = el('span', { class: 'firma' })
+  rotularFirma(rotulo)
+  return rotulo
+}
+
+/** Vuelve a «¿Quién eres?» con la app recién abierta. */
+function cambiarDePerfil() {
+  presencia('sale')
+  quien = undefined
+  sessionStorage.removeItem('quien')
+  history.replaceState(null, '', location.pathname)
+  location.reload()
 }
 
 function pintarQuien() {
@@ -143,7 +150,7 @@ function pintarQuien() {
   vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
     el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
       el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase()))),
-    el('p', { class: 'se-apunta' }, 'Alex puede ver cuándo entra Andrea y qué hace aquí. Se borra a los 90 días.')))
+    el('p', { class: 'se-apunta' }, 'Esta app guarda las entradas y los cambios durante 90 días.')))
 }
 
 /* ---------- Lista ---------- */
@@ -432,7 +439,8 @@ function pintarLista() {
     }, total ? `${nombre} ${total}` : nombre)
   })
   const idea = el('button', { class: 'boton tengo-idea', type: 'button', onclick: () => ir('ideas') }, icono(BOMBILLA), 'TENGO UNA IDEA')
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, quien === 'Alex' && el('button', { class: 'enlace ver-actividad', type: 'button', onclick: () => ir('actividad') }, 'qué ha hecho Andrea'), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
+  const registro = quien === 'Alex' ? [el('button', { class: 'boton lleno ver-actividad', type: 'button', onclick: () => ir('actividad') }, 'QUÉ HA HECHO ANDREA')] : []
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), el('div', { class: 'accesos' }, idea, ...registro), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -1125,10 +1133,7 @@ real.addEventListener('close', () => {
 document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.campana')) avisos.abrir()
-  if (target.closest('.firma')) {
-    firmarComo(PERSONAS.find((nombre) => nombre !== quien))
-    if (!abierta() && !['#calendario', '#web'].includes(location.hash)) pintar() // lo que falta por ver es de cada uno
-  }
+  if (target.closest('.cambiar')) cambiarDePerfil()
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones > *')) boton.addEventListener('click', () => ir(boton.dataset.ir))
