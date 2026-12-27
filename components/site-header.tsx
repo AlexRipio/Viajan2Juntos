@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Compass, Menu, ShieldCheck, Wifi, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Menu, ShieldCheck, Wifi, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { colorDe } from './album/colores'
@@ -135,21 +135,13 @@ export function SiteHeader({
             <span aria-hidden="true">→</span>
           </Link>
 
-          <a
-            className="drawer-secondary-link drawer-holafly-link"
-            href="https://holafly.sjv.io/c/7542907/3856277/24764"
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            onClick={closeDrawer}
-            data-analytics-event="affiliate_click"
-            data-analytics-label="holafly_navigation"
-          >
+          <Link className="drawer-secondary-link drawer-holafly-link" href="/internet-de-viaje" onClick={closeDrawer}>
             <Wifi />
             <span><strong>Internet de viaje</strong><small>Código 2JUNTOS · 5% de descuento</small></span>
             <span aria-hidden="true">→</span>
-          </a>
+          </Link>
 
-          <div className="drawer-signoff"><Compass /> Dos personas, una brújula y muchas historias.</div>
+          <div className="drawer-signoff"><BookOpen /> Dos personas, una guía y muchas historias.</div>
         </div>
       </aside>
       <span id="contenido" tabIndex={-1} />

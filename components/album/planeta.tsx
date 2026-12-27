@@ -68,7 +68,7 @@ export function Planeta({ children }: { children: ReactNode }) {
       // Si el móvil no llega, menos resolución antes que tirones.
       const dt = t - previo; previo = t
       if (dt > 24 && dt < 200) lentos++; else if (lentos) lentos -= .5
-      if (lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide(); m.pinta(t) /* cambiar de tamaño borra el lienzo */ }
+      if (lentos > 14 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide(); m.pinta(t) /* cambiar de tamaño borra el lienzo */ }
       if (visible && !document.hidden && !m.quieto) marco = requestAnimationFrame(pinta)
     }
     pide.current = () => { if (!marco) marco = requestAnimationFrame(pinta) }

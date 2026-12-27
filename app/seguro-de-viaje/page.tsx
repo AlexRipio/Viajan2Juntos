@@ -49,7 +49,7 @@ export default function TravelInsurancePage() {
               <IatiLandingCta label="Contratar seguro" placement="hero" />
               <a className="insurance-text-link" href="#como-funciona">Cómo funciona <ArrowRight /></a>
             </div>
-            <small className="insurance-disclosure">Esta página contiene enlaces de afiliado. Si contratas, podemos recibir una comisión sin coste adicional para ti.</small>
+            <small className="insurance-disclosure">Enlaces de afiliado: IATI nos da una pequeña comisión y a ti no te cuesta más.</small>
           </Reveal>
           <Reveal className="insurance-hero-card" delay={0.1}>
             <IatiBrand compact label="Descuento con" />
@@ -78,8 +78,9 @@ export default function TravelInsurancePage() {
       <section className="insurance-how" id="como-funciona">
         <div className="section-shell insurance-how-grid">
           <Reveal>
-            <span className="eyebrow eyebrow-light">Sin código promocional</span>
-            <h2>Cuatro pasos y el descuento aparece solo.</h2>
+            <span className="eyebrow eyebrow-light">En cuatro pasos</span>
+            <h2>Cómo funciona</h2>
+            <p>No hace falta ningún código: el descuento aparece solo.</p>
           </Reveal>
           <ol>
             <li><span>01</span><p>Entra desde el cotizador o un enlace de Viajan2Juntos.</p></li>
@@ -94,7 +95,6 @@ export default function TravelInsurancePage() {
         <div className="section-shell">
           <Reveal className="insurance-section-heading insurance-quote-heading">
             <IatiBrand className="iati-brand-centered" label="Cotizador oficial de" />
-            <span className="eyebrow">Cotizador oficial de IATI</span>
             <h2>Calcula tu seguro de viaje con un 5% de descuento.</h2>
             <p>Introduce los datos de tu viaje y consulta las opciones disponibles. El descuento se aplica automáticamente al acceder desde Viajan2Juntos.</p>
           </Reveal>

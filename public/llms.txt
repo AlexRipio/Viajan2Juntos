@@ -29,6 +29,7 @@
 - [Quiénes somos](https://viajan2juntos.es/nosotros)
 - [Todas las guías](https://viajan2juntos.es/viajes)
 - [Seguro de viaje IATI con 5 % de descuento](https://viajan2juntos.es/seguro-de-viaje): contiene enlaces de afiliado.
+- [Internet de viaje con Holafly, código 2JUNTOS](https://viajan2juntos.es/internet-de-viaje): qué es una eSIM y cómo se instala; contiene enlaces de afiliado.
 - [Créditos de las fotos](https://viajan2juntos.es/creditos)
 
 ## Cómo citar
