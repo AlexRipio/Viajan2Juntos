@@ -1,4 +1,5 @@
 import { crearAvisos } from './avisos.js'
+import { pintarRegistro } from './actividad.js'
 import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
 import { pintarIdeas } from './ideas.js'
@@ -106,11 +107,20 @@ const cargar = async () => {
 /* ---------- Quién eres ---------- */
 
 function firmarComo(nombre) {
+  presencia('sale')
   quien = nombre
+  presencia('entra')
   sessionStorage.setItem('quien', nombre)
   document.querySelectorAll('.firma').forEach(rotularFirma)
   avisos.pintar()
 }
+
+/** Apunta cuándo entra y sale Andrea. Sale aunque la página se esté cerrando. */
+function presencia(que) {
+  if (quien !== 'Andrea') return
+  navigator.sendBeacon('/estudio/actividad', new Blob([JSON.stringify({ que, autor: quien })], { type: 'application/json' }))
+}
+document.addEventListener('visibilitychange', () => presencia(document.hidden ? 'sale' : 'entra'))
 
 function rotularFirma(boton) {
   if (!quien) return
@@ -132,7 +142,8 @@ function pintarQuien() {
   }
   vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
     el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
-      el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase())))))
+      el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase()))),
+    el('p', { class: 'se-apunta' }, 'Alex puede ver cuándo entra Andrea y qué hace aquí. Se borra a los 90 días.')))
 }
 
 /* ---------- Lista ---------- */
@@ -421,7 +432,7 @@ function pintarLista() {
     }, total ? `${nombre} ${total}` : nombre)
   })
   const idea = el('button', { class: 'boton tengo-idea', type: 'button', onclick: () => ir('ideas') }, icono(BOMBILLA), 'TENGO UNA IDEA')
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, quien === 'Alex' && el('button', { class: 'enlace ver-actividad', type: 'button', onclick: () => ir('actividad') }, 'qué ha hecho Andrea'), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -473,6 +484,37 @@ function pintarWeb(nuevo) {
       el('a', { class: 'boton', href: LA_WEB, target: '_blank', rel: 'noopener' }, 'VER LA WEB')),
     notas.length > 0 && el('ul', { class: 'hilo', 'aria-label': 'Notas de la web' }, ...notas.map((mensaje, i) => notaPegada(mensaje, nuevo && !i, web)))))
   darPorVisto(web)
+}
+
+/* ---------- Actividad ---------- */
+
+async function pintarActividad() {
+  const yaEstaba = vista.querySelector('.actividad')
+  const cuerpo = el('div', {})
+  if (!yaEstaba) vista.replaceChildren(el('section', { class: 'ideas actividad' }, titular('QUÉ HA HECHO ANDREA'), cuerpo))
+  const ensenar = (...nodos) => vista.querySelector('.actividad')?.lastElementChild.replaceChildren(...nodos)
+  const cambiar = (datos) => pedir('/estudio/actividad', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+  const activar = async () => {
+    await cambiar({}).catch(() => {})
+    pintarActividad()
+  }
+  try {
+    const { sucesos, acceso } = await pedir('/estudio/actividad')
+    if (sucesos) {
+      const otro = el('button', {
+        class: 'enlace', type: 'button',
+        onclick: () => cambiar({ otro: true }).then(() => otro.replaceWith(el('p', { role: 'status' }, 'Tienes 10 minutos: abre esta misma pantalla en el otro aparato y toca ACTIVAR AQUÍ.')), () => {}),
+      }, 'verlo también en otro aparato')
+      const ficha = { web: { titulo: 'LA WEB' }, ideas }
+      ensenar(...pintarRegistro(sucesos, { piezaDe: (id) => ficha[id] ?? buscar(id), ir, otro }))
+    } else {
+      ensenar(
+        el('p', {}, acceso === 'libre' ? 'Para que solo lo veas tú, se queda ligado a este aparato.' : 'Ya está activado en otro aparato. Ábrelo allí, toca «verlo también en otro aparato» y luego vuelve aquí.'),
+        el('div', { class: 'lanzar' }, el('button', { class: 'boton lleno', type: 'button', onclick: activar }, 'ACTIVAR AQUÍ')))
+    }
+  } catch {
+    if (!yaEstaba) ensenar(el('p', { class: 'aviso', role: 'alert' }, 'No se ha podido cargar. Prueba otra vez.'))
+  }
 }
 
 /* ---------- Ideas ---------- */
@@ -1128,6 +1170,7 @@ function pintar() {
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   const enIdeas = !pieza && location.hash === '#ideas'
+  const enActividad = quien === 'Alex' && location.hash === '#actividad'
   for (const boton of document.querySelectorAll('.secciones button')) {
     boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
@@ -1138,6 +1181,7 @@ function pintar() {
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
   else if (enIdeas) pintarLasIdeas()
+  else if (enActividad) pintarActividad()
   else pintarLista()
 }
 
@@ -1204,7 +1248,7 @@ async function ponerAlDia() {
     await cargar()
     // La app ha cambiado desde que se abrió esta pestaña: se vuelve a cargar en el mismo sitio.
     if (hayVersionNueva) return location.reload()
-    if (todo() !== antes) pintar()
+    if (todo() !== antes || location.hash === '#actividad') pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
 }
 document.addEventListener('visibilitychange', ponerAlDia)
@@ -1271,7 +1315,10 @@ try {
   await Promise.all([lleno, primeraPortada()])
   adelantarFotos()
   pintar()
-  if (quien) avisos.alEntrar()
+  if (quien) {
+    presencia('entra')
+    avisos.alEntrar()
+  }
 } catch {
   vista.replaceChildren(el('p', { class: 'aviso', role: 'alert' }, 'No se han podido cargar las publicaciones. Prueba otra vez.'),
     el('button', { class: 'boton', type: 'button', onclick: () => location.reload() }, 'REINTENTAR'))
