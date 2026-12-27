@@ -452,6 +452,17 @@ main:focus { outline: none; }
 .cita .fila { grid-column: 1 / -1; gap: 8px; } .cita .boton { min-height: 48px; padding: 0 6px 2px; font-size: 20px; } .cita .boton svg { width: 18px; height: 18px; }
 .hora { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .hora select { flex: none; min-height: 44px; padding: 0 12px; border: 3px solid var(--tinta); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: var(--crema); color: var(--teja); color-scheme: light; font: 900 22px/1 Londrina, Impact, sans-serif; }
+/* Elegir día desde el álbum */
+.libres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 10px 0 14px; } .libres .boton { min-height: 56px; }
+.libres [aria-pressed=true] { background: var(--teja); color: var(--crema); }
+.otro-dia .hora { flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 22px; } .otro-dia .hora :is(input, select) { flex: 1 1 100%; width: 100%; height: 52px; }
+.hora input { appearance: none; -webkit-appearance: none; padding: 0 12px; border: 3px solid var(--tinta); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: var(--crema); color: var(--teja); color-scheme: light; font: 900 22px/1 Londrina, Impact, sans-serif; }
+.hora input::-webkit-date-and-time-value { text-align: left; }
+.nota-dia { display: grid; align-items: center; min-height: 50px; margin: 8px 0; font-size: 22px; line-height: 1.1; } #dia .nota-dia.aviso { margin: 8px 0; }
+@media (max-height: 620px) { .libres { margin: 6px 0 8px; gap: 6px 10px; } .libres .boton { min-height: 48px; } .nota-dia { min-height: 28px; margin: 4px 0; } }
+@media (max-width: 400px) { .otro-dia .hora :is(input, select) { padding: 0 6px; font-size: 19px; } }
+@media (max-height: 520px) and (min-width: 560px) { .libres { grid-template-columns: repeat(4, 1fr); } .libres .boton { padding: 0 6px 2px; font-size: 21px; } .otro-dia .hora { flex-wrap: nowrap; } .otro-dia .hora :is(input, select) { flex: 1; height: 46px; } }
+.barra .sale { margin: 0 auto 2px; } .barra .sale b { color: var(--sol); }
 #dia .sueltas { padding: 10px 4px 16px; } #dia .sueltas .mini { width: 64px; }
 .ancho { width: 100%; }
 .tiktok { display: block; color: inherit; margin-top: 6px; text-align: center; }
@@ -579,7 +590,7 @@ dialog .aviso { margin-bottom: 12px; }
   .barra .hecho { white-space: normal; }
   .encabezado h1.largo { --tope: 24px; }
   .cuenta { margin-bottom: 0; }
-  .barra { padding-left: 0; background: none; overflow-x: visible; } .barra .fila { flex-direction: column; align-items: stretch; margin-top: 14px; } .barra .version { margin: 0; font-size: 18px; } .barra :is(.version, .opciones) ~ .fila { gap: 8px; margin-top: 4px; } .opciones span { display: none; }
+  .barra { padding-left: 0; background: none; overflow-x: visible; } .barra .fila { flex-direction: column; align-items: stretch; margin-top: 14px; } .barra :is(.version, .sale) { margin: 0; font-size: 18px; } .barra :is(.version, .sale, .opciones) ~ .fila { gap: 8px; margin-top: 4px; } .opciones span { display: none; }
   .barra > .ola, .rumbo { display: none; }
 }
 

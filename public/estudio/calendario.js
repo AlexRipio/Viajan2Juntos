@@ -33,6 +33,7 @@ const sumarMes = (mes, paso) => {
 }
 const largo = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const corto = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).replace(',', '').toUpperCase()
+export const breve = (fecha) => aFecha(fecha).toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
 const porHora = (a, b) => a.plan.hora.localeCompare(b.plan.hora)
 
 const diaMes = (fecha) => `${fecha.slice(8)}/${fecha.slice(5, 7)}`
@@ -44,7 +45,7 @@ export const cuando = ({ fecha, hora }) => `${diaMes(fecha)} a las ${hora}`
  * `datos()` devuelve { piezas, dias }. `guardarPlan(pieza, plan)` y `guardarDia(fecha, listo)`
  * devuelven una promesa que falla con el texto que hay que enseñar.
  */
-export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarPlan, guardarDia, conTransicion, quieto, anunciar }) {
+export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarPlan, guardarDia, alPoner, conTransicion, quieto, anunciar }) {
   const nodo = el('article', { class: 'calendario' })
   let mes = hoy().slice(0, 7) < PRIMER_MES ? PRIMER_MES : hoy().slice(0, 7)
   let elegida = null
@@ -152,9 +153,9 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     nodo.querySelector(`[data-letra=${letra}]`).focus({ preventScroll: true })
   }
 
-  /** El primer día sin nada de los que tocan a ese tipo, a partir de mañana. */
-  function proximoHueco(tipo) {
-    const dia = aFecha(hoy())
+  /** El primer día sin nada de los que tocan a ese tipo, después de `desde`. */
+  function proximoHueco(tipo, desde = hoy()) {
+    const dia = aFecha(desde)
     do dia.setUTCDate(dia.getUTCDate() + 1)
     while (delDia(aTexto(dia)).length || tocaEl(aTexto(dia)) !== tipo)
     return aTexto(dia)
@@ -332,6 +333,81 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     ].filter(Boolean))
   }
 
+  /** Elegir día y hora desde el propio álbum, sin pasar por el calendario. */
+  function elegirDia(id) {
+    const una = pieza(id)
+    const tipo = tipoDe(una)
+    const antes = una.plan
+    const libres = []
+    while (libres.length < 4) libres.push(proximoHueco(tipo, libres.at(-1)))
+    let fecha = antes?.fecha ?? libres[0]
+    let hora = horaPara(una, fecha)
+    let horaTocada = false
+    let problema = ''
+
+    const dias = libres.map((dia) => el('button', { class: 'boton', type: 'button', 'data-dia': dia, onclick: () => marcarDia(dia) }, breve(dia).toUpperCase()))
+    const otro = el('input', { type: 'date', min: hoy(), required: true, onchange: ({ target }) => (target.value ? marcarDia(target.value) : repasar()) })
+    const horas = el('select', { onchange: ({ target }) => { hora = target.value; horaTocada = true; repasar() } },
+      ...[...new Set([...HORAS, hora])].sort().map((una) => el('option', {}, una)))
+    const nota = el('p', { class: 'nota-dia', role: 'status' })
+    const listo = el('button', { class: 'boton lleno ancho', type: 'button', onclick: fijar })
+
+    function marcarDia(dia) {
+      fecha = dia
+      if (!horaTocada) hora = horaPara(una, fecha)
+      repasar()
+    }
+
+    /** Lo que ya sale ese día, y si se puede. */
+    function repasar(error = '') {
+      const suyas = delDia(fecha).filter((otra) => otra.id !== id)
+      const toca = tocaEl(fecha)
+      problema = fecha < hoy() ? 'Ese día ya ha pasado.' : suyas.length >= MAX_POR_DIA ? `Ese día ya tiene ${MAX_POR_DIA}.` : ''
+      for (const dia of dias) dia.setAttribute('aria-pressed', String(dia.dataset.dia === fecha))
+      otro.value = fecha
+      horas.value = hora
+      nota.classList.toggle('aviso', Boolean(error || problema))
+      nota.textContent = error || problema
+        || (antes?.programada && antes.fecha !== fecha ? 'En TikTok está con la fecha de antes. Habrá que cambiarla allí también.' : '')
+        || (suyas.length ? `Ese día ya sale ${suyas.map(({ titulo, plan }) => `${titulo} a las ${plan.hora}`).join(' y ')}.` : '')
+        || (toca && toca !== tipo ? `Ese día toca ${TIPOS[toca].nombre.toLowerCase()}, pero está libre.` : 'Ese día está libre.')
+      listo.textContent = `SALE EL ${breve(fecha).toUpperCase()}, ${hora}`
+      listo.disabled = Boolean(problema)
+    }
+
+    async function guardarY(plan) {
+      listo.disabled = true
+      try {
+        await guardarPlan(una, plan)
+      } catch (error) {
+        return repasar(error.message)
+      }
+      una.plan = plan
+      for (const p of [antes, una.plan]) if (p) delete datos().dias[p.fecha]
+      callar()
+      dialogo.close()
+      alPoner(una)
+    }
+    function fijar() {
+      // Sin cambios, la marca de «En TikTok» se queda como estaba.
+      if (antes?.fecha === fecha && antes.hora === hora) { dialogo.close(); return }
+      guardarY({ fecha, hora, programada: false })
+    }
+
+    delete dialogo.dataset.fecha
+    dialogo.querySelector('h2').replaceChildren('¿QUÉ DÍA?', el('small', {}, conTipo(una)))
+    dialogo.querySelector('.cuerpo').replaceChildren(...[
+      el('p', { class: 'hoy-toca' }, 'próximos días libres de', chapa(tipo)),
+      el('div', { class: 'libres', role: 'group', 'aria-label': 'Próximos días libres' }, ...dias),
+      el('div', { class: 'fila otro-dia' }, el('label', { class: 'hora' }, el('span', {}, 'otro día'), otro), el('label', { class: 'hora' }, el('span', {}, 'a las'), horas)),
+      nota, listo,
+      antes && el('button', { class: 'enlace tiktok', type: 'button', onclick: () => guardarY(null) }, 'dejar sin fecha'),
+    ].filter(Boolean))
+    repasar()
+    dialogo.showModal()
+    dialogo.scrollTop = 0
+  }
+
   async function marcar(fecha, listo) {
     const { dias } = datos()
     const antes = dias[fecha]
@@ -417,5 +493,5 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) pasarMes(dx < 0 ? 1 : -1)
   })
 
-  return { nodo, pintar, elegir }
+  return { nodo, pintar, elegir, elegirDia }
 }
