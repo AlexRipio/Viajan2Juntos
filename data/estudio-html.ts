@@ -71,8 +71,7 @@ export function paginaRevision() {
 ${entrada}
 <header class="cabecera">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="abc" aria-label="A, B y C: guías de cada tipo">A B C</button><button type="button" data-ir="calendario">CALENDARIO</button><button type="button" data-ir="ideas">IDEAS</button><a href="https://viajan2juntos.es/" target="_blank" rel="noopener" data-ir="web" aria-label="Web publicada, se abre aparte">WEB</a></nav>
-<span class="firma"></span>
-<button class="enlace cambiar" type="button" aria-label="Salir y elegir otra vez quién eres">salir</button>
+<details class="quien-soy"><summary><span class="firma"></span></summary><div class="menu"><button class="enlace registro" type="button" hidden>registro</button><button class="enlace cambiar" type="button" aria-label="Salir y elegir otra vez quién eres">salir</button></div></details>
 <button class="campana" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="copa" d="M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4z"/><path class="badajo" d="M10 21.500h4"/></svg><span></span></button>
 <button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.svg" alt="" width="48" height="34" crossorigin></button>
 </header>
