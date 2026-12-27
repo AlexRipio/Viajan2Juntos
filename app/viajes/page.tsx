@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { GuiasEnTexto } from '@/components/guias-en-texto'
 import { JsonLd } from '@/components/json-ld'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -46,7 +45,6 @@ export default function TripsPage() {
       />
       <SiteHeader />
       <TripsShowcase trips={trips} />
-      <GuiasEnTexto />
       <SiteFooter />
     </main>
   )

@@ -79,6 +79,7 @@ export class Mundo {
   private relojes = new Map<object, Reloj>()
   private guiones = new Map<Bicho, Guion>()
   private pendientes = 0
+  private descansa = 0
   private cam = new Float32Array(16)
   private ojo: V3 = [0, 1 + DIST * Math.sin(ELEV), DIST * Math.cos(ELEV)]
   private centros = destinos.map((d) => base(geo(d.lugar)))
@@ -201,7 +202,8 @@ export class Mundo {
   private llego(nombre: string) { return this.quieto ? 1 : suave(0, .9, this.ultimo - (this.llegadas.get(nombre) ?? Infinity)) }
   /* Con el planeta parado y nada a medias, trae lo del destino siguiente y el anterior: al girar ya está todo. */
   private prepara(i: number) {
-    if (this.pendientes) return
+    if (this.pendientes || this.ultimo < this.descansa) return
+    this.descansa = this.ultimo + .5 // de una en una y con aire: seguidas, cortan el paso de los animales
     const n = destinos.length
     for (const j of [i, i + 1, i - 1]) {
       const d = destinos[(j % n + n) % n]

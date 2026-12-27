@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 const PASO = 12 // un muelle de agua cada 12 px
+const PEZ = { w: 74, h: 74 * .305 * 927 / (.9 * 1100) }
 const COLORES = { fondo: '#3bb3b0', medio: '#1f7f93', espuma: '#f6e9d2' }
 
 /* El mar del pie es agua de verdad: una fila de muelles que se empujan unos a otros.
@@ -15,17 +16,29 @@ export function MarVivo() {
     const c = lienzo.current, zona = toque.current, p = c?.getContext('2d')
     if (!c || !zona || !p) return
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const foto = (n: string) => { const i = new Image(); i.src = `/album/laminas/${n}.webp`; i.onload = () => pide(); return i }
-    let pez: HTMLImageElement | null = null
+    let lamina: HTMLImageElement | null = null, pez: HTMLCanvasElement | null = null
     let W = 0, H = 0, nivel = 0, y = new Float32Array(0), v = new Float32Array(0), marco = 0, antes = 0, visible = false
     let salto = 1.5 // segundos hasta que una sardina salte sola
     let peces: { x: number; t: number; dir: number }[] = []
     let gotas: { x: number; y: number; vx: number; vy: number; r: number }[] = []
 
+    // La sardina se recorta una vez, ya a su tamaño: si se descomprime la lámina al saltar, el primer salto da un tirón.
+    const recorta = () => {
+      if (!lamina?.naturalWidth) return
+      const d = Math.min(window.devicePixelRatio || 1, 2), i = lamina, papel = document.createElement('canvas')
+      papel.width = Math.round(PEZ.w * d); papel.height = Math.round(PEZ.h * d)
+      papel.getContext('2d')!.drawImage(i, i.naturalWidth * .1, 0, i.naturalWidth * .9, i.naturalHeight * .305, 0, 0, papel.width, papel.height)
+      pez = papel
+    }
+    const trae = async () => {
+      lamina = new Image(); lamina.src = '/album/laminas/malaga-360.webp'
+      try { await lamina.decode(); recorta(); pide() } catch { /* Sin la lámina, el mar sigue sin sardinas. */ }
+    }
     const mide = () => {
       const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2)
       W = r.width; H = r.height; nivel = H * .56
       c.width = Math.round(W * d); c.height = Math.round(H * d); p.setTransform(d, 0, 0, d, 0, 0)
+      recorta()
       const n = Math.ceil(W / PASO) + 3
       if (n !== y.length) { y = new Float32Array(n); v = new Float32Array(n) }
     }
@@ -47,10 +60,10 @@ export function MarVivo() {
       p.beginPath(); for (let x = -10; x <= W + 10; x += 8) p.lineTo(x, alto(x, t, capa) + baja)
       p.strokeStyle = canto; p.lineWidth = 3; p.stroke()
     }
-    const salta = (x: number) => { if (peces.length < 3) peces.push({ x, t: -.35, dir: Math.random() < .5 ? -1 : 1 }) }
+    const salta = (x: number) => { if (peces.length < 3) peces.push({ x, t: 0, dir: Math.random() < .5 ? -1 : 1 }) }
     const pinta = (ms: number) => {
       marco = 0
-      const t = quieto.matches ? 2 : ms / 1000, dt = Math.min(.034, Math.max(.001, (ms - antes) / 1000)); antes = ms
+      const t = quieto.matches ? 2 : ms / 1000, dt = Math.min(.05, Math.max(.001, (ms - antes) / 1000)); antes = ms
       if (!quieto.matches) {
         for (let r = 0; r < 2; r++) {
           for (let i = 1; i < y.length - 1; i++) v[i] += ((y[i - 1] + y[i + 1] - 2 * y[i]) * 900 - y[i] * 14 - v[i] * 1.5) * dt / 2
@@ -66,10 +79,10 @@ export function MarVivo() {
       p.clearRect(0, 0, W, H)
       agua(t, 1, COLORES.fondo, -20)
       agua(t, .5, COLORES.medio, -9)
-      if (pez?.complete && pez.naturalWidth) for (const z of peces) {
-        const k = Math.min(1, Math.max(0, z.t)), x = z.x + z.dir * k * 130, a = Math.atan2(-(1 - 2 * k) * 340, 130) * z.dir, w = 74, h = w * .305 * 927 / (.9 * 1100)
+      if (pez) for (const z of peces) {
+        const k = Math.min(1, Math.max(0, z.t)), x = z.x + z.dir * k * 130, a = Math.atan2(-(1 - 2 * k) * 340, 130) * z.dir
         p.save(); p.translate(x, nivel - 340 * k * (1 - k)); p.rotate(a); p.scale(-z.dir, 1)
-        const i = pez; p.drawImage(i, i.naturalWidth * .1, 0, i.naturalWidth * .9, i.naturalHeight * .305, -w / 2, -h / 2, w, h); p.restore()
+        p.drawImage(pez, -PEZ.w / 2, -PEZ.h / 2, PEZ.w, PEZ.h); p.restore()
       }
       const hondo = p.createLinearGradient(0, nivel - 20, 0, H * .9)
       hondo.addColorStop(0, 'rgba(18, 63, 99, .5)'); hondo.addColorStop(1, '#123f63')
@@ -93,7 +106,7 @@ export function MarVivo() {
     const vigia = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
       if (!visible) return
-      pez ??= foto('malaga-360')
+      if (!lamina) void trae()
       pide()
     }, { rootMargin: '200px' })
     const talla = new ResizeObserver(() => { mide(); pide() })

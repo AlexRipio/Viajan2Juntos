@@ -255,11 +255,4 @@ export const trips: Trip[] = [
   },
 ]
 
-const cuantos = (valores: string[]) => String(new Set(valores).size).padStart(2, '0')
 
-export const travelStats = [
-  { value: cuantos(trips.map(({ slug }) => slug)), label: 'guías de viaje' },
-  { value: cuantos(trips.map(({ mapId }) => mapId)), label: 'países' },
-  { value: cuantos(trips.map(({ continent }) => continent)), label: 'continentes' },
-  { value: '02', label: 'viajeros' },
-]

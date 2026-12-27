@@ -260,6 +260,20 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .world-map-modal .eyebrow { color: #a83a1f; font: 700 1.5rem/1 var(--mano); text-transform: none; letter-spacing: 0; }
 .world-map-modal-head button { border: 3px solid var(--tinta); background: var(--sol); color: var(--tinta); }
 .album .map-note { font-size: 1.05rem; }
+.mapa-marco { position: relative; }
+.mapa-marco > svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.mapa-botones { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; } .mapa-botones .redondo:disabled { opacity: .45; cursor: default; }
+.mapa-rutas .ruta { stroke-width: calc(2px * var(--aumento, 1)); } .mapa-rutas .ruta-avion { transform: scale(var(--aumento, 1)); }
+.world-map-canvas [role=button]:focus { outline: none; } .world-map-canvas .world-country:focus-visible { stroke: var(--tinta); stroke-width: 4; } .world-map-canvas .travel-map-marker:focus-visible .marker-core { stroke: var(--tinta); stroke-width: 5; }
+.marca { transform: scale(calc(var(--aumento, 1) * var(--marca, 1))); } .marca-dedo { fill: transparent; }
+.world-map-canvas-expanded .mapa-marco > svg { max-height: calc(100dvh - 126px); }
+@media (max-width: 760px) {
+  .marca { --marca: 1.45; }
+  .world-map-canvas:not(.world-map-canvas-expanded) .map-active-card { width: auto; margin: 12px 12px 20px; }
+  .world-map-modal-panel { display: flex; flex-direction: column; }
+  .world-map-canvas-expanded { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; overflow: auto; } .world-map-canvas-expanded .mapa-marco { flex: 1 0 60%; min-height: 0; } .world-map-canvas-expanded .mapa-marco > svg { height: 100%; max-height: none; }
+  .world-map-canvas-expanded .map-active-card { position: relative; left: auto; bottom: auto; flex: none; width: auto; margin: 0 12px 20px; }
+}
 
 .album .couple-photo-real, .album .about-real-portrait { rotate: -1.6deg; border: 0; background: none; box-shadow: none; overflow: visible; aspect-ratio: auto; min-height: 0; height: auto; }
 .album .couple-photo-real::before, .album .couple-photo-real::after, .album .about-real-portrait::before, .album .about-real-portrait::after { content: none; }
@@ -271,13 +285,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album .stat-item { padding: 22px 18px 26px; text-align: center; }
 .album .stat-item strong { display: block; font: 900 clamp(4rem, 8vw, 6.4rem)/.9 var(--titular); color: var(--tinta); }
 .album .stat-item > span { font: 700 1.7rem/1 var(--mano); color: var(--tinta); }
-.album .next-trip-banner { display: flex; align-items: center; gap: 30px; margin-top: 60px; padding: clamp(26px, 4vw, 48px); border: 3px solid var(--tinta); border-radius: var(--mano-2); background: #b04427; color: var(--crema); box-shadow: 0 8px 0 var(--tinta); }
-.album .next-trip-banner::before, .album .next-trip-banner::after { content: none; }
-.album .next-trip-banner .avion { flex: none; width: clamp(180px, 26vw, 380px); animation: crucero 9s ease-in-out infinite; }
 @keyframes crucero { 0%, 100% { transform: translate(-3%, 5%) rotate(-1.5deg); } 35% { transform: translate(2%, -5%) rotate(1.5deg); } 70% { transform: translate(4%, 2%) rotate(-.5deg); } }
-.album .next-trip-banner div { flex: 1; } .album .next-trip-banner div > span { font: 700 1.7rem/1 var(--mano); }
-.album .next-trip-banner h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
-.album .next-trip-banner a { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 14px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--sol); color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); font: 900 1.45rem/1 var(--titular); }
 
 @media (min-width: 1100px) { .planeta-texto { width: min(1300px, 100% - 60px); } .album .planeta-texto h1 { max-width: none; font-size: clamp(3.2rem, min(6vw, 11.4svh), 6.8rem); white-space: nowrap; } }
 
@@ -292,7 +300,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .explorador { position: relative; }
 .album > .explorador { --fondo: var(--sol); --texto: var(--tinta); padding: 34px 0 44px; }
 .explorador-dentro { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; width: min(1180px, 100% - 40px); margin: 0 auto; }
-.campo { position: relative; flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); }
+.campo { position: relative; box-sizing: border-box; flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); }
 .campo input, .campo select { flex: 1; min-width: 0; height: 50px; border: 0; background: none; color: var(--tinta); font: 600 1.1rem/1 var(--letra); outline: none; appearance: none; } .campo:focus-within { outline: 4px solid var(--tinta); outline-offset: 3px; }
 .campo input::placeholder { color: #7a4a35; opacity: 1; } .campo button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; } .campo-salto { flex: 0 1 240px; }
 .filtros { display: flex; flex-wrap: wrap; gap: 10px; } .album .filtros button[aria-pressed=true] { background: #4a2f7d; color: var(--crema); }
@@ -446,13 +454,13 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .album > :where(.about-hero, .packing-guide-hero, .insurance-hero, .saved-places-hero) { min-height: 0; }
 .album > .about-hero { --fondo: #14605e; --acento: var(--sol); } .album > .about-hero::before, .album > .packing-guide-hero::before, .album > .insurance-hero::before, .album > .saved-places-hero::before { content: none; } .album .about-hero .portada-foto img { object-position: 50% 80%; }
 .album .about-hero-copy { position: static; width: auto; max-width: none; margin: 0; padding: 0; } .album .about-hero-copy h1 { font-size: clamp(3rem, 4.6vw, 4.8rem); max-width: 22ch; } .album .about-hero-copy > span { font: 700 2rem/1 var(--mano); color: var(--sol); }
-.album .about-candid-photo { rotate: 1.6deg; width: min(100%, 300px); border: 0; background: none; } .album .about-candid-photo figcaption { margin-top: 18px; font: 700 1.6rem/1 var(--mano); }
+.album .about-candid-photo { display: block; rotate: 1.6deg; width: min(100%, 300px); border: 0; background: none; } .album .about-candid-photo figcaption { margin-top: 18px; font: 700 1.6rem/1 var(--mano); }
 .album .about-trip-years { display: grid; gap: 16px; border: 0; } .album .about-trip-years a { display: grid; grid-template-columns: 96px 1fr 92px; align-items: center; gap: 18px; padding: 12px 20px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--fondo); color: var(--crema); box-shadow: 0 6px 0 var(--tinta); transition: transform 240ms var(--rebota); } .album .about-trip-years a:hover { transform: translateX(10px) rotate(-.6deg); } .album .about-trip-years a > span { font: 700 1.4rem/1 var(--mano); color: var(--crema); } .album .about-trip-years h3 { font-size: 1.8rem; } .album .about-trip-years > * { border: 0; }
 .album .about-final-cta { border: 0; } .album .about-final-cta p { font: 900 2.2rem/1 var(--titular); }
 .album > .packing-guide-hero { --fondo: #ab3560; padding: 128px 0 90px; } .album .packing-guide-hero > .section-shell { position: relative; padding-right: min(46%, 540px); } .packing-guide-hero > .cuadro { position: absolute; z-index: 1; right: max(5vw, calc(50vw - 600px)); top: 120px; width: min(38vw, 460px); } .packing-guide-hero > .cuadro img { aspect-ratio: 1; object-fit: cover; } .album .packing-guide-hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
 .album .packing-guide-hero span { font: 700 1.8rem/1 var(--mano); }
 .album :where(.packing-progress-card, .packing-email-card, .packing-category-grid > section) { padding: 24px; } .album .packing-progress-track { height: 18px; border: 3px solid var(--tinta); background: #fffdf7; } .album .packing-progress-track i { background: #c8492f; } .album .packing-progress-card strong { font: 900 3rem/1 var(--titular); } .album .packing-category-grid h2 { font-size: 2rem; } .album .packing-item { border-color: rgb(58 26 14 / .25); background: none; } .album .packing-item button { min-height: 44px; font-size: 1.1rem; padding: 4px 12px 6px; } .album .packing-item button[aria-pressed=true] { background: #2f6b3c; color: var(--crema); }
-.album:is(.insurance-page) .site-header { --barra: #1d4e89; } .album > .insurance-hero { --fondo: #1d4e89; --acento: var(--sol); } .album .insurance-hero h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); } .album .insurance-hero-card { padding: 30px; background: var(--sol); } .album .insurance-hero-card > strong { font: 900 8rem/.9 var(--titular); color: var(--tinta); } .album .insurance-how ol { display: grid; gap: 16px; } .album .insurance-how ol li { padding: 16px 22px; } .album .insurance-how ol li span { font: 900 2rem/1 var(--titular); color: #a83a1f; } .album > .insurance-closing { text-align: center; } .album .insurance-closing h2 { margin-inline: auto; }
+.album:is(.insurance-page) .site-header { --barra: #1d4e89; } .album > .insurance-hero { --fondo: #1d4e89; --acento: var(--sol); } .album .insurance-hero h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); } .album .insurance-hero-card { padding: 30px; background: var(--sol); } .album .insurance-hero-card > strong { font: 900 8rem/.9 var(--titular); color: var(--tinta); } .album .insurance-hero-card > strong.codigo { font-size: clamp(3rem, 14vw, 4.4rem); } .album .insurance-hero-card:has(> .codigo) { min-height: 0; aspect-ratio: auto; align-self: center; } .album .insurance-closing .button { margin-top: 24px; } .album .insurance-how ol { display: grid; gap: 16px; } .album .insurance-how ol li { padding: 16px 22px; } .album .insurance-how ol li span { font: 900 2rem/1 var(--titular); color: #a83a1f; } .album > .insurance-closing { text-align: center; } .album .insurance-closing h2 { margin-inline: auto; }
 .album.saved-places-page .site-header { --barra: #14605e; } .album > .saved-places-hero { --fondo: #14605e; --acento: var(--sol); } .album .saved-places-hero h1 { font-size: clamp(2.9rem, 6.6vw, 5.8rem); } .album .saved-places-hero-card { padding: 28px; background: var(--sol); } .album .saved-places-hero-card strong { font: 900 5rem/1 var(--titular); }
 .album > .section-shell.saved-places-map-section, .album > .section-shell.saved-places-content { width: 100%; padding-inline: max(20px, calc(50vw - 590px)); }
 .album .saved-place-card { overflow: hidden; color: var(--tinta); text-decoration: none; transition: transform 240ms var(--rebota); } .album .saved-place-card:hover { transform: translateY(-7px) rotate(-.8deg); } .album .saved-place-image { border-bottom: 3px solid var(--tinta); border-radius: 0; } .album .saved-place-status { background: var(--tinta); color: var(--crema); font: 900 1rem/1 var(--titular); } .album .saved-place-card strong { font: 900 1.25rem/1.1 var(--titular); color: var(--acento); }
@@ -560,8 +568,6 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
 .balda li.balda-hueco { --der: 1; flex: 1; align-items: center; justify-content: flex-start; padding-inline: clamp(8px, 4vw, 50px) 30px; } .album .balda-hueco p { max-width: 22ch; margin: 0; font: 700 clamp(1.6rem, 3vw, 2.6rem)/1.02 var(--mano); color: var(--tinta); }
 
 /* Las láminas, escritas */
-.album > .guias-texto { --texto: var(--crema); padding: 70px max(20px, calc(50vw - 480px)) 110px; background: #4a2f7d; color: var(--crema); } .album .guias-texto h2 { margin: 0 0 22px; font-size: clamp(2rem, 4vw, 3.2rem); }
-.guias-texto details { border-top: 3px solid rgb(246 233 210 / .35); } .album .guias-texto summary { padding: 14px 0; font: 900 1.5rem/1.1 var(--titular); cursor: pointer; } .guias-texto ul { margin: 0 0 14px; padding-left: 1.2em; list-style: disc; } .guias-texto li { margin-bottom: 8px; }
 
 /* ───────── El expositor giratorio ───────── */
 .album > .expositor { --texto: var(--crema); --acento: var(--sol); display: grid; grid-template-columns: minmax(290px, 4fr) 8fr; align-items: center; gap: clamp(24px, 3vw, 50px); padding: 64px max(24px, calc(50vw - 640px)); background: var(--fondo); color: var(--crema); overflow: hidden; transition: background-color .7s; }
@@ -613,8 +619,7 @@ html:has(.album) { scroll-padding-top: 92px; overflow-x: clip; }
   .album > .packing-guide-hero { display: block; padding-top: 104px; }
   .trio { grid-template-columns: 1fr 1fr; } .trio > :first-child { grid-column: 1 / -1; }
   .album .editorial-destination-grid { grid-template-columns: 1fr; }
-  .album .next-trip-banner { flex-direction: column; align-items: flex-start; }
-  .campo-salto { flex: 1 1 100%; }
+  .campo, .campo-salto { flex: 1 1 100%; width: 100%; min-width: 0; }
   .album .about-trip-years a { grid-template-columns: 1fr 78px; } .album .about-trip-years a > span { grid-column: 1; }
   .album .about-trip-years a .dibujo { grid-column: 2; grid-row: 1 / 3; }
 }

@@ -9,8 +9,9 @@ import { Dibujo } from './album/dibujos'
 import { BotonRevista } from './revista/boton-revista'
 import { useRevistas, type Revista } from './revista/usar-carruseles'
 
-const CARAS_MAX = 8 // con más caras habría que encoger las portadas: antes se añade otro piso
-const PISOS_DE_INICIO = 2
+const CARAS_MAX = 8 // hasta aquí cabe en un piso; con más revistas, dos
+const PISOS = 2
+const A_LA_VISTA = 2.5 // anchos de portada que tienen que caber: tres columnas, las de los lados giradas
 const REPISA = 54 // alto del cartel de cada revista, en píxeles
 const AIRE = 1.12 // separación entre caras, en anchos de portada
 const LEJOS = 4.6 // distancia de quien mira, en anchos de portada
@@ -63,7 +64,7 @@ export function Expositor() {
   const escena = useRef<HTMLDivElement>(null)
   const motor = useRef<{ ir: (cara: number) => void; empujar: (pasos: number) => void } | null>(null)
 
-  const pisos = revistas.length <= CARAS_MAX ? 1 : Math.max(PISOS_DE_INICIO, Math.ceil(revistas.length / CARAS_MAX))
+  const pisos = revistas.length <= CARAS_MAX ? 1 : PISOS
   const caras = Math.max(3, Math.ceil(revistas.length / pisos))
   const delante = revistas.slice(frente * pisos, (frente + 1) * pisos)
   const huecos = caras * pisos - revistas.length
@@ -76,7 +77,8 @@ export function Expositor() {
     const { radio, ancho } = planta(caras)
     let w = 0
     let h = 0
-    let posicion = calma.matches ? 0 : -caras * 0.75 // entra girando
+    let borde = 2 // hasta dónde llegan las portadas, en anchos, desde el centro
+    let posicion = calma.matches ? 0 : -Math.min(caras * 0.75, 6) // entra girando
     let destino = 0
     let velocidad = 0
     let cuadro = 0
@@ -95,8 +97,10 @@ export function Expositor() {
         const y = (Number(pieza.dataset.piso) - (pisos - 1) / 2) * (h + REPISA)
         pieza.style.transform = `translate(-50%, -50%) perspective(${w * LEJOS}px) translate3d(${Math.sin(angulo) * radio * w}px, ${y}px, ${(cerca - 1) * radio * w}px) rotateY(${angulo}rad)`
         // De canto o de espaldas no se ve, pero sigue ahí para el teclado.
-        const seVe = cerca > (caras < 5 ? 0.2 : 0.12)
-        pieza.style.opacity = seVe ? '1' : '0'
+        const x = Math.sin(angulo) * radio
+        const lado = Math.abs(x * LEJOS) / (LEJOS - (cerca - 1) * radio)
+        const seVe = cerca > (caras < 5 ? 0.2 : 0.12) && lado < borde
+        pieza.style.opacity = seVe ? String(limitar((borde - lado) / 0.3, 0, 1)) : '0'
         pieza.style.pointerEvents = seVe ? '' : 'none'
         pieza.style.zIndex = String(Math.round(cerca * 100) + 100)
         pieza.style.setProperty('--sombra', String(limitar((1 - cerca) * 0.75, 0, 0.6)))
@@ -108,8 +112,9 @@ export function Expositor() {
 
     const medir = () => {
       const { clientWidth, clientHeight } = nodo
-      w = Math.floor(Math.min(clientWidth / ancho, ((clientHeight - 44) / pisos - REPISA) / 1.25, 290))
+      w = Math.floor(Math.min(clientWidth / Math.min(ancho, A_LA_VISTA), ((clientHeight - 44) / pisos - REPISA) / 1.25, 290))
       h = w * 1.25
+      borde = Math.max(clientWidth / w / 2, A_LA_VISTA / 2) + 0.1
       nodo.style.setProperty('--w', `${w}px`)
       nodo.style.setProperty('--cuerpo', `${Math.min(ancho * w * 0.86, clientWidth)}px`)
       nodo.style.setProperty('--alto', `${pisos * (h + REPISA)}px`)
@@ -248,7 +253,7 @@ export function Expositor() {
       <div className="expositor-texto">
         <span className="eyebrow eyebrow-light">Para hojear</span>
         <h2 id="expositor-titulo">Nuestras <em>revistas.</em></h2>
-        <p>Gira el expositor y coge la que quieras.{conLaminas && ' Dentro, cada destino en láminas: vuelos, dónde dormir, lo que no te puedes perder y cuánto cuesta.'}</p>
+        <p>Gira el expositor y coge la que quieras.{conLaminas && ' Dentro encontrarás cada destino en láminas: vuelos, dónde dormir, lo que no te puedes perder y cuánto cuesta.'}</p>
       </div>
       <div className="expositor-mueble">
         <div className="expositor-escena" ref={escena}>
