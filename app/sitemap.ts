@@ -12,6 +12,7 @@ import { siteRevisedAt, siteUrl } from '@/src/data/siteSeo'
    página, se cambia aquí la suya. */
 const paginas: { ruta: string; fecha?: string; imagenes?: string[] }[] = [
   { ruta: '', fecha: '2026-12-27', imagenes: ['/about/barco-costa-rica-1152.webp', '/images/costa-rica/personal/mono-manuel-antonio.jpg', '/images/costa-rica/personal/playa-santa-teresa.jpg'] },
+  { ruta: '/planifica', fecha: '2026-12-27' },
   { ruta: '/viajes', fecha: '2026-12-27' },
   { ruta: '/viajes/costa-rica-2026', imagenes: [fotoPublica(fotosGuia['la-fortuna-arenal'].portada)] },
   ...costaRicaGuides.map(({ slug }) => ({

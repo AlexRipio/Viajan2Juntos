@@ -26,6 +26,7 @@
 
 ## Sobre la web
 
+- [Planificador de viajes](https://viajan2juntos.es/planifica): ruta día a día a cualquier destino. Con guía propia usa sus datos; en el resto calcula con datos abiertos. Los precios son estimaciones.
 - [Quiénes somos](https://viajan2juntos.es/nosotros)
 - [Todas las guías](https://viajan2juntos.es/viajes)
 - [Seguro de viaje IATI con 5 % de descuento](https://viajan2juntos.es/seguro-de-viaje): contiene enlaces de afiliado.

@@ -120,6 +120,12 @@ export default function PrivacyPage() {
           Estos proveedores pueden procesar datos técnicos por
           cuenta del proyecto.
         </p>
+        <p>
+          Los mapas se cargan desde OpenStreetMap. En el planificador, tu
+          navegador pide además las fotos a Wikimedia y el clima a la NASA. Al
+          hacerlo, esos servicios reciben tu IP y qué imagen o qué zona se pide,
+          pero no tus fechas ni quién viaja.
+        </p>
       </section>
 
       <section>

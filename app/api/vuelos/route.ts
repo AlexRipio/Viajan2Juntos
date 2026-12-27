@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { salidas } from '@/components/planificador/salidas'
-import { planes } from '@/src/data/planes'
+import pistas from '@/public/planifica/aeropuertos.json'
 import { entre, esFecha, origenes, sumar, type PrecioVuelo } from '@/src/lib/planear'
 
 /*
@@ -10,6 +10,7 @@ import { entre, esFecha, origenes, sumar, type PrecioVuelo } from '@/src/lib/pla
  * Solo guarda la clave y junta respuestas: quien elige es el navegador (elegirVuelos). Así, para cambiar de servidor
  * basta con rehacer este archivo. Sin TRAVELPAYOUTS_TOKEN no responde precios y quedan los buscadores.
  */
+const destinos = new Set((pistas as unknown[][]).map(([iata]) => iata))
 type Billete = { price: number; departure_at?: string; return_at?: string; transfers?: number; return_transfers?: number; link?: string }
 
 async function pedir(token: string, desde: string, hasta: string, ida: string, vuelta: string): Promise<PrecioVuelo[]> {
@@ -42,8 +43,8 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams
   const [desde, hasta, ida, vuelta] = ['desde', 'hasta', 'ida', 'vuelta'].map((k) => q.get(k))
   const hoy = new Date().toISOString().slice(0, 10)
-  // Solo los trayectos de las guías: esto no es una puerta abierta a la API.
-  const conocido = desde !== hasta && salidas.some(([iata]) => iata === desde) && Object.values(planes).some((p) => p.aeropuerto.iata === hasta)
+  // Solo desde nuestras salidas y a aeropuertos que existen: esto no es una puerta abierta a la API.
+  const conocido = desde !== hasta && salidas.some(([iata]) => iata === desde) && destinos.has(hasta!)
   if (!conocido || !esFecha(ida) || !esFecha(vuelta) || vuelta <= ida || entre(ida, vuelta) > 60 || ida < sumar(hoy, -1) || ida > sumar(hoy, 400)) {
     return NextResponse.json({ error: 'Datos no válidos' }, { status: 400 })
   }
