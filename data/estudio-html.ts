@@ -71,12 +71,13 @@ export function paginaRevision() {
 ${entrada}
 <header class="cabecera">
 <nav class="secciones" aria-label="Secciones"><button type="button" data-ir="">ÁLBUMES</button><button type="button" data-ir="abc" aria-label="A, B y C: guías de cada tipo">A B C</button><button type="button" data-ir="calendario">CALENDARIO</button><button type="button" data-ir="ideas">IDEAS</button><a href="https://viajan2juntos.es/" target="_blank" rel="noopener" data-ir="web" aria-label="Web publicada, se abre aparte">WEB</a></nav>
-<button class="enlace firma" type="button"></button>
+<span class="firma"></span>
+<button class="enlace cambiar" type="button" aria-label="Salir y elegir otra vez quién eres">salir</button>
 <button class="campana" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="copa" d="M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4z"/><path class="badajo" d="M10 21.500h4"/></svg><span></span></button>
 <button class="inicio" type="button" aria-label="Inicio: ver los álbumes"><img src="/estudio/logo.svg" alt="" width="48" height="34" crossorigin></button>
 </header>
 <main id="vista" tabindex="-1"></main>
-<form class="salida" action="/estudio/salir" method="post"><button class="enlace" type="submit">salir</button></form>
+<form class="salida" action="/estudio/salir" method="post"><button class="enlace" type="submit">cerrar sesión</button></form>
 <p id="estado" class="oculto" role="status"></p>
 <dialog id="panel" aria-labelledby="panel-titulo">
 <div class="panel-cabeza"><h2 id="panel-titulo"></h2><button id="cerrar-panel" class="boton" type="button">CERRAR</button></div>
@@ -94,7 +95,7 @@ ${entrada}
 <dialog id="hoja" aria-labelledby="hoja-titulo">
 <form id="cambios" method="dialog">
 <button id="cerrar-hoja" class="flecha" type="button" aria-label="Cerrar la nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-<div class="hoja-cabeza"><h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2><button class="enlace firma" type="button"></button></div>
+<div class="hoja-cabeza"><h2 id="hoja-titulo">¿QUÉ CAMBIAMOS?</h2><span class="firma"></span></div>
 <div id="voz" class="voz" data-fase="lista" hidden>
 <div id="marea" class="marea">${ola('frente')}</div>
 <button id="grabar" class="micro" type="button" aria-label="Grabar una nota de voz" aria-describedby="voz-texto">
