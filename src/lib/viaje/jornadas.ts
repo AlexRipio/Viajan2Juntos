@@ -11,7 +11,7 @@ import type { Punto, Ritmo } from './tipos'
  * siempre el mismo viaje, y por eso un enlace compartido enseña lo mismo a los dos.
  */
 
-export type Clase = 'museo' | 'templo' | 'monumento' | 'ruinas' | 'plaza' | 'mirador' | 'parque' | 'naturaleza' | 'playa' | 'mercado' | 'ocio' | 'pueblo'
+export type Clase = 'museo' | 'templo' | 'monumento' | 'ruinas' | 'plaza' | 'mirador' | 'parque' | 'naturaleza' | 'playa' | 'mercado' | 'ocio' | 'barrio' | 'puente' | 'pueblo'
 
 export type Interes = {
   id: string
@@ -22,12 +22,10 @@ export type Interes = {
   clase: Clase
   /** De 0 a 10. */
   valor: number
-  /** Puesto entre lo más leído de la zona, empezando por el 1. */
+  /** Puesto entre lo más conocido de la zona, empezando por el 1. */
   puesto: number
-  foto?: string
-  url: string
-  /** Página con autor y licencia de la foto. */
-  fichaFoto?: string
+  /** Lo nombra la guía libre de la zona. */
+  citado: boolean
 }
 
 /** Lo que se tarda en ver cada cosa, sin prisa pero sin pausa, y con qué gusto encaja. Criterio nuestro. */
@@ -43,6 +41,8 @@ export const clases: Record<Clase, { min: number; gustos: Partial<Record<Gusto, 
   playa: { min: 150, gustos: { playa: 1, naturaleza: 0.5 } },
   mercado: { min: 45, gustos: { cultura: 0.6 }, dentro: true },
   ocio: { min: 120, gustos: { cultura: 0.4 } },
+  barrio: { min: 75, gustos: { cultura: 0.7 } },
+  puente: { min: 25, gustos: { cultura: 0.5 } },
   pueblo: { min: 210, gustos: { cultura: 0.8, naturaleza: 0.4 } },
 }
 
@@ -74,6 +74,9 @@ function aEsaHora(clase: Clase, llega: number, sale: number, { pone = 1170 }: Hu
   return 1
 }
 
+/** Lo que suma que un día tenga algo: mejor repartir que dejar uno vacío y otro lleno. */
+const alegra = [0, 2.6, 4, 4.6]
+
 /** Azar con semilla, para que salga siempre lo mismo. */
 function dado(semilla: number) {
   let s = semilla >>> 0
@@ -94,7 +97,7 @@ export function repartirDias(sitios: Interes[], { centro, huecos, ritmo, gustos,
   const puntuar = (orden: number[], h: Hueco): number | null => {
     probadas++
     if (!orden.length) return 0
-    let t = h.desde, previa = n, puntos = 0, andado = 0, comido = h.desde >= 15 * 60
+    let t = h.desde, previa = n, puntos = alegra[Math.min(orden.length, 3)], andado = 0, comido = h.desde >= 15 * 60
     const vistas: Partial<Record<Clase, number>> = {}
     for (const i of orden) {
       const va = minutos[previa][i]
@@ -110,7 +113,7 @@ export function repartirDias(sitios: Interes[], { centro, huecos, ritmo, gustos,
     }
     const vuelve = minutos[previa][n]
     if (t + vuelve > h.hasta + 45) return null
-    return puntos - (andado + vuelve) * 0.035
+    return puntos - (andado + vuelve) * (enCoche ? 0.024 : 0.035)
   }
 
   type Plan = { dias: number[][]; puntos: number[] }

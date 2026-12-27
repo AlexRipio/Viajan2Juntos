@@ -16,15 +16,21 @@ export function moverse(a: Punto, b: Punto, enCoche: boolean): Tramo {
   const d = km(a, b) * RODEO
   if (d <= 1.8) return { min: Math.round((d / 4.6) * 60), km: d, medio: 'andando' }
   if (enCoche) return { min: Math.round(8 + (d / 48) * 60), km: d, medio: 'coche' }
-  return { min: Math.round(12 + (d / 19) * 60), km: d, medio: 'transporte' }
+  // Lejos ya es un tren o un autobús de línea, que corre más que el metro.
+  return { min: Math.round(d > 14 ? 38 + ((d - 14) / 50) * 60 : 12 + (d / 19) * 60), km: d, medio: 'transporte' }
 }
 
-/** Horas de puerta a puerta entre dos bases. A partir de 600 km por carretera sale mejor volar. */
-export function traslado(a: Punto, b: Punto) {
-  const d = km(a, b) * RODEO
-  const carretera = d < 3 ? 0.3 : 0.4 + d / 68
-  const vuelo = 3.8 + km(a, b) / 740
-  return d > 600 && vuelo < carretera ? { horas: vuelo, km: km(a, b), medio: 'avión' as const } : { horas: carretera, km: d, medio: 'carretera' as const }
+/** Un sitio y el trozo de tierra firme en que está: si no es el mismo, hay mar por medio. */
+export type Suelo = { en: Punto; tierra?: number; /** Ciudad grande de un país con alta velocidad. */ tren?: boolean }
+export type Traslado = { horas: number; km: number; medio: 'carretera' | 'tren' | 'barco' | 'avión' }
+/** Horas de puerta a puerta entre dos bases: por carretera, en tren rápido entre ciudades que lo tienen, en barco si hay mar por medio y no es mucho, o en avión. Estimación nuestra. */
+export function traslado(a: Suelo, b: Suelo): Traslado {
+  const recta = km(a.en, b.en), d = recta * RODEO
+  const avion: Traslado = { horas: 3.8 + recta / 740, km: recta, medio: 'avión' }
+  if (a.tierra !== undefined && b.tierra !== undefined && a.tierra !== b.tierra) return recta < 90 ? { horas: 1.5 + recta / 32, km: recta, medio: 'barco' } : avion
+  const carretera: Traslado = { horas: d < 3 ? 0.3 : 0.4 + d / 68, km: d, medio: 'carretera' }
+  if (a.tren && b.tren && recta > 90 && recta < 900) return { horas: 1 + (recta * 1.2) / 185, km: recta * 1.2, medio: 'tren' }
+  return d > 600 && avion.horas < carretera.horas ? avion : carretera
 }
 
 /** Salida y puesta de sol, en minutos desde medianoche y en la hora oficial de `zona`. Fórmulas de la NOAA; un par de minutos de error. */

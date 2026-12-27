@@ -5,7 +5,7 @@ export type FilaAeropuerto = [iata: string, lat: number, lon: number, cc: string
 
 const guardado = new Map<string, Promise<unknown>>()
 /** Cada archivo se pide una sola vez, y solo cuando hace falta. */
-function traer<T>(ruta: string): Promise<T> {
+export function traer<T>(ruta: string): Promise<T> {
   let va = guardado.get(ruta) as Promise<T> | undefined
   if (!va) {
     va = fetch(ruta).then((r) => { if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json() as Promise<T> })

@@ -5,13 +5,13 @@ export type Punto = [number, number]
 export type Ritmo = 'tranquilo' | 'normal' | 'intenso'
 
 export type Lugar = {
-  /** Lo que va en la dirección: el slug de la guía, «pais:PT» o el título en la Wikipedia en español. */
+  /** Lo que va en la dirección: el slug de la guía, «pais:PT» o país y número de Wikidata, «PT:597». */
   id: string
   nombre: string
   /** Lo que ayuda a distinguirlo: «Portugal», «ciudad de Italia». */
   que: string
   en: Punto
-  tipo: 'guia' | 'pais' | 'sitio'
+  tipo: 'guia' | 'pais' | 'zona' | 'ciudad'
   /** Código ISO de dos letras. */
   cc?: string
   /** Código ISO numérico, el del globo. */
