@@ -122,11 +122,19 @@ function presencia(que) {
 }
 document.addEventListener('visibilitychange', () => presencia(document.hidden ? 'sale' : 'entra'))
 
+const menuPerfil = document.querySelector('.quien-soy')
+menuPerfil.addEventListener('toggle', () => { menuPerfil.querySelector('.registro').hidden = quien !== 'Alex' })
+menuPerfil.addEventListener('keydown', ({ key }) => {
+  if (key !== 'Escape' || !menuPerfil.open) return
+  menuPerfil.open = false
+  menuPerfil.firstElementChild.focus()
+})
+
 function rotularFirma(rotulo) {
   if (quien) rotulo.replaceChildren(el('span', { class: 'soy' }, 'soy '), quien)
 }
 
-/** Dice quién eres. Solo se cambia saliendo desde el inicio, para no firmar por la otra persona sin querer. */
+/** Dice quién eres. Solo se cambia saliendo, para no firmar por la otra persona sin querer. */
 function firma() {
   const rotulo = el('span', { class: 'firma' })
   rotularFirma(rotulo)
@@ -439,8 +447,7 @@ function pintarLista() {
     }, total ? `${nombre} ${total}` : nombre)
   })
   const idea = el('button', { class: 'boton tengo-idea', type: 'button', onclick: () => ir('ideas') }, icono(BOMBILLA), 'TENGO UNA IDEA')
-  const registro = quien === 'Alex' ? [el('button', { class: 'boton lleno ver-actividad', type: 'button', onclick: () => ir('actividad') }, 'QUÉ HA HECHO ANDREA')] : []
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), el('div', { class: 'accesos' }, idea, ...registro), avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -1134,6 +1141,8 @@ document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.campana')) avisos.abrir()
   if (target.closest('.cambiar')) cambiarDePerfil()
+  if (target.closest('.registro')) ir('actividad')
+  if (!target.closest('.quien-soy summary')) menuPerfil.open = false
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones > *')) boton.addEventListener('click', () => ir(boton.dataset.ir))
