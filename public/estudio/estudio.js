@@ -1,5 +1,5 @@
 import { crearAvisos } from './avisos.js'
-import { crearCalendario, cuando, deLaAnterior } from './calendario.js'
+import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
 import { pintarIdeas } from './ideas.js'
 import { crearLibro } from './libro.js'
@@ -442,6 +442,11 @@ function elCalendario() {
     dialogo: $('dia'),
     abrir: (id) => { $('dia').close(); ir(id) },
     guardarPlan: (pieza, plan) => enviarPlan(`/estudio/plan/${pieza.id}`, plan ?? {}),
+    alPoner(pieza) {
+      if (abierta() === pieza) pintarDecision(pieza, false)
+      vista.querySelector('.barra .lleno')?.focus({ preventScroll: true })
+      anunciar(pieza.plan ? `Sale el ${cuando(pieza.plan)}` : 'Sin fecha')
+    },
     guardarDia: (fecha, listo) => enviarPlan('/estudio/dias', { fecha, listo }).then(() => quien),
     conTransicion,
     quieto: () => sinMovimiento.matches,
@@ -454,11 +459,6 @@ function pintarCalendario() {
   elCalendario().pintar()
   vista.replaceChildren(calendario.nodo)
   darPorVisto({ id: 'calendario' })
-}
-
-function irAlCalendario(id) {
-  elCalendario().elegir(id)
-  ir('calendario')
 }
 
 /* ---------- Web nueva ---------- */
@@ -660,11 +660,15 @@ function barra(pieza, nuevo) {
     linea = lineaDeEstado(pieza, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS', estado === 'aprobada' && autor && `por ${autor}`, 'deshacer')
     fila.append(
       botonNota(pieza, 'contestar', estado === 'aprobada' ? 'AÑADIR NOTA' : 'OTRO CAMBIO'),
-      el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? desde)) },
-        ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? elCalendario().elegirDia(pieza.id) : ir(siguiente?.id ?? desde)) },
+        ponerFecha ? 'ELEGIR DÍA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
   const barraEntera = conEstado(linea, fila)
+  if (estado === 'aprobada' && pieza.plan) {
+    fila.before(el('p', { class: 'hecho sale' }, el('b', {}, yaHaSalido(pieza) ? 'SALIÓ' : 'SALE'), ` ${breve(pieza.plan.fecha)}, ${pieza.plan.hora}`,
+      ...(yaHaSalido(pieza) ? [] : [' · ', el('button', { class: 'enlace', type: 'button', onclick: () => elCalendario().elegirDia(pieza.id) }, 'cambiar día')])))
+  }
   if (pieza.anterior) fila.before(el('p', { class: 'hecho version' }, el('b', {}, 'NUEVA VERSIÓN'), ` ${deLaAnterior(pieza)}`))
   return barraEntera
 }
