@@ -25,6 +25,7 @@ const TRAZO = {
 }
 
 const hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
+const ahora = () => new Date().toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' })
 const aFecha = (texto) => new Date(`${texto}T12:00:00Z`)
 const aTexto = (fecha) => fecha.toISOString().slice(0, 10)
 const sumarMes = (mes, paso) => {
@@ -302,6 +303,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       el('div', { class: 'cita-texto' }, el('h3', {}, titulo), el('p', { class: 'de-tipo' }, TIPOS[tipoDe(una)].nombre.toLowerCase()), el('p', {}, estadoDe(una)), una.anterior && el('p', {}, `Versión nueva: ${deLaAnterior(una)}`),
         el('label', { class: 'hora' }, el('span', {}, 'sale a las'), el('select', { disabled: pasado, onchange: ({ target }) => guardar(una, { ...plan, hora: target.value, programada: false }) },
           ...horas.map((hora) => el('option', { selected: hora === plan.hora }, hora))))),
+      pasado && una.decision.estado === 'aprobada' && el('div', { class: 'fila' }, el('button', { class: 'boton', type: 'button', onclick: () => elegirDia(una.id) }, '¿NO SALIÓ? DAR OTRO DÍA')),
       !pasado && el('div', { class: 'fila' },
         el('button', { class: 'boton', type: 'button', onclick: () => elegir(una.id) }, 'MOVER'),
         el('button', { class: 'boton', type: 'button', onclick: () => guardar(una, null) }, 'QUITAR'),
@@ -340,7 +342,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
     const antes = una.plan
     const libres = []
     while (libres.length < 4) libres.push(proximoHueco(tipo, libres.at(-1)))
-    let fecha = antes?.fecha ?? libres[0]
+    let fecha = antes && antes.fecha >= hoy() ? antes.fecha : libres[0] // lo que no salió en su día se lleva al próximo libre
     let hora = horaPara(una, fecha)
     let horaTocada = false
     let problema = ''
@@ -366,6 +368,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       for (const dia of dias) dia.setAttribute('aria-pressed', String(dia.dataset.dia === fecha))
       otro.value = fecha
       horas.value = hora
+      if (!problema && fecha === hoy() && hora <= ahora()) problema = 'Hoy ya ha pasado esa hora.'
       nota.classList.toggle('aviso', Boolean(error || problema))
       nota.textContent = error || problema
         || (antes?.programada && antes.fecha !== fecha ? 'En TikTok está con la fecha de antes. Habrá que cambiarla allí también.' : '')
@@ -386,6 +389,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       for (const p of [antes, una.plan]) if (p) delete datos().dias[p.fecha]
       callar()
       dialogo.close()
+      pintar()
       alPoner(una)
     }
     function fijar() {
@@ -404,7 +408,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       antes && el('button', { class: 'enlace tiktok', type: 'button', onclick: () => guardarY(null) }, 'dejar sin fecha'),
     ].filter(Boolean))
     repasar()
-    dialogo.showModal()
+    if (!dialogo.open) dialogo.showModal()
     dialogo.scrollTop = 0
   }
 
