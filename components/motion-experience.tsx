@@ -13,7 +13,6 @@ const revealSelector = [
   '.about-blog-grid > div',
   '.about-trip-years > div',
   '.stat-item',
-  '.next-trip-banner',
   '.map-shell',
 ].join(',')
 

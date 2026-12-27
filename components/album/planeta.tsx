@@ -68,7 +68,7 @@ export function Planeta({ children }: { children: ReactNode }) {
       // Si el móvil no llega, menos resolución antes que tirones.
       const dt = t - previo; previo = t
       if (dt > 24 && dt < 200) lentos++; else if (lentos) lentos -= .5
-      if (lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide(); m.pinta(t) /* cambiar de tamaño borra el lienzo */ }
+      if (lentos > 14 && dpr > 1) { dpr = Math.max(1, dpr - .35); lentos = 0; mide(); m.pinta(t) /* cambiar de tamaño borra el lienzo */ }
       if (visible && !document.hidden && !m.quieto) marco = requestAnimationFrame(pinta)
     }
     pide.current = () => { if (!marco) marco = requestAnimationFrame(pinta) }
@@ -171,12 +171,12 @@ export function Planeta({ children }: { children: ReactNode }) {
       >
         <div className="mundo-base" aria-hidden="true">{plano && <Dibujo slug={v.slug} key={v.slug} />}</div>
         <div className="planeta-mandos">
-          <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Viaje anterior"><ArrowLeft /></button>
+          <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Destino anterior"><ArrowLeft /></button>
           <BotonRevista slug={v.slug} enlace={`/viajes/${v.slug}`} className="planeta-ficha" etiqueta={`${v.title} ${v.subtitle}. Abrir la revista`} key={v.slug}>
             <strong>{v.title}</strong>
             <span>{v.subtitle}</span>
           </BotonRevista>
-          <button type="button" className="redondo" onClick={() => mover(1)} aria-label="Viaje siguiente"><ArrowRight /></button>
+          <button type="button" className="redondo" onClick={() => mover(1)} aria-label="Destino siguiente"><ArrowRight /></button>
         </div>
         <button type="button" className="redondo planeta-pausa" onClick={() => setAndando((x) => !x)} aria-label={andando ? 'Parar el planeta' : 'Hacer girar el planeta'}>
           {andando ? <Pause /> : <Play />}

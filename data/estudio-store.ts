@@ -22,7 +22,9 @@ export type Pieza = {
   laminas: { alt: string; nombre?: string }[]
   subida: string
   /** Muestras entre las que elegir: cada lámina es una opción. No van al calendario ni se publican. */
-  tipo?: 'estilo'
+  tipo?: 'estilo' | 'ejemplo'
+  /** De qué estilo y opción es muestra este carrusel entero. Se elige en el estilo, no aquí. */
+  ejemplo?: { de: string; opcion: number }
 }
 
 /** Quién firma. Es una etiqueta que se elige al entrar, no una identidad comprobada. */
@@ -41,10 +43,21 @@ export type Decision = {
   opcion?: number
 }
 
-/** La conversación sobre la web nueva usa el mismo hilo que las piezas, con este id. */
+/** La conversación sobre la web usa el mismo hilo que las piezas, con este id. */
 export const WEB = 'web'
 
-/** A qué sitio de la web nueva se refiere un comentario. */
+/** Ideas sueltas para contenidos nuevos. Todas comparten este hilo; lo que se dice de una lleva su id en `sobre`. */
+export const IDEAS = 'ideas'
+export const ESTADOS_IDEA = ['recibida', 'en-marcha', 'hecha', 'mas-adelante'] as const
+export type EstadoIdea = (typeof ESTADOS_IDEA)[number]
+
+/** Los recordatorios del calendario se dan por vistos con este id. */
+export const CALENDARIO = 'calendario'
+
+/** Lo que no es una pieza: ninguna puede llamarse así. */
+export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO
+
+/** A qué sitio de la web se refiere un comentario. Solo lo llevan los que se hicieron señalando en la propuesta. */
 export type Lugar = {
   ruta: string
   titulo: string
@@ -67,6 +80,10 @@ export type Mensaje = {
   /** Falta en las respuestas de Claude y en las notas anteriores a las firmas. */
   autor?: Autor
   lugar?: Lugar
+  /** En las ideas, la idea de la que se habla. */
+  sobre?: string
+  /** En las ideas, cómo queda a partir de este mensaje. */
+  estado?: EstadoIdea
 }
 
 /** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
@@ -82,12 +99,18 @@ export type Plan = {
 export type Hecho = { fecha: string }
 
 export type EstiloCompleto = Pieza & { decision: Decision; hilo: Mensaje[] }
-export type PiezaCompleta = EstiloCompleto & { plan: Plan | null; hecho: Hecho | null }
+export type PiezaCompleta = EstiloCompleto & {
+  plan: Plan | null
+  hecho: Hecho | null
+  /** Día en que salió en TikTok una versión anterior: esta es la corregida. */
+  anterior: string | null
+}
 
 export const MAX_POR_DIA = 3
 
 export const MAX_LAMINAS = 35
 const MAX_MENSAJES = 200
+const MAX_IDEAS = 2000
 export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
 const prefijo = 'viajan2juntos:estudio:v1'
@@ -95,9 +118,11 @@ const claves = {
   piezas: `${prefijo}:piezas`,
   estilos: `${prefijo}:estilos`,
   hechos: `${prefijo}:hechos`,
+  anteriores: `${prefijo}:anteriores`,
   vistos: `${prefijo}:vistos`,
   moviles: `${prefijo}:moviles`,
   avisados: `${prefijo}:avisados`,
+  turno: `${prefijo}:turno-avisos`,
   llaves: `${prefijo}:llaves-avisos`,
   decisiones: `${prefijo}:decisiones`,
   plan: `${prefijo}:plan`,
@@ -134,11 +159,12 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones, planes, hechos] = await Promise.all([
+  const [piezas, decisiones, planes, hechos, anteriores] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
     cliente.hgetall<Record<string, Plan>>(claves.plan),
     cliente.hgetall<Record<string, string>>(claves.hechos),
+    cliente.hgetall<Record<string, string>>(claves.anteriores),
   ])
   const completas = await Promise.all(
     Object.values(piezas ?? {}).map(async (pieza) => {
@@ -150,6 +176,7 @@ export async function listarPiezas(): Promise<PiezaCompleta[]> {
         hilo,
         plan: planes?.[pieza.id] ?? null,
         hecho: hechoVigente(decision, hilo, hechos?.[pieza.id]),
+        anterior: anteriores?.[pieza.id] ?? null,
       }
     }),
   )
@@ -163,6 +190,12 @@ function hechoVigente(decision: Decision, hilo: Mensaje[], fecha: string | undef
   return { fecha }
 }
 
+/** Señala que ya salió otra versión en TikTok, o lo quita si no hay fecha. */
+export async function marcarAnterior(id: string, fecha: string | null) {
+  if (fecha) await redis().hset(claves.anteriores, { [id]: fecha })
+  else await redis().hdel(claves.anteriores, id)
+}
+
 export async function marcarHecho(id: string) {
   await redis().hset(claves.hechos, { [id]: new Date().toISOString() })
 }
@@ -173,13 +206,13 @@ export async function marcarVisto(id: string, autor: Autor) {
 
 /** Todo lo que se revisa, con lo que cada persona tiene por ver. */
 export async function leerTodo() {
-  const [piezas, estilos, web, vistos] = await Promise.all([
-    listarPiezas(), listarEstilos(), leerHilo(WEB), redis().hgetall<Record<string, string>>(claves.vistos),
+  const [piezas, estilos, web, ideas, vistos] = await Promise.all([
+    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), redis().hgetall<Record<string, string>>(claves.vistos),
   ])
   const novedades = Object.fromEntries(
-    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, vistos: vistos ?? {} })]),
+    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, vistos: vistos ?? {} })]),
   ) as Record<Autor, Novedad[]>
-  return { piezas, estilos, web, novedades }
+  return { piezas, estilos, web, ideas, novedades }
 }
 
 /* ---------- Avisos en el móvil ---------- */
@@ -214,9 +247,13 @@ export async function leerAvisados() {
   return (await redis().hgetall<Record<string, string>>(claves.avisados)) ?? {}
 }
 
-export async function marcarAvisado(autor: Autor) {
-  await redis().hset(claves.avisados, { [autor]: new Date().toISOString() })
+export async function marcarAvisado(autor: Autor, hasta = new Date().toISOString()) {
+  await redis().hset(claves.avisados, { [autor]: hasta })
 }
+
+/** Quien coge el turno avisa por toda la tanda. Caduca solo por si el servidor se para a medias. */
+export const tomarTurno = async (segundos: number) => (await redis().set(claves.turno, 1, { nx: true, ex: segundos })) === 'OK'
+export const soltarTurno = () => redis().del(claves.turno)
 
 /** Van en su propia lista para que nada que publique o planifique piezas pueda cogerlos. */
 export async function listarEstilos(): Promise<EstiloCompleto[]> {
@@ -244,6 +281,8 @@ export function fechaValida(valor: unknown): valor is string {
 }
 
 /** Devuelve null si ese día ya tiene el máximo de publicaciones. */
+export const horaValida = (hora: unknown): hora is string => typeof hora === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora)
+
 export async function guardarPlan(id: string, plan: Plan) {
   const cliente = redis()
   const planes = (await cliente.hgetall<Record<string, Plan>>(claves.plan)) ?? {}
@@ -300,13 +339,15 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)
-  await cliente.ltrim(claves.hilo(id), -MAX_MENSAJES, -1)
+  await cliente.ltrim(claves.hilo(id), -(id === IDEAS ? MAX_IDEAS : MAX_MENSAJES), -1)
   return mensaje
 }
+
+export const existeIdea = async (idea: string) => (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
 
 /** Al deshacer se retira la nota, salvo que ya se haya seguido hablando después. */
 export async function retirarUltimoMensaje(id: string, mensaje: string) {
@@ -349,7 +390,7 @@ export async function guardarPieza(pieza: Pieza) {
   const subidas = new Set((await cliente.hkeys(clave)).map(String))
   if (pieza.laminas.some((_, i) => !subidas.has(String(i + 1)))) return false
 
-  const lista = pieza.tipo === 'estilo' ? claves.estilos : claves.piezas
+  const lista = pieza.tipo ? claves.estilos : claves.piezas
   const anterior = await cliente.hget<Pieza>(lista, pieza.id)
   await cliente.persist(clave)
   // Volver a subir lo mismo no la convierte en nueva.
@@ -366,6 +407,7 @@ export async function borrarPieza(id: string) {
   await cliente.hdel(claves.piezas, id)
   await cliente.hdel(claves.estilos, id)
   await cliente.hdel(claves.hechos, id)
+  await cliente.hdel(claves.anteriores, id)
   await cliente.hdel(claves.vistos, ...AUTORES.map((autor) => `${autor}:${id}`))
   await cliente.hdel(claves.decisiones, id)
   await quitarPlan(id)

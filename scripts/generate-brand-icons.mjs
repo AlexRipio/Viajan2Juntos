@@ -1,11 +1,10 @@
 /* Saca del logo vectorial los PNG que piden las plataformas que no admiten SVG
-   (iPhone, manifest, Google e imagen al compartir). Uso: node scripts/generate-brand-icons.mjs */
+   (iPhone, manifest y Google). Uso: node scripts/generate-brand-icons.mjs */
 import sharp from 'sharp'
 import { readFile, writeFile } from 'node:fs/promises'
 
 const background = '#123f35'
 const logo = await readFile('public/brand/logo-v2.svg', 'utf8')
-const nombre = await readFile('public/brand/nombre.svg', 'utf8')
 
 /** Incrusta un SVG dentro de otro con el ancho pedido, conservando su proporción. */
 function incrusta(svg, x, y, ancho) {
@@ -48,20 +47,5 @@ imagenes.forEach((imagen, i) => {
   desde += imagen.length
 })
 await writeFile('app/favicon.ico', Buffer.concat([cabecera, ...imagenes]))
-
-// Imagen al compartir: 1200 × 630 al doble de resolución.
-const tarjeta = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="2400" height="1260">
-  <defs>
-    <linearGradient id="fondo" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="1020" y2="700"><stop offset="0" stop-color="#062a23"/><stop offset=".62" stop-color="#1b463b"/><stop offset="1" stop-color="#d9b93d"/></linearGradient>
-    <radialGradient id="luz" gradientUnits="userSpaceOnUse" cx="600" cy="230" r="560"><stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  </defs>
-  <path fill="url(#fondo)" d="M0 0h1200v630H0z"/><path fill="url(#luz)" d="M0 0h1200v630H0z"/>
-  <path d="M76 470C200 430 330 470 440 484S660 480 780 450 1000 412 1124 440" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="3"/>
-  <circle cx="164" cy="452" r="7" fill="#f7c948"/><circle cx="990" cy="425" r="7" fill="#f7c948"/>
-  ${incrusta(logo, 495, 84, 210).svg}
-  ${incrusta(nombre, 220, 290, 760).svg}
-  <text x="600" y="548" fill="#f4f1e6" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="27" letter-spacing="1.6" text-anchor="middle">GUÍA DE VIAJES POR LIBRE</text>
-</svg>`
-await sharp(Buffer.from(tarjeta)).png({ compressionLevel: 9, palette: false }).toFile('public/brand/social-card.png')
 
 console.log('Iconos de Viajan2Juntos generados.')

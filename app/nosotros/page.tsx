@@ -9,6 +9,7 @@ import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { trips } from '@/data/site'
+import { images } from '@/src/data/images'
 import { siteName, siteUrl, tiktokUrl } from '@/src/data/siteSeo'
 import { grafo, idMarca, idWeb, metaPagina, migas, personas } from '@/src/lib/seo'
 
@@ -18,6 +19,8 @@ export const metadata: Metadata = metaPagina({
   ruta: '/nosotros',
   imagen: { url: '/about/barco-costa-rica-1152.webp', alt: 'Andrea y Alejandro navegando en Costa Rica' },
 })
+
+const sitios = [images.personalManuelAntonioSunset, images.personalSantaTeresaBeach, images.personalMonkeyManuelAntonio]
 
 export default function AboutPage() {
   return (
@@ -41,7 +44,7 @@ export default function AboutPage() {
         <Reveal className="about-hero-copy">
           <span>Andrea & Alejandro</span>
           <h1>Dos personas,<br />una misma forma<br />de mirar el mundo.</h1>
-          <p>Viajan2Juntos es el lugar en el que guardamos todo lo que un viaje nos deja cuando ya hemos vuelto.</p>
+          <p>Viajan2Juntos es donde guardamos las historias que nos traemos y las guías que preparamos, por si te sirven a ti también.</p>
         </Reveal>
       </section>
 
@@ -56,12 +59,17 @@ export default function AboutPage() {
             <h2>No vivimos viajando. Viajamos para vivir un poco más.</h2>
             <p>Somos Andrea y Alejandro, una pareja que disfruta tanto imaginando una ruta como recorriéndola. Nos gusta investigar, organizar lo importante y dejar espacio suficiente para que el viaje también nos sorprenda.</p>
             <p>Este blog no nace para presumir de destinos. Nace para conservar los pequeños detalles: aquella carretera, una comida inesperada, un paisaje que obligó a parar o el plan que salió distinto y acabó siendo el mejor recuerdo.</p>
-            <div className="about-handwritten">Nuestro álbum, nuestra guía, nuestra historia.</div>
+            <div className="about-handwritten">Nuestro álbum, nuestra guía, nuestra historia. Y ahora, también puede ser la tuya.</div>
             <figure className="about-candid-photo">
               <img src="/about/senderismo-selva.webp" alt="Andrea y Alejandro haciendo senderismo por la selva de Costa Rica" />
               <figcaption>Bosque Nuboso de Monteverde</figcaption>
             </figure>
           </Reveal>
+        </div>
+        <div className="section-shell trio">
+          {sitios.map(({ url, alt, location }, index) => (
+            <Reveal className="cuadro" delay={index * 0.1} key={url}><figure><img src={url} width="960" height="1280" loading="lazy" alt={alt} /><figcaption>{location}</figcaption></figure></Reveal>
+          ))}
         </div>
       </section>
 
@@ -78,12 +86,12 @@ export default function AboutPage() {
 
       <section className="about-timeline-section">
         <div className="section-shell about-timeline-grid">
-          <Reveal><span className="eyebrow">Nuestro recorrido</span><h2>Un mapa que sólo acaba de empezar.</h2><p>Cada año ha añadido un color nuevo a Viajan2Juntos.</p></Reveal>
+          <Reveal><span className="eyebrow">Nuestras guías</span><h2>Un mapa que solo acaba de empezar.</h2><p>Playa, montaña o fin de semana con tapas. Tú eliges.</p></Reveal>
           <div className="about-trip-years">
-            {[...trips].reverse().map((trip, index) => (
+            {trips.map((trip, index) => (
               <Reveal delay={index * .06} key={trip.slug}>
                 <Link href={`/viajes/${trip.slug}`} style={{ '--fondo': colorDe(trip.slug) } as CSSProperties}>
-                  <span>{trip.year}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><Dibujo slug={trip.slug} />
+                  <span>{trip.continent}</span><div><h3>{trip.country}</h3><p>{trip.subtitle}</p></div><Dibujo slug={trip.slug} />
                 </Link>
               </Reveal>
             ))}
@@ -95,12 +103,12 @@ export default function AboutPage() {
         <div className="section-shell">
           <Reveal className="about-section-heading"><span className="eyebrow">Qué encontrarás aquí</span><h2>Un blog hecho para recordar y para ayudar.</h2></Reveal>
           <div className="about-blog-grid">
-            <Reveal><Map /><h3>Rutas reales</h3><p>Itinerarios que hemos recorrido, con sus paradas y el orden que tuvo sentido para nosotros.</p></Reveal>
-            <Reveal delay={.06}><NotebookPen /><h3>Diarios honestos</h3><p>Lo que funcionó, lo que cambiaríamos y las sensaciones que no caben en una lista.</p></Reveal>
-            <Reveal delay={.12}><Camera /><h3>Álbumes vivos</h3><p>Imágenes propias que iremos incorporando para que el blog se parezca cada vez más a nosotros.</p></Reveal>
-            <Reveal delay={.18}><Sparkles /><h3>Próximas historias</h3><p>Ideas y lugares que todavía no tienen fecha, pero ya nos hacen abrir el mapa.</p></Reveal>
+            <Reveal><Map /><h3>Rutas con mapa</h3><p>Las paradas en un orden que tiene sentido, para no cruzar el país dos veces.</p></Reveal>
+            <Reveal delay={.06}><NotebookPen /><h3>Consejos sin adornos</h3><p>Lo que compensa, lo que te puedes saltar y lo que cuesta. Si un dato no está confirmado, lo avisamos.</p></Reveal>
+            <Reveal delay={.12}><Camera /><h3>Muchas fotos</h3><p>Para que te hagas una idea de cada sitio antes de decidirte. La autoría de cada una está en los créditos.</p></Reveal>
+            <Reveal delay={.18}><Sparkles /><h3>Guías nuevas</h3><p>Vamos sumando destinos. Si echas de menos alguno, pídenoslo.</p></Reveal>
           </div>
-          <Reveal className="about-final-cta"><p>¿Empezamos por el mapa?</p><Link className="button button-coral" href="/viajes">Descubrir nuestros viajes <ArrowRight /></Link></Reveal>
+          <Reveal className="about-final-cta"><p>¿Empezamos por el mapa?</p><Link className="button button-coral" href="/viajes">Ver las guías <ArrowRight /></Link></Reveal>
         </div>
       </section>
       <SiteFooter />

@@ -3,11 +3,12 @@
 import { geoNaturalEarth1, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import world from 'world-atlas/countries-110m.json'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { MapPin, Maximize2, X } from 'lucide-react'
+import { MapPin, Maximize2, Minus, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { colorDe } from './album/colores'
+import { useZoomMapa } from './mapa-zoom'
 import { trips } from '@/data/site'
 
 type CountryFeature = GeoJSON.Feature<GeoJSON.Geometry, { name?: string }> & { id?: string | number }
@@ -15,7 +16,8 @@ type CountryFeature = GeoJSON.Feature<GeoJSON.Geometry, { name?: string }> & { i
 export function WorldTravelMap() {
   const [activeCountryId, setActiveCountryId] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
-  const expandedCanvasRef = useRef<HTMLDivElement>(null)
+  const zoom = useZoomMapa()
+  const zoomGrande = useZoomMapa(expanded)
 
   const countries = useMemo(
     () =>
@@ -73,30 +75,23 @@ export function WorldTravelMap() {
   useEffect(() => {
     if (!expanded) return
     const previousOverflow = document.body.style.overflow
-    const centerMapFrame = window.requestAnimationFrame(() => {
-      const canvas = expandedCanvasRef.current
-      if (canvas && window.matchMedia('(max-width: 760px)').matches) {
-        canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2
-      }
-    })
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setExpanded(false)
     }
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', closeOnEscape)
     return () => {
-      window.cancelAnimationFrame(centerMapFrame)
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', closeOnEscape)
     }
   }, [expanded])
 
-  const renderMap = (isExpanded = false) => (
-    <div
-      className={`world-map-canvas ${isExpanded ? 'world-map-canvas-expanded' : ''}`}
-      ref={isExpanded ? expandedCanvasRef : undefined}
-    >
-      <svg role="group" aria-label="Mapa mundial con nuestros países visitados" viewBox="0 0 1000 530">
+  const renderMap = (isExpanded = false) => {
+    const { mapa, nivel, acercar, alejar } = isExpanded ? zoomGrande : zoom
+    return (
+    <div className={`world-map-canvas ${isExpanded ? 'world-map-canvas-expanded' : ''}`}>
+      <div className="mapa-marco">
+      <svg ref={mapa} role="group" aria-label="Mapa del mundo con nuestras guías por país" viewBox="0 0 1000 530">
         <defs>
           <pattern id={isExpanded ? 'map-dots-expanded' : 'map-dots'} width="12" height="12" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".13" />
@@ -112,15 +107,15 @@ export function WorldTravelMap() {
               <path
                 className={`world-country ${group ? 'visited' : ''} ${activeCountryId === id ? 'selected' : ''}`}
                 d={path(country) ?? undefined}
-                fill={group ? colorDe(group.trips[0].slug) : undefined}
+                style={group && { fill: colorDe(group.trips[0].slug) }}
                 key={`${id}-${index}`}
                 onClick={() => group && setActiveCountryId(id)}
                 onKeyDown={(event) => {
                   if (group && (event.key === 'Enter' || event.key === ' ')) setActiveCountryId(id)
                 }}
                 role={group ? 'button' : undefined}
-                tabIndex={group ? 0 : -1}
-                aria-label={group ? `Abrir ${group.name}, ${group.trips.length} ${group.trips.length === 1 ? 'viaje' : 'viajes'}` : undefined}
+                tabIndex={group ? 0 : undefined}
+                aria-label={group ? `Abrir ${group.name}, ${group.trips.length} ${group.trips.length === 1 ? 'guía' : 'guías'}` : undefined}
               />
             )
           })}
@@ -140,7 +135,7 @@ export function WorldTravelMap() {
             )
           })}
         </g>
-        <g className="travel-map-markers" aria-label="Países visitados">
+        <g className="travel-map-markers" aria-label="Países con guía">
           {countryGroups.map((country) => {
             const point = projection(country.coordinates)
             if (!point) return null
@@ -156,27 +151,35 @@ export function WorldTravelMap() {
                 }}
                 role="button"
                 tabIndex={0}
-                aria-label={`Abrir ${country.name}, ${country.trips.length} ${country.trips.length === 1 ? 'viaje' : 'viajes'}`}
+                aria-label={`Abrir ${country.name}, ${country.trips.length} ${country.trips.length === 1 ? 'guía' : 'guías'}`}
               >
+                <g className="marca">
+                <circle className="marca-dedo" r="20" />
                 <circle className="marker-wave" r={selected ? 20 : 15} style={{ fill: colorDe(country.trips[0].slug) }} />
                 <circle className="marker-core" r={country.trips.length > 1 ? 10 : 8} style={{ fill: colorDe(country.trips[0].slug) }} />
                 {country.trips.length > 1 && (
                   <text className="marker-number marker-count" textAnchor="middle" y="4">{country.trips.length}</text>
                 )}
+                </g>
               </g>
             )
           })}
         </g>
       </svg>
+        <div className="mapa-botones">
+          <button type="button" className="redondo" onClick={acercar} disabled={nivel === 'cerca'} aria-label="Acercar el mapa"><Plus /></button>
+          <button type="button" className="redondo" onClick={alejar} disabled={nivel === 'lejos'} aria-label="Alejar el mapa"><Minus /></button>
+        </div>
+      </div>
 
       {activeCountry && (
         <div className="map-active-card map-country-card" style={{ '--fondo': colorDe(activeCountry.trips[0].slug) } as CSSProperties}>
           <button className="map-card-close" onClick={() => setActiveCountryId(null)} type="button" aria-label="Cerrar información">
             <X size={17} />
           </button>
-          <span><MapPin size={15} /> País visitado</span>
+          <span><MapPin size={15} /> Guías de viaje</span>
           <strong>{activeCountry.name}</strong>
-          <small>{activeCountry.trips.length} {activeCountry.trips.length === 1 ? 'guía disponible' : 'viajes para explorar'}</small>
+          <small>{activeCountry.trips.length} {activeCountry.trips.length === 1 ? 'guía' : 'guías para elegir'}</small>
           <div className="map-country-links">
             {activeCountry.trips.map((trip) => (
               <Link href={`/viajes/${trip.slug}`} key={trip.slug}>
@@ -188,7 +191,8 @@ export function WorldTravelMap() {
         </div>
       )}
     </div>
-  )
+    )
+  }
 
   return (
     <div className="world-map-card">
@@ -196,7 +200,7 @@ export function WorldTravelMap() {
         <div>
           <span className="eyebrow">Nuestro mundo</span>
           <h3>Explora el mapa sin perderte entre etiquetas</h3>
-          <p>{countryGroups.length} países · {trips.length} viajes</p>
+          <p>{countryGroups.length} países · {trips.length} guías</p>
         </div>
         <button className="map-expand-button" onClick={() => setExpanded(true)} type="button">
           <Maximize2 size={18} /> Ampliar mapa
@@ -206,11 +210,11 @@ export function WorldTravelMap() {
       {renderMap()}
 
       <p className="map-note">
-        Los países coloreados ya forman parte del blog. Pulsa una zona o un punto; si hay varios viajes, podrás elegirlos en la tarjeta.
+        Acércalo con dos dedos o con los botones y toca un país en color. Si hay varias guías, eliges en la tarjeta.
       </p>
 
       {expanded && createPortal(
-        <div className="world-map-modal" role="dialog" aria-modal="true" aria-label="Mapa de viajes ampliado">
+        <div className="world-map-modal" role="dialog" aria-modal="true" aria-label="Mapa de guías ampliado">
           <div className="world-map-modal-panel">
             <div className="world-map-modal-head">
               <div>

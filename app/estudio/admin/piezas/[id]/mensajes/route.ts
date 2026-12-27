@@ -1,6 +1,10 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
-import { anadirMensaje, idValido, leerFicha, leerPieza, marcarHecho, retirarMensajes, WEB } from '@/data/estudio-store'
+import { avisarPronto } from '@/data/estudio-reparto'
+import { anadirMensaje, ESTADOS_IDEA, existeIdea, IDEAS, idValido, leerFicha, leerPieza, marcarHecho, retirarMensajes, WEB } from '@/data/estudio-store'
+
+/** El aviso espera a que acabe la tanda de cambios. */
+export const maxDuration = 120
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!esAutomatizacion(request)) return noEncontrado()
@@ -9,13 +13,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const respuesta = texto(cuerpo?.texto, 2000)
   if (!idValido(id)) return noEncontrado()
   const hecho = cuerpo?.hecho === true
-  if (!respuesta && !hecho) return json({ error: 'Falta el texto' }, 400)
+  const estado = ESTADOS_IDEA.find((valor) => valor === cuerpo?.estado)
+  if (!respuesta && !hecho && !(id === IDEAS && estado)) return json({ error: 'Falta el texto' }, 400)
 
   return conAlmacen(async () => {
+    if (id === IDEAS) {
+      const sobre = texto(cuerpo?.sobre, 60)
+      if (!(await existeIdea(sobre))) return noEncontrado()
+      const mensaje = await anadirMensaje(IDEAS, { de: 'claude', texto: respuesta, lamina: 0, sobre, ...(estado ? { estado } : {}) })
+      avisarPronto()
+      return json({ mensaje })
+    }
     if (id !== WEB && !(await leerFicha(id))) return noEncontrado()
     const mensaje = respuesta ? await anadirMensaje(id, { de: 'claude', texto: respuesta, lamina: 0 }) : null
     // Los cambios ya están puestos: se avisa a quien los pidió.
     if (hecho && (await leerPieza(id))) await marcarHecho(id)
+    avisarPronto()
     return json({ mensaje })
   })
 }

@@ -1,0 +1,61 @@
+import { fotosBanco } from './fotosGuia'
+import { images } from './images'
+
+/** Paradas para sumar o cambiar, contrastadas con la información oficial de cada parque. */
+export const extraStops = [
+  {
+    name: 'Corcovado',
+    foto: images.corcovadoSirena,
+    area: 'Península de Osa · Pacífico Sur',
+    ideal: '3–4 días extra',
+    fit: 'Para una ruta de 20 días o más',
+    text: 'La alternativa más salvaje. Merece una ruta propia con base en Drake Bay o Puerto Jiménez; no lo añadiríamos como excursión rápida desde Manuel Antonio.',
+    practical: 'Reserva previa obligatoria. Para las travesías largas se necesita guía y SINAC recomienda contratar guía local para las caminatas.',
+    source: 'https://www.sinac.go.cr/ES/ac/acosa/pnc/Paginas/default.aspx',
+    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Corcovado+Costa+Rica',
+  },
+  {
+    name: 'Tortuguero',
+    foto: fotosBanco.tortugueroPlaya,
+    area: 'Caribe Norte',
+    ideal: '2–3 noches',
+    fit: 'Mejor al principio o al final',
+    text: 'Canales, selva y observación de fauna. No encaja como una parada de coche convencional: el último tramo se hace en lancha y obliga a reorganizar la ruta.',
+    practical: 'Se llega únicamente por agua o aire. Las entradas del parque se compran en el sistema oficial de SINAC.',
+    source: 'https://www.sinac.go.cr/ES/ac/acto/pnt/Paginas/default.aspx',
+    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Tortuguero+Costa+Rica',
+  },
+  {
+    name: 'Río Celeste',
+    foto: fotosBanco.rioCeleste,
+    area: 'Bijagua · Volcán Tenorio',
+    ideal: '1–2 noches',
+    fit: 'El extra más fácil de encajar',
+    text: 'Una parada razonable si se añade Bijagua cerca de la etapa de Arenal. Dormir allí evita convertir el sendero y la carretera en una carrera contra el reloj.',
+    practical: 'El acceso al sendero cierra a las 14:00 y la entrada se compra únicamente en la web oficial de SINAC.',
+    source: 'https://www.sinac.go.cr/ES/ac/acat/pnvt/Paginas/default.aspx',
+    map: 'https://www.google.com/maps/search/?api=1&query=Rio+Celeste+Volcan+Tenorio+Costa+Rica',
+  },
+  {
+    name: 'Uvita',
+    foto: fotosBanco.uvitaAtardecer,
+    area: 'Costa Ballena · Pacífico Sur',
+    ideal: '1–2 noches',
+    fit: 'Después de Manuel Antonio',
+    text: 'Playas, la Cola de Ballena y opciones de avistamiento según la temporada. Es la ampliación más natural si se quiere seguir bajando por la costa sin llegar hasta Corcovado.',
+    practical: 'Consulta la tabla de mareas: solo se puede caminar hasta la Cola de Ballena durante la marea baja.',
+    source: 'https://sinac.go.cr/es/ac/acosa/pnmb/paginas/default.aspx',
+    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Marino+Ballena+Uvita',
+  },
+  {
+    name: 'Rincón de la Vieja',
+    foto: images.rinconVieja,
+    area: 'Guanacaste',
+    ideal: '1–2 noches',
+    fit: 'Como ruta alternativa por el norte',
+    text: 'Fumarolas, pailas de barro, bosque seco y senderos volcánicos. Está fuera del trazado actual y funciona mejor sustituyendo otra zona, no sumándolo a la fuerza.',
+    practical: 'El sector Las Pailas cierra los lunes. Las entradas se adquieren en el sistema oficial de reservas.',
+    source: 'https://sinac.go.cr/ES/ac/acg/pnrv/Paginas/default.aspx',
+    map: 'https://www.google.com/maps/search/?api=1&query=Parque+Nacional+Rincon+de+la+Vieja+Costa+Rica',
+  },
+]

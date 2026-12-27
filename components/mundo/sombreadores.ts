@@ -36,7 +36,7 @@ export const tierraVS = `${comun}
 layout(location=0) in vec3 aP; layout(location=1) in float aClase; uniform float uAlto; out vec3 vQ; out vec3 vP; flat out float vClase;
 void main(){ vec3 q = lente(normalize(aP)); vQ = q; vP = aP; vClase = aClase; gl_Position = uCam * vec4(q * (1. + uAlto), 1.); }`
 export const tierraFS = `${ruido}
-uniform vec3 uSuelos[7]; uniform vec3 uTinta, uOjo; uniform float uK; in vec3 vQ; in vec3 vP; flat in float vClase; out vec4 o;
+uniform vec3 uSuelos[8]; uniform vec3 uTinta, uOjo; uniform float uK; in vec3 vQ; in vec3 vP; flat in float vClase; out vec4 o;
 void main(){
   vec3 c = uSuelos[int(vClase + .5)];
   float canto = 1. - clamp(dot(normalize(uOjo - vQ), normalize(vQ)), 0., 1.), cerca = smoothstep(1., .6, canto);

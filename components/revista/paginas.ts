@@ -9,8 +9,10 @@ import { fotosLocales } from '@/src/data/fotosLocales'
 import { images, type TripImage } from '@/src/data/images'
 import { fotosBanco } from '@/src/data/fotosGuia'
 import { laminas } from '@/src/data/laminas'
-import { travelJournals } from '@/src/data/travelJournals'
-import { porVisitar, type DestinoPorVisitar } from '@/src/data/porVisitar'
+import { fotosViajes } from '@/src/data/fotosViajes'
+import { guias } from '@/src/data/guias'
+import type { Apunte, Sitio } from '@/src/data/guias/tipos'
+import { fichas, type Ficha } from '@/src/data/fichas'
 import type { Pagina } from './libro'
 
 const W = 360
@@ -27,9 +29,6 @@ const letra = (px: number, peso = 480) => `${peso} ${px}px Shantell, 'Trebuchet 
 type Pincel = CanvasRenderingContext2D
 type Bloque = { tipo: 'nota' | 'titulo' | 'subtitulo' | 'entrada' | 'texto' | 'punto' | 'dato'; texto: string; etiqueta?: string }
 type Linea = { y: number; x: number; texto: string; fuente: string; color: string }
-
-/** Las fichas que solo dicen que falta información no se llevan a la revista. */
-const pendiente = /pendiente|falta |todavía no|no las publicamos|completar[áe]|cuando re|que podamos/i
 
 let regla: Pincel | null = null
 function medidor() {
@@ -65,8 +64,7 @@ function ajustar(texto: string, ancho: number, alto: number, max: number, min: n
 
 export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel?: Carrusel): Pagina[] {
   const viaje = trips.find((trip) => trip.slug === slug)
-  const futuro = porVisitar.find((d) => d.slug === slug)
-  if (!viaje && !futuro && !carrusel) return []
+  if (!viaje && !carrusel) return []
   const paginas: Pagina[] = []
   const imagenes = new Map<string, HTMLImageElement>()
 
@@ -111,7 +109,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
 
   function tapa(trip: Pick<Trip, 'slug' | 'country' | 'subtitle' | 'year'>) {
     const { fondo, letra } = tapaDe(trip.slug)
-    poner(`Portada. ${trip.country}. ${futuro ? 'Por visitar. ' : ''}${trip.subtitle}`, (p, n) => {
+    poner(`Portada. ${trip.country}. ${trip.subtitle}`, (p, n) => {
       p.fillStyle = fondo
       p.fillRect(0, 0, W, H)
       p.textAlign = 'center'
@@ -123,15 +121,11 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
       // Una tilde en la primera línea necesita aire para no tocar la firma.
       let y = /[ÁÉÍÓÚ]/.test(lineas[0]) ? 50 + px * 0.16 : 50
       for (const linea of lineas) { y += px * 0.86; p.fillText(linea, W / 2 + 5, y) }
-      if (/^\d{4}$/.test(trip.year)) {
+      if (trip.year) {
         p.font = titular(34)
         p.textAlign = 'right'
         y += 38
         p.fillText(trip.year, W - 32, y)
-      } else if (futuro) {
-        p.font = mano(34)
-        y += 36
-        p.fillText('Por visitar', W / 2 + 5, y)
       }
       estampar(p, trip.slug, n, 32, y + 14, W - 56, H - y - 42, 0.6)
       // Doblez de la tapa junto al lomo.
@@ -307,7 +301,7 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
       { tipo: 'nota', texto: 'Nuestra guía para viajar por libre' },
       { tipo: 'titulo', texto: trip.subtitle },
       { tipo: 'entrada', texto: 'Lo que vimos, lo que aprendimos y la ruta que volveríamos a hacer.' },
-      { tipo: 'dato', etiqueta: 'Cuándo', texto: trip.dates },
+      { tipo: 'dato', etiqueta: 'Cuándo', texto: trip.dates ?? '' },
       { tipo: 'dato', etiqueta: 'Duración', texto: `${trip.duration} · ${trip.bases}` },
     ])
     frase({ before: 'Costa Rica se disfruta mejor cuando eliges', accent: 'menos lugares', after: 'y les das mucho más tiempo.' })
@@ -343,30 +337,55 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
     }
   }
 
-  function diario(trip: Trip) {
-    const relato = travelJournals[trip.slug]
-    const resto = relato.gallery.filter((g) => g.id !== trip.image.id)
+  function presenta(trip: Trip) {
     foto(trip.image, trip.title)
     texto([
-      { tipo: 'nota', texto: relato.kicker },
-      { tipo: 'titulo', texto: relato.introTitle },
-      ...relato.intro.map((t, i): Bloque => ({ tipo: i ? 'texto' : 'entrada', texto: t })),
+      { tipo: 'nota', texto: trip.territory },
+      { tipo: 'titulo', texto: trip.subtitle },
+      { tipo: 'dato', etiqueta: 'Dónde', texto: trip.bases },
+      ...(trip.duration ? [{ tipo: 'dato', etiqueta: 'Cuánto tiempo', texto: trip.duration } as Bloque] : []),
     ])
-    frase(relato.statement)
-    texto([{ tipo: 'titulo', texto: 'Recuerdos confirmados' }, ...relato.confirmed.map((t): Bloque => ({ tipo: 'punto', texto: t }))])
-    const fichas = [...relato.places, ...relato.reflections].filter((f) => !pendiente.test(f.text))
-    if (resto.length || fichas.length) {
-      if (resto.length) foto(resto[0], resto[0].location)
-      if (fichas.length) texto(fichas.flatMap((f): Bloque[] => [{ tipo: 'subtitulo', texto: f.title }, { tipo: 'texto', texto: f.text }]))
-    }
   }
 
-  function pendientes(d: DestinoPorVisitar) {
-    texto([{ tipo: 'nota', texto: 'Guía por visitar' }, { tipo: 'titulo', texto: d.subtitle }, { tipo: 'entrada', texto: d.aviso }])
-    const fichas = (f: DestinoPorVisitar['ver']) => f.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
-    texto([{ tipo: 'titulo', texto: 'Qué queremos ver' }, ...fichas(d.ver)])
-    texto([{ tipo: 'titulo', texto: 'Antes de ir' }, ...fichas(d.antes)])
-    texto([{ tipo: 'titulo', texto: 'De dónde sale' }, ...d.fuentes.map((f): Bloque => ({ tipo: 'punto', texto: `${f.nombre}. Consultado el ${f.consulta}.` })), { tipo: 'texto', texto: 'Los requisitos cambian: míralos otra vez antes de comprar el vuelo.' }])
+  /** Guías con plantilla común: la misma ficha que la página web, repartida en papel. */
+  function diario(trip: Trip) {
+    const g = guias[trip.slug]
+    const { franja, doble, galeria, cierre } = fotosViajes[trip.slug]
+    const usadas = new Set([trip.image.id, ...g.paradas.flatMap((x) => x.foto?.id ?? [])])
+    const libres = [franja, ...doble, ...galeria, cierre].filter(({ id }) => !usadas.has(id) && usadas.add(id))
+    const apuntes = (lista: Apunte[]) => lista.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
+    const sitios = (lista: Sitio[]) => lista.map(([nombre, dato, texto]): Bloque => ({ tipo: 'punto', texto: `${nombre} (${dato}). ${texto}` }))
+    const respiro = () => { const f = libres.shift(); if (f) foto(f, f.location) }
+
+    presenta(trip)
+    texto([{ tipo: 'titulo', texto: g.entradilla }, ...g.intro.map((t): Bloque => ({ tipo: 'texto', texto: t }))])
+    frase(g.lema)
+    texto([{ tipo: 'titulo', texto: g.rutas[0].nombre }, { tipo: 'nota', texto: g.rutas[0].para }, ...g.rutas[0].dias.map(([cuando, plan]): Bloque => ({ tipo: 'punto', texto: `${cuando}. ${plan}` }))])
+    for (const x of g.paradas) {
+      if (x.foto) foto(x.foto, x.nombre)
+      texto([{ tipo: 'nota', texto: x.tiempo }, { tipo: 'titulo', texto: x.nombre }, { tipo: 'entrada', texto: x.texto }, ...apuntes(x.ver), { tipo: 'subtitulo', texto: 'El truco' }, { tipo: 'texto', texto: x.truco }])
+      if (x.dormir.length || x.comer.length) texto([
+        ...(x.dormir.length ? [{ tipo: 'titulo', texto: 'Dormir' } as Bloque, ...sitios(x.dormir)] : []),
+        ...(x.comer.length ? [{ tipo: 'titulo', texto: 'Comer' } as Bloque, ...sitios(x.comer)] : []),
+      ])
+    }
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Lo que hay que probar' }, ...g.platos.map((x): Bloque => ({ tipo: 'punto', texto: `${x.nombre}. ${x.texto}` }))])
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Trucos que casi nadie cuenta' }, ...apuntes(g.trucos)])
+    respiro()
+    texto([{ tipo: 'titulo', texto: 'Historias que se vienen contigo' }, ...apuntes(g.historias)])
+    texto([{ tipo: 'titulo', texto: 'Cuándo ir' }, ...apuntes(g.cuando)])
+    texto([{ tipo: 'titulo', texto: 'Antes de salir' }, ...apuntes(g.preparar), { tipo: 'texto', texto: `Precios y requisitos revisados el ${g.revisado.split('-').reverse().join('/')}. Las fuentes están en la página de la guía.` }])
+    respiro()
+  }
+
+  function ficha(trip: Trip, { ver, antes, fuentes }: Ficha) {
+    presenta(trip)
+    const bloques = (f: Ficha['ver']) => f.flatMap((x): Bloque[] => [{ tipo: 'subtitulo', texto: x.titulo }, { tipo: 'texto', texto: x.texto }])
+    texto([{ tipo: 'titulo', texto: 'Qué ver' }, ...bloques(ver)])
+    texto([{ tipo: 'titulo', texto: 'Antes de ir' }, ...bloques(antes)])
+    texto([{ tipo: 'titulo', texto: 'De dónde sale' }, ...fuentes.map((f): Bloque => ({ tipo: 'punto', texto: `${f.nombre}. Consultado el ${f.consulta}.` })), { tipo: 'texto', texto: 'Los requisitos cambian: míralos otra vez antes de comprar el vuelo.' }])
   }
 
   // Con carrusel, la revista es el carrusel: cada lámina ocupa su página entera.
@@ -394,13 +413,11 @@ export function crearPaginas(slug: string, avisar: (n: number) => void, carrusel
   if (viaje) {
     tapa(viaje)
     if (slug === 'costa-rica-2026') costaRica(viaje)
+    else if (fichas[slug]) ficha(viaje, fichas[slug])
     else diario(viaje)
-  } else if (futuro) {
-    tapa({ ...futuro, year: '' })
-    pendientes(futuro)
   }
   // La contraportada va siempre detrás de una hoja: si falta una página, la llena la lámina del destino.
-  if (paginas.length % 2 === 0) laminaSuelta(slug, (viaje ?? futuro)!.country)
+  if (paginas.length % 2 === 0) laminaSuelta(slug, viaje!.country)
   contratapa({ slug })
   return paginas
 }

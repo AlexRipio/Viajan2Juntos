@@ -181,7 +181,7 @@ export const destinationExperiences: Record<string, DestinationExperience> = {
       },
     ],
     reality: [
-      'El trayecto desde La Fortuna nos llevó unas dos horas y media. Paramos en una soda aislada con comida a la brasa y unas vistas preciosas del lago; todavía tenemos pendiente recuperar su nombre.',
+      'El trayecto desde La Fortuna nos llevó unas dos horas y media. Paramos en una soda aislada con comida a la brasa y unas vistas preciosas del lago.',
       'En Extremo Park el último acceso era a las 14:00 y había que reservar en la web. La altura, el viento y la lluvia hacen recomendable llevar una capa de manga larga.',
       'Compramos el paquete de fotos y vídeo del salto por 15 USD. No era necesario, pero nos hizo gracia conservar ese recuerdo.',
       'Para el bosque nuboso compramos online. El aparcamiento quedaba aproximadamente a un kilómetro y un autobús nos acercó a la entrada.',
@@ -195,7 +195,7 @@ export const destinationExperiences: Record<string, DestinationExperience> = {
     food: [
       {
         name: 'Soda frente al lago',
-        text: 'Comida a la brasa en una parada de carretera con vistas espectaculares. El nombre sigue pendiente, pero el consejo permanece: deja margen para parar durante esta ruta.',
+        text: 'Comida a la brasa en una parada de carretera con vistas espectaculares. No apuntamos el nombre, pero el consejo sirve igual: deja margen para parar en este trayecto.',
       },
       {
         name: 'Cena sencilla',

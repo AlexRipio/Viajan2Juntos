@@ -1,10 +1,11 @@
 import { crearAvisos } from './avisos.js'
-import { crearCalendario, cuando } from './calendario.js'
+import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
+import { pintarIdeas } from './ideas.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
+import { chapa, TIPOS, tipoDe } from './tipos.js'
 import { escuchar, grabacionAPcm } from './voz.js'
-import { crearWeb } from './web.js'
 
 const $ = (id) => document.getElementById(id)
 const vista = $('vista')
@@ -22,6 +23,7 @@ const TRAZO = {
   si: 'M4 13l5.5 5.5L20 6.5',
   micro: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
 }
+const BOMBILLA = 'M9 18h6M10 21.500h4M8.500 15c-2-1.400-3-3.300-3-5.500a6.500 6.500 0 0 1 13 0c0 2.200-1 4.100-3 5.500z'
 const AMPLIAR = 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'
 const OJO = 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
 const LISTAS = {
@@ -29,6 +31,7 @@ const LISTAS = {
   una: ['De una en una', 'M8 4h8v16H8zM4 7v10M20 7v10'],
   columnas: ['En columnas', 'M4 4h4v7H4zM10 4h4v7h-4zM16 4h4v7h-4zM4 13h4v7H4zM10 13h4v7h-4zM16 13h4v7h-4z'],
 }
+const ORDENES = { nuevos: 'MÁS NUEVOS', sinver: 'SIN VER' }
 const VISTAS = { revista: 'REVISTA', publicacion: 'PUBLICACIÓN', perfil: 'PERFIL' }
 const PERSONAS = ['Alex', 'Andrea']
 const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
@@ -36,11 +39,14 @@ const FLECHA = { izquierda: 'M15 4 7 12l8 8', derecha: 'M9 4l8 8-8 8' }
 let piezas = []
 let novedades = {} // lo que cada persona tiene por ver
 let estilos = [] // muestras entre las que elegir; cada lámina es una opción
+let ejemplos = [] // el carrusel entero de cada opción
 let dias = {}
 let calendario
-let laWeb // la web nueva, mientras se está viendo
-// Los comentarios de la web nueva son una conversación más, como la de un álbum.
+const LA_WEB = 'https://viajan2juntos.es'
+// Los comentarios de la web son una conversación más, como la de un álbum.
 const web = { id: 'web', titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
+// Las ideas para contenidos nuevos no van con ningún álbum.
+const ideas = { id: 'ideas', titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
@@ -48,6 +54,7 @@ let visor
 let rumbo = 0
 let rejilla = []
 let limpia = localStorage.getItem('limpia') === '1'
+let orden = localStorage.getItem('orden') === 'sinver' ? 'sinver' : 'nuevos'
 let modoLista = Object.hasOwn(LISTAS, localStorage.getItem('lista')) ? localStorage.getItem('lista') : 'grande'
 // Es una etiqueta para firmar, no una identificación: el enlace es el mismo para los dos.
 // Se pregunta cada vez que se entra (navegador, dispositivo o pestaña nuevos), nunca se da por
@@ -59,11 +66,17 @@ let modoVista = Object.hasOwn(VISTAS, localStorage.getItem('vista')) ? localStor
 const plantilla = (id) => $(id).content.firstElementChild.cloneNode(true)
 
 const imagen = (pieza, n) => `/estudio/lamina/${pieza.id}/${pieza.version}/${n}`
-const deEstado = (estado) => piezas.filter((pieza) => pieza.decision.estado === estado)
-const abierta = () => [...piezas, ...estilos].find((pieza) => pieza.id === location.hash.slice(1))
+const ultimoCambio = ({ subida, hecho }) => (hecho && hecho.fecha > subida ? hecho.fecha : subida)
+const masNuevas = (lista) => [...lista].sort((a, b) =>
+  (orden === 'sinver' && Boolean(sinVer(b.id)) - Boolean(sinVer(a.id))) || ultimoCambio(b).localeCompare(ultimoCambio(a)))
+const deEstado = (estado) => masNuevas(piezas.filter((pieza) => pieza.decision.estado === estado))
+const buscar = (id) => [...piezas, ...estilos, ...ejemplos].find((pieza) => pieza.id === id)
+const abierta = () => {
+  const pieza = buscar(location.hash.slice(1))
+  return pieza && esEstilo(pieza) && ejemplosDe(pieza).length ? undefined : pieza // se ve con sus carruseles
+}
 const esEstilo = (pieza) => pieza.tipo === 'estilo'
-const LETRAS = 'ABCDEFGH'
-const nombreLamina = (pieza, n) => (esEstilo(pieza) ? `OPCIÓN ${LETRAS[n - 1]}` : `FOTO ${n}`)
+const nombreLamina = (pieza, n) => `${esEstilo(pieza) ? 'OPCIÓN' : 'FOTO'} ${n}`
 const anunciar = (texto) => { $('estado').textContent = texto }
 
 async function pedir(ruta, opciones) {
@@ -78,7 +91,17 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
-const cargar = async () => { ({ piezas, estilos, novedades, dias, web: web.hilo } = await pedir('/estudio/piezas')); avisos.pintar() }
+let version // la de la app con la que se ha entrado
+let hayVersionNueva = false
+const cargar = async () => {
+  let app
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo } = await pedir('/estudio/piezas'))
+  version ??= app
+  if (app !== version) hayVersionNueva = true
+  ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
+  estilos = estilos.filter(esEstilo)
+  avisos.pintar()
+}
 
 /* ---------- Quién eres ---------- */
 
@@ -124,15 +147,21 @@ function titular(texto) {
 function carta(pieza) {
   const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
   const boton = el('button', { class: 'carta', type: 'button', onpointerdown: () => pieza.laminas.forEach((_, i) => adelantar(pieza, i + 1)), onclick: () => ir(pieza.id, portada) },
-    portada, pieza.hecho && el('span', { class: 'hechos' }, 'CAMBIOS HECHOS'), el('h2', {}, pieza.titulo), comoVa(pieza))
+    portada, etiqueta(pieza), chapa(tipoDe(pieza)), el('h2', {}, pieza.titulo), comoVa(pieza))
   return el('li', {}, boton)
+}
+
+function etiqueta(pieza) {
+  const texto = pieza.hecho ? 'CAMBIOS HECHOS' : pieza.anterior ? 'NUEVA VERSIÓN' : sinVer(pieza.id) && 'SIN VER'
+  return texto && el('span', { class: 'hechos' }, texto)
 }
 
 /** Una línea que dice en qué punto está, para no tener que abrirla. */
 function comoVa(pieza) {
   if (borrador(pieza.id)) return 'nota sin enviar'
   if (pieza.hecho) return sinVer(pieza.id) ? 'listo para verlo' : 'ya lo has visto'
-  if (pieza.plan) return `sale el ${cuando(pieza.plan)}`
+  if (pieza.plan) return pieza.decision.estado === 'aprobada' ? `sale el ${cuando(pieza.plan)}` : `para el ${cuando(pieza.plan)}, falta el visto bueno`
+  if (pieza.anterior) return deLaAnterior(pieza)
   if (pieza.decision.estado !== 'aprobada' && pieza.hilo.some(({ de }) => de === 'equipo')) return 'cambios en marcha'
   return pieza.subtitulo
 }
@@ -145,8 +174,9 @@ const conCambiosSinVer = () => misNovedades().filter(({ tipo }) => tipo === 'hec
 function avisoDeCambios() {
   const listos = conCambiosSinVer()
   if (!listos.length) return null
+  const mios = listos.every(({ hilo }) => hilo.findLast(({ de }) => de === 'equipo')?.autor === quien)
   return el('section', { class: 'novedades', 'aria-labelledby': 'novedades-titulo' },
-    el('h2', { id: 'novedades-titulo' }, listos.length === 1 ? 'TUS CAMBIOS YA ESTÁN' : `TUS CAMBIOS YA ESTÁN EN ${listos.length}`),
+    el('h2', { id: 'novedades-titulo' }, mios ? 'TUS CAMBIOS YA ESTÁN' : 'CAMBIOS YA HECHOS'),
     el('ul', {}, ...listos.map((pieza) => {
       const portada = el('img', { src: imagen(pieza, 1), alt: '', width: 1080, height: 1350, decoding: 'sync' })
       return el('li', {}, el('button', { type: 'button', 'aria-label': `Ver los cambios de ${pieza.titulo}`, onclick: () => ir(pieza.id, portada) }, portada, el('span', {}, pieza.titulo)))
@@ -165,28 +195,103 @@ function darPorVisto(pieza) {
 
 const sinElegir = () => estilos.filter(({ decision }) => decision.estado !== 'aprobada')
 
-function avisoDeEstilos() {
-  if (!estilos.length) return null
-  const faltan = sinElegir().length
-  return el('button', { class: 'boton ir-estilos', type: 'button', onclick: () => ir('estilos') },
-    faltan ? 'ELIGE PORTADA' : 'PORTADAS ELEGIDAS', faltan ? el('span', { class: 'cuantos' }, String(faltan)) : icono(TRAZO.si))
+const deTipo = (tipo) => masNuevas(piezas.filter((pieza) => tipoDe(pieza) === tipo))
+const tipoDelEstilo = ({ id }) => Object.keys(TIPOS).find((tipo) => TIPOS[tipo].estilo === id)
+const nombreDe = (estilo) => TIPOS[tipoDelEstilo(estilo)]?.nombre ?? estilo.titulo
+const ejemploDe = (estilo, n) => ejemplos.find(({ ejemplo }) => ejemplo.de === estilo.id && ejemplo.opcion === n)
+const ejemplosDe = (estilo) => ejemplos.filter(({ ejemplo }) => ejemplo.de === estilo.id)
+const opcionElegida = ({ decision }) => decision.estado === 'aprobada' && decision.opcion
+
+/** Los tipos de guía: la letra en grande con su color, su nombre y cuántas faltan por revisar. */
+function lasLetras(actual) {
+  return el('ul', { class: 'tipos', 'aria-label': 'Tipos de guía' }, ...Object.entries(TIPOS).map(([tipo, { nombre }]) => {
+    const faltan = deTipo(tipo).filter(({ decision }) => decision.estado === 'pendiente').length
+    const cuantas = faltan ? `${faltan} por revisar` : 'todo visto'
+    return el('li', {}, el('button', { type: 'button', 'data-tipo': tipo, 'aria-current': tipo === actual && 'true', 'aria-label': `${tipo}: ${nombre}. ${cuantas}`, onclick: () => irALetra(tipo) },
+      el('b', {}, tipo), el('strong', {}, nombre), el('span', {}, cuantas)))
+  }))
 }
 
-function pintarEstilos() {
-  vista.replaceChildren(el('section', { class: 'estilos' },
-    el('button', { class: 'flecha', type: 'button', 'aria-label': 'Volver a los álbumes', onclick: () => ir('') }, icono(FLECHA.izquierda)),
-    titular('ELIGE UNA'),
-    el('p', {}, 'Son muestras de portada para las columnas nuevas del perfil. Toca una para verla en grande.'),
-    ...estilos.map((estilo) => {
-      const elegida = estilo.decision.estado === 'aprobada' && estilo.decision.opcion
-      return el('section', { class: 'columna', 'aria-label': `${estilo.subtitulo}: ${estilo.titulo}` },
-        el('h2', {}, el('small', {}, estilo.subtitulo), estilo.titulo),
-        el('p', {}, estilo.texto),
-        el('ul', {}, ...estilo.laminas.map(({ alt, nombre }, i) => el('li', {},
-          el('button', { type: 'button', class: elegida === i + 1 && 'elegida', onclick: () => { lamina = i; empezarEn = i; ir(estilo.id) } },
-            el('img', { src: imagen(estilo, i + 1), alt, width: 1080, height: 1350, decoding: 'sync' }),
-            el('b', {}, LETRAS[i], elegida === i + 1 && icono(TRAZO.si)), nombre)))))
-    })))
+const irALetra = (letra) => ir(letra === 'A' ? 'abc' : `abc-${letra.toLowerCase()}`)
+/** La letra que se está viendo. */
+const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C' })[location.hash.slice(1)]
+/** Los tres estilos de una letra, que se ven aparte de lo que hay por revisar. */
+const estiloAbierto = () => estilos.find((estilo) => location.hash.slice(1) === estilo.id && ejemplosDe(estilo).length)
+
+/** Pasó su día. No quiere decir que saliera: la app no lee TikTok. */
+const pasoSuDia = ({ plan }) => plan && new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }) >= `${plan.fecha} ${plan.hora}`
+/** En qué punto está cada guía. Cada una cae en el primer grupo que le toca. */
+const GRUPOS = [
+  ['POR REVISAR', ({ decision }) => decision.estado === 'pendiente'],
+  ['EN CAMBIOS', ({ decision }) => decision.estado === 'cambios'],
+  ['SU DÍA YA PASÓ', pasoSuDia],
+  ['APROBADAS CON FECHA', ({ plan }) => plan],
+  ['APROBADAS SIN FECHA', () => true],
+]
+const saleAntes = (a, b) => (a.plan ? `${a.plan.fecha} ${a.plan.hora}` : '9').localeCompare(b.plan ? `${b.plan.fecha} ${b.plan.hora}` : '9')
+
+function pintarLetra(letra) {
+  const { nombre, estilo: id } = TIPOS[letra]
+  const suyas = deTipo(letra).sort(saleAntes) // lo que sale antes, primero
+  const grupos = GRUPOS.map(([titulo, cumple]) => ({ titulo, cumple, guias: [] }))
+  for (const guia of suyas) grupos.find(({ cumple }) => cumple(guia)).guias.push(guia)
+  grupos.push(...grupos.splice(2, 1)) // lo que ya pasó va al final
+  vista.replaceChildren(el('section', { class: 'abc' }, lasLetras(letra),
+    el('header', {}, el('h1', {}, nombre),
+      buscar(id) && el('button', { class: 'boton', type: 'button', onclick: () => ir(id) }, 'ESTILOS')),
+    ...grupos.filter(({ guias }) => guias.length).map(({ titulo, guias }) => el('section', { class: 'grupo', 'aria-label': titulo.toLowerCase() },
+      el('h2', {}, `${titulo} `, el('span', {}, String(guias.length))), el('ul', { class: 'guias' }, ...guias.map(fichaDeGuia)))),
+    !suyas.length && el('div', { class: 'vacio' }, plantilla('t-barca'), el('h2', {}, 'EN CAMINO'), el('p', {}, 'Todavía no hay ninguna por revisar.'))))
+}
+
+function fichaDeGuia(pieza) {
+  const portada = mini(pieza, 1)
+  const cuandoSale = pieza.plan ? `${pieza.decision.estado !== 'aprobada' ? 'para' : pasoSuDia(pieza) ? 'salía' : 'sale'} el ${cuando(pieza.plan)}` : 'sin fecha'
+  return el('li', {}, el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
+    portada, etiqueta(pieza), el('h3', {}, pieza.titulo), el('span', { class: pieza.plan && 'con-fecha' }, cuandoSale)))
+}
+
+/** Los tres estilos de una letra, con el carrusel entero de cada uno. */
+function pintarEstilo(estilo) {
+  darPorVisto(estilo)
+  const { hilo } = estilo
+  vista.replaceChildren(el('section', { class: 'abc' },
+    el('header', {}, el('button', { class: 'flecha', type: 'button', 'aria-label': `Volver a ${nombreDe(estilo).toLowerCase()}`, onclick: () => irALetra(tipoDelEstilo(estilo)) }, icono(FLECHA.izquierda)),
+      el('h1', {}, 'LOS TRES ESTILOS'),
+      hilo.length > 0 && el('button', { class: 'boton', type: 'button', onclick: () => verMensajes(estilo) }, `NOTAS ${hilo.length}`)),
+    el('p', {}, `Son pruebas de ${nombreDe(estilo).toLowerCase()}: no se publican. Toca cualquier lámina para ver el carrusel entero.`),
+    ...estilo.laminas.map((_, i) => tiraDeOpcion(estilo, i + 1))))
+}
+
+const mini = (pieza, n) => el('img', { src: imagen(pieza, n), alt: '', width: 1080, height: 1350, loading: 'lazy', decoding: 'async' })
+
+/** Una opción con todas sus láminas a la vista. */
+function tiraDeOpcion(estilo, n) {
+  const { nombre } = estilo.laminas[n - 1]
+  const ejemplo = ejemploDe(estilo, n)
+  const elegida = opcionElegida(estilo) === n
+  const abrir = (i) => { lamina = empezarEn = i; ir(ejemplo.id) }
+  return el('section', { class: elegida ? 'opcion elegida' : 'opcion', 'aria-label': `Opción ${n}: ${nombre}` },
+    el('h2', {}, el('b', {}, String(n)), nombre, elegida && el('span', {}, icono(TRAZO.si), `elegida${estilo.decision.autor ? ` por ${estilo.decision.autor}` : ''}`)),
+    ejemplo
+      ? el('ul', { class: 'laminas' }, ...ejemplo.laminas.map(({ alt }, i) => el('li', {}, el('button', { type: 'button', 'aria-label': `Abrir en la lámina ${i + 1}: ${alt}`, onclick: () => abrir(i) }, mini(ejemplo, i + 1)))))
+      : el('ul', { class: 'laminas' }, el('li', {}, el('button', { type: 'button', 'aria-label': `Abrir ${nombre}`, onclick: () => irAOpcion(estilo, n) }, mini(estilo, n)))),
+    ejemplo && el('button', { class: 'boton', type: 'button', onclick: () => abrir(0) }, `VER LAS ${ejemplo.laminas.length} LÁMINAS`, sinVer(ejemplo.id) && el('span', { class: 'punto' }, 'SIN VER')))
+}
+
+/** Lo hablado sobre un estilo. Las notas nuevas se dejan dentro de cada carrusel. */
+function verMensajes(estilo) {
+  $('panel-titulo').textContent = nombreDe(estilo)
+  $('panel-cuerpo').replaceChildren(el('ul', { class: 'hilo', 'aria-label': 'Comentarios' }, ...estilo.hilo.map((mensaje) => notaPegada(mensaje, false, estilo))))
+  panel.showModal()
+  panel.scrollTop = 0
+}
+
+/** El carrusel entero de esa opción o, si todavía no lo hay, su portada. */
+function irAOpcion(estilo, n) {
+  const ejemplo = ejemploDe(estilo, n)
+  if (!ejemplo) lamina = empezarEn = n - 1
+  ir((ejemplo ?? estilo).id)
 }
 
 let empezarEn = 0 // la opción que se ha tocado en la lista de estilos
@@ -197,12 +302,30 @@ function barraDeEstilo(pieza, nuevo) {
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' }, botonNota(pieza, 'contestar', 'NOTA'))
   if (estado !== 'aprobada') {
     fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada', opcion: lamina + 1 }) },
-      icono(TRAZO.si), el('span', { id: 'elijo' }, `ELIJO LA ${LETRAS[lamina]}`)))
+      icono(TRAZO.si), el('span', { id: 'elijo' }, `ELIJO LA ${lamina + 1}`)))
     return conEstado(null, fila)
   }
   const otro = sinElegir()[0]
-  fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => ir(otro?.id ?? 'estilos') }, otro ? 'SIGUIENTE' : 'VOLVER'))
-  return conEstado(lineaDeEstado(pieza, `ELEGIDA LA ${LETRAS[opcion - 1]}`, autor && `por ${autor}`, 'cambiar'), fila)
+  fila.append(el('button', { class: 'boton lleno', type: 'button', onclick: () => otro ? ir(otro.id) : ir('abc') }, otro ? 'SIGUIENTE' : 'VOLVER'))
+  return conEstado(lineaDeEstado(pieza, `ELEGIDA LA ${opcion}`, autor && `por ${autor}`, 'cambiar'), fila)
+}
+
+/** Debajo del carrusel de una opción: pasar a las otras para comparar, o quedarse con esta. */
+function barraDeEjemplo(pieza, nuevo) {
+  const { de, opcion } = pieza.ejemplo
+  const estilo = buscar(de)
+  const elegida = estilo && opcionElegida(estilo)
+  const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' }, botonNota(pieza, 'contestar', 'NOTA'),
+    elegida === opcion || !estilo
+      ? el('button', { class: 'boton lleno', type: 'button', onclick: () => volverDe(pieza) }, 'VOLVER')
+      : el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(estilo, { estado: 'aprobada', opcion }, pieza) }, icono(TRAZO.si), `ELIJO LA ${opcion}`))
+  if (!estilo) return conEstado(null, fila)
+  return conEstado(el('div', { class: 'opciones', role: 'group', 'aria-label': `Opciones de ${nombreDe(estilo).toLowerCase()}` },
+    el('span', { 'aria-hidden': 'true' }, 'opción'),
+    ...estilo.laminas.map(({ nombre }, i) => el('button', {
+      type: 'button', 'aria-pressed': String(i + 1 === opcion), 'aria-label': `Opción ${i + 1}: ${nombre}${elegida === i + 1 ? ', elegida' : ''}`,
+      onclick: () => i + 1 !== opcion && irAOpcion(estilo, i + 1),
+    }, String(i + 1), elegida === i + 1 && icono(TRAZO.si)))), fila)
 }
 
 /** De una en una: se pasa con el dedo o con las flechas. */
@@ -268,6 +391,19 @@ function selectorDeLista() {
   return el('div', { class: 'formas', role: 'group', 'aria-label': 'Tamaño de las portadas' }, ...botones)
 }
 
+function selectorDeOrden() {
+  const botones = Object.entries(ORDENES).map(([clave, nombre]) => el('button', {
+    type: 'button', 'aria-pressed': String(clave === orden),
+    onclick: (evento) => {
+      orden = clave
+      localStorage.setItem('orden', clave)
+      for (const boton of botones) boton.setAttribute('aria-pressed', String(boton === evento.currentTarget))
+      vista.lastElementChild.replaceWith(contenidoPestana())
+    },
+  }, nombre))
+  return el('div', { class: 'orden', role: 'group', 'aria-label': 'Qué álbumes salen primero' }, ...botones)
+}
+
 function pintarLista() {
   const botones = PESTANAS.map(({ estado, nombre }) => {
     const total = deEstado(estado).length
@@ -284,7 +420,8 @@ function pintarLista() {
       },
     }, total ? `${nombre} ${total}` : nombre)
   })
-  vista.replaceChildren(titular('LO QUE VIENE'), ...[avisoDeCambios(), avisoDeEstilos()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), selectorDeLista(), contenidoPestana())
+  const idea = el('button', { class: 'boton tengo-idea', type: 'button', onclick: () => ir('ideas') }, icono(BOMBILLA), 'TENGO UNA IDEA')
+  vista.replaceChildren(titular('LO QUE VIENE'), ...[lasLetras(), idea, avisoDeCambios()].filter(Boolean), el('nav', { class: 'pestanas', 'aria-label': 'Estado' }, ...botones), el('div', { class: 'mandos' }, selectorDeOrden(), selectorDeLista()), contenidoPestana())
 }
 
 /* ---------- Calendario ---------- */
@@ -305,6 +442,11 @@ function elCalendario() {
     dialogo: $('dia'),
     abrir: (id) => { $('dia').close(); ir(id) },
     guardarPlan: (pieza, plan) => enviarPlan(`/estudio/plan/${pieza.id}`, plan ?? {}),
+    alPoner(pieza) {
+      if (abierta() === pieza) pintarDecision(pieza, false)
+      vista.querySelector('.barra .lleno')?.focus({ preventScroll: true })
+      anunciar(pieza.plan ? `Sale el ${cuando(pieza.plan)}` : 'Sin fecha')
+    },
     guardarDia: (fecha, listo) => enviarPlan('/estudio/dias', { fecha, listo }).then(() => quien),
     conTransicion,
     quieto: () => sinMovimiento.matches,
@@ -316,32 +458,39 @@ function elCalendario() {
 function pintarCalendario() {
   elCalendario().pintar()
   vista.replaceChildren(calendario.nodo)
+  darPorVisto({ id: 'calendario' })
 }
 
-function irAlCalendario(id) {
-  elCalendario().elegir(id)
-  ir('calendario')
-}
+/* ---------- Web ---------- */
 
-/* ---------- Web nueva ---------- */
-
-function pintarWeb() {
-  laWeb = crearWeb({
-    pase: () => pedir('/estudio/web/pase', { method: 'POST' }),
-    comentar: (sitio) => abrirHoja(web, 'contestar', sitio),
-    volver: () => ir(''),
-    firma,
-    logo: campanaYLogo,
-    quieto: () => sinMovimiento.matches,
-    anunciar,
-  })
-  $('panel-titulo').textContent = web.titulo
-  $('panel-cuerpo').replaceChildren(el('div', { id: 'pegado' }))
-  vista.replaceChildren(laWeb.nodo)
-  $('abrir-panel').addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0 })
-  pintarHilo(web)
+/** El botón WEB abre la web publicada aparte. Aquí, detrás, quedan las notas: se ven al volver. */
+function pintarWeb(nuevo) {
+  const notas = web.hilo.toReversed() // la más nueva, arriba
+  vista.replaceChildren(el('section', { class: 'ideas' }, titular('LA WEB'),
+    el('p', {}, '¿Has visto algo que cambiarías? Cuéntamelo aquí.'),
+    el('div', { class: 'lanzar' },
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => abrirHoja(web, 'contestar') }, icono(TRAZO.micro), 'COMENTAR'),
+      el('a', { class: 'boton', href: LA_WEB, target: '_blank', rel: 'noopener' }, 'VER LA WEB')),
+    notas.length > 0 && el('ul', { class: 'hilo', 'aria-label': 'Notas de la web' }, ...notas.map((mensaje, i) => notaPegada(mensaje, nuevo && !i, web)))))
   darPorVisto(web)
-  laWeb.abrir()
+}
+
+/* ---------- Ideas ---------- */
+
+function pintarLasIdeas(nuevo) {
+  vista.replaceChildren(pintarIdeas({
+    hilo: ideas.hilo,
+    nuevo,
+    conMicro: hayMicro,
+    titulo: titular('IDEAS'),
+    barca: () => plantilla('t-barca'),
+    lanzar({ hablando, sobre }) {
+      abrirHoja(ideas, 'idea', { sobre })
+      if (hablando) grabar()
+      else $('nota').focus()
+    },
+  }))
+  darPorVisto(ideas)
 }
 
 /** Los dos van juntos, arriba a la derecha, en todas las pantallas. */
@@ -355,7 +504,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === web.id ? { titulo: 'WEB NUEVA' } : [...piezas, ...estilos].find((pieza) => pieza.id === id)),
+  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? web : buscar(id)),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
@@ -375,10 +524,10 @@ function prepararRejilla() {
 
 /** Cada fila del perfil: un destino y la misma opción de las dos columnas nuevas. */
 function rejillaDeEstilos() {
-  const destinos = [...piezas].reverse()
+  const guias = deTipo('A')
   return Array.from({ length: HUECOS }, (_, i) => {
     const n = Math.floor(i / 3) + 1
-    const suya = i % 3 ? estilos[(i % 3) - 1] : destinos[n - 1]
+    const suya = i % 3 ? estilos[(i % 3) - 1] : guias[n - 1]
     if (!suya || (i % 3 && !suya.laminas[n - 1])) return null
     return { id: i % 3 ? `${suya.id}-${n}` : suya.id, titulo: suya.titulo, src: imagen(suya, i % 3 ? n : 1) }
   })
@@ -390,6 +539,7 @@ function crearVisor(pieza, inicial, alCambiar) {
   if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, limpia, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
   if (modoVista === 'revista') return crearLibro({ laminas, inicial, alCambiar, quieto, sencillo: esEstilo(pieza) }) // de una en una, para saber cuál se elige
   if (esEstilo(pieza)) return crearPerfil({ actual: `${pieza.id}-${inicial + 1}`, rejilla: rejillaDeEstilos() })
+  if (pieza.ejemplo) return crearPerfil({ actual: `${pieza.ejemplo.de}-${pieza.ejemplo.opcion}`, rejilla: rejillaDeEstilos() })
   prepararRejilla()
   return crearPerfil({
     actual: pieza.id,
@@ -421,8 +571,8 @@ function abrirVisor(pieza, inicial) {
     if (!cambia) return
     lamina = visibles[0]
     aLaVista = visibles.map((n) => n + 1)
-    contador.textContent = esEstilo(pieza) ? visibles.map((n) => LETRAS[n]).join(' y ') : `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
-    if ($('elijo')) $('elijo').textContent = `ELIJO LA ${LETRAS[lamina]}`
+    contador.textContent = `${visibles.map((n) => n + 1).join(' y ')} de ${total}`
+    if ($('elijo')) $('elijo').textContent = `ELIJO LA ${lamina + 1}`
     if (escribiendo()) pintarDonde()
   })
   const ampliar = modoVista !== 'revista' && el('button', {
@@ -487,6 +637,7 @@ const conEstado = (linea, fila) => el('div', { class: 'barra' },
 
 function barra(pieza, nuevo) {
   if (esEstilo(pieza)) return barraDeEstilo(pieza, nuevo)
+  if (pieza.ejemplo) return barraDeEjemplo(pieza, nuevo)
   const { estado, autor } = pieza.decision
   let linea
   const fila = el('div', { class: nuevo ? 'fila aparece' : 'fila' })
@@ -496,16 +647,23 @@ function barra(pieza, nuevo) {
       el('button', { class: 'boton lleno', type: 'button', onclick: () => decidir(pieza, { estado: 'aprobada' }) }, icono(TRAZO.si), 'SÍ, ME GUSTA'),
     )
   } else {
-    const siguiente = deEstado('pendiente')[0]
+    const porVer = deEstado('pendiente')
+    const siguiente = porVer.find((otra) => tipoDe(otra) === tipoDe(pieza)) ?? porVer[0]
     const ponerFecha = estado === 'aprobada' && !pieza.plan
     linea = lineaDeEstado(pieza, estado === 'aprobada' ? 'APROBADA' : 'CAMBIOS PEDIDOS', estado === 'aprobada' && autor && `por ${autor}`, 'deshacer')
     fila.append(
       botonNota(pieza, 'contestar', estado === 'aprobada' ? 'AÑADIR NOTA' : 'OTRO CAMBIO'),
-      el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? irAlCalendario(pieza.id) : ir(siguiente?.id ?? '')) },
-        ponerFecha ? 'PONER FECHA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
+      el('button', { class: 'boton lleno', type: 'button', onclick: () => (ponerFecha ? elCalendario().elegirDia(pieza.id) : ir(siguiente?.id ?? desde)) },
+        ponerFecha ? 'ELEGIR DÍA' : siguiente ? 'SIGUIENTE' : 'VOLVER'),
     )
   }
-  return conEstado(linea, fila)
+  const barraEntera = conEstado(linea, fila)
+  if (estado === 'aprobada' && pieza.plan) {
+    fila.before(el('p', { class: 'hecho sale' }, el('b', {}, pasoSuDia(pieza) ? 'SALÍA' : 'SALE'), ` ${breve(pieza.plan.fecha)}, ${pieza.plan.hora} · `,
+      el('button', { class: 'enlace', type: 'button', onclick: () => elCalendario().elegirDia(pieza.id) }, pasoSuDia(pieza) ? '¿no salió?' : 'cambiar día')))
+  }
+  if (pieza.anterior) fila.before(el('p', { class: 'hecho version' }, el('b', {}, 'NUEVA VERSIÓN'), ` ${deLaAnterior(pieza)}`))
+  return barraEntera
 }
 
 /** Las notas anteriores a las firmas no llevan autor. */
@@ -513,7 +671,7 @@ function notaPegada({ de, texto, lamina: n, autor, lugar }, nueva, pieza) {
   const donde = lugar ? lugar.titulo.toUpperCase() : n ? nombreLamina(pieza, n) : 'EN GENERAL'
   const firma = de === 'claude' ? 'CLAUDE' : [autor?.toUpperCase(), donde].filter(Boolean).join(' · ')
   return el('li', { class: `nota ${de}${nueva ? ' nuevo' : ''}` }, el('b', {}, firma), texto,
-    lugar && el('button', { class: 'enlace', type: 'button', onclick: () => { panel.close(); laWeb.irA(lugar) } }, lugar.trozo ? `ver «${lugar.trozo}»` : 'ver la página'))
+    lugar && el('a', { class: 'enlace', href: LA_WEB + lugar.ruta, target: '_blank', rel: 'noopener' }, lugar.trozo ? `ver «${lugar.trozo}»` : 'ver la página'))
 }
 
 /** La conversación vive en el panel. El botón de la cabecera avisa de que la hay. */
@@ -524,9 +682,9 @@ function pintarHilo(pieza, nuevo) {
     hilo.at(-1).de !== 'claude' && el('p', { class: 'recibida' }, icono(TRAZO.si), 'Recibida. Claude te contesta aquí.'),
     el('button', { class: 'boton contestar', type: 'button', onclick: () => { panel.close(); abrirHoja(pieza, 'contestar') } }, icono(TRAZO.micro),
       hilo.at(-1).de === 'claude' ? 'CONTESTAR' : 'AÑADIR ALGO MÁS'),
-  ] : pieza === web ? [el('p', {}, 'Todavía no hay notas. Toca COMENTAR y señala lo que quieras cambiar.')] : []))
+  ] : []))
   const boton = $('abrir-panel')
-  boton.textContent = hilo.length ? `NOTAS ${hilo.length}` : pieza === web ? 'NOTAS' : 'TEXTO'
+  boton.textContent = hilo.length ? `NOTAS ${hilo.length}` : 'TEXTO'
   boton.classList.toggle('lleno', hilo.at(-1)?.de === 'claude')
   boton.classList.toggle('salta', Boolean(nuevo))
 }
@@ -555,6 +713,9 @@ function cambiarVisor(pieza) {
   pintarDecision(pieza, false)
 }
 
+let desde = '' // la pantalla desde la que se abrió el álbum
+const volverDe = ({ ejemplo, tipo }) => ir(ejemplo && buscar(ejemplo.de) ? ejemplo.de : tipo ? 'abc' : desde)
+
 function pintarPieza(pieza) {
   const inicial = vista.querySelector('.pieza')?.dataset.id === pieza.id ? lamina : empezarEn
   empezarEn = 0
@@ -562,7 +723,7 @@ function pintarPieza(pieza) {
   pintarPanel(pieza)
   vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
-      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => ir(esEstilo(pieza) ? 'estilos' : '') }, icono(FLECHA.izquierda)),
+      el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => volverDe(pieza) }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       campanaYLogo(),
@@ -611,8 +772,10 @@ async function contestar(pieza, cuerpo) {
   try {
     pieza.hilo = (await publicar(pieza, 'mensajes', cuerpo)).hilo
     hoja.close()
-    if (abierta() === pieza || (pieza === web && laWeb)) pintarHilo(pieza, true)
-    anunciar('Comentario enviado')
+    if (abierta() === pieza) pintarHilo(pieza, true)
+    if (pieza === web && location.hash === '#web') pintarWeb(true)
+    if (pieza === ideas && location.hash === '#ideas') pintarLasIdeas(!cuerpo.sobre)
+    anunciar(pieza === ideas ? 'Idea enviada' : 'Comentario enviado')
     return true
   } catch {
     $('hoja-aviso').textContent = 'No se ha enviado. Prueba otra vez.'
@@ -622,7 +785,7 @@ async function contestar(pieza, cuerpo) {
   }
 }
 
-async function decidir(pieza, decision) {
+async function decidir(pieza, decision, enPantalla = pieza) {
   if (ocupado) return false
   ocupado = true
   const aviso = hoja.open ? $('hoja-aviso') : vista.querySelector('.barra .aviso')
@@ -630,7 +793,7 @@ async function decidir(pieza, decision) {
   try {
     Object.assign(pieza, await publicar(pieza, 'decision', { ...decision, version: pieza.version }))
     if (hoja.open) hoja.close()
-    if (abierta() === pieza) pintarDecision(pieza, true)
+    if (abierta() === enPantalla) pintarDecision(enPantalla, true)
     anunciar({ aprobada: esEstilo(pieza) ? 'Elegida' : 'Aprobada', cambios: 'Cambios enviados', pendiente: 'Vuelve a estar por revisar' }[decision.estado])
     // El botón pulsado ya no existe: el foco pasa a la nueva acción principal.
     vista.querySelector('.barra .lleno')?.focus({ preventScroll: true })
@@ -654,15 +817,16 @@ async function decidir(pieza, decision) {
 
 let modo = 'cambios'
 let notaDe // la pieza de la que se está escribiendo
-let lugar // el sitio de la web nueva que se está comentando
+let lugar // la idea de la que se habla
+let clave // con qué nombre se guarda lo que está a medias
 
 /** Lo escrito sin enviar se queda en su pieza mientras dure la pestaña. */
 function borrador(id) { return sessionStorage.getItem(`nota:${id}`) ?? '' }
 
 function guardarBorrador() {
   const nota = $('nota').value.trim()
-  if (nota) sessionStorage.setItem(`nota:${notaDe.id}`, nota)
-  else sessionStorage.removeItem(`nota:${notaDe.id}`)
+  if (nota) sessionStorage.setItem(`nota:${clave}`, nota)
+  else sessionStorage.removeItem(`nota:${clave}`)
   const rotulo = $('pedir-cambio')
   if (rotulo && abierta() === notaDe) rotulo.textContent = nota ? 'SEGUIR NOTA' : rotulo.dataset.rotulo
 }
@@ -671,16 +835,18 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   modo = nuevoModo
   notaDe = pieza
   lugar = sitio
-  $('nota').value = borrador(pieza.id)
-  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : 'CUÉNTAME'
-  const esWeb = pieza === web
-  $('donde').hidden = esWeb
-  $('donde-guia').textContent = !esWeb ? '¿En qué foto?' : sitio ? [sitio.titulo, sitio.trozo ? `«${sitio.trozo}»` : 'toda la página'].join(' · ') : 'Sobre la web en general'
+  clave = sitio?.sobre ? `${pieza.id}:${sitio.sobre}` : pieza.id
+  $('nota').value = borrador(clave)
+  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
+  const suelta = pieza === web || pieza === ideas // no habla de ninguna foto
+  $('donde').hidden = suelta
+  $('donde-guia').hidden = pieza === ideas
+  $('donde-guia').textContent = pieza === web ? 'Di en qué página lo has visto.' : '¿En qué foto?'
   $('hoja-aviso').textContent = ''
   $('voz').hidden = $('voz-aviso').hidden = !hayMicro
   fase('lista')
   $('nota-guia').textContent = hayMicro ? 'o escríbelo aquí' : 'escríbelo aquí'
-  if (esWeb) hoja.showModal()
+  if (suelta) hoja.showModal()
   else escribirDebajo(pieza)
   // Arrancar el reconocedor tarda unos segundos: se hace ya, mientras se piensa qué decir.
   if (hayMicro) fetch('/estudio/transcribir').catch(() => {})
@@ -892,7 +1058,7 @@ $('grabar').addEventListener('click', () => {
   if (toma?.grabadora?.state === 'recording') toma.grabadora.stop()
   else if (!toma) grabar()
 })
-hoja.addEventListener('close', () => { dejarDeEscribir(); cancelarVoz(); guardarBorrador(); laWeb?.desclavar() })
+hoja.addEventListener('close', () => { dejarDeEscribir(); cancelarVoz(); guardarBorrador() })
 $('nota').addEventListener('input', () => { guardarBorrador(); if (escribiendo()) pintarDonde() })
 
 /** Con una grabación en marcha la hoja no se cierra por un toque fuera: se perdería. */
@@ -917,10 +1083,13 @@ real.addEventListener('close', () => {
 document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.campana')) avisos.abrir()
-  if (target.closest('.firma')) firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+  if (target.closest('.firma')) {
+    firmarComo(PERSONAS.find((nombre) => nombre !== quien))
+    if (!abierta() && !['#calendario', '#web'].includes(location.hash)) pintar() // lo que falta por ver es de cada uno
+  }
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
-for (const boton of document.querySelectorAll('.secciones button')) boton.addEventListener('click', () => ir(boton.dataset.ir))
+for (const boton of document.querySelectorAll('.secciones > *')) boton.addEventListener('click', () => ir(boton.dataset.ir))
 $('cerrar-dia').addEventListener('click', () => $('dia').close())
 for (const dialogo of [hoja, panel, $('dia'), $('avisos')]) {
   dialogo.addEventListener('click', (evento) => {
@@ -939,10 +1108,10 @@ $('cambios').addEventListener('submit', async (evento) => {
     return
   }
   if (toma) return
-  const donde = notaDe === web ? 0 : sobre
+  const donde = notaDe === web || notaDe === ideas ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
-    : await contestar(notaDe, { nota, lamina: donde, lugar })
+    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : {}) })
   if (enviada) {
     $('nota').value = ''
     guardarBorrador()
@@ -954,18 +1123,21 @@ $('cambios').addEventListener('submit', async (evento) => {
 function pintar() {
   if (!quien) return pintarQuien()
   const pieza = abierta()
-  if (!pieza && location.hash === '#estilos' && estilos.length) { laWeb?.cerrar(); laWeb = undefined; return pintarEstilos() }
+  const letra = !pieza && letraAbierta()
+  const estilo = !pieza && estiloAbierto()
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
-  if (enWeb && laWeb) return pintarHilo(web)
-  laWeb?.cerrar()
-  laWeb = undefined
+  const enIdeas = !pieza && location.hash === '#ideas'
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
+  document.querySelector('.secciones a').toggleAttribute('data-aqui', enWeb)
   if (pieza) pintarPieza(pieza)
+  else if (letra) pintarLetra(letra)
+  else if (estilo) pintarEstilo(estilo)
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
+  else if (enIdeas) pintarLasIdeas()
   else pintarLista()
 }
 
@@ -982,6 +1154,7 @@ function conTransicion(cambiar, mueve = () => null) {
 /** Con origen, la portada tocada crece hasta convertirse en la primera diapositiva. */
 function ir(id, origen) {
   if (hoja.open) hoja.close()
+  if (!abierta()) desde = location.hash.slice(1)
   const cambiar = () => {
     history.pushState(null, '', id ? `#${id}` : location.pathname)
     pintar()
@@ -1019,16 +1192,24 @@ function tocaElLogo({ clientX, clientY }) {
 
 addEventListener('popstate', () => { for (const dialogo of [hoja, panel, real, $('dia'), $('avisos')]) if (dialogo.open) dialogo.close(); pintar() })
 
-/** Al volver a la pestaña del móvil, recoge lo que haya cambiado sin molestar. */
-document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
-  laWeb?.refrescar()
-  const antes = JSON.stringify([piezas, dias, web.hilo])
+let puestoAlDia = Date.now()
+
+/** Al volver a la pestaña o a la ventana, recoge lo que haya cambiado sin molestar. */
+async function ponerAlDia() {
+  if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
+  puestoAlDia = Date.now()
+  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo])
+  const antes = todo()
   try {
     await cargar()
-    if (JSON.stringify([piezas, dias, web.hilo]) !== antes) pintar()
+    // La app ha cambiado desde que se abrió esta pestaña: se vuelve a cargar en el mismo sitio.
+    if (hayVersionNueva) return location.reload()
+    if (todo() !== antes) pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
-})
+}
+document.addEventListener('visibilitychange', ponerAlDia)
+addEventListener('focus', ponerAlDia)
+setInterval(ponerAlDia, 5 * 60 * 1000)
 
 // Abrir el enlace es una entrada nueva y vuelve a preguntar quién es; recargar, no.
 if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
@@ -1066,7 +1247,7 @@ function adelantar(pieza, n) {
 async function adelantarFotos() {
   const primera = abierta() ?? deEstado('pendiente')[0]
   if (primera) await Promise.all(primera.laminas.map((_, i) => adelantar(primera, i + 1)))
-  for (const pieza of piezas.slice(0, 24)) await adelantar(pieza, 1)
+  for (const pieza of masNuevas(piezas).slice(0, 24)) await adelantar(pieza, 1)
 }
 
 /** La portada se deja lista antes de descubrir la página, para que no aparezca a trozos. */

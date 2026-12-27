@@ -2,10 +2,9 @@ import { unstable_cache } from 'next/cache'
 import { listarPiezas, type PiezaCompleta } from '@/data/estudio-store'
 import { trips } from '@/data/site'
 import type { Carrusel } from '@/src/data/carruseles'
-import { porVisitar } from '@/src/data/porVisitar'
 
 const sinTildes = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-')
-const destinos = [...trips, ...porVisitar].map(({ slug, country }) => ({ slug, nombre: sinTildes(country) }))
+const destinos = trips.map(({ slug, country }) => ({ slug, nombre: sinTildes(country) }))
 
 const relojMadrid = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'short' })
 
@@ -16,7 +15,7 @@ export function yaPublicada({ decision, plan }: Pick<PiezaCompleta, 'decision' |
 
 const conMayuscula = (texto: string) => texto.toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, (letra) => letra.toLocaleUpperCase('es'))
 
-/** Solo salen de aquí los campos públicos. Una pieza sin viaje hecho es un destino por visitar. */
+/** Solo salen de aquí los campos públicos. Una pieza sin guía en la web usa su propio nombre. */
 export function comoCarruseles(piezas: PiezaCompleta[]) {
   const carruseles: Carrusel[] = []
   for (const { id, version, titulo, subtitulo, laminas, datos } of piezas) {

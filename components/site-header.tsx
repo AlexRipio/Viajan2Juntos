@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Compass, Menu, ShieldCheck, Wifi, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Menu, ShieldCheck, Wifi, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { colorDe } from './album/colores'
@@ -54,7 +54,7 @@ export function SiteHeader({
       <header className={`site-header ${overlay ? 'site-header-overlay' : ''}`}>
         <div className="nav-shell">
           <Logo light={overlay} />
-          <div className="header-caption">Guías, rutas y recuerdos de Andrea & Alejandro</div>
+          <div className="header-caption">Guías, rutas y trucos de Andrea & Alejandro</div>
           <button className="menu-toggle menu-toggle-visible" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú">
             <Menu />
             <span>Menú</span>
@@ -74,7 +74,7 @@ export function SiteHeader({
             <Link className="drawer-main-link" href="/" onClick={closeDrawer}>Inicio</Link>
 
             <div className="drawer-main-row">
-              <Link className="drawer-main-link" href="/viajes" onClick={closeDrawer}>Viajes</Link>
+              <Link className="drawer-main-link" href="/viajes" onClick={closeDrawer}>Guías de viaje</Link>
               <button
                 className="drawer-expand-button"
                 type="button"
@@ -89,7 +89,7 @@ export function SiteHeader({
 
             <div className={`drawer-travel-tree ${tripsOpen ? 'open' : ''}`} id="drawer-travel-tree">
               <Link className="drawer-all-trips" href="/viajes" onClick={closeDrawer}>
-                <span>Ver el atlas completo</span><small>Todos los viajes en una página</small>
+                <span>Ver el atlas completo</span><small>Todas las guías en una página</small>
               </Link>
 
               {travelNavigation.map((continent) => (
@@ -104,7 +104,7 @@ export function SiteHeader({
                       <details className="drawer-country" key={country.country} open={country.trips.length === 1}>
                         <summary>
                           <span>{country.country}</span>
-                          <small>{country.trips.length} {country.trips.length === 1 ? 'guía' : 'viajes'}</small>
+                          <small>{country.trips.length} {country.trips.length === 1 ? 'guía' : 'guías'}</small>
                           <ChevronDown />
                         </summary>
                         <div className="drawer-country-trips">
@@ -113,7 +113,7 @@ export function SiteHeader({
                               <Dibujo slug={trip.slug} />
                               <span>
                                 <strong>{trip.title}</strong>
-                                <small>{trip.status}</small>
+                                <small>{trip.subtitle}</small>
                               </span>
                             </Link>
                           ))}
@@ -125,6 +125,7 @@ export function SiteHeader({
               ))}
             </div>
 
+            <Link className="drawer-main-link" href="/planifica" onClick={closeDrawer}>Planifica tu viaje</Link>
             <Link className="drawer-main-link" href="/#mapa" onClick={closeDrawer}>Mapa del mundo</Link>
             <Link className="drawer-main-link" href="/nosotros" onClick={closeDrawer}>Conócenos</Link>
           </nav>
@@ -135,21 +136,13 @@ export function SiteHeader({
             <span aria-hidden="true">→</span>
           </Link>
 
-          <a
-            className="drawer-secondary-link drawer-holafly-link"
-            href="https://holafly.sjv.io/c/7542907/3856277/24764"
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            onClick={closeDrawer}
-            data-analytics-event="affiliate_click"
-            data-analytics-label="holafly_navigation"
-          >
+          <Link className="drawer-secondary-link drawer-holafly-link" href="/internet-de-viaje" onClick={closeDrawer}>
             <Wifi />
             <span><strong>Internet de viaje</strong><small>Código 2JUNTOS · 5% de descuento</small></span>
             <span aria-hidden="true">→</span>
-          </a>
+          </Link>
 
-          <div className="drawer-signoff"><Compass /> Dos personas, una brújula y muchas historias.</div>
+          <div className="drawer-signoff"><BookOpen /> Dos personas, una guía y muchas historias.</div>
         </div>
       </aside>
       <span id="contenido" tabIndex={-1} />

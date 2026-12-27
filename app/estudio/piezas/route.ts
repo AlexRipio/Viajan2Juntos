@@ -6,6 +6,6 @@ export async function GET() {
   if (!(await haySesion())) return noAutorizado()
   return conAlmacen(async () => {
     const [todo, dias] = await Promise.all([leerTodo(), leerDias()])
-    return json({ ...todo, dias })
+    return json({ ...todo, dias, app: process.env.VERSION_ESTUDIO })
   })
 }

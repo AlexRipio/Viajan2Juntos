@@ -24,7 +24,8 @@ export async function traeModelo(gl: WebGL2RenderingContext, nombre: string): Pr
   o += Math.ceil(n / 2) * 4
   const clips = Array.from({ length: nc }, (_, i) => {
     const marcos = ver.getUint32(24 + i * 8, true), largo = marcos * huesos * 12
-    const datos = Float32Array.from(new Int16Array(bin, o, largo), (x) => x / 32767 * tope); o += largo * 2
+    const enteros = new Int16Array(bin, o, largo), datos = new Float32Array(largo), k = tope / 32767; o += largo * 2
+    for (let j = 0; j < largo; j++) datos[j] = enteros[j] * k // con Float32Array.from tarda cuatro veces más y se nota el tirón
     return { marcos, dura: ver.getFloat32(28 + i * 8, true), datos }
   })
   return { vao, n, amplitud: ver.getFloat32(16, true), huesos, clips }

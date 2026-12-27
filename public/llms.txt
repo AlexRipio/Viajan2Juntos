@@ -1,10 +1,10 @@
 # Viajan2Juntos
 
-> Blog de viajes en pareja de Andrea y Alejandro, escrito en español de España. Rutas por libre, mapas, presupuestos y consejos prácticos. Cada guía dice si ya han hecho el viaje o si la han preparado antes de ir.
+> Blog de viajes en pareja de Andrea y Alejandro, escrito en español de España. Rutas por libre, mapas, presupuestos y consejos prácticos. Las guías combinan experiencia propia con fuentes oficiales y de otros viajeros.
 
-## Guías de viajes hechos
+## Guías de viaje
 
-- [Costa Rica por libre](https://viajan2juntos.es/viajes/costa-rica-2026): itinerarios de 10, 15 y 20 días, mapa, coche, dinero, clima y preguntas frecuentes, tras hacer la ruta en 2026.
+- [Costa Rica por libre](https://viajan2juntos.es/viajes/costa-rica-2026): itinerarios de 10, 15 y 20 días, mapa, coche, dinero, clima y preguntas frecuentes.
 - [Alajuela y Bajos del Toro](https://viajan2juntos.es/viajes/costa-rica-2026/alajuela-bajos-del-toro)
 - [La Fortuna y Arenal](https://viajan2juntos.es/viajes/costa-rica-2026/la-fortuna-arenal)
 - [Monteverde](https://viajan2juntos.es/viajes/costa-rica-2026/monteverde)
@@ -13,16 +13,24 @@
 - [Puerto Viejo y Caribe Sur](https://viajan2juntos.es/viajes/costa-rica-2026/puerto-viejo)
 - [Dónde dormir y comer en Costa Rica](https://viajan2juntos.es/viajes/costa-rica-2026/lugares-recomendados)
 - [Maleta para Costa Rica](https://viajan2juntos.es/viajes/costa-rica-2026/maleta)
-
-## Guías preparadas antes de ir
-
-- [Una semana en Albania](https://viajan2juntos.es/viajes/albania): ruta día a día con base en Ksamil, vuelos y precios con su fecha, clima, mapa y fuentes. Todavía no han estado.
+- [Una semana en Albania](https://viajan2juntos.es/viajes/albania): ruta día a día con base en Ksamil, vuelos y precios con su fecha, clima, mapa y fuentes.
+- [Sri Lanka por libre](https://viajan2juntos.es/viajes/sri-lanka-2025): rutas día a día, trenes, dónde dormir y comer, precios y fuentes.
+- [Filipinas](https://viajan2juntos.es/viajes/filipinas-2024): qué islas combinar, ferris, dónde dormir y comer, precios y fuentes.
+- [Roma](https://viajan2juntos.es/viajes/roma-2026)
+- [Venecia, Bérgamo y Verona](https://viajan2juntos.es/viajes/italia-2025)
+- [Marrakech y el desierto](https://viajan2juntos.es/viajes/marrakech-desierto)
+- [Málaga](https://viajan2juntos.es/viajes/malaga)
+- [Sevilla](https://viajan2juntos.es/viajes/sevilla)
+- [Luarca y Asturias](https://viajan2juntos.es/viajes/asturias-luarca)
+- [Calpe](https://viajan2juntos.es/viajes/calpe)
 
 ## Sobre la web
 
+- [Planificador de viajes](https://viajan2juntos.es/planifica): ruta día a día a cualquier destino. Con guía propia usa sus datos; en el resto calcula con datos abiertos. Los precios son estimaciones.
 - [Quiénes somos](https://viajan2juntos.es/nosotros)
-- [Todos los viajes](https://viajan2juntos.es/viajes)
+- [Todas las guías](https://viajan2juntos.es/viajes)
 - [Seguro de viaje IATI con 5 % de descuento](https://viajan2juntos.es/seguro-de-viaje): contiene enlaces de afiliado.
+- [Internet de viaje con Holafly, código 2JUNTOS](https://viajan2juntos.es/internet-de-viaje): qué es una eSIM y cómo se instala; contiene enlaces de afiliado.
 - [Créditos de las fotos](https://viajan2juntos.es/creditos)
 
 ## Cómo citar

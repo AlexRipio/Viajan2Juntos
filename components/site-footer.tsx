@@ -15,10 +15,10 @@ export function SiteFooter() {
           <p>Dos viajeros, un mapa y muchas historias.</p>
         </div>
         <div className="footer-links">
-          <Link href="/viajes">Todos los viajes</Link>
+          <Link href="/viajes">Todas las guías</Link>
           <Link href="/nosotros">Quiénes somos</Link>
           <a href="/seguro-de-viaje">Seguro de viaje · 5% descuento</a>
-          <a href="https://holafly.sjv.io/c/7542907/3856277/24764" target="_blank" rel="sponsored noopener noreferrer">eSIM Holafly · código 2JUNTOS</a>
+          <Link href="/internet-de-viaje">Internet de viaje · 5% descuento</Link>
           <a href="mailto:hola@viajan2juntos.es">
             Contacto <ArrowUpRight size={14} />
           </a>
@@ -32,7 +32,7 @@ export function SiteFooter() {
       >
         <span className="footer-tiktok-icon"><Play size={18} fill="currentColor" /></span>
         <span className="footer-tiktok-copy">
-          <small>También nos movemos en vídeo</small>
+          <small>Mira nuestros viajes en vídeo</small>
           <strong>TikTok <em>@viajan2juntoss</em></strong>
         </span>
         <ArrowUpRight className="footer-tiktok-arrow" />

@@ -8,8 +8,9 @@ const SALIDA = 1500 // telón, logo y titular
 
 const raiz = () => document.documentElement
 
-/* Va antes de pintar nada: decide si toca intro, y así no hay parpadeo. Sale solo la primera vez que se entra; `/?intro` la repite. */
-const decide = `try{var q=location.search.indexOf('intro')>0;if((q||!location.hash&&!localStorage.getItem('v2j-intro'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='entra';localStorage.setItem('v2j-intro','1')}catch(e){}`
+/* Va antes de pintar nada: decide si toca intro, y así no hay parpadeo. Sale en cada entrada y en cada recarga, pero no al volver
+   a la portada desde otra página de la web, ni al ir a una sección concreta (#). `/?intro` la fuerza. */
+const decide = `try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate',d=document.referrer,dentro=d&&new URL(d).origin===location.origin;if((location.search.indexOf('intro')>0||!location.hash&&(t==='reload'||t!=='back_forward'&&!dentro))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='entra';localStorage.removeItem('v2j-intro')}catch(e){}`
 
 /** Telón de entrada: se dibuja el logo, sube a su sitio de la cabecera y detrás aparece el planeta. */
 export function Intro() {
@@ -45,6 +46,7 @@ export function useIntro(planetaListo: boolean, alSalir: () => void) {
     const levanta = () => {
       if (raiz().dataset.intro !== 'entra') return
       suelta()
+      window.scrollTo({ top: 0, behavior: 'instant' }) // al recargar a media página, el telón se abre igualmente sobre el planeta
       const de = document.querySelector('.intro-logo')?.getBoundingClientRect()
       const a = document.querySelector('.site-header .logo-mark')?.getBoundingClientRect()
       if (de && a) {

@@ -57,7 +57,7 @@ export default async function FamilyTripsPage() {
             return (
               <article className="family-trip-choice" key={trip.slug}>
                 <Link href={isCostaRica ? '/familia/costa-rica-2026' : `/viajes/${trip.slug}`}>
-                  <div className="family-trip-photo"><img src={trip.image.url} alt={trip.image.alt} /><span>{trip.year}</span></div>
+                  <div className="family-trip-photo"><img src={trip.image.url} alt={trip.image.alt} />{trip.year && <span>{trip.year}</span>}</div>
                   <div className="family-trip-choice-copy">
                     <span className="family-trip-status"><Clock3 /> Viaje finalizado</span>
                     <h2>{trip.country}</h2>

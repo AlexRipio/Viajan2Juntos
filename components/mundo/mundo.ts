@@ -5,7 +5,7 @@ import { ejes, orbita, pintaModelo, pintaSilueta, posa, rumbo, traeModelo, type 
 import * as S from './sombreadores'
 
 const ALTO = .017 // grosor de la tierra sobre el mar
-const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', VISITADO = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab'), HONDO = rgb('#145e66')
+const TINTA = rgb('#3a1a0e'), CREMA = rgb('#f6e9d2'), RESTO = '#e8d3a2', CON_GUIA = '#efb23e', NARANJA = rgb('#ee8a2a'), AGUA = rgb('#2f9d9b'), ORILLA = rgb('#43b3ab'), HONDO = rgb('#145e66')
 const ELEV = 34 * Math.PI / 180, DIST = 3.4
 const MAX = 90 // volúmenes por tipo
 const TRAMOS = 34 // puntos de cada estela del avión
@@ -79,6 +79,7 @@ export class Mundo {
   private relojes = new Map<object, Reloj>()
   private guiones = new Map<Bicho, Guion>()
   private pendientes = 0
+  private descansa = 0
   private cam = new Float32Array(16)
   private ojo: V3 = [0, 1 + DIST * Math.sin(ELEV), DIST * Math.cos(ELEV)]
   private centros = destinos.map((d) => base(geo(d.lugar)))
@@ -201,7 +202,8 @@ export class Mundo {
   private llego(nombre: string) { return this.quieto ? 1 : suave(0, .9, this.ultimo - (this.llegadas.get(nombre) ?? Infinity)) }
   /* Con el planeta parado y nada a medias, trae lo del destino siguiente y el anterior: al girar ya está todo. */
   private prepara(i: number) {
-    if (this.pendientes) return
+    if (this.pendientes || this.ultimo < this.descansa) return
+    this.descansa = this.ultimo + .5 // de una en una y con aire: seguidas, cortan el paso de los animales
     const n = destinos.length
     for (const j of [i, i + 1, i - 1]) {
       const d = destinos[(j % n + n) % n]
@@ -321,7 +323,7 @@ export class Mundo {
       gl.depthMask(true)
       cinta(0, TINTA, 1)
       u = this.usa('tierra', b, k, t)
-      const suelos = [RESTO, ...Array(6).fill(VISITADO)].map(rgb)
+      const suelos = [RESTO, ...Array(7).fill(CON_GUIA)].map(rgb)
       for (const [d, , pres] of presentes) suelos[d.pais] = suelos[d.pais].map((v, j) => mezcla(v, rgb(d.suelo)[j], suave(0, 1, pres))) as V3
       gl.uniform3fv(u.uSuelos, suelos.flat()); gl.uniform1f(u.uAlto, ALTO); dibujo('tierra')
       u = this.usa('cinta', b, k, t)

@@ -57,6 +57,11 @@ guarda, solo el texto que se envía.
 
 Este repositorio es público: no subas aquí piezas sin publicar.
 
+### Planificador de las guías
+
+El precio de los vuelos sale de la Aviasales Data API. Necesita `TRAVELPAYOUTS_TOKEN` en el servidor; sin ella, el
+planificador funciona igual y enseña solo los enlaces a los buscadores.
+
 ## Afiliación IATI
 
 - El componente del cotizador carga el script oficial al montarse con el colaborador `85259934961431`; así también se inicializa al llegar mediante navegación interna.

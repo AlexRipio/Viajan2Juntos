@@ -14,6 +14,13 @@ export const banco = (id: string, pagina: string, author: string, location: stri
   source: `https://unsplash.com/photos/${pagina}`,
 })
 
+/** Lo mismo, de Pexels: licencia de uso comercial gratuita. */
+export const bancoPexels = (id: string, pagina: string, author: string, location: string, alt: string): TripImage => ({
+  ...banco(id, pagina, author, location, alt),
+  license: 'Licencia de Pexels',
+  source: `https://www.pexels.com/photo/${pagina}/`,
+})
+
 export const fotosBanco = {
   poasCrater: banco('poas-crater', 'volcano-crater-with-steam-rising-under-cloudy-sky-NId0r0JZUoo', 'Mario Spencer', 'Volcán Poás, Alajuela', 'Cráter humeante del volcán Poás entre nubes'),
   laPazCascada: banco('la-paz-cascada', 'a-large-waterfall-in-the-middle-of-a-forest-yAtSYGmdgzk', 'Christian Garcia', 'Catarata de La Paz, Alajuela', 'Catarata de La Paz cayendo entre paredes cubiertas de selva'),

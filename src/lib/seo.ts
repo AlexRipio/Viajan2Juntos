@@ -23,11 +23,9 @@ export function conHora(fecha: string) {
   return `${fecha}T12:00:00${huso}`
 }
 
-const imagenPorDefecto = { url: defaultSocialImage, alt: 'Logo de Viajan2Juntos' }
-
 /** Título, descripción, dirección canónica y tarjeta para compartir, siempre de la propia página. */
 export function metaPagina(pagina: Pagina | Articulo): Metadata {
-  const { titulo, descripcion, ruta, imagen = imagenPorDefecto, robots } = pagina
+  const { titulo, descripcion, ruta, imagen = defaultSocialImage, robots } = pagina
   const comun = { url: ruta, title: titulo, description: descripcion, siteName, locale: 'es_ES', images: [imagen] }
   return {
     title: titulo,
