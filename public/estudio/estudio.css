@@ -742,3 +742,12 @@ dialog .aviso { margin-bottom: 12px; }
 .idea.nueva { animation: pega 520ms var(--sale) backwards; }
 @media (prefers-reduced-motion: reduce) { .idea.nueva { animation: aparece 240ms ease backwards; } }
 @media (max-width: 599px) { .secciones { gap: 0; width: 100%; justify-content: space-between; } .secciones > * { padding: 0 clamp(4px, 1.7vw, 8px) 2px; font-size: clamp(15px, 4.6vw, 20px); } }
+
+/* Qué ha hecho Andrea */
+.se-apunta { max-width: 460px; font-size: 21px; line-height: 1.15; text-wrap: balance; }
+.ver-actividad { display: block; margin: -8px 0 18px; }
+.actividad h2 { margin: 24px 0 10px; font-size: 34px; }
+.horario { font: 900 24px/1.05 Londrina, Impact, sans-serif; }
+.hechos-de { margin: 8px 0 0; padding: 0; list-style: none; font-size: 24px; line-height: 1.15; } .hechos-de li { padding: 3px 0; }
+.hechos-de .enlace { display: inline; padding: 0; min-height: 0; font-weight: 700; text-align: left; }
+.actividad .espera { margin-top: 14px; }

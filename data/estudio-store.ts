@@ -113,7 +113,7 @@ const MAX_MENSAJES = 200
 const MAX_IDEAS = 2000
 export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
-const prefijo = 'viajan2juntos:estudio:v1'
+export const prefijo = 'viajan2juntos:estudio:v1'
 const claves = {
   piezas: `${prefijo}:piezas`,
   estilos: `${prefijo}:estilos`,
@@ -136,7 +136,7 @@ const CADUCIDAD_BORRADOR = 24 * 60 * 60
 
 export class SinAlmacen extends Error {}
 
-function redis() {
+export function redis() {
   const credenciales = credencialesRedis()
   if (!credenciales) throw new SinAlmacen('Redis no está configurado')
   return new Redis(credenciales)
@@ -296,6 +296,8 @@ export async function guardarPlan(id: string, plan: Plan) {
   }
   return plan
 }
+
+export const leerPlan = (id: string) => redis().hget<Plan>(claves.plan, id)
 
 export async function quitarPlan(id: string) {
   const cliente = redis()

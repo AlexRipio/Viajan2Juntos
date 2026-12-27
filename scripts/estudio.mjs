@@ -17,6 +17,7 @@
 //   node scripts/estudio.mjs fecha <id> <AAAA-MM-DD> <HH:MM>  la pone en el calendario o la mueve; no cambia la decisión
 //   node scripts/estudio.mjs anterior <id> <AAAA-MM-DD|no>  avisa de que otra versión ya salió en TikTok ese día
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
+//   node scripts/estudio.mjs soltar-actividad  desliga los aparatos que ven el registro de actividad (solo si Alex lo pide)
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
 // Con "tipo": "ejemplo" y "ejemplo": { "de": <id del estilo>, "opcion": <n> }, es el carrusel entero de esa opción.
@@ -113,6 +114,7 @@ if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
 else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
+else if (accion === 'soltar-actividad') await llamar('actividad', { method: 'DELETE' })
 else if (valor?.startsWith('idea-') && accion === 'responder' && resto.length) await sobreIdea(valor, undefined, resto)
 else if (valor?.startsWith('idea-') && accion === 'idea' && ['recibida', 'en-marcha', 'hecha', 'mas-adelante'].includes(resto[0])) await sobreIdea(valor, resto[0], resto.slice(1))
 else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length))) {
@@ -132,4 +134,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id>')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | soltar-actividad')
