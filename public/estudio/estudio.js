@@ -219,12 +219,13 @@ const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C'
 /** Los tres estilos de una letra, que se ven aparte de lo que hay por revisar. */
 const estiloAbierto = () => estilos.find((estilo) => location.hash.slice(1) === estilo.id && ejemplosDe(estilo).length)
 
-const yaHaSalido = ({ plan }) => plan && new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }) >= `${plan.fecha} ${plan.hora}`
+/** Pasó su día. No quiere decir que saliera: la app no lee TikTok. */
+const pasoSuDia = ({ plan }) => plan && new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }) >= `${plan.fecha} ${plan.hora}`
 /** En qué punto está cada guía. Cada una cae en el primer grupo que le toca. */
 const GRUPOS = [
   ['POR REVISAR', ({ decision }) => decision.estado === 'pendiente'],
   ['EN CAMBIOS', ({ decision }) => decision.estado === 'cambios'],
-  ['YA HAN SALIDO', yaHaSalido],
+  ['SU DÍA YA PASÓ', pasoSuDia],
   ['APROBADAS CON FECHA', ({ plan }) => plan],
   ['APROBADAS SIN FECHA', () => true],
 ]
@@ -235,7 +236,7 @@ function pintarLetra(letra) {
   const suyas = deTipo(letra).sort(saleAntes) // lo que sale antes, primero
   const grupos = GRUPOS.map(([titulo, cumple]) => ({ titulo, cumple, guias: [] }))
   for (const guia of suyas) grupos.find(({ cumple }) => cumple(guia)).guias.push(guia)
-  grupos.push(...grupos.splice(2, 1)) // lo que ya ha salido va al final
+  grupos.push(...grupos.splice(2, 1)) // lo que ya pasó va al final
   vista.replaceChildren(el('section', { class: 'abc' }, lasLetras(letra),
     el('header', {}, el('h1', {}, nombre),
       buscar(id) && el('button', { class: 'boton', type: 'button', onclick: () => ir(id) }, 'ESTILOS')),
@@ -246,7 +247,7 @@ function pintarLetra(letra) {
 
 function fichaDeGuia(pieza) {
   const portada = mini(pieza, 1)
-  const cuandoSale = pieza.plan ? `${pieza.decision.estado !== 'aprobada' ? 'para' : yaHaSalido(pieza) ? 'salió' : 'sale'} el ${cuando(pieza.plan)}` : 'sin fecha'
+  const cuandoSale = pieza.plan ? `${pieza.decision.estado !== 'aprobada' ? 'para' : pasoSuDia(pieza) ? 'salía' : 'sale'} el ${cuando(pieza.plan)}` : 'sin fecha'
   return el('li', {}, el('button', { class: 'carta', type: 'button', onclick: () => ir(pieza.id, portada) },
     portada, etiqueta(pieza), el('h3', {}, pieza.titulo), el('span', { class: pieza.plan && 'con-fecha' }, cuandoSale)))
 }
@@ -666,8 +667,8 @@ function barra(pieza, nuevo) {
   }
   const barraEntera = conEstado(linea, fila)
   if (estado === 'aprobada' && pieza.plan) {
-    fila.before(el('p', { class: 'hecho sale' }, el('b', {}, yaHaSalido(pieza) ? 'SALIÓ' : 'SALE'), ` ${breve(pieza.plan.fecha)}, ${pieza.plan.hora}`,
-      ...(yaHaSalido(pieza) ? [] : [' · ', el('button', { class: 'enlace', type: 'button', onclick: () => elCalendario().elegirDia(pieza.id) }, 'cambiar día')])))
+    fila.before(el('p', { class: 'hecho sale' }, el('b', {}, pasoSuDia(pieza) ? 'SALÍA' : 'SALE'), ` ${breve(pieza.plan.fecha)}, ${pieza.plan.hora} · `,
+      el('button', { class: 'enlace', type: 'button', onclick: () => elCalendario().elegirDia(pieza.id) }, pasoSuDia(pieza) ? '¿no salió?' : 'cambiar día')))
   }
   if (pieza.anterior) fila.before(el('p', { class: 'hecho version' }, el('b', {}, 'NUEVA VERSIÓN'), ` ${deLaAnterior(pieza)}`))
   return barraEntera
