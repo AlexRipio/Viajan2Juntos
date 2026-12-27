@@ -1,5 +1,5 @@
 import { haySesion, mismoOrigen } from '@/data/estudio-auth'
-import { conAlmacen, cuerpoJson, json, leerLugar, noAutorizado, noEncontrado, numeroLamina, texto } from '@/data/estudio-http'
+import { conAlmacen, cuerpoJson, json, noAutorizado, noEncontrado, numeroLamina, texto } from '@/data/estudio-http'
 import { anadirMensaje, existeIdea, IDEAS, idValido, leerAutor, leerFicha, leerHilo, WEB } from '@/data/estudio-store'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const autor = leerAutor(cuerpo?.autor)
   return conAlmacen(async () => {
     if (id === WEB) {
-      await anadirMensaje(WEB, { de: 'equipo', texto: nota, lamina: 0, autor, lugar: leerLugar(cuerpo?.lugar) })
+      await anadirMensaje(WEB, { de: 'equipo', texto: nota, lamina: 0, autor })
       return json({ hilo: await leerHilo(WEB) })
     }
     if (id === IDEAS) {

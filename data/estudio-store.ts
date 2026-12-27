@@ -43,7 +43,7 @@ export type Decision = {
   opcion?: number
 }
 
-/** La conversación sobre la web nueva usa el mismo hilo que las piezas, con este id. */
+/** La conversación sobre la web usa el mismo hilo que las piezas, con este id. */
 export const WEB = 'web'
 
 /** Ideas sueltas para contenidos nuevos. Todas comparten este hilo; lo que se dice de una lleva su id en `sobre`. */
@@ -57,7 +57,7 @@ export const CALENDARIO = 'calendario'
 /** Lo que no es una pieza: ninguna puede llamarse así. */
 export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO
 
-/** A qué sitio de la web nueva se refiere un comentario. */
+/** A qué sitio de la web se refiere un comentario. Solo lo llevan los que se hicieron señalando en la propuesta. */
 export type Lugar = {
   ruta: string
   titulo: string

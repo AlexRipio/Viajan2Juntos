@@ -168,8 +168,9 @@ main:focus { outline: none; }
 @media (max-width: 700px) { .encabezado { column-gap: 10px; } .encabezado #abrir-panel { padding: 0 10px 2px; } }
 /* Álbumes o calendario */
 .secciones { display: flex; gap: 2px; margin-right: auto; }
-.secciones button { min-height: 44px; padding: 0 10px 2px; border: 3px solid transparent; border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: none; font: 900 clamp(17px, 5vw, 24px)/1 Londrina, Impact, sans-serif; }
-.secciones [aria-pressed=true] { border-color: var(--tinta); background: var(--teja); }
+.secciones > * { min-height: 44px; padding: 0 10px 2px; border: 3px solid transparent; border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: none; font: 900 clamp(17px, 5vw, 24px)/1 Londrina, Impact, sans-serif; }
+.secciones a { display: grid; align-items: center; color: inherit; text-decoration: none; }
+.secciones :is([aria-pressed=true], [data-aqui]) { border-color: var(--tinta); background: var(--teja); }
 .cabecera .firma { padding: 0; font-size: clamp(19px, 5.6vw, 26px); white-space: nowrap; }
 .salida { width: min(100%, 1080px); margin: 0 auto; padding: 0 var(--margen) max(16px, env(safe-area-inset-bottom)); text-align: right; }
 .revision:is(:has(.pieza), :has(.quien), :has(.calendario), :has(.una)) .salida { display: none; }
@@ -628,41 +629,13 @@ dialog .aviso { margin-bottom: 12px; }
 @media (max-width: 350px) { .cabecera .inicio { display: none; } .guia-cajon { font-size: 19px; } }
 @media (max-height: 520px) and (min-width: 560px) { .cajon-cabeza { gap: 0; } .boton.proximo { padding: 0 8px 2px; gap: 6px; font-size: 18px; } .cajon-cabeza, .guia-cajon, .cajon .sueltas { padding-inline: 14px; } .guia-cajon { flex-wrap: wrap; } }
 
-/* Web nueva: la propuesta ocupa todo lo que dejan libre la cabecera y el botón */
-.revision:has(.web) .cabecera, .revision:has(.web) .salida { display: none; }
-.revision:has(.web) #vista { width: 100%; padding: 0; }
-.web { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; height: 100dvh; overflow: clip; padding-top: max(8px, env(safe-area-inset-top)); }
-.web .encabezado { grid-area: auto; flex-wrap: nowrap; }
-.web h1 { margin: 0; font-size: clamp(24px, 7vw, 40px); line-height: 1; white-space: nowrap; }
-.web-donde { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 21px; line-height: 1.1; }
-.web-donde .firma { flex: none; }
-.web-pagina { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.web-hueco { position: relative; display: grid; justify-items: center; border-block: 3px solid var(--tinta); background: var(--mar); }
-.web-marco { display: block; width: 100%; height: 100%; border: 0; background: var(--crema); transition: opacity 260ms ease; }
-.cargando .web-marco { opacity: 0; }
-.cargando::after { content: ''; position: absolute; inset: 0; margin: auto; width: 96px; aspect-ratio: 615 / 438; background: var(--crema); -webkit-mask: url(logo.svg) center / contain no-repeat; mask: url(logo.svg) center / contain no-repeat; animation: late 900ms ease-in-out infinite alternate; }
-@keyframes late { from { opacity: .35; transform: scale(.94); } }
-.web-fallo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px; background: var(--mar); text-align: center; }
-.web-pie { display: grid; justify-items: center; gap: 4px; padding: 0 var(--margen) max(8px, env(safe-area-inset-bottom)); }
-.web-guia { margin: 0; } .web-guia:empty { display: none; }
-.web-barra { display: flex; gap: 12px; width: min(100%, 520px); }
-.web-barra .boton { flex: 1; min-height: 52px; padding: 0 10px 2px; font-size: clamp(20px, 5.6vw, 26px); }
-[data-senalando] .web-hueco { border-color: var(--sol); box-shadow: 0 0 0 3px var(--sol); }
-.web-tamanos { display: none; }
 .nota .enlace { display: block; min-height: 32px; padding: 0; text-align: left; overflow-wrap: anywhere; }
-@media (min-width: 900px) {
-  .web .web-tamanos { display: flex; flex: none; order: 2; }
-  [data-tamano=movil] .web-marco { width: 390px; border-inline: 3px solid var(--tinta); }
-}
-@media (max-width: 599px) { .web-pagina { display: none; } }
-@media (max-width: 350px) { .soy { display: none; } .web h1 { font-size: 20px; } .web #abrir-panel { padding: 0 8px 2px; font-size: 18px; } }
+@media (max-width: 350px) { .soy { display: none; } }
 /* En el móvil las cuatro secciones llevan su propia fila, debajo de la firma y el logo */
 @media (max-width: 599px) {
   .cabecera { flex-wrap: wrap; gap: 0 10px; padding-top: max(6px, env(safe-area-inset-top)); } .cabecera .firma { order: -1; margin-right: auto; font-size: 23px; }
-  .secciones { order: 1; flex: 1 0 100%; justify-content: space-between; gap: 0; margin-top: 2px; } .secciones button { padding: 0 clamp(5px, 2.3vw, 9px) 2px; font-size: clamp(16px, 5.1vw, 22px); white-space: nowrap; } .secciones .ancho { display: none; }
+  .secciones { order: 1; flex: 1 0 100%; justify-content: space-between; gap: 0; margin-top: 2px; } .secciones > * { padding: 0 clamp(5px, 2.3vw, 9px) 2px; font-size: clamp(16px, 5.1vw, 22px); white-space: nowrap; }
 }
-@media (prefers-reduced-motion: reduce) { .cargando::after { animation: none; } }
-.web:has(.cargando, .web-fallo) .web-barra { visibility: hidden; }
 
 /* Lo que ya tiene los cambios puestos: arriba del todo, y un sello en su portada */
 .novedades { margin: 4px 0 20px; padding: 14px 14px 16px; border: 3px solid var(--tinta); border-radius: 22px 17px 24px 16px / 18px 24px 17px 22px; background: var(--fondo-mar); animation: sube 420ms var(--sale) 120ms backwards; }
@@ -758,7 +731,7 @@ dialog .aviso { margin-bottom: 12px; }
 /* Ideas: dos botones grandes y, debajo, cómo va cada una */
 .tengo-idea { margin-bottom: 20px; }
 .ideas > p { font-size: 26px; line-height: 1.1; }
-.lanzar { display: flex; flex-wrap: wrap; gap: 12px; max-width: 560px; margin: 18px 0 30px; } .lanzar .boton { flex: 1 1 210px; min-height: 84px; font-size: 32px; } .lanzar svg { width: 34px; height: 34px; stroke-width: 2.8; }
+.lanzar { display: flex; flex-wrap: wrap; gap: 12px; max-width: 560px; margin: 18px 0 30px; } .lanzar .boton { text-decoration: none; flex: 1 1 210px; min-height: 84px; font-size: 32px; } .lanzar svg { width: 34px; height: 34px; stroke-width: 2.8; }
 .lista-ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); align-items: start; gap: 18px; margin: 0; padding: 0; list-style: none; }
 .idea { padding: 14px 16px 10px; border: 3px solid var(--tinta); border-radius: 22px 17px 24px 16px / 18px 24px 17px 22px; background: var(--fondo-mar); }
 .idea header { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 21px; }
@@ -768,4 +741,4 @@ dialog .aviso { margin-bottom: 12px; }
 .sello[data-estado=en-marcha] { background: var(--sol); color: var(--tinta); } .sello[data-estado=hecha] { background: #4fc6c1; color: var(--tinta); } .sello[data-estado=mas-adelante] { background: var(--teja); color: var(--crema); }
 .idea.nueva { animation: pega 520ms var(--sale) backwards; }
 @media (prefers-reduced-motion: reduce) { .idea.nueva { animation: aparece 240ms ease backwards; } }
-@media (max-width: 599px) { .secciones { gap: 0; width: 100%; justify-content: space-between; } .secciones button { padding: 0 clamp(4px, 1.7vw, 8px) 2px; font-size: clamp(15px, 4.6vw, 20px); } }
+@media (max-width: 599px) { .secciones { gap: 0; width: 100%; justify-content: space-between; } .secciones > * { padding: 0 clamp(4px, 1.7vw, 8px) 2px; font-size: clamp(15px, 4.6vw, 20px); } }
