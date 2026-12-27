@@ -112,7 +112,7 @@ function Contador({ nombre, valor, min, max, alCambiar }: { nombre: string; valo
 }
 
 /** Escribir un sitio y elegirlo: primero lo nuestro y los países, que están aquí; después, el resto del mundo. */
-export function Buscador({ lugar, elegir, guias, buscar }: { lugar?: Lugar; elegir: (l?: Lugar) => void; guias: Lugar[]; buscar: Props['buscar'] }) {
+export function Buscador({ lugar, elegir, guias, buscar, ayuda = 'Cualquier sitio del mundo' }: { ayuda?: string; lugar?: Lugar; elegir: (l?: Lugar) => void; guias: Lugar[]; buscar: Props['buscar'] }) {
   const [texto, setTexto] = useState('')
   const [lista, setLista] = useState<Lugar[]>([])
   const [estado, setEstado] = useState<'quieto' | 'buscando' | 'nada'>('quieto')
@@ -153,7 +153,7 @@ export function Buscador({ lugar, elegir, guias, buscar }: { lugar?: Lugar; eleg
       <input
         ref={caja} type="text" role="combobox" aria-label="Adónde quieres ir" aria-expanded={salen} aria-controls={id} aria-autocomplete="list"
         aria-activedescendant={salen && lista[marcado] ? `${id}-${marcado}` : undefined}
-        autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder="Cualquier sitio del mundo" value={texto}
+        autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={ayuda} value={texto}
         onFocus={(e) => { setAbierto(true); e.currentTarget.select() }}
         onBlur={() => setTimeout(() => setAbierto(false), 120)}
         onChange={(e) => { setTexto(e.target.value); setAbierto(true); if (lugar) elegir(undefined) }}

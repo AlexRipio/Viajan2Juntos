@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { salidas } from '@/components/planificador/salidas'
 import { esFecha, cuantas } from '@/src/lib/planear'
-import { buscar as buscarSitio, lugarDe } from '@/src/lib/viaje/datos'
+import { buscarEnTodo, lugarDe } from '@/src/lib/viaje/datos'
 import type { DeGuia } from '@/src/lib/viaje/de-guia'
 import { escribir, leer, sinCambios } from '@/src/lib/viaje/direccion'
 import { encargar } from '@/src/lib/viaje/encargar'
@@ -74,9 +74,7 @@ export function Pantalla({ guias, deGuia }: { guias: Lugar[]; deGuia: Record<str
   }, [cambiar])
   const buscar = useCallback(async (texto: string) => {
     nube.current?.escribe()
-    const filas = await paises()
-    const de = (cc: string) => filas.find((f) => f[0] === cc)
-    return buscarSitio(texto, (cc) => de(cc)?.[1], (cc) => de(cc)?.[2])
+    return buscarEnTodo(texto)
   }, [])
 
   const montar = async () => {

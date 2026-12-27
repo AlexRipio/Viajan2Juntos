@@ -1,6 +1,6 @@
 import type { Clase } from './jornadas'
 import { km } from './geo'
-import { colorDePais, llano, traer } from './lugares'
+import { colorDePais, llano, paises, traer } from './lugares'
 import type { Lugar, Punto } from './tipos'
 
 /* Lo que sale de scripts/planifica-sitios.mjs: archivos pequeños y fijos, así que no depende de ningún servicio de fuera. */
@@ -41,6 +41,13 @@ export async function buscar(texto: string, numDe: (cc: string) => number | unde
   return filas.map((f) => ({ f, e: Math.max(encaja(f[1]), f[7] ? encaja(f[7]) : 0) })).filter(({ e }) => e)
     .sort((a, b) => (b.e === 3 ? 25 : b.e * 5) + b.f[6] - (a.e === 3 ? 25 : a.e * 5) - a.f[6]).slice(0, 7)
     .map(({ f }) => aLugar(f, numDe(f[2]), paisDe(f[2])))
+}
+
+/** Lo mismo, poniendo a cada sitio su país. */
+export async function buscarEnTodo(texto: string) {
+  const filas = await paises()
+  const de = (cc: string) => filas.find((f) => f[0] === cc)
+  return buscar(texto, (cc) => de(cc)?.[1], (cc) => de(cc)?.[2])
 }
 
 const aLugar = ([qid, nombre, cc, lat, lon, zona]: FilaBusca, num?: number, pais = ''): Lugar => ({ id: `${cc}:${qid}`, nombre, que: pais, en: [lat, lon], tipo: zona ? 'zona' : 'ciudad', cc, num, color: colorDePais(num) })

@@ -5,16 +5,19 @@ import { Nube as NubePlana } from '@/components/mascota/nube'
 import type { Nube3D } from './nube3d/nube3d'
 
 export type EstadoNube = 'reposo' | 'calculando' | 'listo' | 'sinresultados'
+/** La nube en 3D está hecha y probada: se enciende cuando se dé por buena. */
+const EN_3D = false
 type Props = { estado: EstadoNube; color: string; dias: number; clima?: 'sol' | 'lluvia' | 'frio'; alListar: (n: Nube3D | null) => void }
 
 /** La nube que acompaña: en 3D donde se puede y, si no, la de siempre. */
 export function Nube({ estado, color, dias, clima, alListar }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null)
   const nube = useRef<Nube3D | null>(null)
-  const [plana, setPlana] = useState(false)
+  const [plana, setPlana] = useState(!EN_3D)
   const [lista, setLista] = useState(false)
 
   useEffect(() => {
+    if (!EN_3D) return
     let fuera = false
     import('./nube3d/nube3d').then(({ crearNube3D }) => {
       if (fuera || !lienzo.current) return

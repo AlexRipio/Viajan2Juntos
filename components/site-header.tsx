@@ -125,6 +125,7 @@ export function SiteHeader({
               ))}
             </div>
 
+            <Link className="drawer-main-link" href="/planifica" onClick={closeDrawer}>Planifica tu viaje</Link>
             <Link className="drawer-main-link" href="/#mapa" onClick={closeDrawer}>Mapa del mundo</Link>
             <Link className="drawer-main-link" href="/nosotros" onClick={closeDrawer}>Conócenos</Link>
           </nav>

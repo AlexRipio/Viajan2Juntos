@@ -53,7 +53,7 @@ export function Mapa({ vista, dia, marcado, alMarcar }: Props) {
     const conSitio = jornada?.bloques.filter((b) => b.en) ?? []
     if (jornada && base) {
       const puntos = conSitio.map((b) => b.en!)
-      ver = puntos.length ? puntos : [base.en]
+      ver = [base.en, ...puntos]
       hilo([base.en, ...puntos], '')
       if (!puntos.some((p) => p.join() === base.en.join())) poner('base', base.en, `Duermes en ${base.nombre}`, '', 'vj-marca-cama')
       conSitio.forEach((b, i) => poner(b.id, b.en!, b.nombre, i + 1, ''))

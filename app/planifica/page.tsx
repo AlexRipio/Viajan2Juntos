@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { colorDe } from '@/components/album/colores'
 import { SiteHeader } from '@/components/site-header'
+import { guiasConPlan as guias } from '@/components/viaje/guias'
 import { Pantalla } from '@/components/viaje/pantalla'
 import '@/components/viaje/pantalla.css'
-import { trips } from '@/data/site'
 import { visitas } from '@/components/planifica/ciudades'
 import { aeropuertos, sueltas } from '@/components/planifica/coordenadas'
 import { guias as fichas } from '@/src/data/guias'
@@ -13,17 +12,11 @@ import { esNuestra } from '@/components/album/foto-viaje'
 import { planes } from '@/src/data/planes'
 import { metaPagina } from '@/src/lib/seo'
 import type { DeGuia } from '@/src/lib/viaje/de-guia'
-import type { Lugar } from '@/src/lib/viaje/tipos'
 
 export const metadata: Metadata = metaPagina({
   titulo: 'Planificador de viajes: monta tu ruta día a día',
   descripcion: 'Di adónde quieres ir, cuántos días tienes y desde dónde sales. Te montamos la ruta día a día con lo que hay que ver, vuelos y dónde dormir.',
   ruta: '/planifica',
-})
-
-const guias: Lugar[] = Object.keys(planes).flatMap((slug) => {
-  const t = trips.find((v) => v.slug === slug)
-  return t ? [{ id: slug, nombre: t.title, que: t.subtitle, en: [t.mapCoordinates[1], t.mapCoordinates[0]], tipo: 'guia', num: Number(t.mapId), color: colorDe(slug) }] : []
 })
 
 const copiaDe = ({ id, url }: TripImage) => (fotosLocales[id] ? `/fotos/${id}-800.webp` : url.replace('width=2600', 'width=960'))

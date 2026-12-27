@@ -140,10 +140,11 @@ function deZona(lugar: Lugar, destinos: Destino[]) {
 
 export async function abierto(pedido: Pedido, { sin, con, estilo }: Cambios): Promise<Vista> {
   const lugar = pedido.lugar!
-  const [destinos, pistas, niveles] = await Promise.all([destinosDe(lugar.cc!), aeropuertos(), precios().catch((): Record<string, number> => ({}))])
+  const [destinos, pistas, niveles] = await Promise.all([destinosDe(lugar.cc!).catch((e: Error): Destino[] => { if (/: 404$/.test(e.message)) return []; throw e }), aeropuertos(), precios().catch((): Record<string, number> => ({}))])
   const origen = pistas.find((a) => a[0] === pedido.desde)!
   const suya = lugar.tipo === 'ciudad' ? destinos.find((d) => d.qid === Number(lugar.id.split(':')[1])) : undefined
-  const una = lugar.tipo === 'ciudad'
+  // Un país diminuto, sin más pueblos que él mismo, se trata como una ciudad.
+  const una = lugar.tipo === 'ciudad' || !destinos.length
   const todas = una
     ? [suya ? aBase(suya) : { id: `b${lugar.id.split(':')[1]}`, nombre: lugar.nombre, que: '', en: lugar.en, valor: 6, gustos: {} } satisfies Base]
     : candidatas(lugar.tipo === 'zona' ? deZona(lugar, destinos) : destinos, sin)
@@ -161,7 +162,9 @@ export async function abierto(pedido: Pedido, { sin, con, estilo }: Cambios): Pr
   const ruta1 = vuelo([origen[1], origen[2]], enPista)
   const aterriza = cercaDeCasa ? 0 : ruta1.aterriza
   const noches = pedido.dias - 1 - aterriza
-  if (noches < 1) throw new NoSale(`${lugar.nombre} está a unas ${Math.round(ruta1.horas)} h de avión. Con ${pedido.dias} días no da: prueba con ${4 + aterriza} o más.`)
+// Cuanto más lejos, más días hacen falta para que el vuelo compense.
+  const minimas = cercaDeCasa || ruta1.horas < 8 ? 1 : ruta1.horas < 18 ? 3 : 5
+  if (noches < minimas) throw new NoSale(`${lugar.nombre} está a unas ${Math.round(ruta1.horas)} h de viaje. Con ${pedido.dias} días no da: prueba con ${minimas + 1 + aterriza} o más.`)
   const llegada = sumar(pedido.ida, aterriza), vuelta = sumar(pedido.ida, pedido.dias - 1)
 
   // Las que se miran a fondo: las que más valen sin quedar en la otra punta.

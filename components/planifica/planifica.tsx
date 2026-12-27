@@ -12,7 +12,7 @@ import { MapaVivo } from './mapa-vivo'
 
 /* Los textos fijos, juntos, para cambiarlos sin tocar lo demás. */
 const textos = {
-  cintillo: 'Planificador de viajes',
+  cintillo: 'Las rutas de nuestras guías',
   titular: <>Estira los días y mira <em>hasta dónde llegas.</em></>,
   saludo: (rutas: number) => (rutas < 20 ? 'Esta es la ruta que mejor te encaja. Mueve los días y la cambio.' : `He comparado ${rutas.toLocaleString('es-ES', { useGrouping: 'always' })} rutas y me quedo con esta. Mueve los días y la cambio.`),
   boton: 'Montar mi viaje',
@@ -136,7 +136,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
         </AnimatePresence>
       </div>
 
-      <form className="pv-mandos" action={`/viajes/${mapa.slug}#planificador`} method="get" onSubmit={() => hacer('aplaude')}>
+      <form className="pv-mandos" action="/planifica" method="get" onSubmit={() => hacer('aplaude')}>
         <label className="pv-dias" htmlFor="pv-dias">Tengo <output htmlFor="pv-dias" key={dias}>{dias}</output> días</label>
         <div className="pv-regla">
           <button type="button" className="redondo" aria-label="Un día menos" disabled={dias <= min} onClick={() => cambiarDias(dias - 1)}><Minus /></button>
@@ -158,7 +158,8 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
           hacia{' '}
           <strong>{mapa.nombre}</strong>.
         </p>
-        <input type="hidden" name="vuelta" value={valida(ida) ? mas(ida, dias - 1) : ''} />
+        <input type="hidden" name="a" value={mapa.slug} />
+        <input type="hidden" name="dias" value={dias} />
         <input type="hidden" name="personas" value="2" />
         <button className="button" data-analytics-event="planner_home_start" data-analytics-label={mapa.nombre}>{textos.boton} <ArrowRight aria-hidden="true" /></button>
         <p className="pv-despues">{mapa.ciudad ? textos.despuesCiudad : textos.despues}</p>
