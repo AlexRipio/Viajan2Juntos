@@ -56,6 +56,13 @@ export const VIDEOS = 'videos'
 export const esVideo = (id: string | undefined) => Boolean(id?.startsWith('video-'))
 export const VOTOS = ['me-gusta', 'no', 'cambios'] as const
 export type Voto = (typeof VOTOS)[number]
+export const APARTADAS = ['mas-adelante', 'descartada'] as const
+export type DetalleDeVideo = {
+  titulo: string
+  intro: string
+  /** `quien` dice esa línea o a quién se refiere. */
+  bloques: { titulo: string; se_ve: string; lineas: { quien: string; texto: string }[] }[]
+}
 export type IdeaDeVideo = {
   id: string
   titulo: string
@@ -68,6 +75,10 @@ export type IdeaDeVideo = {
   grabar: boolean
   /** Llegó después de la primera lista. */
   nueva?: boolean
+  /** Texto largo para leer dentro de la idea: un guion, una lista. */
+  detalle?: DetalleDeVideo
+  /** Apartada: sigue en la lista, al final. */
+  estado?: (typeof APARTADAS)[number]
 }
 export type Videos = {
   titulo: string

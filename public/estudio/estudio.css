@@ -661,7 +661,7 @@ dialog .aviso { margin-bottom: 12px; }
 .tipos b { background: var(--tipo); color: var(--tinta); }
 .tipos [aria-current] b { outline: 4px solid var(--crema); outline-offset: 3px; }
 /* Un color para cada tipo de guía, siempre con su letra */
-[data-tipo=A], [data-toca=A] { --tipo: #ff8f66; } [data-tipo=B], [data-toca=B] { --tipo: #4fc6c1; } [data-tipo=C], [data-toca=C] { --tipo: #cda2ee; }
+[data-tipo=A], [data-toca=A] { --tipo: #ff8f66; } [data-tipo=B], [data-toca=B] { --tipo: #4fc6c1; } [data-tipo=C], [data-toca=C] { --tipo: #cda2ee; } [data-tipo=D], [data-toca=D] { --tipo: #a9d36b; }
 .chapa { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid var(--tinta); border-radius: 8px 6px 9px 6px / 6px 9px 6px 8px; background: var(--tipo); color: var(--tinta); font: 900 17px/1 Londrina, Impact, sans-serif; }
 .mini img { border-bottom: 4px solid var(--tipo); }
 .mini .chapa { position: absolute; left: -6px; bottom: -5px; width: 20px; height: 20px; font-size: 14px; } .volando .chapa { display: none; }
@@ -789,3 +789,27 @@ dialog .aviso { margin-bottom: 12px; }
 .consejos { margin-top: 4px; scroll-margin-top: 10px; } .consejos summary { display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .consejos summary::-webkit-details-marker { display: none; }
 .consejos > div { margin-bottom: 8px; padding: 12px 14px 14px; border: 3px solid var(--tinta); border-radius: 18px; background: var(--fondo-mar); } .consejos h2 { font-size: 27px; }
 .consejos ul { margin: 0; padding: 0; list-style: none; font-size: 22px; line-height: 1.1; } .consejos li { margin-top: 9px; } .consejos b { font: 900 19px/1 Londrina, Impact, sans-serif; color: #ffe0a3; }
+
+/* Ideas de vídeos: guiones y listas para leer, y las apartadas */
+.para-leer { max-width: 640px; margin-bottom: 20px; } .para-leer h2, .apartadas h2 { font-size: 32px; } .apartadas { margin-top: 34px; } .apartadas .indice { margin-top: 4px; }
+.para-leer button { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: 2px 12px; width: 100%; min-height: 64px; margin-top: 10px; padding: 9px 14px 10px; border: 3px solid var(--tinta); border-radius: 18px 14px 20px 13px; background: var(--sol); color: var(--tinta); text-align: left; transition: transform 140ms var(--sale); }
+.para-leer button:active { transform: scale(.97); }
+.para-leer button b { font: 900 27px/1 Londrina, Impact, sans-serif; } .para-leer button span { grid-row: 2; font-size: 21px; line-height: 1.05; }
+.para-leer svg { grid-area: 1 / 2 / 3; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.detalle { margin: 14px 0 6px; scroll-margin-top: 10px; }
+.detalle summary { width: 100%; min-height: 56px; padding: 6px 14px; list-style: none; cursor: pointer; font-size: clamp(22px, 6.6vw, 30px); line-height: 1; text-align: center; } .detalle summary::-webkit-details-marker { display: none; }
+.detalle summary::after { content: ''; flex: none; width: 11px; height: 11px; margin: -6px 0 0 12px; border: solid currentColor; border-width: 0 3.5px 3.5px 0; rotate: 45deg; } .detalle[open] summary::after { margin-top: 6px; rotate: 225deg; }
+.detalle p { margin: 10px 0 0; font-size: 24px; line-height: 1.14; } .detalle section { margin-top: 14px; padding: 12px 14px 14px; border: 3px solid var(--tinta); border-radius: 20px 16px 22px 15px; background: var(--fondo-mar); }
+.detalle h2 { font-size: 27px; } .detalle .se-ve { margin-top: 4px; font-size: 21px; color: #ffe0a3; } .detalle .se-ve b { font: 900 18px/1 Londrina, Impact, sans-serif; }
+.linea[data-quien] b { display: table; margin-bottom: 3px; padding: 3px 9px 4px; border: 2.5px solid var(--tinta); border-radius: 11px 8px 12px 7px; background: var(--crema); color: var(--teja); font: 900 18px/1 Londrina, Impact, sans-serif; }
+.linea[data-quien=Andrea] b { background: var(--sol); color: var(--tinta); } .linea[data-quien=Alex] b { background: #4fc6c1; color: var(--tinta); }
+.linea[data-quien=Alex] { padding-left: 34px; } .linea[data-quien=Andrea] { padding-right: 34px; }
+.sello[data-estado=descartada] { background: none; color: inherit; }
+
+/* Con consejos hay cuatro tipos */
+.tipos:has(li:nth-child(4)) { grid-template-columns: repeat(4, 1fr); gap: 10px; } .tipos:has(li:nth-child(4)) b { font-size: clamp(50px, 16vw, 92px); } .tipos:has(li:nth-child(4)) strong { font-size: clamp(13px, 3.9vw, 22px); } .tipos:has(li:nth-child(4)) button { font-size: clamp(16px, 4.6vw, 20px); }
+@media (max-width: 599px) { .leyenda:has(:nth-child(4)) { gap: 0 7px; font-size: 17px; } .leyenda:has(:nth-child(4)) button { gap: 4px; min-height: 36px; } }
+.cuenta-idea > .sello { display: inline-block; margin-bottom: 10px; } .paso span { white-space: nowrap; }
+.detalle summary { padding-inline: 10px; } .detalle summary::after { margin-left: 9px; }
+.detalle summary { white-space: normal; text-wrap: balance; }
+@media (min-width: 600px) { .abc .tipos:has(li:nth-child(4)) { max-width: 520px; } .tipos:has(li:nth-child(4)) strong { font-size: 19px; } }

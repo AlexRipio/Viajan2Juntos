@@ -6,7 +6,7 @@ import { pintarIdeas } from './ideas.js'
 import { pintarVideo, pintarVideos, sinVotar } from './videos.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
-import { chapa, TIPOS, tipoDe } from './tipos.js'
+import { chapa, TIPOS, tipoDe, tiposDe } from './tipos.js'
 import { escuchar, grabacionAPcm } from './voz.js'
 
 const $ = (id) => document.getElementById(id)
@@ -232,7 +232,7 @@ const opcionElegida = ({ decision }) => decision.estado === 'aprobada' && decisi
 
 /** Los tipos de guía: la letra en grande con su color, su nombre y cuántas faltan por revisar. */
 function lasLetras(actual) {
-  return el('ul', { class: 'tipos', 'aria-label': 'Tipos de guía' }, ...Object.entries(TIPOS).map(([tipo, { nombre }]) => {
+  return el('ul', { class: 'tipos', 'aria-label': 'Tipos de guía' }, ...tiposDe(piezas).map(([tipo, { nombre }]) => {
     const faltan = deTipo(tipo).filter(({ decision }) => decision.estado === 'pendiente').length
     const cuantas = faltan ? `${faltan} por revisar` : 'todo visto'
     return el('li', {}, el('button', { type: 'button', 'data-tipo': tipo, 'aria-current': tipo === actual && 'true', 'aria-label': `${tipo}: ${nombre}. ${cuantas}`, onclick: () => irALetra(tipo) },
@@ -242,7 +242,7 @@ function lasLetras(actual) {
 
 const irALetra = (letra) => ir(letra === 'A' ? 'abc' : `abc-${letra.toLowerCase()}`)
 /** La letra que se está viendo. */
-const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C' })[location.hash.slice(1)]
+const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C', 'abc-d': 'D' })[location.hash.slice(1)]
 /** Los tres estilos de una letra, que se ven aparte de lo que hay por revisar. */
 const estiloAbierto = () => estilos.find((estilo) => location.hash.slice(1) === estilo.id && ejemplosDe(estilo).length)
 

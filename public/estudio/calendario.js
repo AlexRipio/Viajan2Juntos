@@ -1,6 +1,6 @@
 import { crearArrastre } from './arrastre.js'
 import { el, icono } from './dom.js'
-import { chapa, TIPOS, tipoDe, tocaEl } from './tipos.js'
+import { chapa, leToca, TIPOS, tipoDe, tiposDe, tocaEl } from './tipos.js'
 
 /**
  * Calendario de publicaciones. Solo planifica: no publica nada en TikTok.
@@ -139,7 +139,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   /** Qué color es cada tipo. Tocar uno deja en el cajón solo los suyos. */
   function leyenda() {
     return el('div', { class: 'leyenda', role: 'group', 'aria-label': 'Colores de cada tipo. Toca uno para ver solo los suyos' },
-      ...Object.entries(TIPOS).map(([tipo, { nombre, corto: abreviado }]) => el('button', {
+      ...tiposDe(datos().piezas).map(([tipo, { nombre, corto: abreviado }]) => el('button', {
         type: 'button', 'data-letra': tipo, 'aria-pressed': String(solo === tipo), 'aria-label': `${tipo}: ${nombre.toLowerCase()}`, onclick: () => filtrar(solo === tipo ? null : tipo),
       }, chapa(tipo), abreviado)))
   }
@@ -158,7 +158,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
   function proximoHueco(tipo, desde = hoy()) {
     const dia = aFecha(desde)
     do dia.setUTCDate(dia.getUTCDate() + 1)
-    while (delDia(aTexto(dia)).length || tocaEl(aTexto(dia)) !== tipo)
+    while (delDia(aTexto(dia)).length || !leToca(tipo, aTexto(dia)))
     return aTexto(dia)
   }
 
@@ -373,7 +373,7 @@ export function crearCalendario({ barca, datos, imagen, dialogo, abrir, guardarP
       nota.textContent = error || problema
         || (antes?.programada && antes.fecha !== fecha ? 'En TikTok está con la fecha de antes. Habrá que cambiarla allí también.' : '')
         || (suyas.length ? `Ese día ya sale ${suyas.map(({ titulo, plan }) => `${titulo} a las ${plan.hora}`).join(' y ')}.` : '')
-        || (toca && toca !== tipo ? `Ese día toca ${TIPOS[toca].nombre.toLowerCase()}, pero está libre.` : 'Ese día está libre.')
+        || (toca && !leToca(tipo, fecha) ? `Ese día toca ${TIPOS[toca].nombre.toLowerCase()}, pero está libre.` : 'Ese día está libre.')
       listo.textContent = `SALE EL ${breve(fecha).toUpperCase()}, ${hora}`
       listo.disabled = Boolean(problema)
     }
