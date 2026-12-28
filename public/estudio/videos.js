@@ -74,7 +74,7 @@ export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, co
       el('h1', {}, idea.titulo),
       el('p', { class: 'gancho' }, idea.gancho),
       dato('SE VE', idea.se_ve),
-      dato('EDICIÓN', [idea.edicion, idea.duracion && `Dura ${idea.duracion}.`].filter(Boolean).join(' ')),
+      dato('EDICIÓN', [idea.edicion, idea.duracion && `${/^\d/.test(idea.duracion) ? 'Dura ' : ''}${idea.duracion}.`].filter(Boolean).join(' ')),
       dato('HACE FALTA', idea.hace_falta),
       idea.grabar && videos.guia && consejos(videos.guia),
       votos(hilo, idea.id, personas.filter((persona) => persona !== quien)),
