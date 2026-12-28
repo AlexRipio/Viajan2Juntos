@@ -12,7 +12,7 @@ const MADRID = { timeZone: 'Europe/Madrid' }
 const diaDe = (cuando) => new Date(cuando).toLocaleDateString('sv-SE', MADRID)
 const horaDe = (cuando) => new Date(cuando).toLocaleTimeString('es-ES', { ...MADRID, hour: '2-digit', minute: '2-digit' })
 
-/** Una línea por acción, en orden. Solo se junta lo que se repite seguido. */
+/** Una línea por acción, en orden. Solo se junta lo que se repite seguido, con la hora de la última vez. */
 export function enLineas(sucesos) {
   const lineas = []
   let dentro = false
@@ -29,7 +29,7 @@ export function enLineas(sucesos) {
       if (anterior?.que === 'sale' && hace <= PAUSA) lineas.pop() // cambió de app un momento
       else if (!dentro || hace > OLVIDO) lineas.push({ ...suceso, veces: 1 })
       dentro = true
-    } else if (anterior?.que === que && anterior.id === id && anterior.dato === dato && diaDe(anterior.cuando) === diaDe(cuando)) anterior.veces++
+    } else if (anterior?.que === que && anterior.id === id && anterior.dato === dato && diaDe(anterior.cuando) === diaDe(cuando)) Object.assign(anterior, { cuando, veces: anterior.veces + 1 })
     else lineas.push({ ...suceso, veces: 1 })
   }
   return { lineas, dentro: dentro && Date.now() - ultimo < OLVIDO }
@@ -68,8 +68,9 @@ const nombreDia = (dia) => {
 /** `piezaDe(id)` da la ficha, si existe, y `ir(id)` la abre. */
 export function pintarRegistro(sucesos, { piezaDe, ir, otro }) {
   const { lineas, dentro } = enLineas(sucesos)
+  // Lo último, lo primero: tanto los días como lo de cada día.
   const dias = new Map()
-  for (const linea of lineas) dias.set(diaDe(linea.cuando), [...(dias.get(diaDe(linea.cuando)) ?? []), linea])
+  for (const linea of lineas.reverse()) dias.set(diaDe(linea.cuando), [...(dias.get(diaDe(linea.cuando)) ?? []), linea])
   const enlace = (id) => {
     const pieza = piezaDe(id)
     if (!pieza) return el('b', {}, id)
@@ -83,7 +84,7 @@ export function pintarRegistro(sucesos, { piezaDe, ir, otro }) {
   }
   return [
     dentro && el('p', {}, 'Puede que ahora mismo esté dentro.'),
-    ...[...dias].reverse().flatMap(([dia, suyas]) => [el('h2', {}, nombreDia(dia)), el('ul', { class: 'horas' }, ...suyas.map(fila))]),
+    ...[...dias].flatMap(([dia, suyas]) => [el('h2', {}, nombreDia(dia)), el('ul', { class: 'horas' }, ...suyas.map(fila))]),
     !dias.size && el('p', {}, 'Todavía no hay nada apuntado.'),
     el('p', { class: 'espera' }, 'La salida es aproximada: es cuando cierra la app o la deja de usar. Si vuelve antes de 10 minutos, no se apunta. Todo se borra a los 90 días.'),
     otro,
