@@ -160,7 +160,7 @@ function pintarQuien() {
   vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
     el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
       el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase()))),
-    el('p', { class: 'se-apunta' }, 'Esta app guarda las entradas y los cambios durante 90 días.')))
+    el('p', { class: 'se-apunta' }, 'Esta app guarda las entradas, los avisos que llegan y los cambios durante 90 días.')))
 }
 
 /* ---------- Lista ---------- */

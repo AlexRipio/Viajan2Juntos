@@ -9,6 +9,7 @@
 //   node scripts/estudio.mjs avisar            manda un aviso al móvil a quien tenga algo nuevo por ver
 //                                              (subir, responder y hecho ya avisan solos un minuto después, agrupados y nunca de noche;
 //                                              «avisar» recoge lo que quede y los recordatorios del calendario, y dice cuántos móviles hay)
+//   node scripts/estudio.mjs avisos            dice, por móvil, cuándo salió y cuándo se enseñó el último aviso; no manda nada
 //   node scripts/estudio.mjs retirar <id> <mensaje...>  quita esos mensajes de la conversación
 //   node scripts/estudio.mjs idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto]  dice cómo va una idea
 //                                              (las ideas salen en «pendientes»; se contestan con «responder <idea-…> <texto>»)
@@ -128,6 +129,7 @@ if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
 else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
+else if (accion === 'avisos') console.log(JSON.stringify(await llamar('avisar'), null, 2))
 else if (accion === 'soltar-actividad') await llamar('actividad', { method: 'DELETE' })
 else if (accion === 'videos' && valor) {
   const { ideas } = await llamar('videos', { method: 'PUT', body: await readFile(valor, 'utf8'), tipo: 'application/json' })
@@ -152,4 +154,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | leido <video-…> | soltar-actividad')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | leido <video-…> | soltar-actividad')

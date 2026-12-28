@@ -165,6 +165,8 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
   }
 
   document.getElementById('cerrar-avisos').addEventListener('click', () => dialogo.close())
+  // Quien ya los tiene activados recibe aquí la última versión de lo que los enseña.
+  if (admite) navigator.serviceWorker.getRegistration('/estudio/').then((registro) => registro?.update()).catch(() => {})
   navigator.serviceWorker?.addEventListener('message', async ({ data }) => {
     if (data !== 'avisos' || !quien()) return
     await refrescar().catch(() => {})
