@@ -151,6 +151,8 @@ const claves = {
   anteriores: `${prefijo}:anteriores`,
   vistos: `${prefijo}:vistos`,
   moviles: `${prefijo}:moviles`,
+  enviados: `${prefijo}:avisos-enviados`,
+  mostrados: `${prefijo}:avisos-mostrados`,
   avisados: `${prefijo}:avisados`,
   turno: `${prefijo}:turno-avisos`,
   llaves: `${prefijo}:llaves-avisos`,
@@ -266,11 +268,39 @@ export async function guardarMovil(movil: Movil) {
 }
 
 export async function olvidarMovil(endpoint: string) {
-  await redis().hdel(claves.moviles, claveMovil(endpoint))
+  const [cliente, movil] = [redis(), claveMovil(endpoint)]
+  await Promise.all([claves.moviles, claves.enviados, claves.mostrados].map((clave) => cliente.hdel(clave, movil)))
 }
 
 export async function listarMoviles() {
   return Object.values((await redis().hgetall<Record<string, Movil>>(claves.moviles)) ?? {})
+}
+
+const GUARDA_AVISOS = 90 * 24 * 60 * 60
+
+/** Solo la hora del último: sirve para saber si los avisos llegan. */
+async function apuntarAviso(clave: string, endpoint: string) {
+  await redis().hset(clave, { [claveMovil(endpoint)]: new Date().toISOString() })
+  await redis().expire(clave, GUARDA_AVISOS)
+}
+export const apuntarEnviado = (endpoint: string) => apuntarAviso(claves.enviados, endpoint)
+
+/** Lo dice el propio móvil al enseñar el aviso. Solo cuenta si es uno de los apuntados. */
+export async function apuntarMostrado(endpoint: string) {
+  if (await redis().hexists(claves.moviles, claveMovil(endpoint))) await apuntarAviso(claves.mostrados, endpoint)
+}
+
+/** Cómo van los avisos de cada móvil, sin su dirección. */
+export async function estadoDeAvisos() {
+  const [moviles, enviados, mostrados] = await Promise.all([
+    listarMoviles(), redis().hgetall<Record<string, string>>(claves.enviados), redis().hgetall<Record<string, string>>(claves.mostrados),
+  ])
+  return moviles.map(({ autor, suscripcion: { endpoint } }) => ({
+    autor,
+    servicio: new URL(endpoint).hostname,
+    enviado: enviados?.[claveMovil(endpoint)] ?? null,
+    mostrado: mostrados?.[claveMovil(endpoint)] ?? null,
+  }))
 }
 
 /** De qué novedades se ha avisado ya a cada persona: solo se vuelve a avisar de lo posterior. */
