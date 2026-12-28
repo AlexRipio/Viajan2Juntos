@@ -99,7 +99,7 @@ async function pendientes() {
     if (nuevas.length) {
       console.log(JSON.stringify({
         id, titulo: texto ? 'IDEAS DE VÍDEOS: PREGUNTA ABIERTA' : `IDEA DE VÍDEO: ${titulo}`,
-        que_es: 'Voto o comentario sobre una idea de vídeo; no habla de ningún carrusel. Va al hilo que prepara los vídeos. Vale el último voto de cada persona. Se contesta con «responder», o se cierra sin avisar con «leido», y este id. Un «me-gusta» no autoriza a producir ni a gastar: eso lo decide Alex.',
+        que_es: `Voto o comentario sobre una idea de vídeo; no habla de ningún carrusel. Va al hilo que ${id.startsWith('video-codigo-') ? 'promociona los códigos de descuento' : 'prepara los vídeos'}. Vale el último voto de cada persona. Se contesta con «responder», o se cierra sin avisar con «leido», y este id. Un «me-gusta» no autoriza a producir ni a gastar: eso lo decide Alex.`,
         ...(texto && { pregunta: texto }), notas: nuevas,
       }, null, 2))
     }

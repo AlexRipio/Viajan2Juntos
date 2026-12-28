@@ -781,7 +781,7 @@ dialog .aviso { margin-bottom: 12px; }
 @media (max-width: 350px) { .votar .boton { font-size: 17px; } }
 @media (max-height: 520px) and (min-width: 560px) { .video { min-height: calc(100dvh - 70px); } }
 .revision:has(.video) #vista { padding-bottom: 0; }
-.videos .titular { font-size: clamp(30px, 10vw, 72px); } .videos > p { font-size: 23px; line-height: 1.08; } .videos .empezar { margin: 10px 0 14px; }
+#vista .videos .titular { font-size: clamp(38px, 13.2vw, 72px); white-space: nowrap; } .videos > p { font-size: 23px; line-height: 1.08; } .videos .empezar { margin: 10px 0 14px; }
 .pregunta .boton { font-size: clamp(18px, 5.6vw, 25px); } .pregunta .boton svg { width: 21px; height: 21px; }
 @media (max-width: 599px) { .cuenta-idea { padding: 6px 0 8px; } .cuenta-idea > p { margin-top: 8px; font-size: 22px; line-height: 1.08; } .cuenta-idea > .gancho { font-size: 26px; } .video { min-height: calc(100dvh - 115px); } }
 .sello[data-voto=nueva] { background: var(--sol); color: var(--tinta); }
