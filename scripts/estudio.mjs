@@ -16,6 +16,7 @@
 //                                              (el id «web» es la conversación sobre la web)
 //   node scripts/estudio.mjs videos <ideas.json>  sube la lista de ideas de vídeos para valorar (el archivo, fuera del repositorio)
 //                                              (los votos y comentarios salen en «pendientes» con ids «video-…»; se contestan con «responder»)
+//   node scripts/estudio.mjs hashtags <hashtags.json>  cambia los hashtags que enseña la app, sin tocar versiones, vistos buenos ni fechas. Sustituye la lista entera
 //   node scripts/estudio.mjs leido <video-…>   da por leído lo último de esa idea, sin contestar ni avisar a nadie
 //   node scripts/estudio.mjs sin-fecha <id>    la saca del calendario y conserva la decisión
 //   node scripts/estudio.mjs fecha <id> <AAAA-MM-DD> <HH:MM>  la pone en el calendario o la mueve; no cambia la decisión
@@ -134,6 +135,9 @@ else if (accion === 'soltar-actividad') await llamar('actividad', { method: 'DEL
 else if (accion === 'videos' && valor) {
   const { ideas } = await llamar('videos', { method: 'PUT', body: await readFile(valor, 'utf8'), tipo: 'application/json' })
   console.log(`Subidas: ${ideas} ideas de vídeos`)
+} else if (accion === 'hashtags' && valor) {
+  const { piezas } = await llamar('hashtags', { method: 'PUT', body: await readFile(valor, 'utf8'), tipo: 'application/json' })
+  console.log(`Hashtags de ${piezas} piezas`)
 } else if (valor?.startsWith('video-') && accion === 'leido') await sobreIdea(valor, undefined, [], true)
 else if (/^(idea|video)-/.test(valor) && accion === 'responder' && resto.length) await sobreIdea(valor, undefined, resto)
 else if (valor?.startsWith('idea-') && accion === 'idea' && ['recibida', 'en-marcha', 'hecha', 'mas-adelante'].includes(resto[0])) await sobreIdea(valor, resto[0], resto.slice(1))
@@ -154,4 +158,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | leido <video-…> | soltar-actividad')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | hashtags <hashtags.json> | leido <video-…> | soltar-actividad')
