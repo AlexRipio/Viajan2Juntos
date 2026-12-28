@@ -18,14 +18,17 @@ export async function PUT(request: Request) {
     const idea = objeto(una)
     return {
       id: texto(idea.id, 60), titulo: texto(idea.titulo, 80), gancho: texto(idea.gancho, 300), se_ve: texto(idea.se_ve, 600),
-      duracion: texto(idea.duracion, 40), edicion: texto(idea.edicion, 400), hace_falta: texto(idea.hace_falta, 400),
+      duracion: texto(idea.duracion, 40), edicion: texto(idea.edicion, 400), hace_falta: texto(idea.hace_falta, 400), grabar: idea.grabar === 'si',
     }
   })
+  const guia = objeto(cuerpo?.guia)
+  const puntos = (Array.isArray(guia.puntos) ? guia.puntos : []).slice(0, 10).map((punto: unknown) => texto(punto, 300)).filter(Boolean)
   const videos: Omit<Videos, 'subida'> = {
     titulo: texto(cuerpo?.titulo, 80),
     entrada: texto(cuerpo?.entrada, 600),
     pregunta: { id: texto(pregunta.id, 60), titulo: texto(pregunta.titulo, 80), texto: texto(pregunta.texto, 300), ayuda: texto(pregunta.ayuda, 600) },
     ideas,
+    guia: puntos.length ? { titulo: texto(guia.titulo, 80), puntos } : null,
   }
   const ids = [videos.pregunta.id, ...ideas.map(({ id }) => id)]
   const completas = videos.titulo && videos.pregunta.texto && ideas.length && ideas.every(({ titulo, gancho }) => titulo && gancho)

@@ -781,6 +781,11 @@ dialog .aviso { margin-bottom: 12px; }
 @media (max-width: 350px) { .votar .boton { font-size: 17px; } }
 @media (max-height: 520px) and (min-width: 560px) { .video { min-height: calc(100dvh - 70px); } }
 .revision:has(.video) #vista { padding-bottom: 0; }
-.videos .titular { font-size: clamp(36px, 11.6vw, 72px); } .videos > p { font-size: 24px; } .videos .empezar { margin: 10px 0 16px; }
+.videos .titular { font-size: clamp(30px, 10vw, 72px); } .videos > p { font-size: 23px; line-height: 1.08; } .videos .empezar { margin: 10px 0 14px; }
 .pregunta .boton { font-size: clamp(18px, 5.6vw, 25px); } .pregunta .boton svg { width: 21px; height: 21px; }
 @media (max-width: 599px) { .cuenta-idea { padding: 6px 0 8px; } .cuenta-idea > p { margin-top: 8px; font-size: 22px; line-height: 1.08; } .cuenta-idea > .gancho { font-size: 26px; } .video { min-height: calc(100dvh - 115px); } }
+.sello[data-voto=nueva] { background: var(--sol); color: var(--tinta); }
+.votar::before { content: ''; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--terracota)); pointer-events: none; }
+.consejos { margin-top: 4px; scroll-margin-top: 10px; } .consejos summary { display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .consejos summary::-webkit-details-marker { display: none; }
+.consejos > div { margin-bottom: 8px; padding: 12px 14px 14px; border: 3px solid var(--tinta); border-radius: 18px; background: var(--fondo-mar); } .consejos h2 { font-size: 27px; }
+.consejos ul { margin: 0; padding: 0; list-style: none; font-size: 22px; line-height: 1.1; } .consejos li { margin-top: 9px; } .consejos b { font: 900 19px/1 Londrina, Impact, sans-serif; color: #ffe0a3; }

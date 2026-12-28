@@ -56,12 +56,26 @@ export const VIDEOS = 'videos'
 export const esVideo = (id: string | undefined) => Boolean(id?.startsWith('video-'))
 export const VOTOS = ['me-gusta', 'no', 'cambios'] as const
 export type Voto = (typeof VOTOS)[number]
-export type IdeaDeVideo = { id: string; titulo: string; gancho: string; se_ve: string; duracion: string; edicion: string; hace_falta: string }
+export type IdeaDeVideo = {
+  id: string
+  titulo: string
+  gancho: string
+  se_ve: string
+  duracion: string
+  edicion: string
+  hace_falta: string
+  /** Hay que grabarla a propósito: lleva los consejos de la guía. */
+  grabar: boolean
+  /** Llegó después de la primera lista. */
+  nueva?: boolean
+}
 export type Videos = {
   titulo: string
   entrada: string
   pregunta: { id: string; titulo: string; texto: string; ayuda: string }
   ideas: IdeaDeVideo[]
+  /** Consejos para grabar. No se votan. */
+  guia: { titulo: string; puntos: string[] } | null
   subida: string
 }
 
@@ -371,9 +385,10 @@ export const leerVideos = () => redis().get<Videos>(claves.videos)
 /** Corregir los textos no la convierte en nueva; añadir ideas, sí. */
 export async function guardarVideos(videos: Omit<Videos, 'subida'>) {
   const anterior = await leerVideos()
-  const conocidas = new Set(anterior?.ideas.map(({ id }) => id))
+  const conocidas = new Map(anterior?.ideas.map((idea) => [idea.id, idea]))
   const subida = anterior && videos.ideas.every(({ id }) => conocidas.has(id)) ? anterior.subida : new Date().toISOString()
-  await redis().set(claves.videos, { ...videos, subida })
+  const ideas = videos.ideas.map((idea) => ({ ...idea, nueva: conocidas.has(idea.id) ? conocidas.get(idea.id)?.nueva : Boolean(anterior) }))
+  await redis().set(claves.videos, { ...videos, ideas, subida })
 }
 
 export async function existeIdea(idea: string) {
