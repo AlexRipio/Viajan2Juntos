@@ -171,6 +171,7 @@ const claves = {
   plan: `${prefijo}:plan`,
   dias: `${prefijo}:dias`,
   videos: `${prefijo}:videos`,
+  hashtags: `${prefijo}:hashtags`,
   laminas: (id: string, version: string) => `${prefijo}:laminas:${id}:${version}`,
   hilo: (id: string) => `${prefijo}:hilo:${id}`,
 }
@@ -203,12 +204,13 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones, planes, hechos, anteriores] = await Promise.all([
+  const [piezas, decisiones, planes, hechos, anteriores, hashtags] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
     cliente.hgetall<Record<string, Plan>>(claves.plan),
     cliente.hgetall<Record<string, string>>(claves.hechos),
     cliente.hgetall<Record<string, string>>(claves.anteriores),
+    cliente.get<Record<string, string>>(claves.hashtags),
   ])
   const completas = await Promise.all(
     Object.values(piezas ?? {}).map(async (pieza) => {
@@ -216,6 +218,7 @@ export async function listarPiezas(): Promise<PiezaCompleta[]> {
       const hilo = await leerHilo(pieza.id)
       return {
         ...pieza,
+        etiquetas: hashtags?.[pieza.id] ?? pieza.etiquetas,
         decision,
         hilo,
         plan: planes?.[pieza.id] ?? null,
@@ -470,6 +473,11 @@ export async function guardarLamina(
 
 export function leerLamina(id: string, version: string, n: number) {
   return redis().hget<{ tipo: string; base64: string }>(claves.laminas(id, version), String(n))
+}
+
+/** Van aparte de la pieza: corregirlos no crea otra versión ni anula el visto bueno. Mandan sobre los de la pieza. */
+export async function guardarHashtags(piezas: Record<string, string>) {
+  await redis().set(claves.hashtags, piezas)
 }
 
 /** Devuelve false si todavía falta por subir alguna lámina. */
