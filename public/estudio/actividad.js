@@ -2,6 +2,7 @@
 import { breve } from './calendario.js'
 import { el } from './dom.js'
 import { TIPOS, tipoDe } from './tipos.js'
+import { VOTOS } from './videos.js'
 
 const MINUTO = 60000
 const PAUSA = 10 * MINUTO // salir y volver enseguida no cuenta como salida
@@ -45,6 +46,7 @@ function frase({ que, id, dato, veces }) {
     nota: () => [`Dejó ${cuantas(veces, 'una nota', 'notas')} en `, id],
     web: () => [`Dejó ${cuantas(veces, 'una nota', 'notas')} sobre `, id],
     idea: () => [`Escribió ${cuantas(veces, 'un mensaje', 'mensajes')} en `, id],
+    voto: () => [`Votó ${VOTOS[dato]} en `, id],
     aprueba: () => ['Aprobó ', id],
     reabre: () => ['Quitó la decisión de ', id],
     elige: () => ['Eligió estilo en ', id],
@@ -71,7 +73,7 @@ export function pintarRegistro(sucesos, { piezaDe, ir, otro }) {
   const enlace = (id) => {
     const pieza = piezaDe(id)
     if (!pieza) return el('b', {}, id)
-    const tipo = ['web', 'ideas'].includes(id) || pieza.tipo ? '' : `, ${TIPOS[tipoDe(pieza)].corto}`
+    const tipo = pieza.suelta || pieza.tipo ? '' : `, ${TIPOS[tipoDe(pieza)].corto}`
     return el('button', { class: 'enlace', type: 'button', onclick: () => ir(id) }, `${pieza.titulo}${tipo}`)
   }
   const fila = (linea) => {

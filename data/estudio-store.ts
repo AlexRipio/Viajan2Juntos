@@ -51,11 +51,25 @@ export const IDEAS = 'ideas'
 export const ESTADOS_IDEA = ['recibida', 'en-marcha', 'hecha', 'mas-adelante'] as const
 export type EstadoIdea = (typeof ESTADOS_IDEA)[number]
 
+/** Ideas de vídeos que se proponen para valorarlas. Lo que se dice de cada una va en el hilo de las ideas, con su id en `sobre`. */
+export const VIDEOS = 'videos'
+export const esVideo = (id: string | undefined) => Boolean(id?.startsWith('video-'))
+export const VOTOS = ['me-gusta', 'no', 'cambios'] as const
+export type Voto = (typeof VOTOS)[number]
+export type IdeaDeVideo = { id: string; titulo: string; gancho: string; se_ve: string; duracion: string; edicion: string; hace_falta: string }
+export type Videos = {
+  titulo: string
+  entrada: string
+  pregunta: { id: string; titulo: string; texto: string; ayuda: string }
+  ideas: IdeaDeVideo[]
+  subida: string
+}
+
 /** Los recordatorios del calendario se dan por vistos con este id. */
 export const CALENDARIO = 'calendario'
 
 /** Lo que no es una pieza: ninguna puede llamarse así. */
-export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO
+export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO || id === VIDEOS || esVideo(id)
 
 /** A qué sitio de la web se refiere un comentario. Solo lo llevan los que se hicieron señalando en la propuesta. */
 export type Lugar = {
@@ -84,6 +98,8 @@ export type Mensaje = {
   sobre?: string
   /** En las ideas, cómo queda a partir de este mensaje. */
   estado?: EstadoIdea
+  /** En las ideas de vídeos. Vale el último de cada persona, y no autoriza a producir ni a gastar nada. */
+  voto?: Voto
 }
 
 /** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
@@ -127,6 +143,7 @@ const claves = {
   decisiones: `${prefijo}:decisiones`,
   plan: `${prefijo}:plan`,
   dias: `${prefijo}:dias`,
+  videos: `${prefijo}:videos`,
   laminas: (id: string, version: string) => `${prefijo}:laminas:${id}:${version}`,
   hilo: (id: string) => `${prefijo}:hilo:${id}`,
 }
@@ -206,13 +223,13 @@ export async function marcarVisto(id: string, autor: Autor) {
 
 /** Todo lo que se revisa, con lo que cada persona tiene por ver. */
 export async function leerTodo() {
-  const [piezas, estilos, web, ideas, vistos] = await Promise.all([
-    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), redis().hgetall<Record<string, string>>(claves.vistos),
+  const [piezas, estilos, web, ideas, videos, vistos] = await Promise.all([
+    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), leerVideos(), redis().hgetall<Record<string, string>>(claves.vistos),
   ])
   const novedades = Object.fromEntries(
-    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, vistos: vistos ?? {} })]),
+    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, videos, vistos: vistos ?? {} })]),
   ) as Record<Autor, Novedad[]>
-  return { piezas, estilos, web, ideas, novedades }
+  return { piezas, estilos, web, ideas, videos, novedades }
 }
 
 /* ---------- Avisos en el móvil ---------- */
@@ -341,7 +358,7 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado' | 'voto'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)
@@ -349,7 +366,21 @@ export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'tex
   return mensaje
 }
 
-export const existeIdea = async (idea: string) => (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
+export const leerVideos = () => redis().get<Videos>(claves.videos)
+
+/** Corregir los textos no la convierte en nueva; añadir ideas, sí. */
+export async function guardarVideos(videos: Omit<Videos, 'subida'>) {
+  const anterior = await leerVideos()
+  const conocidas = new Set(anterior?.ideas.map(({ id }) => id))
+  const subida = anterior && videos.ideas.every(({ id }) => conocidas.has(id)) ? anterior.subida : new Date().toISOString()
+  await redis().set(claves.videos, { ...videos, subida })
+}
+
+export async function existeIdea(idea: string) {
+  if (!esVideo(idea)) return (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
+  const videos = await leerVideos()
+  return Boolean(videos && [videos.pregunta, ...videos.ideas].some(({ id }) => id === idea))
+}
 
 /** Al deshacer se retira la nota, salvo que ya se haya seguido hablando después. */
 export async function retirarUltimoMensaje(id: string, mensaje: string) {
