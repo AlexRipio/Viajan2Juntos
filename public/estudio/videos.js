@@ -39,8 +39,19 @@ export function pintarVideos({ videos, hilo, quien, personas, conMicro, titulo, 
         el('button', { class: 'boton', type: 'button', onclick: () => responder(false) }, icono(TRAZOS.lapiz), 'ESCRIBIRLO')),
       el('p', { class: 'espera' }, pregunta.ayuda),
       respuestasDe(sobreElla(hilo, pregunta.id))),
-    el('ol', { class: 'indice', 'aria-label': 'Todas las ideas' }, ...ideas.map(({ id, titulo: nombre }) =>
-      el('li', {}, el('button', { type: 'button', onclick: () => ir(id) }, el('b', {}, nombre), votos(hilo, id, personas))))))
+    el('ol', { class: 'indice', 'aria-label': 'Todas las ideas' }, ...ideas.map(({ id, titulo: nombre, nueva }) =>
+      el('li', {}, el('button', { type: 'button', onclick: () => ir(id) }, el('b', {}, nombre), votos(hilo, id, personas) || (nueva && el('span', { class: 'sello', 'data-voto': 'nueva' }, 'NUEVA')))))))
+}
+
+/** Plegados, para no alargar la idea. Al abrirlos se colocan a la vista. */
+function consejos({ titulo, puntos }) {
+  const caja = el('details', { class: 'consejos', ontoggle: () => caja.open && caja.scrollIntoView({ block: 'start', behavior: 'instant' }) },
+    el('summary', {}, 'cómo grabarlo bonito'),
+    el('div', {}, el('h2', {}, titulo), el('ul', {}, ...puntos.map((punto) => {
+      const [, nombre, resto] = punto.match(/^([^:]{1,20}):\s*(.+)$/s) ?? [null, '', punto]
+      return el('li', {}, nombre && el('b', {}, `${nombre.toUpperCase()} `), resto)
+    }))))
+  return caja
 }
 
 export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, contar }) {
@@ -55,6 +66,7 @@ export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, co
   return el('section', { class: 'video' },
     el('nav', { class: 'paso', 'aria-label': 'Ideas' },
       el('button', { class: 'enlace', type: 'button', onclick: () => ir('videos') }, 'todas'),
+      idea.nueva && !mio && el('span', { class: 'sello', 'data-voto': 'nueva' }, 'NUEVA'),
       pasar('Idea anterior', 'M15 4l-8 8 8 8', '', () => ir(ideas[n - 1]?.id ?? 'videos')),
       el('span', {}, `${n + 1} de ${ideas.length}`),
       pasar(ideas[n + 1] ? 'Idea siguiente' : 'Volver a la lista', 'M9 4l8 8-8 8', mio ? 'sigue' : '', () => ir(ideas[n + 1]?.id ?? 'videos'))),
@@ -64,6 +76,7 @@ export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, co
       dato('SE VE', idea.se_ve),
       dato('EDICIÓN', [idea.edicion, idea.duracion && `Dura ${idea.duracion}.`].filter(Boolean).join(' ')),
       dato('HACE FALTA', idea.hace_falta),
+      idea.grabar && videos.guia && consejos(videos.guia),
       votos(hilo, idea.id, personas.filter((persona) => persona !== quien)),
       respuestasDe(sobreElla(hilo, idea.id)),
       el('button', { class: 'enlace', type: 'button', onclick: () => contar({ sobre: idea.id, titulo: 'CUÉNTAME' }) }, 'comentar algo')),
