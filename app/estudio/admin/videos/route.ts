@@ -1,28 +1,40 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
 import { avisarPronto } from '@/data/estudio-reparto'
-import { esVideo, guardarVideos, idValido, type IdeaDeVideo, type Videos } from '@/data/estudio-store'
+import { APARTADAS, esVideo, guardarVideos, idValido, type DetalleDeVideo, type IdeaDeVideo, type Videos } from '@/data/estudio-store'
 
 /** El aviso espera a que acabe la tanda de cambios. */
 export const maxDuration = 120
 
 const objeto = (valor: unknown) => (valor && typeof valor === 'object' ? (valor as Record<string, unknown>) : {})
+const lista = (valor: unknown, maximo: number): unknown[] => (Array.isArray(valor) ? valor.slice(0, maximo) : [])
 const MAX_IDEAS = 30
+
+function detalleDe(valor: unknown): DetalleDeVideo | undefined {
+  const detalle = objeto(valor)
+  const bloques = lista(detalle.bloques, 20).map((uno) => {
+    const bloque = objeto(uno)
+    const lineas = lista(bloque.lineas, 30).map(objeto).map((linea) => ({ quien: texto(linea.quien, 40), texto: texto(linea.texto, 600) }))
+    return { titulo: texto(bloque.titulo, 80), se_ve: texto(bloque.se_ve, 300), lineas: lineas.filter((linea) => linea.texto) }
+  }).filter(({ lineas }) => lineas.length)
+  return bloques.length ? { titulo: texto(detalle.titulo, 80), intro: texto(detalle.intro, 600), bloques } : undefined
+}
 
 /** Sube la lista de ideas de vídeos para valorar. Sustituye a la anterior y conserva lo que se haya dicho de cada una. */
 export async function PUT(request: Request) {
   if (!esAutomatizacion(request)) return noEncontrado()
   const cuerpo = await cuerpoJson(request)
   const pregunta = objeto(cuerpo?.pregunta)
-  const ideas = (Array.isArray(cuerpo?.ideas) ? cuerpo.ideas : []).slice(0, MAX_IDEAS).map((una: unknown): IdeaDeVideo => {
+  const ideas = lista(cuerpo?.ideas, MAX_IDEAS).map((una): IdeaDeVideo => {
     const idea = objeto(una)
     return {
       id: texto(idea.id, 60), titulo: texto(idea.titulo, 80), gancho: texto(idea.gancho, 300), se_ve: texto(idea.se_ve, 600),
       duracion: texto(idea.duracion, 40), edicion: texto(idea.edicion, 400), hace_falta: texto(idea.hace_falta, 400), grabar: idea.grabar === 'si',
+      detalle: detalleDe(idea.detalle), estado: APARTADAS.find((estado) => estado === idea.estado),
     }
   })
   const guia = objeto(cuerpo?.guia)
-  const puntos = (Array.isArray(guia.puntos) ? guia.puntos : []).slice(0, 10).map((punto: unknown) => texto(punto, 300)).filter(Boolean)
+  const puntos = lista(guia.puntos, 10).map((punto) => texto(punto, 300)).filter(Boolean)
   const videos: Omit<Videos, 'subida'> = {
     titulo: texto(cuerpo?.titulo, 80),
     entrada: texto(cuerpo?.entrada, 600),
