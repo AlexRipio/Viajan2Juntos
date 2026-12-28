@@ -3,6 +3,7 @@ import { pintarRegistro } from './actividad.js'
 import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
 import { pintarIdeas } from './ideas.js'
+import { pintarVideo, pintarVideos, sinVotar } from './videos.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
 import { chapa, TIPOS, tipoDe } from './tipos.js'
@@ -45,9 +46,9 @@ let dias = {}
 let calendario
 const LA_WEB = 'https://viajan2juntos.es'
 // Los comentarios de la web son una conversación más, como la de un álbum.
-const web = { id: 'web', titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
+const web = { id: 'web', suelta: true, titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
 // Las ideas para contenidos nuevos no van con ningún álbum.
-const ideas = { id: 'ideas', titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
+const ideas = { id: 'ideas', suelta: true, titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
@@ -92,11 +93,12 @@ async function pedir(ruta, opciones) {
   return datos
 }
 
+let videos = null // las ideas de vídeos por valorar
 let version // la de la app con la que se ha entrado
 let hayVersionNueva = false
 const cargar = async () => {
   let app
-  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo } = await pedir('/estudio/piezas'))
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo, videos } = await pedir('/estudio/piezas'))
   version ??= app
   if (app !== version) hayVersionNueva = true
   ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
@@ -520,8 +522,7 @@ async function pintarActividad() {
         class: 'enlace', type: 'button',
         onclick: () => cambiar({ otro: true }).then(() => otro.replaceWith(el('p', { role: 'status' }, 'Tienes 10 minutos: abre esta misma pantalla en el otro aparato y toca ACTIVAR AQUÍ.')), () => {}),
       }, 'verlo también en otro aparato')
-      const ficha = { web: { titulo: 'LA WEB' }, ideas }
-      ensenar(...pintarRegistro(sucesos, { piezaDe: (id) => ficha[id] ?? buscar(id), ir, otro }))
+      ensenar(...pintarRegistro(sucesos, { piezaDe: (id) => fichaSuelta(id) ?? buscar(id), ir: (id) => ir(id === videos?.pregunta.id ? 'videos' : id), otro }))
     } else {
       ensenar(
         el('p', {}, acceso === 'libre' ? 'Para que solo lo veas tú, se queda ligado a este aparato.' : 'Ya está activado en otro aparato. Ábrelo allí, toca «verlo también en otro aparato» y luego vuelve aquí.'),
@@ -541,6 +542,7 @@ function pintarLasIdeas(nuevo) {
     conMicro: hayMicro,
     titulo: titular('IDEAS'),
     barca: () => plantilla('t-barca'),
+    deVideos: videos && el('button', { class: 'boton de-videos', type: 'button', onclick: () => ir('videos') }, videos.titulo, sinVotar(videos, ideas.hilo, quien).length > 0 && el('span', { class: 'sello' }, `${sinVotar(videos, ideas.hilo, quien).length} SIN VOTAR`)),
     lanzar({ hablando, sobre }) {
       abrirHoja(ideas, 'idea', { sobre })
       if (hablando) grabar()
@@ -548,6 +550,52 @@ function pintarLasIdeas(nuevo) {
     },
   }))
   darPorVisto(ideas)
+}
+
+/* ---------- Ideas de vídeos ---------- */
+
+const videoAbierto = () => videos?.ideas.find(({ id }) => location.hash === `#${id}`)
+const enVideos = () => Boolean(videos && (location.hash === '#videos' || videoAbierto()))
+/** Lo que no es un álbum pero tiene conversación o avisos. */
+function fichaSuelta(id) {
+  if (id === 'calendario') return { titulo: 'CALENDARIO' }
+  if (id === web.id) return web
+  if (id === ideas.id) return ideas
+  if (!videos) return undefined
+  if (id === 'videos') return { titulo: videos.titulo, suelta: true, avisos: { respuesta: 'hay respuesta a lo que dijiste', pareja: 'ha dicho qué le parecen' } }
+  const una = [videos.pregunta, ...videos.ideas].find((idea) => idea.id === id)
+  return una && { titulo: una.titulo, suelta: true }
+}
+
+function pintarLosVideos() {
+  const comun = {
+    videos, hilo: ideas.hilo, quien, personas: PERSONAS, ir, votar,
+    contar({ hablando, ...sitio }) {
+      abrirHoja(ideas, 'idea', sitio)
+      if (hablando) grabar()
+    },
+  }
+  const una = videoAbierto()
+  vista.replaceChildren(una ? pintarVideo(una, comun) : pintarVideos({ ...comun, conMicro: hayMicro, titulo: titular(videos.titulo) }))
+  darPorVisto({ id: 'videos' })
+}
+
+async function votar(sobre, voto) {
+  if (ocupado) return
+  ocupado = true
+  try {
+    ideas.hilo = (await publicar(ideas, 'mensajes', { sobre, voto })).hilo
+    if (videoAbierto()?.id !== sobre) return
+    pintarLosVideos()
+    vista.querySelector(`.votar [data-voto=${voto}]`).classList.add('salta')
+    vista.querySelector('.votar [aria-pressed=true]').focus({ preventScroll: true })
+    anunciar('Voto guardado')
+  } catch {
+    const aviso = vista.querySelector('.votar .aviso')
+    if (aviso) aviso.textContent = 'No se ha guardado. Prueba otra vez.'
+  } finally {
+    ocupado = false
+  }
 }
 
 /** Los dos van juntos, arriba a la derecha, en todas las pantallas. */
@@ -561,7 +609,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? web : buscar(id)),
+  ficha: (id) => fichaSuelta(id) ?? buscar(id),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
@@ -831,6 +879,7 @@ async function contestar(pieza, cuerpo) {
     hoja.close()
     if (abierta() === pieza) pintarHilo(pieza, true)
     if (pieza === web && location.hash === '#web') pintarWeb(true)
+    if (pieza === ideas && enVideos()) pintarLosVideos()
     if (pieza === ideas && location.hash === '#ideas') pintarLasIdeas(!cuerpo.sobre)
     anunciar(pieza === ideas ? 'Idea enviada' : 'Comentario enviado')
     return true
@@ -894,7 +943,7 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   lugar = sitio
   clave = sitio?.sobre ? `${pieza.id}:${sitio.sobre}` : pieza.id
   $('nota').value = borrador(clave)
-  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
+  $('hoja-titulo').textContent = sitio?.titulo ? sitio.titulo : modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
   const suelta = pieza === web || pieza === ideas // no habla de ninguna foto
   $('donde').hidden = suelta
   $('donde-guia').hidden = pieza === ideas
@@ -1167,7 +1216,7 @@ $('cambios').addEventListener('submit', async (evento) => {
   const donde = notaDe === web || notaDe === ideas ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
-    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : {}) })
+    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre, voto: lugar.voto } : {}) })
   if (enviada) {
     $('nota').value = ''
     guardarBorrador()
@@ -1186,7 +1235,7 @@ function pintar() {
   const enIdeas = !pieza && location.hash === '#ideas'
   const enActividad = quien === 'Alex' && location.hash === '#actividad'
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas || enVideos() ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
   document.querySelector('.secciones a').toggleAttribute('data-aqui', enWeb)
   if (pieza) pintarPieza(pieza)
@@ -1195,6 +1244,7 @@ function pintar() {
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
   else if (enIdeas) pintarLasIdeas()
+  else if (enVideos()) pintarLosVideos()
   else if (enActividad) pintarActividad()
   else pintarLista()
 }
@@ -1256,7 +1306,7 @@ let puestoAlDia = Date.now()
 async function ponerAlDia() {
   if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
   puestoAlDia = Date.now()
-  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo])
+  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo, videos])
   const antes = todo()
   try {
     await cargar()

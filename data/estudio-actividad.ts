@@ -23,7 +23,7 @@ const claves = {
 export const PRESENCIAS = ['entra', 'sale'] as const
 export type Accion =
   | (typeof PRESENCIAS)[number]
-  | 'nota' | 'idea' | 'web' | 'aprueba' | 'reabre' | 'elige'
+  | 'nota' | 'idea' | 'voto' | 'web' | 'aprueba' | 'reabre' | 'elige'
   | 'fecha' | 'sin-fecha' | 'tiktok' | 'sin-tiktok' | 'dia' | 'sin-dia'
 
 export type Suceso = {

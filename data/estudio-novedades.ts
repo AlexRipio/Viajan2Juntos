@@ -1,15 +1,15 @@
-import { AUTORES, type Autor, type EstiloCompleto, type Mensaje, type PiezaCompleta } from '@/data/estudio-store'
+import { AUTORES, esVideo, VIDEOS, type Autor, type EstiloCompleto, type Mensaje, type PiezaCompleta, type Videos } from '@/data/estudio-store'
 
 /** Lo que alguien tiene por ver. Cada pieza sale una sola vez, por lo más importante. */
 export type Novedad = {
   id: string
-  tipo: 'hecho' | 'respuesta' | 'pareja' | 'estilo' | 'nuevo' | 'calendario'
+  tipo: 'hecho' | 'respuesta' | 'pareja' | 'estilo' | 'nuevo' | 'video' | 'calendario'
   fecha: string
   /** Solo en los recordatorios del calendario: qué falta. */
   falta?: string
 }
 
-const ORDEN: Novedad['tipo'][] = ['calendario', 'hecho', 'respuesta', 'estilo', 'pareja', 'nuevo']
+const ORDEN: Novedad['tipo'][] = ['calendario', 'hecho', 'respuesta', 'estilo', 'video', 'pareja', 'nuevo']
 
 /** Antes de esta fecha no se guardaba quién había abierto cada pieza: se da por visto. */
 const DESDE = '2026-12-24T00:30:00.000Z'
@@ -19,6 +19,7 @@ type Datos = {
   estilos: EstiloCompleto[]
   web: Mensaje[]
   ideas: Mensaje[]
+  videos: Videos | null
   /** Cuándo abrió cada persona cada pieza, con la clave «autor:id». */
   vistos: Record<string, string>
 }
@@ -47,7 +48,7 @@ function recordatorio(piezas: PiezaCompleta[], ahora: Date): { fecha: string; fa
   return falta ? { fecha: desde.toISOString(), falta } : null
 }
 
-export function novedadesDe(autor: Autor, { piezas, estilos, web, ideas, vistos }: Datos, ahora = new Date()): Novedad[] {
+export function novedadesDe(autor: Autor, { piezas, estilos, web, ideas, videos, vistos }: Datos, ahora = new Date()): Novedad[] {
   const lista: Novedad[] = []
   const mirar = (id: string, posibles: [Novedad['tipo'], string | false | undefined][]) => {
     const visto = vistos[`${autor}:${id}`] ?? DESDE
@@ -80,7 +81,12 @@ export function novedadesDe(autor: Autor, { piezas, estilos, web, ideas, vistos 
   }
   mirar('web', [['respuesta', respuesta(web)], ['pareja', dePareja(web)]])
   // Cada idea lleva su conversación: cuenta cualquier respuesta, no solo la última.
-  mirar('ideas', [['respuesta', ideas.findLast(({ de }) => de === 'claude')?.fecha], ['pareja', dePareja(ideas)]])
+  const contestado = (hilo: Mensaje[]) => hilo.findLast(({ de, texto, estado }) => de === 'claude' && (texto || estado))?.fecha
+  const sueltas = ideas.filter(({ sobre }) => !esVideo(sobre))
+  const deVideos = ideas.filter(({ sobre }) => esVideo(sobre))
+  mirar('ideas', [['respuesta', contestado(sueltas)], ['pareja', dePareja(sueltas)]])
+  // Las valora Andrea; Alex se entera cuando ella dice algo.
+  mirar(VIDEOS, [['respuesta', contestado(deVideos)], ['video', autor === 'Andrea' && videos?.subida], ['pareja', dePareja(deVideos)]])
   const pendiente = recordatorio(piezas, ahora)
   if (pendiente && pendiente.fecha > (vistos[`${autor}:calendario`] ?? '')) lista.push({ id: 'calendario', tipo: 'calendario', ...pendiente })
   return lista.sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo) || b.fecha.localeCompare(a.fecha))
@@ -92,6 +98,7 @@ const FRASES: Record<Exclude<Novedad['tipo'], 'calendario'>, (n: number) => stri
   respuesta: (n) => plural(n, 'respuesta a tus notas', 'respuestas a tus notas'),
   estilo: (n) => plural(n, 'portada por elegir', 'portadas por elegir'),
   pareja: (n) => plural(n, 'cosa nueva', 'cosas nuevas'),
+  video: () => 'Ideas de vídeos por valorar',
   nuevo: (n) => plural(n, 'álbum nuevo por ver', 'álbumes nuevos por ver'),
 }
 

@@ -6,6 +6,7 @@ const GRUPOS = {
   hecho: ['CON TUS CAMBIOS HECHOS', 'míralo y dale el visto bueno'],
   respuesta: ['TE HAN CONTESTADO', 'hay respuesta a tu nota'],
   estilo: ['PORTADA POR ELEGIR', 'elige la que más te guste'],
+  video: ['IDEAS DE VÍDEOS', 'dinos cuáles te gustan'],
   pareja: ['', 'novedad en este álbum'],
   muestra: ['CARRUSELES B Y C', 'míralo entero'],
   nuevo: ['ÁLBUMES NUEVOS', 'por ver y aprobar'],

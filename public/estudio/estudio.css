@@ -759,3 +759,28 @@ dialog .aviso { margin-bottom: 12px; }
 .menu { position: absolute; z-index: 20; top: 100%; right: 0; display: grid; min-width: 150px; padding: 6px 10px; border: 3px solid var(--tinta); border-radius: 16px 13px 17px 12px; background: var(--fondo-mar); }
 .menu .enlace { font-size: 25px; text-align: left; } .menu [hidden] { display: none; }
 @media (max-width: 599px) { .quien-soy { order: -1; margin-right: auto; } .cabecera .firma { margin-right: 0; } .menu { right: auto; left: 0; } }
+
+/* Ideas de vídeos */
+.de-videos { flex-wrap: wrap; margin-top: 14px; }
+.videos .empezar { margin: 14px 0 20px; }
+.pregunta { max-width: 640px; } .pregunta h2 { font-size: 32px; } .pregunta .boton { padding-inline: 8px; }
+.votos { display: flex; flex-wrap: wrap; gap: 6px; } .sello[data-voto=me-gusta] { background: #4fc6c1; color: var(--tinta); } .sello[data-voto=cambios] { background: var(--sol); color: var(--tinta); }
+.indice { display: grid; gap: 0; max-width: 640px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: idea; }
+.indice li + li { border-top: 2px solid rgb(246 233 210 / .35); }
+.indice button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; text-align: left; }
+.indice b { font: 900 25px/1 Londrina, Impact, sans-serif; }
+.video { display: flex; flex-direction: column; width: min(100%, 640px); min-height: calc(100dvh - 130px); margin: 0 auto; }
+.paso { display: flex; align-items: center; gap: 12px; } .paso .enlace { margin-right: auto; padding-left: 0; }
+.paso .sigue { background: var(--sol); color: var(--tinta); }
+.cuenta-idea { flex: 1; padding: 10px 0 14px; } .cuenta-idea h1 { font-size: clamp(32px, 9.4vw, 52px); }
+.cuenta-idea > p { margin-top: 10px; font-size: 23px; line-height: 1.12; } .cuenta-idea > .gancho { font-size: 28px; font-weight: 700; line-height: 1.08; }
+.cuenta-idea > p b { font: 900 19px/1 Londrina, Impact, sans-serif; color: #ffe0a3; } .cuenta-idea .votos { margin-top: 12px; } .cuenta-idea .enlace { padding-left: 0; }
+.votar { position: sticky; bottom: 0; z-index: 5; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--terracota); }
+.votar .fila { gap: 8px; } .votar .boton { flex: 1 1 auto; padding: 0 8px 2px; font-size: clamp(19px, 5.6vw, 26px); }
+.revision:has(.video) .salida { display: none; }
+@media (max-width: 350px) { .votar .boton { font-size: 17px; } }
+@media (max-height: 520px) and (min-width: 560px) { .video { min-height: calc(100dvh - 70px); } }
+.revision:has(.video) #vista { padding-bottom: 0; }
+.videos .titular { font-size: clamp(36px, 11.6vw, 72px); } .videos > p { font-size: 24px; } .videos .empezar { margin: 10px 0 16px; }
+.pregunta .boton { font-size: clamp(18px, 5.6vw, 25px); } .pregunta .boton svg { width: 21px; height: 21px; }
+@media (max-width: 599px) { .cuenta-idea { padding: 6px 0 8px; } .cuenta-idea > p { margin-top: 8px; font-size: 22px; line-height: 1.08; } .cuenta-idea > .gancho { font-size: 26px; } .video { min-height: calc(100dvh - 115px); } }
