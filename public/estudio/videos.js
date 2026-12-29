@@ -91,7 +91,7 @@ function consejos({ titulo, puntos }) {
   return caja
 }
 
-export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, contar }) {
+export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, contar, sePuedeMandar }) {
   // Se pasa de una a otra dentro de su grupo: las que siguen en pie o las apartadas.
   const ideas = videos.ideas.filter(({ estado }) => Boolean(estado) === Boolean(idea.estado))
   const n = ideas.indexOf(idea)
@@ -117,6 +117,7 @@ export function pintarVideo(idea, { videos, hilo, quien, personas, ir, votar, co
       dato('EDICIÓN', [idea.edicion, idea.duracion && `${/^\d/.test(idea.duracion) ? 'Dura ' : ''}${idea.duracion}.`].filter(Boolean).join(' ')),
       dato('HACE FALTA', idea.hace_falta),
       idea.grabar && videos.guia && consejos(videos.guia),
+      idea.grabar && sePuedeMandar && el('button', { class: 'enlace', type: 'button', onclick: () => ir('envios') }, 'mandar lo que has grabado'),
       votos(hilo, idea.id, personas.filter((persona) => persona !== quien)),
       respuestasDe(sobreElla(hilo, idea.id)),
       el('button', { class: 'enlace', type: 'button', onclick: () => contar({ sobre: idea.id, titulo: 'CUÉNTAME' }) }, 'comentar algo')),
