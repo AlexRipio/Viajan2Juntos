@@ -7,7 +7,7 @@
 //
 // La clave de los vuelos: servidor-php/config.ejemplo.php.
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const OBRA = '.estatica'
@@ -33,6 +33,20 @@ cambiar('next.config.ts', 'root: process.cwd()', "root: process.cwd() + '/..'")
 for (const ruta of ['app/manifest.ts', 'app/robots.ts', 'app/sitemap.ts']) {
   writeFileSync(enObra(ruta), `${readFileSync(enObra(ruta), 'utf8')}\nexport const dynamic = 'force-static'\n`)
 }
+// El alojamiento frena a quien pide mucho en poco tiempo, y adelantar la carga de cada enlace era la mitad de las
+// peticiones. Aquí la página siguiente se pide al pulsar.
+writeFileSync(enObra('components/enlace-sin-adelantar.tsx'), `
+import type { ComponentProps } from 'react'
+import Link from 'next/link'
+
+export default function Enlace(props: ComponentProps<typeof Link>) {
+  return <Link prefetch={false} {...props} />
+}
+`)
+for (const archivo of archivos.filter((ruta) => /^(app|components)\/.*\.tsx$/.test(ruta) && !SOLO_SERVIDOR.some((fuera) => ruta.startsWith(`${fuera}/`)))) {
+  const texto = readFileSync(enObra(archivo), 'utf8')
+  if (texto.includes("from 'next/link'")) writeFileSync(enObra(archivo), texto.replace("from 'next/link'", "from '@/components/enlace-sin-adelantar'"))
+}
 // Lo que PHP necesita saber de la web sale del propio código, para no escribirlo dos veces.
 mkdirSync(enObra('app/datos-php'), { recursive: true })
 writeFileSync(enObra('app/datos-php/route.ts'), `
@@ -48,6 +62,10 @@ export const GET = () => Response.json({
 `)
 execFileSync(process.execPath, ['../node_modules/next/dist/bin/next', 'build'], { cwd: OBRA, stdio: 'inherit' })
 
+// Los trozos para adelantar la carga ya no los pide nadie.
+for (const ruta of readdirSync(enObra('out'), { recursive: true })) {
+  if (/(^|[\\/])__next\.[^\\/]*(\.txt)?$/.test(ruta)) rmSync(join(enObra('out'), ruta), { recursive: true, force: true })
+}
 rmSync(enObra('out/estudio'), { recursive: true, force: true })
 cpSync('servidor-php/api', enObra('out/api'), { recursive: true })
 renameSync(enObra('out/datos-php'), enObra('out/api/_datos.json'))
