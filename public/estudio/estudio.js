@@ -2,6 +2,7 @@ import { crearAvisos } from './avisos.js'
 import { pintarRegistro } from './actividad.js'
 import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
+import { crearClip } from './clip.js'
 import { crearEnvios } from './envios.js'
 import { pintarIdeas } from './ideas.js'
 import { pintarVideo, pintarVideos, sinVotar } from './videos.js'
@@ -244,7 +245,7 @@ function lasLetras(actual) {
 
 const irALetra = (letra) => ir(letra === 'A' ? 'abc' : `abc-${letra.toLowerCase()}`)
 /** La letra que se está viendo. */
-const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C', 'abc-d': 'D' })[location.hash.slice(1)]
+const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C', 'abc-d': 'D', 'abc-v': 'V' })[location.hash.slice(1)]
 /** Los tres estilos de una letra, que se ven aparte de lo que hay por revisar. */
 const estiloAbierto = () => estilos.find((estilo) => location.hash.slice(1) === estilo.id && ejemplosDe(estilo).length)
 
@@ -646,6 +647,9 @@ function rejillaDeEstilos() {
 }
 
 function crearVisor(pieza, inicial, alCambiar) {
+  if (pieza.video) {
+    return crearClip({ portada: imagen(pieza, pieza.laminas.length), titulo: pieza.titulo, direccion: async () => (await pedir(`/estudio/clip/${pieza.id}/${pieza.version}`)).url })
+  }
   const laminas = pieza.laminas.map(({ alt }, i) => ({ src: imagen(pieza, i + 1), alt: alt || `Diapositiva ${i + 1}` }))
   const quieto = () => sinMovimiento.matches
   if (modoVista === 'publicacion') return crearPublicacion({ laminas, inicial, limpia, texto: pieza.texto, etiquetas: pieza.etiquetas, alCambiar, quieto })
@@ -669,6 +673,12 @@ function crearVisor(pieza, inicial, alCambiar) {
 }
 
 function abrirVisor(pieza, inicial) {
+  if (pieza.video) {
+    visor?.destruir()
+    lamina = 0
+    visor = crearVisor(pieza, inicial)
+    return [el('div', { class: 'escena' }, visor.nodo)]
+  }
   const total = pieza.laminas.length
   const contador = el('output', { class: 'cuenta', 'aria-live': 'polite' })
   const anterior = el('button', { class: 'flecha anterior', type: 'button', 'aria-label': 'Página anterior', onpointerdown: sinCerrarTeclado, onmousedown: sinCerrarTeclado, onclick: () => visor.pasar(-1) }, icono(FLECHA.izquierda))
@@ -833,13 +843,13 @@ function pintarPieza(pieza) {
   empezarEn = 0
   darPorVisto(pieza)
   pintarPanel(pieza)
-  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
+  vista.replaceChildren(el('article', { class: 'pieza', 'data-id': pieza.id, 'data-vista': pieza.video ? 'clip' : modoVista, 'data-limpia': modoVista === 'publicacion' && limpia },
     el('header', { class: 'encabezado' },
       el('button', { class: 'flecha', type: 'button', 'aria-label': 'Ver todas', onclick: () => volverDe(pieza) }, icono(FLECHA.izquierda)),
       el('div', { class: 'rotulo' }, el('h1', { class: pieza.titulo.length > 9 && 'largo' }, pieza.titulo), firma()),
       el('button', { id: 'abrir-panel', class: 'boton', type: 'button', onclick: () => { panel.showModal(); panel.scrollTop = 0 } }),
       campanaYLogo(),
-      selectorDeVista(pieza)),
+      !pieza.video && selectorDeVista(pieza)),
     ...abrirVisor(pieza, inicial),
     el('div', { id: 'decision' }),
   ))
@@ -952,7 +962,7 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   $('nota').value = borrador(clave)
   $('hoja-titulo').textContent = sitio?.titulo ? sitio.titulo : modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
   const suelta = pieza === web || pieza === ideas // no habla de ninguna foto
-  $('donde').hidden = suelta
+  $('donde').hidden = suelta || Boolean(pieza.video)
   $('donde-guia').hidden = pieza === ideas
   $('donde-guia').textContent = pieza === web ? 'Di en qué página lo has visto.' : '¿En qué foto?'
   $('hoja-aviso').textContent = ''
@@ -975,8 +985,8 @@ let aLaVista = [1] // en pantallas anchas se ven dos fotos a la vez
 let sobre = 0 // la foto de la que habla la nota; 0 es todo el álbum
 
 function escribirDebajo(pieza) {
-  if (modoVista === 'perfil') { modoVista = 'revista'; cambiarVisor(pieza) } // en el perfil no se pasan las fotos
-  sobre = lamina + 1
+  if (modoVista === 'perfil' && !pieza.video) { modoVista = 'revista'; cambiarVisor(pieza) } // en el perfil no se pasan las fotos
+  sobre = pieza.video ? 0 : lamina + 1
   encajar(() => {
     document.body.classList.add('escribiendo')
     hoja.classList.add('abajo')

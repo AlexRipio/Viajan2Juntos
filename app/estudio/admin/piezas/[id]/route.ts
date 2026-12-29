@@ -1,7 +1,8 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
+import { clipSubido, limpiarClips } from '@/data/estudio-clips'
 import { conAlmacen, cuerpoJson, json, noEncontrado, texto } from '@/data/estudio-http'
 import { avisarPronto } from '@/data/estudio-reparto'
-import { borrarPieza, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, reservado, type Pieza } from '@/data/estudio-store'
+import { borrarPieza, esClip, fechaValida, guardarPieza, guardarPlan, horaValida, idValido, leerPieza, marcarAnterior, MAX_LAMINAS, quitarPlan, versionValida, reservado, type Pieza } from '@/data/estudio-store'
 
 /** El aviso espera a que acabe la tanda de subidas. */
 export const maxDuration = 120
@@ -21,7 +22,7 @@ export async function PUT(request: Request, { params }: Contexto) {
   const version = texto(cuerpo?.version, 64)
   const titulo = texto(cuerpo?.titulo, 40)
   const laminas = lista(cuerpo?.laminas, MAX_LAMINAS).map((x) => ({ alt: texto(x.alt, 300), ...(x.nombre ? { nombre: texto(x.nombre, 40) } : {}) }))
-  if (!cuerpo || !idValido(id) || reservado(id) || !versionValida(version) || !titulo || !laminas.length) {
+  if (!cuerpo || !idValido(id) || reservado(id) || !versionValida(version) || !titulo || !laminas.length || esClip(id) !== Boolean(cuerpo.video)) {
     return json({ error: 'Pieza no válida' }, 400)
   }
 
@@ -42,11 +43,14 @@ export async function PUT(request: Request, { params }: Contexto) {
     datos: lista(cuerpo.datos, 3).map((x) => ({ valor: texto(x.valor, 12), nota: texto(x.nota, 30) })),
     laminas,
     subida: new Date().toISOString(),
+    ...(esClip(id) ? { video: { segundos: Math.round(Number((cuerpo.video as Registro).segundos)) || 0 } } : {}),
     ...(cuerpo.tipo === 'estilo' ? { tipo: 'estilo' as const } : {}),
     ...(cuerpo.tipo === 'ejemplo' ? { tipo: 'ejemplo' as const, ejemplo: { de, opcion } } : {}),
   }
   return conAlmacen(async () => {
+    if (pieza.video && !(await clipSubido(id, version))) return json({ error: 'Falta el vídeo por subir' }, 409)
     if (!(await guardarPieza(pieza))) return json({ error: 'Faltan láminas por subir' }, 409)
+    if (pieza.video) await limpiarClips(id, version)
     avisarPronto()
     return json({ pieza })
   })
@@ -77,6 +81,7 @@ export async function DELETE(request: Request, { params }: Contexto) {
   const { id } = await params
   if (!idValido(id)) return noEncontrado()
   return conAlmacen(async () => {
+    if (esClip(id)) await limpiarClips(id)
     await borrarPieza(id)
     return json({ borrada: id })
   })
