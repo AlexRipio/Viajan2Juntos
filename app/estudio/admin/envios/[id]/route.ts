@@ -1,5 +1,5 @@
 import { esAutomatizacion } from '@/data/estudio-auth'
-import { darPorRecogido, direccionDeBajada, hayEnvios, SinSitio } from '@/data/estudio-envios'
+import { darPorRecogido, direccionDeBajada, hayEnvios, ocultar, SinSitio } from '@/data/estudio-envios'
 import { conAlmacen, cuerpoJson, json, noEncontrado } from '@/data/estudio-http'
 
 type Contexto = { params: Promise<{ id: string }> }
@@ -17,6 +17,13 @@ export async function POST(request: Request, { params }: Contexto) {
       throw error
     }
   })
+}
+
+/** Lo quita de la lista de la app cuando ya está recogido. */
+export async function PATCH(request: Request, { params }: Contexto) {
+  if (!esAutomatizacion(request) || !hayEnvios()) return noEncontrado()
+  const { id } = await params
+  return conAlmacen(async () => ((await ocultar(id)) ? json({ oculto: true }) : noEncontrado()))
 }
 
 /** Lo borra del almacén, solo si la copia mide lo mismo. */
