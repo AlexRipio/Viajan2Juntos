@@ -29,6 +29,8 @@
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
 // Con "tipo": "ejemplo" y "ejemplo": { "de": <id del estilo>, "opcion": <n> }, es el carrusel entero de esa opción.
+// Con "video": { "archivo": "x.mp4", "segundos": 30 } y un id «clip-…», es un vídeo para aprobar: copia ligera en MP4 (H.264 y AAC, 15 MB máximo),
+// la primera imagen es la portada de las listas (4:5) y la última, la del propio vídeo (9:16). Detrás de un proxy, con NODE_USE_ENV_PROXY=1.
 // La carpeta lleva un pieza.json y las imágenes (JPG, PNG o WebP, 3 MB máximo).
 // Se envían en WebP a 1080 px, que pesa menos de la mitad: hace falta `npm install` (sharp).
 // No guardes esas carpetas en este repositorio: es público.
@@ -71,6 +73,8 @@ async function subir(carpeta) {
   // La versión sale del contenido: si no cambia nada, la decisión se conserva.
   const resumen = createHash('sha256').update(JSON.stringify(ficha))
   imagenes.forEach(({ contenido }) => resumen.update(contenido))
+  const video = ficha.video && await readFile(join(carpeta, ficha.video.archivo))
+  if (video) resumen.update(video)
   const version = resumen.digest('hex').slice(0, 16)
 
   for (const [i, { contenido }] of imagenes.entries()) {
@@ -80,6 +84,11 @@ async function subir(carpeta) {
       .webp({ quality: 84, smartSubsample: true })
       .toBuffer()
     await pedir(`/${ficha.id}/laminas/${i + 1}?version=${version}`, { method: 'PUT', body: ligera, tipo: 'image/webp' })
+  }
+  if (video) {
+    const { url } = await pedir(`/${ficha.id}/video`, { method: 'POST', body: JSON.stringify({ version, bytes: video.length }), tipo: 'application/json' })
+    const respuesta = await fetch(url, { method: 'PUT', body: video, headers: { 'Content-Type': 'video/mp4' } })
+    if (!respuesta.ok) throw new Error(`No se ha subido el vídeo: ${respuesta.status}`)
   }
   await pedir(`/${ficha.id}`, {
     method: 'PUT',
