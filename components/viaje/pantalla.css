@@ -124,16 +124,6 @@ body:has(.viaje-pantalla) .page-progress { display: none; }
 .vj-fuera { display: grid; } .album .vj-fuera li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--raya); } .vj-fuera li:first-child { border: 0; } .album .vj-fuera strong { font: 650 1.12rem/1.25 var(--letra); } .album .vj-panel .vj-fuera p { color: var(--suave); font-size: 1rem; line-height: 1.4; } .vj-fuera button { flex: none; }
 .vj-papeles { display: grid; gap: 18px; } .album .vj-papeles dt { color: var(--claro); font: 680 1.12rem/1.3 var(--letra); } .album .vj-papeles dd { margin: 3px 0 0; color: var(--suave); font: 450 1.04rem/1.5 var(--letra); }
 
-/* La misma máquina, en pequeño, en la primera pantalla de la portada. */
-.vj-entrada { --letra: Oxanium, 'Trebuchet MS', sans-serif; --casco: #2a1410; --hueco: #160a08; --luz: var(--sol, #f0b13d); --claro: #fbf4e8; --suave: #dcc9b4; --raya: rgb(240 177 61 / .3); --sale: cubic-bezier(.23, 1, .32, 1);
-  position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; width: min(920px, 100%); margin: 18px auto 0; border: 2px solid var(--luz); border-radius: 22px; background: var(--hueco); color: var(--claro); font-family: var(--letra); text-align: left; }
-.vj-entrada .vj-buscador { min-height: 68px; margin: 0; border: 0; border-radius: 20px; background: none; } .vj-entrada .vj-buscador input { height: 66px; font-size: 1.3rem; text-overflow: ellipsis; } .vj-entrada .vj-buscador ul { top: calc(100% + 8px); bottom: auto; }
-.album .vj-entrada .vj-buscador input:focus-visible { outline: none; }
-.vj-entrada-dias { display: grid; grid-template-columns: 44px 76px 44px; align-items: center; padding: 0 10px; border-left: 1px solid var(--raya); } .vj-entrada-dias output { font: 700 1.15rem/1 var(--letra); text-align: center; white-space: nowrap; }
-.vj-entrada-dias button { height: 44px; padding: 0; border: 1px solid var(--raya); border-radius: 13px; background: none; color: var(--claro); font: 600 1.5rem/1 var(--letra); cursor: pointer; touch-action: manipulation; } .vj-entrada-dias button:disabled { opacity: .4; }
-.vj-entrada-sale { position: relative; display: grid; align-items: center; padding: 0 16px; border-left: 1px solid var(--raya); } .album .vj-entrada-sale span { display: flex; align-items: center; gap: 6px; font: 650 1.1rem/1 var(--letra); white-space: nowrap; } .vj-entrada-sale svg { width: 20px; color: var(--luz); } .vj-entrada-sale select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; } .vj-entrada-sale:has(select:focus-visible) { outline: 3px solid var(--claro); outline-offset: -3px; } .vj-entrada-sale option { color: #111; }
-.vj-entrada-va { display: flex; align-items: center; gap: 10px; padding: 0 24px; border: 0; border-radius: 0 19px 19px 0; background: var(--luz); color: #1c100d; font: 760 1.25rem/1 var(--letra); cursor: pointer; }
-.album .planeta-enlaces { display: flex; justify-content: center; gap: 26px; margin: 12px 0 0; } .album .planeta-enlaces a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 1.15rem; }
 
 @media (max-width: 1100px) { .vj-nube { left: auto; right: 24px; } .vj-mandos { grid-template-columns: repeat(4, 1fr); } .vj-mas, .vj-montar { grid-column: span 2; border-top: 1px solid var(--raya); } .vj-montar { min-height: 84px; } .vj-celda:nth-child(4) { border-right: 0; } }
 @media (max-width: 760px) {
@@ -150,9 +140,6 @@ body:has(.viaje-pantalla) .page-progress { display: none; }
   .vj-afinar { grid-template-columns: 1fr; gap: 14px; padding: 16px 14px; }
   .vj-nube { top: auto; right: auto; left: 4px; bottom: 428px; justify-items: start; width: 190px; } .vj-nube canvas { width: 190px; margin: 0 0 -28px; }
   .album .vj-nube p { position: absolute; bottom: 44px; left: 172px; width: max-content; max-width: calc(100vw - 196px); padding: 9px 13px; font-size: .98rem; text-align: left; }
-  .vj-entrada { grid-template-columns: 1fr 1fr; margin-top: 12px; } .vj-entrada .vj-buscador { grid-column: 1 / -1; min-height: 56px; padding-left: 14px; border-bottom: 1px solid var(--raya); border-radius: 0; } .vj-entrada .vj-buscador input { height: 54px; font-size: 1.12rem; }
-  .vj-entrada-dias { grid-template-columns: 40px 1fr 40px; min-height: 54px; padding: 0 7px; border: 0; } .vj-entrada-dias button { height: 40px; } .vj-entrada-sale { display: none; } .vj-entrada-va { justify-content: center; padding: 0 12px; border-radius: 0 0 19px 0; font-size: 1.15rem; }
-  .album .planeta-enlaces { margin-top: 4px; }
   .vj-viaje { grid-template-columns: minmax(0, 1fr); } .vj-mapa { top: 0; z-index: 2; grid-column: 1; grid-row: 1; height: 46svh; } .vj-mapa .leaflet-control-zoom { display: none; }
   .vj-panel { grid-row: 2; min-height: 0; } .vj-cabeza { min-height: 0; padding: 22px 16px 20px; } .album .vj .vj-cabeza h1 { max-width: calc(100% - 128px); font-size: clamp(2.2rem, 10vw, 3rem); }
   [data-vista=viaje] .vj-nube { z-index: 1; top: calc(46svh - 6px); right: 4px; bottom: auto; left: auto; width: 136px; } [data-vista=viaje] .vj-nube canvas { width: 136px; margin: 0; } [data-vista=viaje] .vj-nube p { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } [data-vista=viaje] .vj-nube [data-mal] { position: static; width: auto; height: auto; padding: 8px 10px; clip-path: none; font-size: .95rem; }
@@ -160,6 +147,5 @@ body:has(.viaje-pantalla) .page-progress { display: none; }
   .vj-horas li { grid-template-columns: 1fr; gap: 8px; scroll-margin-top: calc(46svh + 90px); } .vj-hora { display: flex; align-items: center; gap: 10px; padding: 8px 0 0; } .vj-hora > span { margin: 0; }
   .vj-foto img { height: 190px; } .vj-estilos button { padding: 11px 10px; } .album .vj-estilos strong { font-size: 1.2rem; }
 }
-@media (max-width: 760px) and (max-height: 700px) { .album .planeta-enlaces, .album .vj .vj-lema { display: none; } .album .vj .vj-pregunta h1 { font-size: 2.7rem; } [data-vista=pedir] .vj-nube { bottom: 410px; } [data-vista=pedir] .vj-nube, [data-vista=pedir] .vj-nube canvas { width: 130px; } [data-vista=pedir] .vj-nube p { left: 122px; bottom: 34px; max-width: calc(100vw - 144px); } }
+@media (max-width: 760px) and (max-height: 700px) { .album .vj .vj-lema { display: none; } .album .vj .vj-pregunta h1 { font-size: 2.7rem; } [data-vista=pedir] .vj-nube { bottom: 410px; } [data-vista=pedir] .vj-nube, [data-vista=pedir] .vj-nube canvas { width: 130px; } [data-vista=pedir] .vj-nube p { left: 122px; bottom: 34px; max-width: calc(100vw - 144px); } }
 @media (prefers-reduced-motion: reduce) { .vj, .vj *, .globo { transition: none; animation: none; } }
-@media (max-width: 350px) { .vj-entrada-dias { grid-template-columns: 34px 1fr 34px; padding: 0 5px; } .vj-entrada-dias output { font-size: 1rem; } }
