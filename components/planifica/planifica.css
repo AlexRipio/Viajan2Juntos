@@ -1,20 +1,25 @@
 /* Planificador en la portada: el país flota en su mar y la ruta es un hilo que se estira con los días. */
 .album > section.planifica { --fondo: var(--cielo); --texto: var(--tinta); --acento: #8a2616; --borde: var(--ola); }
-.pv { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); grid-template-areas: 'titulo mapa' 'nube mapa' 'mandos mapa'; column-gap: clamp(28px, 5vw, 80px); align-items: center; }
-.pv-titulo { grid-area: titulo; } .album .pv-titulo h2 { max-width: 13ch; font-size: clamp(2.7rem, 5vw, 4.5rem); }
+.pv { display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 12fr); grid-template-areas: 'titulo escena' 'mandos escena'; grid-template-rows: auto 1fr; column-gap: clamp(28px, 5vw, 80px); align-items: start; }
+.pv-titulo { grid-area: titulo; } .album .pv-titulo h2 { max-width: 11ch; font-size: clamp(2.7rem, 5vw, 4.5rem); } .album .pv-titulo p { max-width: 46ch; margin: 16px 0 24px; font-size: 1.16rem; }
+.pv-escena { grid-area: escena; min-width: 0; }
 
-.pv-destinos { display: flex; gap: 8px; margin: 20px -8px 0; padding: 4px 8px 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.pv-destinos label { position: relative; flex: 0 0 auto; display: grid; justify-items: center; gap: 4px; align-content: start; min-width: 96px; padding: 8px 10px 9px; border-radius: 16px; cursor: pointer; touch-action: manipulation; transition: background-color 160ms ease, scale 140ms var(--sale); }
-.pv-destinos label:active { scale: .96; } .pv-destinos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.album .pv-destinos .dibujo { width: 68px; } .album .pv-destinos span { max-width: 124px; font: 900 1.12rem/1.05 var(--titular); text-align: center; text-wrap: balance; }
-@media (min-width: 861px) {
-  .pv-destinos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; }
-  .pv-destinos label { min-width: 0; padding: 8px 2px 9px; } .album .pv-destinos .dibujo { width: 58px; } .album .pv-destinos span { font-size: 1rem; }
-}
-.pv-destinos label:has(:checked) { background: var(--crema); } .pv-destinos label:has(:focus-visible) { outline: 4px solid var(--tinta); outline-offset: -2px; }
-@media (hover: hover) and (pointer: fine) { .pv-destinos label:not(:has(:checked)):hover { background: rgb(255 255 255 / .4); } }
+/* Las guías, puestas sobre la mesa. La que se está mirando se levanta; las que no encajan se apagan y dicen por qué. */
+.album .pv-guias { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
+.pv-guias li { display: grid; margin: 0; }
+.pv-guia { position: relative; display: grid; grid-template-rows: 84px auto 1fr; justify-items: center; align-items: center; gap: 6px; min-height: 158px; padding: 12px 6px 10px; border: 3px solid transparent; border-radius: 20px 16px 22px 15px / 16px 22px 15px 20px; background: rgb(255 255 255 / .28); color: var(--tinta); font: inherit; cursor: pointer; touch-action: manipulation; transition: background-color 180ms ease, border-color 180ms ease, opacity 220ms ease, transform 260ms var(--rebota), box-shadow 180ms ease; }
+.pv-guia:disabled { color: var(--tinta); opacity: 1; cursor: default; } .pv-guia:active:not(:disabled) { transform: scale(.96); }
+.album .pv-guia .dibujo { width: 84px; } .album .pv-guia .dibujo img { max-height: 84px; object-fit: contain; }
+.album .pv-guia strong { font: 900 1.16rem/1.05 var(--titular); text-align: center; text-wrap: balance; }
+.album .pv-guia small { align-self: end; padding: 3px 9px 4px; border-radius: 99px; background: var(--tinta); color: var(--crema); font-size: .92rem; font-weight: 650; line-height: 1.2; text-align: center; animation: pv-dice 220ms var(--sale); }
+.pv-guia[data-mira] { z-index: 1; border-color: var(--tinta); background: var(--crema); box-shadow: 0 6px 0 var(--tinta); transform: translateY(-6px) rotate(-1.5deg) scale(1.05); }
+.pv-guia[data-visto=no] { background: rgb(255 255 255 / .14); } .pv-guia[data-visto=no] .dibujo { opacity: .38; }
+.pv-guia[data-visto=si] { border-color: var(--tinta); background: var(--crema); } .album .pv-guia[data-visto=si] small { background: var(--sol); color: var(--tinta); }
+/* La que no es nuestra: lleva al planificador del mundo entero. */
+.album .pv-mundo { border: 3px dashed rgb(58 26 14 / .45); background: none; text-decoration: none; } .pv-mundo svg { width: 52px; height: 52px; stroke-width: 1.8; } .album .pv-mundo small { padding: 0; background: none; color: inherit; animation: none; }
+@media (hover: hover) and (pointer: fine) { .pv-guia:not(:disabled):hover { background: var(--crema); } }
 
-.pv-nube { grid-area: nube; display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; gap: 12px; margin: 20px 0 16px -14px; }
+.pv-nube { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 16px; }
 .pv-nube canvas:not(.pv-nube-3d) { display: block; width: 196px; height: 163px; cursor: pointer; touch-action: manipulation; }
 /* En 3D el lienzo es cuadrado y lleva aire alrededor: sobresale de su caja sin mover el texto. */
 .pv-nube > div { position: relative; }
@@ -25,9 +30,8 @@
 .pv-nube p span { animation: pv-dice 260ms var(--sale); }
 @keyframes pv-dice { from { opacity: 0; transform: translateY(7px); } }
 
-.pv-tablero { grid-area: mapa; }
 .pv-mapa { --k: 1; display: block; width: 100%; height: auto; overflow: visible; }
-.pv-tablero { aspect-ratio: 600 / 640; }
+.pv-tablero { width: min(100%, 540px); margin: 0 auto; aspect-ratio: 600 / 640; }
 .pv-mar { fill: #8ccbdf; } .pv-marco { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
 .pv-vecinos { fill: #e6d6b6; stroke: var(--tinta); stroke-width: 2; stroke-linejoin: round; }
 .pv-suelo { fill: #fbefd3; } .pv-barrio { fill: #f3cfa0; stroke: #b9743a; stroke-width: 3; stroke-dasharray: 9 6; }
@@ -52,7 +56,7 @@
 .pv-avion path { fill: #fff; stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 
 .pv-mandos { grid-area: mandos; }
-.album .pv-dias { display: flex; align-items: baseline; gap: .28em; font: 900 clamp(1.9rem, 2.6vw, 2.4rem)/1 var(--titular); }
+.album .pv-dias { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .28em; font: 900 clamp(1.9rem, 2.6vw, 2.4rem)/1 var(--titular); }
 .pv-dias output { display: inline-block; min-width: 1.35em; color: var(--acento); font-size: 1.5em; text-align: center; animation: pv-salta 260ms var(--rebota); }
 @keyframes pv-salta { from { transform: translateY(-5px) scale(1.14); } }
 .pv-regla { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin: 10px 0 22px; }
@@ -63,7 +67,17 @@
 .pv-regla input::-webkit-slider-thumb { width: 52px; height: 52px; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--sol); box-shadow: 0 4px 0 var(--tinta); appearance: none; -webkit-appearance: none; }
 .pv-regla input::-moz-range-thumb { width: 46px; height: 46px; border: 3px solid var(--tinta); border-radius: 50% 46% 52% 48%; background: var(--sol); box-shadow: 0 4px 0 var(--tinta); }
 
-.album .pv-frase { margin: 0 0 22px; font-size: clamp(1.3rem, 1.7vw, 1.5rem); line-height: 1.75; font-weight: 550; } .album .pv-frase strong { font-weight: 750; white-space: nowrap; }
+.pv-fichas { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+.album .pv-fichas legend { padding: 0 0 9px; font: 900 1.5rem/1.1 var(--titular); } .album .pv-fichas legend small { margin-left: 4px; font: 550 1rem/1 var(--letra); }
+.pv-fichas label { position: relative; cursor: pointer; touch-action: manipulation; } .pv-fichas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pv-fichas span { display: grid; place-items: center; min-height: 48px; padding: 4px 17px; border: 3px solid var(--tinta); border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: rgb(255 255 255 / .35); font-weight: 700; font-size: 1.1rem; line-height: 1.1; transition: background-color 150ms ease, transform 130ms var(--sale), box-shadow 130ms var(--sale); }
+.pv-fichas :checked + span { background: var(--sol); box-shadow: 0 4px 0 var(--tinta); transform: translateY(-2px); } .pv-fichas :focus-visible + span { outline: 4px solid var(--tinta); outline-offset: 3px; }
+.pv-mandos .button:disabled { opacity: .6; cursor: default; }
+
+.pv-sale { margin-top: 18px; } .album .pv-aviso { margin: 0 0 12px; padding: 12px 18px; border-radius: 16px; background: rgb(255 255 255 / .42); }
+.pv-otras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 12px; } .pv-otras span { font-weight: 550; }
+.pv-otras button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+.album .pv-frase { margin: 0 0 16px; font-size: clamp(1.3rem, 1.7vw, 1.5rem); line-height: 1.75; font-weight: 550; } .album .pv-frase strong { font-weight: 750; white-space: nowrap; }
 .pv-hueco { position: relative; display: inline-block; padding: 0 3px; border-bottom: 3px dashed var(--acento); color: var(--acento); font-weight: 750; line-height: 1.35; white-space: nowrap; }
 .pv-hueco:focus-within { outline: 4px solid var(--tinta); outline-offset: 1px; border-radius: 6px; }
 .pv-hueco :is(select, input) { position: absolute; inset: -8px 0; width: 100%; height: calc(100% + 16px); min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
@@ -71,13 +85,15 @@
 .album .pv-despues { margin: 16px 0 0; max-width: 44ch; font-size: 1.05rem; }
 
 @media (max-width: 860px) {
-  .pv { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'titulo' 'nube' 'mapa' 'mandos'; }
-  .pv-nube { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; margin: 22px 0 14px -8px; }
+  .pv { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'titulo' 'mandos' 'escena'; grid-template-rows: none; }
+  .pv-nube { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; margin: 30px 0 14px; }
   .pv-nube canvas:not(.pv-nube-3d) { width: 132px; height: 110px; }
   .album .pv-nube p { min-height: 122px; padding: 12px 16px; font-size: 1.09rem; }
   .pv-tablero { width: min(100%, 520px); margin: 0 auto 10px; }
   .pv-lamina { display: none; }
-  .album .pv-mandos .button { width: 100%; }
+  .album :is(.pv-mandos, .pv-sale) .button { width: 100%; }
+  .album .pv-guias { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; } .pv-guia { grid-template-rows: 62px auto 1fr; min-height: 140px; padding: 9px 3px 8px; } .album .pv-guia .dibujo { width: 66px; } .album .pv-guia .dibujo img { max-height: 62px; } .album .pv-guia strong { font-size: 1.08rem; } .album .pv-guia small { padding-inline: 6px; font-size: .86rem; }
+  .pv-fichas { gap: 9px; } .pv-fichas span { padding-inline: 13px; }
 }
 @media (max-width: 350px) { .pv-nube { grid-template-columns: 96px minmax(0, 1fr); } .pv-nube canvas:not(.pv-nube-3d) { width: 96px; height: 80px; } }
-@media (prefers-reduced-motion: reduce) { .pv-olas path, .pv-lamina, .pv-nube p span, .pv-dias output { animation: none; } .pv-rotulo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pv-olas path, .pv-lamina, .pv-nube p span, .pv-dias output, .pv-guia small { animation: none; } .pv-guia { transition: none; } .pv-rotulo { transition: none; } }
