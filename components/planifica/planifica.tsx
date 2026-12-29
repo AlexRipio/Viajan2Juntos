@@ -2,10 +2,11 @@
 
 import { ArrowRight, BookOpen, Globe, Minus, Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import Link from 'next/link'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { tapaDe } from '@/components/album/colores'
 import { Dibujo } from '@/components/album/dibujos'
 import type { GestoNube } from '@/components/mascota/nube-viva'
-import { salidas } from '@/components/planificador/salidas'
 import type { Mapa } from './datos'
 import type { Gusto } from '@/src/data/planes/tipos'
 import { sumar } from '@/src/lib/planear'
@@ -22,9 +23,8 @@ const textos = {
   saludo: 'Cuéntame qué buscas y miro en nuestras guías. O toca una y te enseño su ruta.',
   explorar: 'Explorar nuestras guías',
   otraVez: 'Explorar otra vez',
+  guia: 'Ver la guía',
   montar: 'Montar este viaje',
-  despues: 'Te llevas la ruta día a día, los vuelos buscados y una cama en cada parada.',
-  despuesCiudad: 'Te llevas las visitas repartidas por días, los vuelos buscados y dónde dormir.',
 }
 
 const DIAS: [min: number, max: number] = [3, 21]
@@ -34,12 +34,17 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 /** Lo que tarda en mirar cada guía. */
 const PASO = 380
 
-const formato = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const valida = (fecha: string) => /^\d{4}-\d{2}-\d{2}$/.test(fecha) && !Number.isNaN(Date.parse(fecha))
 const euros = (n: number) => `${n.toLocaleString('es-ES', { useGrouping: 'always' })} €`
 const lista = (cosas: string[]) => (cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} ${/^h?[ií]/i.test(cosas.at(-1)!) ? 'e' : 'y'} ${cosas.at(-1)}`)
 const minuscula = (t: string) => t[0].toLowerCase() + t.slice(1)
 const enCalma = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Si sobre ese color se lee mejor la crema que la tinta. */
+function legible(color: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 2.2)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.19
+}
 
 /** El segundo sábado de ese mes; si ya está encima, el del año que viene. */
 function sabadoDe(mes: number) {
@@ -67,9 +72,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
   const [hallados, setHallados] = useState<Hallazgo[]>([])
   const [vistas, setVistas] = useState(0)
   const [slug, setSlug] = useState('')
-  const [desde, setDesde] = useState('MAD')
   const [ida, setIda] = useState('')
-  const [minimo, setMinimo] = useState<string>()
   const [frase, setFrase] = useState('')
   const [gesto, setGesto] = useState<{ nombre: GestoNube; vez: number }>({ nombre: 'saluda', vez: 0 })
   const nube = useRef<{ mirar: (x?: number, y?: number) => void } | null>(null)
@@ -81,7 +84,6 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
   // La fecha de hoy solo se sabe en el navegador: la página está hecha de antes.
   useEffect(() => {
     const mes = Number(salidaInicial().slice(5, 7)) - 1
-    setMinimo(hoy())
     setIda(sabadoDe(mes))
     setBusca((b) => ({ ...b, mes }))
   }, [])
@@ -160,10 +162,15 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
   const abierta = fase === 'explora' ? mapas[vistas] : undefined
   const dice = fase === 'explora' ? (abierta ? `Abro la de ${abierta.nombre}… (${vistas + 1} de ${mapas.length})` : 'Ya las tengo todas. Me quedo con…') : frase || textos.saludo
   const otras = hallados.filter((h) => h.slug !== slug && !h.peros.length).slice(0, 2)
-  const origen = salidas.find(([iata]) => iata === desde)![1]
+  const montar = mapa ? `/planifica?${new URLSearchParams({ a: mapa.slug, desde: 'MAD', ida, dias: String(dias), personas: '2', ...(busca.gustos.length && { gustos: busca.gustos.join() }), ...(Number.isFinite(busca.tope) && { tope: String(busca.tope * 2) }) })}` : ''
   const p = (busca.dias - DIAS[0]) / (DIAS[1] - DIAS[0])
 
+  // Con un viaje delante, el apartado entero se pone de su color.
+  const tapa = mapa && tapaDe(mapa.slug)
+  const oscuro = tapa && legible(tapa.fondo)
+
   return (
+    <section className="planifica" id="explorar" aria-labelledby="planifica-titulo" style={tapa && { '--fondo': tapa.fondo, '--texto': oscuro ? 'var(--crema)' : 'var(--tinta)', '--acento': oscuro ? '#ffd58a' : 'var(--tinta)' } as CSSProperties}>
     <div className="section-shell pv" data-fase={fase}>
       <div className="pv-titulo">
         <span className="eyebrow">{textos.cintillo}</span>
@@ -188,7 +195,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
         <fieldset className="pv-fichas">
           <legend>Me apetece</legend>
           {GUSTOS.map(([g, nombre]) => (
-            <label key={g}><input type="checkbox" checked={busca.gustos.includes(g)} onChange={(e) => cambiar({ gustos: e.target.checked ? [...busca.gustos, g] : busca.gustos.filter((x) => x !== g) })} /><span>{nombre}</span></label>
+            <label key={g} data-color={g}><input type="checkbox" checked={busca.gustos.includes(g)} onChange={(e) => cambiar({ gustos: e.target.checked ? [...busca.gustos, g] : busca.gustos.filter((x) => x !== g) })} /><span>{nombre}</span></label>
           ))}
         </fieldset>
         <fieldset className="pv-fichas">
@@ -218,7 +225,7 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
               {mapas.map((m, i) => {
                 const h = fase === 'explora' && i < vistas ? hallados.find((x) => x.slug === m.slug) : undefined
                 return (
-                  <li key={m.slug}>
+                  <li key={m.slug} style={{ '--tapa': tapaDe(m.slug).fondo, '--letra-tapa': legible(tapaDe(m.slug).fondo) ? 'var(--crema)' : 'var(--tinta)' } as CSSProperties}>
                     <button type="button" className="pv-guia" disabled={fase === 'explora'} data-mira={m === abierta || undefined} data-visto={h && (h.peros.length ? 'no' : 'si')} onClick={() => elegir(m, m.ciudad ? `${m.nombre}, ${caben(m, busca.dias)} días. Cada color es un día.` : `${m.nombre}, ${caben(m, busca.dias)} días. Esta sería la ruta.`)}>
                       <Dibujo slug={m.slug} sizes="120px" />
                       <strong>{m.nombre}</strong>
@@ -233,27 +240,12 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
         </AnimatePresence>
 
         {mapa && fase === 'sale' && (
-          <form className="pv-sale" action="/planifica" method="get" onSubmit={() => hacer('aplaude')}>
+          <div className="pv-sale">
             {aviso && <p className="pv-aviso">{aviso}</p>}
-            <p className="pv-frase">
-              Salgo de{' '}
-              <Hueco texto={origen}>
-                <select name="desde" aria-label="Desde dónde sales" value={desde} onChange={(e) => setDesde(e.target.value)}>
-                  {salidas.map(([iata, nombre]) => <option value={iata} key={iata}>{nombre}</option>)}
-                </select>
-              </Hueco>{' '}
-              el{' '}
-              <Hueco texto={valida(ida) ? formato.format(new Date(ida)) : 'día que quieras'}>
-                <CampoFecha name="ida" aria-label="Qué día sales" required value={ida} min={minimo} onChange={(e) => setIda(e.target.value)} />
-              </Hueco>.
-            </p>
-            <input type="hidden" name="a" value={mapa.slug} />
-            <input type="hidden" name="dias" value={dias} />
-            <input type="hidden" name="personas" value="2" />
-            {busca.gustos.length > 0 && <input type="hidden" name="gustos" value={busca.gustos.join()} />}
-            {Number.isFinite(busca.tope) && <input type="hidden" name="tope" value={busca.tope * 2} />}
-            <button className="button" data-analytics-event="planner_home_start" data-analytics-label={mapa.nombre}>{textos.montar} <ArrowRight aria-hidden="true" /></button>
-            <p className="pv-despues">{mapa.ciudad ? textos.despuesCiudad : textos.despues}</p>
+            <div className="pv-botones">
+              <Link className="button" href={`/viajes/${mapa.slug}`}>{textos.guia} <ArrowRight aria-hidden="true" /></Link>
+              <Link className="button button-crema" href={montar} data-analytics-event="planner_home_start" data-analytics-label={mapa.nombre}>{textos.montar}</Link>
+            </div>
             <div className="pv-otras">
               {otras.length > 0 && <span>{otras.length > 1 ? 'También encajan' : 'También encaja'}</span>}
               {otras.map((h) => {
@@ -262,18 +254,15 @@ export function Planifica({ mapas }: { mapas: Mapa[] }) {
               })}
               <button type="button" onClick={() => { setFase('pide'); setSlug(''); setFrase('') }}>Ver todas las guías</button>
             </div>
-          </form>
+          </div>
         )}
       </div>
     </div>
+    </section>
   )
 }
 
 /** Una palabra de la frase que se puede cambiar: se ve el texto y encima, transparente, está el control del sistema. */
 function Hueco({ texto, children }: { texto: string; children: ReactNode }) {
   return <span className="pv-hueco"><span aria-hidden="true">{texto}</span>{children}</span>
-}
-
-function CampoFecha(props: ComponentProps<'input'>) {
-  return <input type="date" {...props} onClick={(e) => { try { e.currentTarget.showPicker() } catch { /* el navegador ya abre el suyo */ } }} />
 }

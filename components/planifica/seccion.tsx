@@ -2,12 +2,7 @@ import './planifica.css'
 import { mapas } from './datos'
 import { Planifica } from './planifica'
 
-/** Entrada al planificador desde la portada. Solo ofrece las guías que ya lo tienen. */
+/** Explorador de guías de la portada. Solo ofrece las que ya tienen plan. */
 export function SeccionPlanifica() {
-  if (!mapas.length) return null
-  return (
-    <section className="planifica" id="planificador" aria-labelledby="planifica-titulo">
-      <Planifica mapas={mapas} />
-    </section>
-  )
+  return mapas.length ? <Planifica mapas={mapas} /> : null
 }

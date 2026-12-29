@@ -1,5 +1,5 @@
 /* Planificador en la portada: el país flota en su mar y la ruta es un hilo que se estira con los días. */
-.album > section.planifica { --fondo: var(--cielo); --texto: var(--tinta); --acento: #8a2616; --borde: var(--ola); }
+.album > section.planifica { --fondo: var(--cielo); --texto: var(--tinta); --acento: #8a2616; --borde: var(--ola); transition: background-color 600ms ease; } .album > section.planifica::before { transition: background-color 600ms ease; }
 .pv { display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 12fr); grid-template-areas: 'titulo escena' 'mandos escena'; grid-template-rows: auto 1fr; column-gap: clamp(28px, 5vw, 80px); align-items: start; }
 .pv-titulo { grid-area: titulo; } .album .pv-titulo h2 { max-width: 11ch; font-size: clamp(2.7rem, 5vw, 4.5rem); } .album .pv-titulo p { max-width: 46ch; margin: 16px 0 24px; font-size: 1.16rem; }
 .pv-escena { grid-area: escena; min-width: 0; }
@@ -7,17 +7,17 @@
 /* Las guías, puestas sobre la mesa. La que se está mirando se levanta; las que no encajan se apagan y dicen por qué. */
 .album .pv-guias { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
 .pv-guias li { display: grid; margin: 0; }
-.pv-guia { position: relative; display: grid; grid-template-rows: 84px auto 1fr; justify-items: center; align-items: center; gap: 6px; min-height: 158px; padding: 12px 6px 10px; border: 3px solid transparent; border-radius: 20px 16px 22px 15px / 16px 22px 15px 20px; background: rgb(255 255 255 / .28); color: var(--tinta); font: inherit; cursor: pointer; touch-action: manipulation; transition: background-color 180ms ease, border-color 180ms ease, opacity 220ms ease, transform 260ms var(--rebota), box-shadow 180ms ease; }
-.pv-guia:disabled { color: var(--tinta); opacity: 1; cursor: default; } .pv-guia:active:not(:disabled) { transform: scale(.96); }
+.pv-guia { position: relative; display: grid; grid-template-rows: 84px auto 1fr; justify-items: center; align-items: center; gap: 6px; min-height: 158px; padding: 12px 6px 10px; border: 3px solid transparent; border-radius: 20px 16px 22px 15px / 16px 22px 15px 20px; background: var(--tapa); color: var(--letra-tapa); font: inherit; cursor: pointer; touch-action: manipulation; transition: background-color 180ms ease, border-color 180ms ease, opacity 220ms ease, transform 260ms var(--rebota), box-shadow 180ms ease; }
+.pv-guia:disabled { color: var(--letra-tapa); opacity: 1; cursor: default; } .pv-guia:active:not(:disabled) { transform: scale(.96); }
 .album .pv-guia .dibujo { width: 84px; } .album .pv-guia .dibujo img { max-height: 84px; object-fit: contain; }
 .album .pv-guia strong { font: 900 1.16rem/1.05 var(--titular); text-align: center; text-wrap: balance; }
 .album .pv-guia small { align-self: end; padding: 3px 9px 4px; border-radius: 99px; background: var(--tinta); color: var(--crema); font-size: .92rem; font-weight: 650; line-height: 1.2; text-align: center; animation: pv-dice 220ms var(--sale); }
-.pv-guia[data-mira] { z-index: 1; border-color: var(--tinta); background: var(--crema); box-shadow: 0 6px 0 var(--tinta); transform: translateY(-6px) rotate(-1.5deg) scale(1.05); }
-.pv-guia[data-visto=no] { background: rgb(255 255 255 / .14); } .pv-guia[data-visto=no] .dibujo { opacity: .38; }
-.pv-guia[data-visto=si] { border-color: var(--tinta); background: var(--crema); } .album .pv-guia[data-visto=si] small { background: var(--sol); color: var(--tinta); }
+.pv-guia[data-mira] { z-index: 1; border-color: var(--tinta); box-shadow: 0 6px 0 var(--tinta); transform: translateY(-6px) rotate(-1.5deg) scale(1.05); }
+.pv-guia[data-visto=no] { background: color-mix(in oklab, var(--tapa) 22%, var(--cielo)); color: var(--tinta); } .pv-guia[data-visto=no] .dibujo { opacity: .38; }
+.pv-guia[data-visto=si] { border-color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); } .album .pv-guia[data-visto=si] small { background: var(--sol); color: var(--tinta); }
 /* La que no es nuestra: lleva al planificador del mundo entero. */
-.album .pv-mundo { border: 3px dashed rgb(58 26 14 / .45); background: none; text-decoration: none; } .pv-mundo svg { width: 52px; height: 52px; stroke-width: 1.8; } .album .pv-mundo small { padding: 0; background: none; color: inherit; animation: none; }
-@media (hover: hover) and (pointer: fine) { .pv-guia:not(:disabled):hover { background: var(--crema); } }
+.album .pv-mundo { border: 3px dashed rgb(58 26 14 / .45); background: none; color: var(--tinta); text-decoration: none; } .pv-mundo svg { width: 52px; height: 52px; stroke-width: 1.8; } .album .pv-mundo small { padding: 0; background: none; color: inherit; animation: none; }
+@media (hover: hover) and (pointer: fine) { .pv-guia:not(:disabled):hover { border-color: var(--tinta); transform: translateY(-4px) rotate(-1deg); } }
 
 .pv-nube { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 16px; }
 .pv-nube canvas:not(.pv-nube-3d) { display: block; width: 196px; height: 163px; cursor: pointer; touch-action: manipulation; }
@@ -25,7 +25,7 @@
 .pv-nube > div { position: relative; }
 .pv-nube .pv-nube-3d { position: absolute; bottom: -12%; left: 50%; width: 118%; height: auto; aspect-ratio: 1; translate: -50% 0; touch-action: pan-y; }
 .pv-nube > div:has(.pv-nube-3d) { aspect-ratio: 196 / 163; }
-.album .pv-nube p { position: relative; display: grid; align-items: center; min-height: 104px; margin: 0; padding: 14px 20px; border-radius: 20px; background: var(--sol); font-size: 1.18rem; line-height: 1.36; font-weight: 600; }
+.album .pv-nube p { position: relative; display: grid; align-items: center; min-height: 104px; margin: 0; padding: 14px 20px; border-radius: 20px; background: var(--sol); color: var(--tinta); font-size: 1.18rem; line-height: 1.36; font-weight: 600; }
 .pv-nube p::before { content: ''; position: absolute; top: 50%; left: -8px; width: 18px; height: 18px; border-radius: 3px; background: inherit; transform: translateY(-50%) rotate(45deg); }
 .pv-nube p span { animation: pv-dice 260ms var(--sale); }
 @keyframes pv-dice { from { opacity: 0; transform: translateY(7px); } }
@@ -42,7 +42,7 @@
 .pv-olas path:nth-child(even) { animation-delay: -2.4s; animation-duration: 6.4s; }
 @keyframes pv-ola { from { transform: translateX(-9px); } to { transform: translateX(11px); } }
 .pv-lamina { transform-box: fill-box; transform-origin: 50% 90%; animation: mece 4.4s ease-in-out infinite alternate; }
-.pv-orilla { fill: none; stroke: #c4e6f0; stroke-width: 34; stroke-linejoin: round; }
+.pv-orilla { fill: none; stroke: color-mix(in oklab, var(--fondo) 62%, #fff); stroke-width: 34; stroke-linejoin: round; }
 .pv-canto { fill: var(--tinta); stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
 .pv-tierra { fill: var(--crema); stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
 .pv-pendiente { r: calc(5px * var(--k)); fill: #c9a98a; }
@@ -55,7 +55,7 @@
 .pv-nombre { fill: var(--tinta); stroke: var(--crema); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; font: 900 23px/1 var(--titular); }
 .pv-avion path { fill: #fff; stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 
-.pv-mandos { grid-area: mandos; }
+.pv-mandos { --texto: var(--tinta); --acento: #a83a1f; grid-area: mandos; padding: 22px 24px 24px; border: 3px solid var(--tinta); border-radius: 26px 22px 28px 20px / 22px 28px 20px 26px; background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); }
 .album .pv-dias { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .28em; font: 900 clamp(1.9rem, 2.6vw, 2.4rem)/1 var(--titular); }
 .pv-dias output { display: inline-block; min-width: 1.35em; color: var(--acento); font-size: 1.5em; text-align: center; animation: pv-salta 260ms var(--rebota); }
 @keyframes pv-salta { from { transform: translateY(-5px) scale(1.14); } }
@@ -70,19 +70,19 @@
 .pv-fichas { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
 .album .pv-fichas legend { padding: 0 0 9px; font: 900 1.5rem/1.1 var(--titular); } .album .pv-fichas legend small { margin-left: 4px; font: 550 1rem/1 var(--letra); }
 .pv-fichas label { position: relative; cursor: pointer; touch-action: manipulation; } .pv-fichas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pv-fichas span { display: grid; place-items: center; min-height: 48px; padding: 4px 17px; border: 3px solid var(--tinta); border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: rgb(255 255 255 / .35); font-weight: 700; font-size: 1.1rem; line-height: 1.1; transition: background-color 150ms ease, transform 130ms var(--sale), box-shadow 130ms var(--sale); }
-.pv-fichas :checked + span { background: var(--sol); box-shadow: 0 4px 0 var(--tinta); transform: translateY(-2px); } .pv-fichas :focus-visible + span { outline: 4px solid var(--tinta); outline-offset: 3px; }
+.pv-fichas span { display: grid; place-items: center; min-height: 48px; padding: 4px 17px; border: 3px solid var(--tinta); border-radius: 16px 13px 17px 12px / 13px 17px 12px 16px; background: color-mix(in oklab, var(--ficha, var(--sol)) 24%, var(--crema)); font-weight: 700; font-size: 1.1rem; line-height: 1.1; transition: background-color 150ms ease, transform 130ms var(--sale), box-shadow 130ms var(--sale); }
+.pv-fichas [data-color=playa] { --ficha: #4db4e6; } .pv-fichas [data-color=naturaleza] { --ficha: #7dbb5c; } .pv-fichas [data-color=cultura] { --ficha: #ee8a5f; }
+.pv-fichas :checked + span { background: var(--ficha, var(--sol)); box-shadow: 0 4px 0 var(--tinta); transform: translateY(-2px); } .pv-fichas :focus-visible + span { outline: 4px solid var(--tinta); outline-offset: 3px; }
 .pv-mandos .button:disabled { opacity: .6; cursor: default; }
 
-.pv-sale { margin-top: 18px; } .album .pv-aviso { margin: 0 0 12px; padding: 12px 18px; border-radius: 16px; background: rgb(255 255 255 / .42); }
+.pv-sale { margin-top: 18px; } .album .pv-aviso { margin: 0 0 16px; padding: 12px 18px; border-radius: 16px; background: var(--crema); color: var(--tinta); }
+.pv-botones { display: flex; flex-wrap: wrap; gap: 14px; }
 .pv-otras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 12px; } .pv-otras span { font-weight: 550; }
 .pv-otras button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
-.album .pv-frase { margin: 0 0 16px; font-size: clamp(1.3rem, 1.7vw, 1.5rem); line-height: 1.75; font-weight: 550; } .album .pv-frase strong { font-weight: 750; white-space: nowrap; }
 .pv-hueco { position: relative; display: inline-block; padding: 0 3px; border-bottom: 3px dashed var(--acento); color: var(--acento); font-weight: 750; line-height: 1.35; white-space: nowrap; }
 .pv-hueco:focus-within { outline: 4px solid var(--tinta); outline-offset: 1px; border-radius: 6px; }
 .pv-hueco :is(select, input) { position: absolute; inset: -8px 0; width: 100%; height: calc(100% + 16px); min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .pv-hueco:hover { background: rgb(255 255 255 / .45); } }
-.album .pv-despues { margin: 16px 0 0; max-width: 44ch; font-size: 1.05rem; }
 
 @media (max-width: 860px) {
   .pv { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'titulo' 'mandos' 'escena'; grid-template-rows: none; }
@@ -92,8 +92,9 @@
   .pv-tablero { width: min(100%, 520px); margin: 0 auto 10px; }
   .pv-lamina { display: none; }
   .album :is(.pv-mandos, .pv-sale) .button { width: 100%; }
+  .pv-mandos { margin: 0 -6px; padding: 18px 14px 20px; } .album .pv-dias { font-size: 1.62rem; } .pv-fichas span { min-height: 46px; font-size: 1.02rem; }
   .album .pv-guias { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; } .pv-guia { grid-template-rows: 62px auto 1fr; min-height: 140px; padding: 9px 3px 8px; } .album .pv-guia .dibujo { width: 66px; } .album .pv-guia .dibujo img { max-height: 62px; } .album .pv-guia strong { font-size: 1.08rem; } .album .pv-guia small { padding-inline: 6px; font-size: .86rem; }
-  .pv-fichas { gap: 9px; } .pv-fichas span { padding-inline: 13px; }
+  .pv-fichas { gap: 9px; } .pv-fichas span { padding-inline: 10px; } .pv-fichas { gap: 7px; }
 }
 @media (max-width: 350px) { .pv-nube { grid-template-columns: 96px minmax(0, 1fr); } .pv-nube canvas:not(.pv-nube-3d) { width: 96px; height: 80px; } }
 @media (prefers-reduced-motion: reduce) { .pv-olas path, .pv-lamina, .pv-nube p span, .pv-dias output, .pv-guia small { animation: none; } .pv-guia { transition: none; } .pv-rotulo { transition: none; } }

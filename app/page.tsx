@@ -8,6 +8,8 @@ import { KineticWords, Reveal } from '@/components/reveal'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { guiasConPlan } from '@/components/viaje/guias'
+import { BuscadorPortada } from '@/components/viaje/portada'
 import { WorldTravelMap } from '@/components/world-travel-map'
 import { metaPagina } from '@/src/lib/seo'
 
@@ -73,6 +75,8 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      <BuscadorPortada guias={guiasConPlan} />
 
       <SiteFooter />
     </main>
