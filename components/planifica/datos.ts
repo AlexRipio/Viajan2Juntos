@@ -5,10 +5,11 @@ import mundo from 'world-atlas/countries-10m.json'
 import { trips } from '@/data/site'
 import { guias } from '@/src/data/guias'
 import { planes } from '@/src/data/planes'
-import type { Plan } from '@/src/data/planes/tipos'
+import type { Gusto, Plan } from '@/src/data/planes/tipos'
 import { planear, sumar } from '@/src/lib/planear'
 import { visitas } from './ciudades'
 import { aeropuertos, sueltas } from './coordenadas'
+import { flojas } from './epocas'
 import planos from './planos.json'
 
 /* Se calcula al compilar: a la portada solo llegan el dibujo del país y las rutas ya resueltas, no los planes enteros. */
@@ -47,6 +48,11 @@ export type Mapa = {
   lamina: Punto
   /** Qué ruta toca: [mes][días - mínimo]. En una ciudad manda también el día de la semana en que se sale: [mes * 7 + día][días - mínimo]. */
   cual: number[][]
+  /** Lo que cuesta por persona, sin vuelos y siendo dos: [mes][días - mínimo]. */
+  precios: number[][]
+  /** De 0 a 1, cuánto hay de cada cosa cada mes. */
+  gustos: Record<Gusto, number[]>
+  floja?: { meses: number[]; porque: string }
 }
 
 type Trozo = Feature<Polygon>
@@ -98,6 +104,18 @@ const redondo = (n: number) => Math.round(n * 10) / 10
 
 const avisosDe = (plan: Plan) => Array.from({ length: 12 }, (_, mes) => plan.avisos.find(({ meses }) => meses.includes(mes + 1))?.texto ?? null)
 
+/** Cuánto hay de playa, naturaleza y cultura cada mes: cuenta lo mejor de cada cosa y, menos, qué parte del destino ocupa. Lo que ese mes no se propone no suma. */
+function gustosDe(plan: Plan): Mapa['gustos'] {
+  const cosas = (plan.visitas ?? plan.paradas).map((c) => ({ ...c, vale: Array.isArray(c.valor) ? c.valor[0] ?? 0 : c.valor }))
+  const total = cosas.reduce((n, { vale }) => n + vale, 0)
+  const tope = Math.max(...cosas.map(({ vale }) => vale))
+  const mide = (g: Gusto) => Array.from({ length: 12 }, (_, mes) => {
+    const hay = cosas.map(({ vale, gustos, fuera, floja }) => (fuera?.meses.includes(mes + 1) ? 0 : vale * (floja?.meses.includes(mes + 1) ? floja.por : 1) * (gustos[g] ?? 0)))
+    return Math.round((0.6 * (Math.max(...hay) / tope) + 0.4 * (hay.reduce((x, y) => x + y, 0) / total)) * 100) / 100
+  })
+  return { playa: mide('playa'), naturaleza: mide('naturaleza'), cultura: mide('cultura') }
+}
+
 function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   if (plan.visitas) return ciudadDe(slug, nombre, plan)
   const paradas = guias[slug]?.paradas.map(({ id, en }) => [id, en] as const) ?? Object.entries(sueltas[slug] ?? {})
@@ -110,6 +128,7 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   const vistas = new Map<string, number>()
   const avisos = avisosDe(plan)
   const comparadas: number[][] = Array.from({ length: 12 }, () => [])
+  const precios: number[][] = Array.from({ length: 12 }, () => [])
   const cual = Array.from({ length: 12 }, (_, mes) =>
     Array.from({ length: max - min + 1 }, (_, i) => {
       const noches = min + i
@@ -119,6 +138,7 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
       const viaje = propuesta?.viajes.find(({ estilo }) => estilo === 'equilibrado')
       if (!viaje) return -1
       comparadas[mes][i] = propuesta!.comparadas
+      precios[mes][i] = Math.round(viaje.gastos.total / 2)
       // Las noches de paso, junto al aeropuerto, no son una parada del viaje.
       const estancias = viaje.estancias.filter(({ tramo }) => !tramo.fija)
       for (const { tramo } of estancias) nombres.set(tramo.parada, tramo.nombre)
@@ -165,6 +185,9 @@ function mapaDe(slug: string, nombre: string, plan: Plan): Mapa | null {
     avisos,
     comparadas,
     cual,
+    precios,
+    gustos: gustosDe(plan),
+    floja: flojas[slug],
   }
 }
 
@@ -181,6 +204,7 @@ function ciudadDe(slug: string, nombre: string, plan: Plan): Mapa | null {
   const rutas: Mapa['rutas'] = []
   const vistas = new Map<string, number>()
   const comparadas: number[][] = []
+  const precios: number[][] = Array.from({ length: 12 }, () => [])
   const cual = Array.from({ length: 84 }, (_, fila) =>
     Array.from({ length: max - min + 1 }, (_, i) => {
       const noches = min + i
@@ -189,6 +213,8 @@ function ciudadDe(slug: string, nombre: string, plan: Plan): Mapa | null {
       const propuesta = planear(plan, { ida: sale, vuelta: sumar(sale, noches + plan.aterriza), personas: 2 })
       const viaje = propuesta?.viajes.find(({ estilo }) => estilo === 'equilibrado') ?? propuesta?.viajes[0]
       ;(comparadas[fila] ??= [])[i] = propuesta?.comparadas ?? 0
+      // El precio, saliendo en sábado.
+      if (fila % 7 === 6) precios[Math.floor(fila / 7)][i] = Math.round((viaje?.gastos.total ?? 0) / 2)
       const ruta = (viaje?.visitas ?? []).filter(({ id }) => sitios[id]).map(({ id, dia }) => [id, dia] as [string, number])
       if (!ruta.length) return -1
       const clave = JSON.stringify(ruta)
@@ -237,6 +263,9 @@ function ciudadDe(slug: string, nombre: string, plan: Plan): Mapa | null {
     avisos: avisosDe(plan),
     comparadas,
     cual,
+    precios,
+    gustos: gustosDe(plan),
+    floja: flojas[slug],
   }
 }
 

@@ -8,8 +8,8 @@ import { KineticWords, Reveal } from '@/components/reveal'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { Entrada } from '@/components/viaje/entrada'
 import { guiasConPlan } from '@/components/viaje/guias'
+import { BuscadorPortada } from '@/components/viaje/portada'
 import { WorldTravelMap } from '@/components/world-travel-map'
 import { metaPagina } from '@/src/lib/seo'
 
@@ -29,8 +29,10 @@ export default function HomePage() {
         <p className="nota">Un blog de viajes en pareja</p>
         <h1>El mundo se vive mejor <em>juntos.</em></h1>
         <p className="planeta-intro">Somos Andrea y Alejandro. Viajamos para descubrir lugares, guardar historias y volver mirando el mundo de otra manera.</p>
-        <Entrada guias={guiasConPlan} />
-        <p className="planeta-enlaces"><Link href="/viajes">Ver las guías</Link><Link href="/nosotros">Conócenos</Link></p>
+        <div className="botones">
+          <Link className="button" href="/viajes">Ver las guías <ArrowRight size={20} /></Link>
+          <Link className="button button-crema" href="/nosotros">Conócenos <ArrowRight size={20} /></Link>
+        </div>
       </Planeta>
 
       <section className="home-purpose">
@@ -73,6 +75,8 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      <BuscadorPortada guias={guiasConPlan} />
 
       <SiteFooter />
     </main>

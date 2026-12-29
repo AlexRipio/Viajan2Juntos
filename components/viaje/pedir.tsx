@@ -98,7 +98,7 @@ function Grupo({ nombre, children }: { nombre: string; children: ReactNode }) {
   return <div className="vj-grupo" role="group" aria-label={nombre}><span>{nombre}</span><div>{children}</div></div>
 }
 
-function Contador({ nombre, valor, min, max, alCambiar }: { nombre: string; valor: number; min: number; max: number; alCambiar: (n: number) => void }) {
+export function Contador({ nombre, valor, min, max, alCambiar }: { nombre: string; valor: number; min: number; max: number; alCambiar: (n: number) => void }) {
   return (
     <div className="vj-celda vj-contador" role="group" aria-label={nombre}>
       <span>{nombre}</span>

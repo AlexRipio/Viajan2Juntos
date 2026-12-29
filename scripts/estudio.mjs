@@ -23,6 +23,8 @@
 //   node scripts/estudio.mjs anterior <id> <AAAA-MM-DD|no>  avisa de que otra versión ya salió en TikTok ese día
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
 //   node scripts/estudio.mjs recoger <carpeta>  copia ahí las fotos y los vídeos que han mandado, comprueba cada copia y solo entonces los borra del almacén
+//                                              (detrás de un proxy, con NODE_USE_ENV_PROXY=1)
+//   node scripts/estudio.mjs ocultar-envio <id>  quita de la lista de la app algo ya recogido
 //   node scripts/estudio.mjs soltar-actividad  desliga los aparatos que ven el registro de actividad (solo si Alex lo pide)
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
@@ -163,7 +165,7 @@ async function recoger(carpeta) {
       await rename(`${destino}.parte`, destino)
       await access(destino)
       await llamar(`envios/${id}`, { method: 'DELETE', body: JSON.stringify({ bytes: size }), tipo: 'application/json' })
-      const ficha = { archivo, autor, clase, nota, nombre, mandado: new Date(pedido).toISOString(), bytes, sha256: esperada }
+      const ficha = { id, archivo, autor, clase, nota, nombre, mandado: new Date(pedido).toISOString(), bytes, sha256: esperada }
       await appendFile(join(carpeta, 'recogidos.jsonl'), `${JSON.stringify(ficha)}\n`)
       recogidos.push(ficha)
     } catch (error) {
@@ -178,6 +180,7 @@ const [accion, valor, ...resto] = process.argv.slice(2)
 if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
 else if (accion === 'recoger' && valor) await recoger(valor)
+else if (accion === 'ocultar-envio' && valor) await llamar(`envios/${valor}`, { method: 'PATCH' })
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
 else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
@@ -209,4 +212,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | hashtags <hashtags.json> | leido <video-…> | recoger <carpeta> | soltar-actividad')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | hashtags <hashtags.json> | leido <video-…> | recoger <carpeta> | ocultar-envio <id> | soltar-actividad')

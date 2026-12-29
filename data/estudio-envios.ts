@@ -55,6 +55,8 @@ export type Envio = {
   estado: 'reservado' | 'recibido' | 'recogido' | 'perdido'
   /** Bytes descargados para recogerlo, contando reintentos. */
   bajado: number
+  /** No sale en la lista de la app. Sigue contando en los topes. */
+  oculto?: boolean
 }
 
 /** Si el almacén no contesta, se dice enseguida en vez de dejar la pantalla esperando. */
@@ -133,7 +135,7 @@ function resumir(envios: Envio[]) {
 
 export async function verEnvios() {
   const envios = await leer()
-  const mandados = envios.filter(({ estado }) => estado === 'recibido' || estado === 'recogido').sort((a, b) => b.pedido - a.pedido).slice(0, 30)
+  const mandados = envios.filter(({ estado, oculto }) => !oculto && (estado === 'recibido' || estado === 'recogido')).sort((a, b) => b.pedido - a.pedido).slice(0, 30)
   return {
     cupo: resumir(envios),
     mandados: mandados.map(({ id, autor, nombre, clase, nota, pedido, estado }) => ({ id, autor, nombre, clase, nota, estado, fecha: new Date(pedido).toISOString() })),
@@ -221,6 +223,14 @@ export async function direccionDeBajada(id: string) {
   const permiso = await issueSignedToken({ pathname: envio.ruta, operations: ['get'], validUntil, abortSignal: pronto() })
   const { presignedUrl } = await presignUrl(permiso, { operation: 'get', pathname: envio.ruta, access: 'private', validUntil })
   return { url: presignedUrl, bytes: envio.bytes }
+}
+
+/** Quita de la lista algo ya recogido, por ejemplo una prueba. */
+export async function ocultar(id: string) {
+  const envio = await buscar(id)
+  if (envio?.estado !== 'recogido') return false
+  await guardar({ ...envio, oculto: true })
+  return true
 }
 
 /** Borra el archivo del almacén. Hay que decir cuánto mide la copia: si no coincide, no se toca. */
