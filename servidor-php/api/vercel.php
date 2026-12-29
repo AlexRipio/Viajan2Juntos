@@ -7,7 +7,8 @@ declare(strict_types=1);
 const VERCEL = 'https://viajan2juntos.vercel.app';
 const PERMITIDAS = '#^/(estudio|revistas|familia|acceso|actualizar|api/(newsletter|familia|editor)|_next/static)(/|\?|$)#D';
 const DE_IDA = ['accept', 'accept-encoding', 'accept-language', 'authorization', 'content-type', 'cookie', 'if-none-match', 'if-modified-since', 'range', 'user-agent'];
-const DE_VUELTA = ['content-type', 'content-encoding', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'etag', 'last-modified', 'vary', 'set-cookie', 'location'];
+const DE_VUELTA = ['content-type', 'content-encoding', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'etag', 'last-modified', 'vary', 'set-cookie', 'location',
+    'x-content-type-options', 'referrer-policy', 'x-frame-options', 'permissions-policy', 'strict-transport-security', 'content-security-policy', 'x-robots-tag'];
 
 $ruta = $_SERVER['REQUEST_URI'];
 if (!preg_match(PERMITIDAS, $ruta) || strpos($ruta, '..') !== false) {
