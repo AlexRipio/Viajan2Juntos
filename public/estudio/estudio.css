@@ -813,3 +813,19 @@ dialog .aviso { margin-bottom: 12px; }
 .detalle summary { padding-inline: 10px; } .detalle summary::after { margin-left: 9px; }
 .detalle summary { white-space: normal; text-wrap: balance; }
 @media (min-width: 600px) { .abc .tipos:has(li:nth-child(4)) { max-width: 520px; } .tipos:has(li:nth-child(4)) strong { font-size: 19px; } }
+
+/* Mandar fotos y vídeos */
+.atajos { display: flex; flex-wrap: wrap; gap: 0 12px; }
+#vista .envios .titular { font-size: clamp(38px, 12.2vw, 72px); white-space: nowrap; }
+.envios { max-width: 640px; } .envios > p { font-size: 23px; line-height: 1.1; }
+.que-es { display: grid; gap: 6px; margin: 16px 0; font-size: 22px; } .que-es input { width: 100%; height: 52px; padding: 0 14px; border: 3px solid var(--tinta); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; background: var(--crema); color: var(--teja); font-size: 22px; }
+.elegir { width: 100%; min-height: 84px; font-size: clamp(26px, 8vw, 34px); cursor: pointer; } #elegir { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#elegir:focus-visible + .elegir { outline: 4px solid var(--crema); outline-offset: 4px; } #elegir:disabled + .elegir { background: none; color: inherit; border-style: dashed; box-shadow: none; opacity: .75; pointer-events: none; }
+.envios > .cupo { margin: 14px 0; padding: 10px 14px 12px; border: 3px solid var(--tinta); border-radius: 18px 14px 20px 13px; background: var(--fondo-mar); font-size: 23px; transition: background-color 200ms ease, color 200ms ease; }
+.cupo[data-como=poco] { background: var(--sol); color: var(--tinta); } .cupo[data-como=lleno] { background: var(--crema); color: var(--teja); }
+.subiendo, .mandados ul { margin: 0; padding: 0; list-style: none; } .subiendo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 2px solid rgb(246 233 210 / .35); font-size: 21px; line-height: 1.1; }
+.subiendo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .subiendo span { font-variant-numeric: tabular-nums; } .subiendo .no-cierres { display: block; border: 0; font-weight: 700; }
+.subiendo [data-estado=mal] span { grid-column: 1 / -1; } .subiendo .enlace { justify-self: start; padding-left: 0; }
+.subiendo progress { grid-column: 1 / -1; width: 100%; height: 16px; border: 3px solid var(--tinta); border-radius: 9px; background: var(--crema); overflow: hidden; appearance: none; -webkit-appearance: none; }
+.subiendo progress::-webkit-progress-bar { background: var(--crema); } .subiendo progress::-webkit-progress-value { background: var(--sol); transition: inline-size 200ms linear; } .subiendo progress::-moz-progress-bar { background: var(--sol); }
+.mandados h2 { margin-top: 24px; font-size: 32px; } .mandados li { padding: 9px 0; border-top: 2px solid rgb(246 233 210 / .35); font-size: 21px; line-height: 1.15; } .mandados b { display: block; overflow-wrap: anywhere; }

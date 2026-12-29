@@ -2,6 +2,7 @@ import { crearAvisos } from './avisos.js'
 import { pintarRegistro } from './actividad.js'
 import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
+import { crearEnvios } from './envios.js'
 import { pintarIdeas } from './ideas.js'
 import { pintarVideo, pintarVideos, sinVotar } from './videos.js'
 import { crearLibro } from './libro.js'
@@ -89,16 +90,17 @@ async function pedir(ruta, opciones) {
     location.reload()
   } else if (respuesta.ok) sessionStorage.removeItem('renovada')
   const datos = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status })
+  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status, motivo: datos.motivo, datos })
   return datos
 }
 
 let videos = null // las ideas de vídeos por valorar
+let sePuedeMandar = false // hay almacén para fotos y vídeos
 let version // la de la app con la que se ha entrado
 let hayVersionNueva = false
 const cargar = async () => {
   let app
-  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo, videos } = await pedir('/estudio/piezas'))
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo, videos, envios: sePuedeMandar } = await pedir('/estudio/piezas'))
   version ??= app
   if (app !== version) hayVersionNueva = true
   ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
@@ -543,6 +545,7 @@ function pintarLasIdeas(nuevo) {
     titulo: titular('IDEAS'),
     barca: () => plantilla('t-barca'),
     deVideos: videos && el('button', { class: 'boton de-videos', type: 'button', onclick: () => ir('videos') }, videos.titulo, sinVotar(videos, ideas.hilo, quien).length > 0 && el('span', { class: 'sello' }, `${sinVotar(videos, ideas.hilo, quien).length} SIN VOTAR`)),
+    deEnvios: sePuedeMandar && el('button', { class: 'boton de-videos', type: 'button', onclick: () => ir('envios') }, 'MANDAR FOTOS Y VÍDEOS'),
     lanzar({ hablando, sobre }) {
       abrirHoja(ideas, 'idea', { sobre })
       if (hablando) grabar()
@@ -551,6 +554,10 @@ function pintarLasIdeas(nuevo) {
   }))
   darPorVisto(ideas)
 }
+
+/* ---------- Fotos y vídeos ---------- */
+
+const envios = crearEnvios({ pedir, quien: () => quien, titulo: () => titular('FOTOS Y VÍDEOS'), anunciar, volver: () => ir('ideas') })
 
 /* ---------- Ideas de vídeos ---------- */
 
@@ -569,7 +576,7 @@ function fichaSuelta(id) {
 
 function pintarLosVideos() {
   const comun = {
-    videos, hilo: ideas.hilo, quien, personas: PERSONAS, ir, votar,
+    videos, hilo: ideas.hilo, quien, personas: PERSONAS, ir, votar, sePuedeMandar,
     contar({ hablando, ...sitio }) {
       abrirHoja(ideas, 'idea', sitio)
       if (hablando) grabar()
@@ -1233,9 +1240,10 @@ function pintar() {
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   const enIdeas = !pieza && location.hash === '#ideas'
+  const enEnvios = !pieza && sePuedeMandar && location.hash === '#envios'
   const enActividad = quien === 'Alex' && location.hash === '#actividad'
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas || enVideos() ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas || enEnvios || enVideos() ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
   document.querySelector('.secciones a').toggleAttribute('data-aqui', enWeb)
   if (pieza) pintarPieza(pieza)
@@ -1244,6 +1252,7 @@ function pintar() {
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
   else if (enIdeas) pintarLasIdeas()
+  else if (enEnvios) envios.pintar(vista)
   else if (enVideos()) pintarLosVideos()
   else if (enActividad) pintarActividad()
   else pintarLista()
@@ -1311,7 +1320,7 @@ async function ponerAlDia() {
   try {
     await cargar()
     // La app ha cambiado desde que se abrió esta pestaña: se vuelve a cargar en el mismo sitio.
-    if (hayVersionNueva) return location.reload()
+    if (hayVersionNueva && !envios.ocupado()) return location.reload()
     if (todo() !== antes || location.hash === '#actividad') pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
 }

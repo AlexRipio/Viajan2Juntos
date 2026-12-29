@@ -41,11 +41,11 @@ function ficha({ idea, respuestas }, nueva, anadir) {
 }
 
 /** `lanzar({ hablando, sobre })` abre la hoja de escribir o la de hablar. */
-export function pintarIdeas({ hilo, nuevo, conMicro, titulo, barca, lanzar, deVideos }) {
+export function pintarIdeas({ hilo, nuevo, conMicro, titulo, barca, lanzar, deVideos, deEnvios }) {
   const lista = conversaciones(hilo)
   return el('section', { class: 'ideas' }, titulo,
     el('p', {}, 'Lo que se te ocurra, como te salga. Aunque esté a medias.'),
-    deVideos,
+    el('div', { class: 'atajos' }, deVideos, deEnvios),
     el('div', { class: 'lanzar' },
       conMicro && el('button', { class: 'boton lleno', type: 'button', onclick: () => lanzar({ hablando: true }) }, icono(TRAZOS.micro), 'CONTARLA'),
       el('button', { class: conMicro ? 'boton' : 'boton lleno', type: 'button', onclick: () => lanzar({}) }, icono(TRAZOS.lapiz), 'ESCRIBIRLA')),

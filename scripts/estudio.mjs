@@ -22,6 +22,7 @@
 //   node scripts/estudio.mjs fecha <id> <AAAA-MM-DD> <HH:MM>  la pone en el calendario o la mueve; no cambia la decisión
 //   node scripts/estudio.mjs anterior <id> <AAAA-MM-DD|no>  avisa de que otra versión ya salió en TikTok ese día
 //   node scripts/estudio.mjs borrar <id>       borra una pieza
+//   node scripts/estudio.mjs recoger <carpeta>  copia ahí las fotos y los vídeos que han mandado, comprueba cada copia y solo entonces los borra del almacén
 //   node scripts/estudio.mjs soltar-actividad  desliga los aparatos que ven el registro de actividad (solo si Alex lo pide)
 //
 // Con "tipo": "estilo" en pieza.json, cada imagen es una opción entre las que elegir.
@@ -31,8 +32,11 @@
 // No guardes esas carpetas en este repositorio: es público.
 // Variables: ESTUDIO_TOKEN (obligatoria) y ESTUDIO_URL (opcional).
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { createReadStream, createWriteStream } from 'node:fs'
+import { access, appendFile, mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
 const base = process.env.ESTUDIO_URL ?? 'https://viajan2juntos.vercel.app'
 const token = process.env.ESTUDIO_TOKEN
@@ -124,9 +128,56 @@ const sobreIdea = (id, estado, palabras, leido) => pedir('/ideas/mensajes', {
   method: 'POST', body: JSON.stringify({ sobre: id.replace(/^idea-/, ''), estado, leido, texto: palabras.join(' ') }), tipo: 'application/json',
 })
 
+const huellaDe = async (archivo) => {
+  const huella = createHash('sha256')
+  for await (const trozo of createReadStream(archivo)) huella.update(trozo)
+  return huella.digest('hex')
+}
+
+/** Copia lo mandado. Si algo falla, el archivo sigue en el almacén para la próxima vez. */
+async function recoger(carpeta) {
+  const { envios } = await llamar('envios')
+  await mkdir(carpeta, { recursive: true })
+  const recogidos = []
+  const fallos = []
+  for (const { id, autor, nombre, nota, clase, pedido } of envios) {
+    try {
+      const fecha = new Date(pedido).toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(' ', '_').replaceAll(':', '-')
+      const limpio = nombre.normalize('NFD').replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '')
+      const archivo = `${fecha}_${autor}_${id.slice(0, 8)}_${limpio}`
+      const destino = join(carpeta, archivo)
+      const { url, bytes } = await llamar(`envios/${id}`, { method: 'POST' })
+      const respuesta = await fetch(url)
+      if (!respuesta.ok) throw new Error(`Descarga: ${respuesta.status}`)
+      const huella = createHash('sha256')
+      const contar = new Transform({ transform(trozo, _, sigue) { huella.update(trozo); sigue(null, trozo) } })
+      await pipeline(Readable.fromWeb(respuesta.body), contar, createWriteStream(`${destino}.parte`))
+      const esperada = huella.digest('hex')
+      // La carpeta es de red: se vuelve a leer del disco antes de dar la copia por buena.
+      await new Promise((listo) => setTimeout(listo, Number(process.env.ESPERA_COPIA ?? 10_000)))
+      const { size } = await stat(`${destino}.parte`)
+      if (size !== bytes || (await huellaDe(`${destino}.parte`)) !== esperada) {
+        await rm(`${destino}.parte`, { force: true })
+        throw new Error('La copia no está completa')
+      }
+      await rename(`${destino}.parte`, destino)
+      await access(destino)
+      await llamar(`envios/${id}`, { method: 'DELETE', body: JSON.stringify({ bytes: size }), tipo: 'application/json' })
+      const ficha = { archivo, autor, clase, nota, nombre, mandado: new Date(pedido).toISOString(), bytes, sha256: esperada }
+      await appendFile(join(carpeta, 'recogidos.jsonl'), `${JSON.stringify(ficha)}\n`)
+      recogidos.push(ficha)
+    } catch (error) {
+      fallos.push({ id, nombre, error: error.cause?.message ?? error.message })
+    }
+  }
+  console.log(JSON.stringify({ recogidos, fallos }, null, 2))
+  if (fallos.length) process.exitCode = 1
+}
+
 const [accion, valor, ...resto] = process.argv.slice(2)
 if (!token) throw new Error('Falta ESTUDIO_TOKEN')
 if (accion === 'subir' && valor) await subir(valor)
+else if (accion === 'recoger' && valor) await recoger(valor)
 else if (accion === 'estado') await estado()
 else if (accion === 'pendientes') await pendientes()
 else if (accion === 'avisar') console.log(JSON.stringify(await llamar('avisar', { method: 'POST' })))
@@ -158,4 +209,4 @@ else if (valor && (accion === 'hecho' || (accion === 'responder' && resto.length
   const cambio = accion === 'sin-fecha' ? { plan: null } : accion === 'fecha' ? { plan: { fecha: resto[0], hora: resto[1] } } : { anterior: resto[0] === 'no' ? null : resto[0] }
   await pedir(`/${valor}`, { method: 'PATCH', body: JSON.stringify(cambio), tipo: 'application/json' })
 } else if (accion === 'borrar' && valor) await pedir(`/${valor}`, { method: 'DELETE' })
-else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | hashtags <hashtags.json> | leido <video-…> | soltar-actividad')
+else throw new Error('Uso: subir <carpeta> | estado | pendientes | avisar | avisos | responder <id> <texto> | hecho <id> [texto] | idea <idea-…> <recibida|en-marcha|hecha|mas-adelante> [texto] | retirar <id> <mensaje...> | sin-fecha <id> | fecha <id> <AAAA-MM-DD> <HH:MM> | anterior <id> <AAAA-MM-DD|no> | borrar <id> | videos <ideas.json> | hashtags <hashtags.json> | leido <video-…> | recoger <carpeta> | soltar-actividad')
