@@ -6,6 +6,7 @@ const GRUPOS = {
   hecho: ['CON TUS CAMBIOS HECHOS', 'míralo y dale el visto bueno'],
   respuesta: ['TE HAN CONTESTADO', 'hay respuesta a tu nota'],
   estilo: ['PORTADA POR ELEGIR', 'elige la que más te guste'],
+  video: ['IDEAS DE VÍDEOS', 'dinos cuáles te gustan'],
   pareja: ['', 'novedad en este álbum'],
   muestra: ['CARRUSELES B Y C', 'míralo entero'],
   nuevo: ['ÁLBUMES NUEVOS', 'por ver y aprobar'],
@@ -164,6 +165,8 @@ export function crearAvisos({ dialogo, quien, lista, ficha, portada, otra, barca
   }
 
   document.getElementById('cerrar-avisos').addEventListener('click', () => dialogo.close())
+  // Quien ya los tiene activados recibe aquí la última versión de lo que los enseña.
+  if (admite) navigator.serviceWorker.getRegistration('/estudio/').then((registro) => registro?.update()).catch(() => {})
   navigator.serviceWorker?.addEventListener('message', async ({ data }) => {
     if (data !== 'avisos' || !quien()) return
     await refrescar().catch(() => {})

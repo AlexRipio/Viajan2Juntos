@@ -1,3 +1,4 @@
+import { apuntar } from '@/data/estudio-actividad'
 import { haySesion, mismoOrigen } from '@/data/estudio-auth'
 import { conAlmacen, cuerpoJson, json, noAutorizado, noEncontrado, numeroLamina, texto } from '@/data/estudio-http'
 import {
@@ -49,6 +50,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ...(opcion ? { opcion } : {}),
     }
     await guardarDecision(id, decision)
+    await apuntar(autor, estado === 'cambios' ? 'nota' : estado === 'pendiente' ? 'reabre' : opcion ? 'elige' : 'aprueba', { id })
     return json({ decision, hilo: await leerHilo(id) })
   })
 }

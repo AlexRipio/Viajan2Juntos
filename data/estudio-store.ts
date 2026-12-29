@@ -51,11 +51,50 @@ export const IDEAS = 'ideas'
 export const ESTADOS_IDEA = ['recibida', 'en-marcha', 'hecha', 'mas-adelante'] as const
 export type EstadoIdea = (typeof ESTADOS_IDEA)[number]
 
+/** Ideas de vídeos que se proponen para valorarlas. Lo que se dice de cada una va en el hilo de las ideas, con su id en `sobre`. */
+export const VIDEOS = 'videos'
+export const esVideo = (id: string | undefined) => Boolean(id?.startsWith('video-'))
+export const VOTOS = ['me-gusta', 'no', 'cambios'] as const
+export type Voto = (typeof VOTOS)[number]
+export const APARTADAS = ['mas-adelante', 'descartada'] as const
+export type DetalleDeVideo = {
+  titulo: string
+  intro: string
+  /** `quien` dice esa línea o a quién se refiere. */
+  bloques: { titulo: string; se_ve: string; lineas: { quien: string; texto: string }[] }[]
+}
+export type IdeaDeVideo = {
+  id: string
+  titulo: string
+  gancho: string
+  se_ve: string
+  duracion: string
+  edicion: string
+  hace_falta: string
+  /** Hay que grabarla a propósito: lleva los consejos de la guía. */
+  grabar: boolean
+  /** Llegó después de la primera lista. */
+  nueva?: boolean
+  /** Texto largo para leer dentro de la idea: un guion, una lista. */
+  detalle?: DetalleDeVideo
+  /** Apartada: sigue en la lista, al final. */
+  estado?: (typeof APARTADAS)[number]
+}
+export type Videos = {
+  titulo: string
+  entrada: string
+  pregunta: { id: string; titulo: string; texto: string; ayuda: string }
+  ideas: IdeaDeVideo[]
+  /** Consejos para grabar. No se votan. */
+  guia: { titulo: string; puntos: string[] } | null
+  subida: string
+}
+
 /** Los recordatorios del calendario se dan por vistos con este id. */
 export const CALENDARIO = 'calendario'
 
 /** Lo que no es una pieza: ninguna puede llamarse así. */
-export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO
+export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO || id === VIDEOS || esVideo(id)
 
 /** A qué sitio de la web se refiere un comentario. Solo lo llevan los que se hicieron señalando en la propuesta. */
 export type Lugar = {
@@ -84,6 +123,8 @@ export type Mensaje = {
   sobre?: string
   /** En las ideas, cómo queda a partir de este mensaje. */
   estado?: EstadoIdea
+  /** En las ideas de vídeos. Vale el último de cada persona, y no autoriza a producir ni a gastar nada. */
+  voto?: Voto
 }
 
 /** Cuándo sale una pieza. Solo planifica: aquí no se publica nada en TikTok. */
@@ -113,7 +154,7 @@ const MAX_MENSAJES = 200
 const MAX_IDEAS = 2000
 export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
-const prefijo = 'viajan2juntos:estudio:v1'
+export const prefijo = 'viajan2juntos:estudio:v1'
 const claves = {
   piezas: `${prefijo}:piezas`,
   estilos: `${prefijo}:estilos`,
@@ -121,12 +162,16 @@ const claves = {
   anteriores: `${prefijo}:anteriores`,
   vistos: `${prefijo}:vistos`,
   moviles: `${prefijo}:moviles`,
+  enviados: `${prefijo}:avisos-enviados`,
+  mostrados: `${prefijo}:avisos-mostrados`,
   avisados: `${prefijo}:avisados`,
   turno: `${prefijo}:turno-avisos`,
   llaves: `${prefijo}:llaves-avisos`,
   decisiones: `${prefijo}:decisiones`,
   plan: `${prefijo}:plan`,
   dias: `${prefijo}:dias`,
+  videos: `${prefijo}:videos`,
+  hashtags: `${prefijo}:hashtags`,
   laminas: (id: string, version: string) => `${prefijo}:laminas:${id}:${version}`,
   hilo: (id: string) => `${prefijo}:hilo:${id}`,
 }
@@ -136,7 +181,7 @@ const CADUCIDAD_BORRADOR = 24 * 60 * 60
 
 export class SinAlmacen extends Error {}
 
-function redis() {
+export function redis() {
   const credenciales = credencialesRedis()
   if (!credenciales) throw new SinAlmacen('Redis no está configurado')
   return new Redis(credenciales)
@@ -159,12 +204,13 @@ function decisionVigente(pieza: Pieza, decision?: Decision | null) {
 
 export async function listarPiezas(): Promise<PiezaCompleta[]> {
   const cliente = redis()
-  const [piezas, decisiones, planes, hechos, anteriores] = await Promise.all([
+  const [piezas, decisiones, planes, hechos, anteriores, hashtags] = await Promise.all([
     cliente.hgetall<Record<string, Pieza>>(claves.piezas),
     cliente.hgetall<Record<string, Decision>>(claves.decisiones),
     cliente.hgetall<Record<string, Plan>>(claves.plan),
     cliente.hgetall<Record<string, string>>(claves.hechos),
     cliente.hgetall<Record<string, string>>(claves.anteriores),
+    cliente.get<Record<string, string>>(claves.hashtags),
   ])
   const completas = await Promise.all(
     Object.values(piezas ?? {}).map(async (pieza) => {
@@ -172,6 +218,7 @@ export async function listarPiezas(): Promise<PiezaCompleta[]> {
       const hilo = await leerHilo(pieza.id)
       return {
         ...pieza,
+        etiquetas: hashtags?.[pieza.id] ?? pieza.etiquetas,
         decision,
         hilo,
         plan: planes?.[pieza.id] ?? null,
@@ -206,13 +253,13 @@ export async function marcarVisto(id: string, autor: Autor) {
 
 /** Todo lo que se revisa, con lo que cada persona tiene por ver. */
 export async function leerTodo() {
-  const [piezas, estilos, web, ideas, vistos] = await Promise.all([
-    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), redis().hgetall<Record<string, string>>(claves.vistos),
+  const [piezas, estilos, web, ideas, videos, vistos] = await Promise.all([
+    listarPiezas(), listarEstilos(), leerHilo(WEB), leerHilo(IDEAS), leerVideos(), redis().hgetall<Record<string, string>>(claves.vistos),
   ])
   const novedades = Object.fromEntries(
-    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, vistos: vistos ?? {} })]),
+    AUTORES.map((autor) => [autor, novedadesDe(autor, { piezas, estilos, web, ideas, videos, vistos: vistos ?? {} })]),
   ) as Record<Autor, Novedad[]>
-  return { piezas, estilos, web, ideas, novedades }
+  return { piezas, estilos, web, ideas, videos, novedades }
 }
 
 /* ---------- Avisos en el móvil ---------- */
@@ -235,11 +282,39 @@ export async function guardarMovil(movil: Movil) {
 }
 
 export async function olvidarMovil(endpoint: string) {
-  await redis().hdel(claves.moviles, claveMovil(endpoint))
+  const [cliente, movil] = [redis(), claveMovil(endpoint)]
+  await Promise.all([claves.moviles, claves.enviados, claves.mostrados].map((clave) => cliente.hdel(clave, movil)))
 }
 
 export async function listarMoviles() {
   return Object.values((await redis().hgetall<Record<string, Movil>>(claves.moviles)) ?? {})
+}
+
+const GUARDA_AVISOS = 90 * 24 * 60 * 60
+
+/** Solo la hora del último: sirve para saber si los avisos llegan. */
+async function apuntarAviso(clave: string, endpoint: string) {
+  await redis().hset(clave, { [claveMovil(endpoint)]: new Date().toISOString() })
+  await redis().expire(clave, GUARDA_AVISOS)
+}
+export const apuntarEnviado = (endpoint: string) => apuntarAviso(claves.enviados, endpoint)
+
+/** Lo dice el propio móvil al enseñar el aviso. Solo cuenta si es uno de los apuntados. */
+export async function apuntarMostrado(endpoint: string) {
+  if (await redis().hexists(claves.moviles, claveMovil(endpoint))) await apuntarAviso(claves.mostrados, endpoint)
+}
+
+/** Cómo van los avisos de cada móvil, sin su dirección. */
+export async function estadoDeAvisos() {
+  const [moviles, enviados, mostrados] = await Promise.all([
+    listarMoviles(), redis().hgetall<Record<string, string>>(claves.enviados), redis().hgetall<Record<string, string>>(claves.mostrados),
+  ])
+  return moviles.map(({ autor, suscripcion: { endpoint } }) => ({
+    autor,
+    servicio: new URL(endpoint).hostname,
+    enviado: enviados?.[claveMovil(endpoint)] ?? null,
+    mostrado: mostrados?.[claveMovil(endpoint)] ?? null,
+  }))
 }
 
 /** De qué novedades se ha avisado ya a cada persona: solo se vuelve a avisar de lo posterior. */
@@ -297,6 +372,8 @@ export async function guardarPlan(id: string, plan: Plan) {
   return plan
 }
 
+export const leerPlan = (id: string) => redis().hget<Plan>(claves.plan, id)
+
 export async function quitarPlan(id: string) {
   const cliente = redis()
   const anterior = await cliente.hget<Plan>(claves.plan, id)
@@ -339,7 +416,7 @@ export function leerHilo(id: string) {
   return redis().lrange<Mensaje>(claves.hilo(id), 0, -1)
 }
 
-export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado'>) {
+export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'texto' | 'lamina' | 'autor' | 'lugar' | 'sobre' | 'estado' | 'voto'>) {
   const mensaje: Mensaje = { id: randomUUID(), ...datos, fecha: new Date().toISOString() }
   const cliente = redis()
   await cliente.rpush(claves.hilo(id), mensaje)
@@ -347,7 +424,22 @@ export async function anadirMensaje(id: string, datos: Pick<Mensaje, 'de' | 'tex
   return mensaje
 }
 
-export const existeIdea = async (idea: string) => (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
+export const leerVideos = () => redis().get<Videos>(claves.videos)
+
+/** Corregir los textos no la convierte en nueva; añadir ideas, sí. */
+export async function guardarVideos(videos: Omit<Videos, 'subida'>) {
+  const anterior = await leerVideos()
+  const conocidas = new Map(anterior?.ideas.map((idea) => [idea.id, idea]))
+  const subida = anterior && videos.ideas.every(({ id }) => conocidas.has(id)) ? anterior.subida : new Date().toISOString()
+  const ideas = videos.ideas.map((idea) => ({ ...idea, nueva: conocidas.has(idea.id) ? conocidas.get(idea.id)?.nueva : Boolean(anterior) }))
+  await redis().set(claves.videos, { ...videos, ideas, subida })
+}
+
+export async function existeIdea(idea: string) {
+  if (!esVideo(idea)) return (await leerHilo(IDEAS)).some(({ id, sobre }) => id === idea && !sobre)
+  const videos = await leerVideos()
+  return Boolean(videos && [videos.pregunta, ...videos.ideas].some(({ id }) => id === idea))
+}
 
 /** Al deshacer se retira la nota, salvo que ya se haya seguido hablando después. */
 export async function retirarUltimoMensaje(id: string, mensaje: string) {
@@ -381,6 +473,11 @@ export async function guardarLamina(
 
 export function leerLamina(id: string, version: string, n: number) {
   return redis().hget<{ tipo: string; base64: string }>(claves.laminas(id, version), String(n))
+}
+
+/** Van aparte de la pieza: corregirlos no crea otra versión ni anula el visto bueno. Mandan sobre los de la pieza. */
+export async function guardarHashtags(piezas: Record<string, string>) {
+  await redis().set(claves.hashtags, piezas)
 }
 
 /** Devuelve false si todavía falta por subir alguna lámina. */

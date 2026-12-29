@@ -1,10 +1,13 @@
 import { crearAvisos } from './avisos.js'
+import { pintarRegistro } from './actividad.js'
 import { breve, crearCalendario, cuando, deLaAnterior } from './calendario.js'
 import { el, icono } from './dom.js'
+import { crearEnvios } from './envios.js'
 import { pintarIdeas } from './ideas.js'
+import { pintarVideo, pintarVideos, sinVotar } from './videos.js'
 import { crearLibro } from './libro.js'
 import { crearPerfil, crearPublicacion, HUECOS } from './tiktok.js'
-import { chapa, TIPOS, tipoDe } from './tipos.js'
+import { chapa, TIPOS, tipoDe, tiposDe } from './tipos.js'
 import { escuchar, grabacionAPcm } from './voz.js'
 
 const $ = (id) => document.getElementById(id)
@@ -44,9 +47,9 @@ let dias = {}
 let calendario
 const LA_WEB = 'https://viajan2juntos.es'
 // Los comentarios de la web son una conversación más, como la de un álbum.
-const web = { id: 'web', titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
+const web = { id: 'web', suelta: true, titulo: 'NOTAS DE LA WEB', laminas: [], hilo: [] }
 // Las ideas para contenidos nuevos no van con ningún álbum.
-const ideas = { id: 'ideas', titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
+const ideas = { id: 'ideas', suelta: true, titulo: 'IDEAS', laminas: [], hilo: [], avisos: { respuesta: 'hay respuesta a una idea', pareja: 'hay una idea nueva' } }
 let pestana = 'pendiente'
 let lamina = 0
 let ocupado = false
@@ -87,15 +90,17 @@ async function pedir(ruta, opciones) {
     location.reload()
   } else if (respuesta.ok) sessionStorage.removeItem('renovada')
   const datos = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status })
+  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status, motivo: datos.motivo, datos })
   return datos
 }
 
+let videos = null // las ideas de vídeos por valorar
+let sePuedeMandar = false // hay almacén para fotos y vídeos
 let version // la de la app con la que se ha entrado
 let hayVersionNueva = false
 const cargar = async () => {
   let app
-  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo } = await pedir('/estudio/piezas'))
+  ;({ piezas, estilos, novedades, dias, app, web: web.hilo, ideas: ideas.hilo, videos, envios: sePuedeMandar } = await pedir('/estudio/piezas'))
   version ??= app
   if (app !== version) hayVersionNueva = true
   ejemplos = estilos.filter(({ tipo }) => tipo === 'ejemplo')
@@ -106,23 +111,47 @@ const cargar = async () => {
 /* ---------- Quién eres ---------- */
 
 function firmarComo(nombre) {
+  presencia('sale')
   quien = nombre
+  presencia('entra')
   sessionStorage.setItem('quien', nombre)
   document.querySelectorAll('.firma').forEach(rotularFirma)
   avisos.pintar()
 }
 
-function rotularFirma(boton) {
-  if (!quien) return
-  boton.replaceChildren(el('span', { class: 'soy' }, 'soy '), quien)
-  boton.setAttribute('aria-label', `soy ${quien}. Cambiar a ${PERSONAS.find((persona) => persona !== quien)}`)
+/** Apunta cuándo entra y sale Andrea. Sale aunque la página se esté cerrando. */
+function presencia(que) {
+  if (quien !== 'Andrea') return
+  navigator.sendBeacon('/estudio/actividad', new Blob([JSON.stringify({ que, autor: quien })], { type: 'application/json' }))
+}
+document.addEventListener('visibilitychange', () => presencia(document.hidden ? 'sale' : 'entra'))
+
+const menuPerfil = document.querySelector('.quien-soy')
+menuPerfil.addEventListener('toggle', () => { menuPerfil.querySelector('.registro').hidden = quien !== 'Alex' })
+menuPerfil.addEventListener('keydown', ({ key }) => {
+  if (key !== 'Escape' || !menuPerfil.open) return
+  menuPerfil.open = false
+  menuPerfil.firstElementChild.focus()
+})
+
+function rotularFirma(rotulo) {
+  if (quien) rotulo.replaceChildren(el('span', { class: 'soy' }, 'soy '), quien)
 }
 
-/** Dice quién eres y, al tocarla, cambia a la otra persona. */
+/** Dice quién eres. Solo se cambia saliendo, para no firmar por la otra persona sin querer. */
 function firma() {
-  const boton = el('button', { class: 'enlace firma', type: 'button' })
-  rotularFirma(boton)
-  return boton
+  const rotulo = el('span', { class: 'firma' })
+  rotularFirma(rotulo)
+  return rotulo
+}
+
+/** Vuelve a «¿Quién eres?» con la app recién abierta. */
+function cambiarDePerfil() {
+  presencia('sale')
+  quien = undefined
+  sessionStorage.removeItem('quien')
+  history.replaceState(null, '', location.pathname)
+  location.reload()
 }
 
 function pintarQuien() {
@@ -132,7 +161,8 @@ function pintarQuien() {
   }
   vista.replaceChildren(el('section', { class: 'quien' }, plantilla('t-barca'), titular('¿QUIÉN ERES?'),
     el('div', { class: 'fila' }, ...PERSONAS.map((nombre, i) =>
-      el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase())))))
+      el('button', { class: i ? 'boton lleno' : 'boton', type: 'button', onclick: () => elegir(nombre) }, nombre.toUpperCase()))),
+    el('p', { class: 'se-apunta' }, 'Esta app guarda las entradas, los avisos que llegan y los cambios durante 90 días.')))
 }
 
 /* ---------- Lista ---------- */
@@ -204,7 +234,7 @@ const opcionElegida = ({ decision }) => decision.estado === 'aprobada' && decisi
 
 /** Los tipos de guía: la letra en grande con su color, su nombre y cuántas faltan por revisar. */
 function lasLetras(actual) {
-  return el('ul', { class: 'tipos', 'aria-label': 'Tipos de guía' }, ...Object.entries(TIPOS).map(([tipo, { nombre }]) => {
+  return el('ul', { class: 'tipos', 'aria-label': 'Tipos de guía' }, ...tiposDe(piezas).map(([tipo, { nombre }]) => {
     const faltan = deTipo(tipo).filter(({ decision }) => decision.estado === 'pendiente').length
     const cuantas = faltan ? `${faltan} por revisar` : 'todo visto'
     return el('li', {}, el('button', { type: 'button', 'data-tipo': tipo, 'aria-current': tipo === actual && 'true', 'aria-label': `${tipo}: ${nombre}. ${cuantas}`, onclick: () => irALetra(tipo) },
@@ -214,7 +244,7 @@ function lasLetras(actual) {
 
 const irALetra = (letra) => ir(letra === 'A' ? 'abc' : `abc-${letra.toLowerCase()}`)
 /** La letra que se está viendo. */
-const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C' })[location.hash.slice(1)]
+const letraAbierta = () => ({ abc: 'A', 'abc-a': 'A', 'abc-b': 'B', 'abc-c': 'C', 'abc-d': 'D' })[location.hash.slice(1)]
 /** Los tres estilos de una letra, que se ven aparte de lo que hay por revisar. */
 const estiloAbierto = () => estilos.find((estilo) => location.hash.slice(1) === estilo.id && ejemplosDe(estilo).length)
 
@@ -475,6 +505,36 @@ function pintarWeb(nuevo) {
   darPorVisto(web)
 }
 
+/* ---------- Actividad ---------- */
+
+async function pintarActividad() {
+  const yaEstaba = vista.querySelector('.actividad')
+  const cuerpo = el('div', {})
+  if (!yaEstaba) vista.replaceChildren(el('section', { class: 'ideas actividad' }, titular('QUÉ HA HECHO ANDREA'), cuerpo))
+  const ensenar = (...nodos) => vista.querySelector('.actividad')?.lastElementChild.replaceChildren(...nodos)
+  const cambiar = (datos) => pedir('/estudio/actividad', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+  const activar = async () => {
+    await cambiar({}).catch(() => {})
+    pintarActividad()
+  }
+  try {
+    const { sucesos, acceso } = await pedir('/estudio/actividad')
+    if (sucesos) {
+      const otro = el('button', {
+        class: 'enlace', type: 'button',
+        onclick: () => cambiar({ otro: true }).then(() => otro.replaceWith(el('p', { role: 'status' }, 'Tienes 10 minutos: abre esta misma pantalla en el otro aparato y toca ACTIVAR AQUÍ.')), () => {}),
+      }, 'verlo también en otro aparato')
+      ensenar(...pintarRegistro(sucesos, { piezaDe: (id) => fichaSuelta(id) ?? buscar(id), ir: (id) => ir(id === videos?.pregunta.id ? 'videos' : id), otro }))
+    } else {
+      ensenar(
+        el('p', {}, acceso === 'libre' ? 'Para que solo lo veas tú, se queda ligado a este aparato.' : 'Ya está activado en otro aparato. Ábrelo allí, toca «verlo también en otro aparato» y luego vuelve aquí.'),
+        el('div', { class: 'lanzar' }, el('button', { class: 'boton lleno', type: 'button', onclick: activar }, 'ACTIVAR AQUÍ')))
+    }
+  } catch {
+    if (!yaEstaba) ensenar(el('p', { class: 'aviso', role: 'alert' }, 'No se ha podido cargar. Prueba otra vez.'))
+  }
+}
+
 /* ---------- Ideas ---------- */
 
 function pintarLasIdeas(nuevo) {
@@ -484,6 +544,8 @@ function pintarLasIdeas(nuevo) {
     conMicro: hayMicro,
     titulo: titular('IDEAS'),
     barca: () => plantilla('t-barca'),
+    deVideos: videos && el('button', { class: 'boton de-videos', type: 'button', onclick: () => ir('videos') }, videos.titulo, sinVotar(videos, ideas.hilo, quien).length > 0 && el('span', { class: 'sello' }, `${sinVotar(videos, ideas.hilo, quien).length} SIN VOTAR`)),
+    deEnvios: sePuedeMandar && el('button', { class: 'boton de-videos', type: 'button', onclick: () => ir('envios') }, 'MANDAR FOTOS Y VÍDEOS'),
     lanzar({ hablando, sobre }) {
       abrirHoja(ideas, 'idea', { sobre })
       if (hablando) grabar()
@@ -491,6 +553,56 @@ function pintarLasIdeas(nuevo) {
     },
   }))
   darPorVisto(ideas)
+}
+
+/* ---------- Fotos y vídeos ---------- */
+
+const envios = crearEnvios({ pedir, quien: () => quien, titulo: () => titular('FOTOS Y VÍDEOS'), anunciar, volver: () => ir('ideas') })
+
+/* ---------- Ideas de vídeos ---------- */
+
+const videoAbierto = () => videos?.ideas.find(({ id }) => location.hash === `#${id}`)
+const enVideos = () => Boolean(videos && (location.hash === '#videos' || videoAbierto()))
+/** Lo que no es un álbum pero tiene conversación o avisos. */
+function fichaSuelta(id) {
+  if (id === 'calendario') return { titulo: 'CALENDARIO' }
+  if (id === web.id) return web
+  if (id === ideas.id) return ideas
+  if (!videos) return undefined
+  if (id === 'videos') return { titulo: videos.titulo, suelta: true, avisos: { respuesta: 'hay respuesta a lo que dijiste', pareja: 'ha dicho qué le parecen' } }
+  const una = [videos.pregunta, ...videos.ideas].find((idea) => idea.id === id)
+  return una && { titulo: una.titulo, suelta: true }
+}
+
+function pintarLosVideos() {
+  const comun = {
+    videos, hilo: ideas.hilo, quien, personas: PERSONAS, ir, votar, sePuedeMandar,
+    contar({ hablando, ...sitio }) {
+      abrirHoja(ideas, 'idea', sitio)
+      if (hablando) grabar()
+    },
+  }
+  const una = videoAbierto()
+  vista.replaceChildren(una ? pintarVideo(una, comun) : pintarVideos({ ...comun, conMicro: hayMicro, titulo: titular(videos.titulo) }))
+  darPorVisto({ id: 'videos' })
+}
+
+async function votar(sobre, voto) {
+  if (ocupado) return
+  ocupado = true
+  try {
+    ideas.hilo = (await publicar(ideas, 'mensajes', { sobre, voto })).hilo
+    if (videoAbierto()?.id !== sobre) return
+    pintarLosVideos()
+    vista.querySelector(`.votar [data-voto=${voto}]`).classList.add('salta')
+    vista.querySelector('.votar [aria-pressed=true]').focus({ preventScroll: true })
+    anunciar('Voto guardado')
+  } catch {
+    const aviso = vista.querySelector('.votar .aviso')
+    if (aviso) aviso.textContent = 'No se ha guardado. Prueba otra vez.'
+  } finally {
+    ocupado = false
+  }
 }
 
 /** Los dos van juntos, arriba a la derecha, en todas las pantallas. */
@@ -504,7 +616,7 @@ const avisos = crearAvisos({
   dialogo: $('avisos'),
   quien: () => quien,
   lista: misNovedades,
-  ficha: (id) => (id === 'calendario' ? { titulo: 'CALENDARIO' } : id === ideas.id ? ideas : id === web.id ? web : buscar(id)),
+  ficha: (id) => fichaSuelta(id) ?? buscar(id),
   portada: (pieza) => imagen(pieza, 1),
   otra: () => PERSONAS.find((nombre) => nombre !== quien),
   barca: () => plantilla('t-barca'),
@@ -774,6 +886,7 @@ async function contestar(pieza, cuerpo) {
     hoja.close()
     if (abierta() === pieza) pintarHilo(pieza, true)
     if (pieza === web && location.hash === '#web') pintarWeb(true)
+    if (pieza === ideas && enVideos()) pintarLosVideos()
     if (pieza === ideas && location.hash === '#ideas') pintarLasIdeas(!cuerpo.sobre)
     anunciar(pieza === ideas ? 'Idea enviada' : 'Comentario enviado')
     return true
@@ -837,7 +950,7 @@ function abrirHoja(pieza, nuevoModo, sitio) {
   lugar = sitio
   clave = sitio?.sobre ? `${pieza.id}:${sitio.sobre}` : pieza.id
   $('nota').value = borrador(clave)
-  $('hoja-titulo').textContent = modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
+  $('hoja-titulo').textContent = sitio?.titulo ? sitio.titulo : modo === 'cambios' ? '¿QUÉ CAMBIAMOS?' : modo === 'idea' && !sitio.sobre ? '¿QUÉ SE TE OCURRE?' : 'CUÉNTAME'
   const suelta = pieza === web || pieza === ideas // no habla de ninguna foto
   $('donde').hidden = suelta
   $('donde-guia').hidden = pieza === ideas
@@ -1083,10 +1196,9 @@ real.addEventListener('close', () => {
 document.addEventListener('click', ({ target }) => {
   if (target.closest('.inicio')) irAlInicio()
   if (target.closest('.campana')) avisos.abrir()
-  if (target.closest('.firma')) {
-    firmarComo(PERSONAS.find((nombre) => nombre !== quien))
-    if (!abierta() && !['#calendario', '#web'].includes(location.hash)) pintar() // lo que falta por ver es de cada uno
-  }
+  if (target.closest('.cambiar')) cambiarDePerfil()
+  if (target.closest('.registro')) ir('actividad')
+  if (!target.closest('.quien-soy summary')) menuPerfil.open = false
 })
 document.querySelectorAll('.firma').forEach(rotularFirma)
 for (const boton of document.querySelectorAll('.secciones > *')) boton.addEventListener('click', () => ir(boton.dataset.ir))
@@ -1111,7 +1223,7 @@ $('cambios').addEventListener('submit', async (evento) => {
   const donde = notaDe === web || notaDe === ideas ? 0 : sobre
   const enviada = modo === 'cambios'
     ? await decidir(notaDe, { estado: 'cambios', nota, lamina: donde })
-    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre } : {}) })
+    : await contestar(notaDe, { nota, lamina: donde, ...(notaDe === ideas ? { sobre: lugar.sobre, voto: lugar.voto } : {}) })
   if (enviada) {
     $('nota').value = ''
     guardarBorrador()
@@ -1128,8 +1240,10 @@ function pintar() {
   const enCalendario = !pieza && location.hash === '#calendario'
   const enWeb = !pieza && location.hash === '#web'
   const enIdeas = !pieza && location.hash === '#ideas'
+  const enEnvios = !pieza && sePuedeMandar && location.hash === '#envios'
+  const enActividad = quien === 'Alex' && location.hash === '#actividad'
   for (const boton of document.querySelectorAll('.secciones button')) {
-    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
+    boton.setAttribute('aria-pressed', String(boton.dataset.ir === (enCalendario ? 'calendario' : enIdeas || enEnvios || enVideos() ? 'ideas' : enWeb ? 'web' : letra || estilo ? 'abc' : '')))
   }
   document.querySelector('.secciones a').toggleAttribute('data-aqui', enWeb)
   if (pieza) pintarPieza(pieza)
@@ -1138,6 +1252,9 @@ function pintar() {
   else if (enCalendario) pintarCalendario()
   else if (enWeb) pintarWeb()
   else if (enIdeas) pintarLasIdeas()
+  else if (enEnvios) envios.pintar(vista)
+  else if (enVideos()) pintarLosVideos()
+  else if (enActividad) pintarActividad()
   else pintarLista()
 }
 
@@ -1198,13 +1315,13 @@ let puestoAlDia = Date.now()
 async function ponerAlDia() {
   if (!quien || document.hidden || Date.now() - puestoAlDia < 15000 || toma || hoja.open || real.open || $('dia').open || $('avisos').open || ocupado) return
   puestoAlDia = Date.now()
-  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo])
+  const todo = () => JSON.stringify([piezas, estilos, ejemplos, novedades[quien], dias, web.hilo, ideas.hilo, videos])
   const antes = todo()
   try {
     await cargar()
     // La app ha cambiado desde que se abrió esta pestaña: se vuelve a cargar en el mismo sitio.
-    if (hayVersionNueva) return location.reload()
-    if (todo() !== antes) pintar()
+    if (hayVersionNueva && !envios.ocupado()) return location.reload()
+    if (todo() !== antes || location.hash === '#actividad') pintar()
   } catch { /* se conserva lo que ya había en pantalla */ }
 }
 document.addEventListener('visibilitychange', ponerAlDia)
@@ -1271,7 +1388,10 @@ try {
   await Promise.all([lleno, primeraPortada()])
   adelantarFotos()
   pintar()
-  if (quien) avisos.alEntrar()
+  if (quien) {
+    presencia('entra')
+    avisos.alEntrar()
+  }
 } catch {
   vista.replaceChildren(el('p', { class: 'aviso', role: 'alert' }, 'No se han podido cargar las publicaciones. Prueba otra vez.'),
     el('button', { class: 'boton', type: 'button', onclick: () => location.reload() }, 'REINTENTAR'))

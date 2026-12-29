@@ -6,6 +6,9 @@ import type { NextConfig } from 'next'
 const versionEstudio = createHash('sha256')
 for (const archivo of readdirSync('public/estudio').sort()) versionEstudio.update(readFileSync(`public/estudio/${archivo}`))
 
+// Las fotos y los vídeos van del móvil al almacén sin pasar por la función. La variable solo se usa al probar en local.
+const almacenEnvios = new URL(process.env.VERCEL_BLOB_API_URL || 'https://vercel.com/api/blob')
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   env: { VERSION_ESTUDIO: versionEstudio.digest('hex').slice(0, 12) },
@@ -48,7 +51,7 @@ const nextConfig: NextConfig = {
               "style-src 'self'",
               "img-src 'self'",
               "font-src 'self'",
-              "connect-src 'self'",
+              `connect-src 'self' ${almacenEnvios.origin}${almacenEnvios.pathname.replace(/\/?$/, '/')} ${almacenEnvios.href}`,
               // Para guardarla en la pantalla de inicio y recibir avisos.
               "manifest-src 'self'",
               "worker-src 'self'",

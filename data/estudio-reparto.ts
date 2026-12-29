@@ -1,7 +1,7 @@
 import { after } from 'next/server'
 import { resumen } from '@/data/estudio-novedades'
 import { enviarAviso } from '@/data/estudio-push'
-import { AUTORES, leerAvisados, leerTodo, listarMoviles, llavesDeAvisos, marcarAvisado, olvidarMovil, soltarTurno, tomarTurno } from '@/data/estudio-store'
+import { apuntarEnviado, AUTORES, leerAvisados, leerTodo, listarMoviles, llavesDeAvisos, marcarAvisado, olvidarMovil, soltarTurno, tomarTurno } from '@/data/estudio-store'
 
 const horaMadrid = () => Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
 
@@ -22,6 +22,7 @@ export async function repartirAvisos() {
     const aviso = { ...resumen(pendientes, autor), total: pendientes.length }
     const resultados = await Promise.all(suyos.map(async ({ suscripcion }) => {
       const resultado = await enviarAviso(suscripcion, aviso, llaves)
+      if (resultado === 'enviado') await apuntarEnviado(suscripcion.endpoint)
       if (resultado === 'caducada') await olvidarMovil(suscripcion.endpoint)
       return resultado
     }))
