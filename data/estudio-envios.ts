@@ -60,7 +60,7 @@ export type Envio = {
 }
 
 /** Si el almacén no contesta, se dice enseguida en vez de dejar la pantalla esperando. */
-const pronto = () => AbortSignal.timeout(12_000)
+export const pronto = () => AbortSignal.timeout(12_000)
 
 const CLAVE = `${prefijo}:envios`
 const CANDADO = `${prefijo}:envios-candado`

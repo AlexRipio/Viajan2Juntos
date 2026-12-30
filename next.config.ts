@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
               "style-src 'self'",
               "img-src 'self'",
               "font-src 'self'",
+              // Los vídeos por aprobar, desde el mismo almacén privado.
+              "media-src https://*.private.blob.vercel-storage.com",
               `connect-src 'self' ${almacenEnvios.origin}${almacenEnvios.pathname.replace(/\/?$/, '/')} ${almacenEnvios.href}`,
               // Para guardarla en la pantalla de inicio y recibir avisos.
               "manifest-src 'self'",

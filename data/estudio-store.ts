@@ -21,6 +21,8 @@ export type Pieza = {
   datos: { valor: string; nota: string }[]
   laminas: { alt: string; nombre?: string }[]
   subida: string
+  /** Es un vídeo: la primera lámina es la portada de las listas y la segunda, la del propio vídeo. */
+  video?: { segundos: number }
   /** Muestras entre las que elegir: cada lámina es una opción. No van al calendario ni se publican. */
   tipo?: 'estilo' | 'ejemplo'
   /** De qué estilo y opción es muestra este carrusel entero. Se elige en el estilo, no aquí. */
@@ -95,6 +97,9 @@ export const CALENDARIO = 'calendario'
 
 /** Lo que no es una pieza: ninguna puede llamarse así. */
 export const reservado = (id: string) => id === WEB || id === IDEAS || id === CALENDARIO || id === VIDEOS || esVideo(id)
+
+/** Vídeos montados que se aprueban como un álbum. */
+export const esClip = (id: string) => id.startsWith('clip-')
 
 /** A qué sitio de la web se refiere un comentario. Solo lo llevan los que se hicieron señalando en la propuesta. */
 export type Lugar = {
