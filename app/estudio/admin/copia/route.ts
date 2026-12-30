@@ -10,7 +10,7 @@ import { credencialesRedis } from '@/data/redis-env'
  * Solo para la mudanza a Dinahosting: da la base, los vídeos y los datos de la zona familiar al servidor nuevo.
  * Solo lee. La llave se creó en ese servidor y no ha salido de él; aquí está su huella. Quitar al terminar.
  */
-const HUELLA = ''
+const HUELLA = 'adb67c32985289ff0a67e24c277017ec838a597fa15a8bd58ec23b1909ea51ae'
 const CADUCA = Date.parse('2027-01-31T00:00:00Z')
 
 function permitido(request: Request) {
