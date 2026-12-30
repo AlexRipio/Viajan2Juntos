@@ -42,7 +42,7 @@ import { extname, join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
-const base = process.env.ESTUDIO_URL ?? 'https://viajan2juntos.vercel.app'
+const base = process.env.ESTUDIO_URL ?? 'https://viajan2juntos.es'
 const token = process.env.ESTUDIO_TOKEN
 const formatos = ['.jpg', '.jpeg', '.png', '.webp']
 
@@ -56,8 +56,10 @@ async function llamar(ruta, { method = 'GET', body, tipo } = {}) {
     body,
     headers: { Authorization: `Bearer ${token}`, ...(tipo && { 'Content-Type': tipo }) },
   })
-  const datos = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) throw new Error(`${respuesta.status} ${datos.error ?? 'Error'} en ${method} ${ruta}`)
+  const datos = await respuesta.json().catch(() => null)
+  // El alojamiento contesta a veces con una página de espera (202): sin JSON no se ha hecho nada.
+  if (respuesta.ok && (!datos || respuesta.status === 202)) throw new Error(`El servidor no ha contestado bien en ${method} ${ruta}: no se ha guardado nada, prueba en un rato`)
+  if (!respuesta.ok) throw new Error(`${respuesta.status} ${datos?.error ?? 'Error'} en ${method} ${ruta}`)
   return datos
 }
 
@@ -89,7 +91,7 @@ async function subir(carpeta) {
     const { url, trozo = video.length } = await pedir(`/${ficha.id}/video`, { method: 'POST', body: JSON.stringify({ version, bytes: video.length }), tipo: 'application/json' })
     for (let desde = 0; desde < video.length; desde += trozo) {
       const respuesta = await fetch(trozo < video.length ? `${url}&desde=${desde}` : url, { method: 'PUT', body: video.subarray(desde, desde + trozo), headers: { 'Content-Type': 'video/mp4' } })
-      if (!respuesta.ok) throw new Error(`No se ha subido el vídeo: ${respuesta.status}`)
+      if (respuesta.status !== 200) throw new Error(`No se ha subido el vídeo: ${respuesta.status}`)
     }
   }
   await pedir(`/${ficha.id}`, {

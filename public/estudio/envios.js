@@ -31,7 +31,7 @@ const mandarTrozo = (url, archivo, tipo, avance) => new Promise((bien, mal) => {
   envio.open('PUT', url)
   envio.setRequestHeader('Content-Type', tipo)
   envio.upload.addEventListener('progress', ({ loaded }) => avance(loaded))
-  envio.addEventListener('load', () => (envio.status < 300 ? bien() : mal(new Error('rechazado'))))
+  envio.addEventListener('load', () => (envio.status < 300 && envio.status !== 202 ? bien() : mal(new Error('rechazado'))))
   for (const fallo of ['error', 'abort', 'timeout']) envio.addEventListener(fallo, () => mal(new Error('cortado')))
   envio.send(archivo)
 })
