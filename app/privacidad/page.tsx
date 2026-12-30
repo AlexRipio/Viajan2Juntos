@@ -111,10 +111,8 @@ export default function PrivacyPage() {
         <h2>8. Proveedores</h2>
         <p>
           La web utiliza{' '}
-          <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel</a>{' '}
-          para alojamiento,{' '}
-          <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noreferrer">Upstash</a>{' '}
-          para el estado privado y, con consentimiento,{' '}
+          <a href="https://dinahosting.com/" target="_blank" rel="noreferrer">Dinahosting</a>{' '}
+          para el alojamiento y para guardar los datos que nos dejas y, con consentimiento,{' '}
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google</a>{' '}
           para estadísticas y, cuando esté activo, publicidad mediante AdSense.
           Estos proveedores pueden procesar datos técnicos por

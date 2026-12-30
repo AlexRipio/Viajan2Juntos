@@ -86,9 +86,11 @@ async function subir(carpeta) {
     await pedir(`/${ficha.id}/laminas/${i + 1}?version=${version}`, { method: 'PUT', body: ligera, tipo: 'image/webp' })
   }
   if (video) {
-    const { url } = await pedir(`/${ficha.id}/video`, { method: 'POST', body: JSON.stringify({ version, bytes: video.length }), tipo: 'application/json' })
-    const respuesta = await fetch(url, { method: 'PUT', body: video, headers: { 'Content-Type': 'video/mp4' } })
-    if (!respuesta.ok) throw new Error(`No se ha subido el vídeo: ${respuesta.status}`)
+    const { url, trozo = video.length } = await pedir(`/${ficha.id}/video`, { method: 'POST', body: JSON.stringify({ version, bytes: video.length }), tipo: 'application/json' })
+    for (let desde = 0; desde < video.length; desde += trozo) {
+      const respuesta = await fetch(trozo < video.length ? `${url}&desde=${desde}` : url, { method: 'PUT', body: video.subarray(desde, desde + trozo), headers: { 'Content-Type': 'video/mp4' } })
+      if (!respuesta.ok) throw new Error(`No se ha subido el vídeo: ${respuesta.status}`)
+    }
   }
   await pedir(`/${ficha.id}`, {
     method: 'PUT',

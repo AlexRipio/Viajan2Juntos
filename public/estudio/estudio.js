@@ -1047,7 +1047,8 @@ function dejarDeEscribir() {
 
 const MAX_SEGUNDOS = 120
 const FORMATO = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
-const hayMicro = Boolean(FORMATO && navigator.mediaDevices?.getUserMedia)
+// En un servidor sin reconocedor de voz se dicta con el teclado del móvil.
+const hayMicro = Boolean(document.documentElement.dataset.sinVoz === undefined && FORMATO && navigator.mediaDevices?.getUserMedia)
 const TEXTO_FASE = { lista: 'cuéntalo hablando', permiso: 'un momento', grabando: 'te escucho', pasando: 'pasándolo a texto' }
 
 let toma // la grabación en curso; al cancelarla se vacía y lo que llegue tarde se ignora

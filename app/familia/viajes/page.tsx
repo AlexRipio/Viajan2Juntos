@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { ArrowRight, Clock3, Heart, LogOut, Radio, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Clock3, Heart, LogOut, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
+import { FamilyLiveCard } from '@/components/family-live-card'
 import { familyCookieName, isValidFamilySession } from '@/data/family-auth'
 import { getLiveState } from '@/data/live-state'
 import { trips } from '@/data/site'
@@ -39,16 +40,7 @@ export default async function FamilyTripsPage() {
             <h1>¿Qué viaje quieres consultar?</h1>
             <p>Elige una historia para ver su información. Cuando estemos viajando, aquí aparecerá claramente el seguimiento en directo.</p>
           </div>
-          {process.env.FAMILY_STRASBOURG_PLAN && !liveState.active ? <div className="family-live-empty">
-            <strong>Estrasburgo · Diciembre de 2026</strong><p>Ruta por días y alojamientos del viaje.</p>
-            <Link href="/familia/estrasburgo">Ver el viaje de Estrasburgo <ArrowRight /></Link>
-          </div> : <div className={`family-live-empty ${liveState.active ? 'is-live' : ''}`}>
-            <span className="family-live-label"><i /> {liveState.active ? 'En directo' : 'Próximamente'}</span>
-            <Radio />
-            <strong>{liveState.active ? liveState.tripName : 'Sin viaje en directo'}</strong>
-            <p>{liveState.active ? liveState.message : 'Ahora mismo estamos en casa. Activaremos este espacio en nuestra próxima aventura.'}</p>
-            {liveState.active && <Link href="/familia/directo">Abrir seguimiento ahora <ArrowRight /></Link>}
-          </div>}
+          <FamilyLiveCard initialState={liveState} estrasburgo={Boolean(process.env.FAMILY_STRASBOURG_PLAN)} />
         </section>
 
         <section className="family-trip-selector" aria-label="Seleccionar viaje">

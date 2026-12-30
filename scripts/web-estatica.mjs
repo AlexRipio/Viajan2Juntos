@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Genera la web pública para un alojamiento con Apache y PHP, sin Node.js: páginas fijas y dos archivos PHP,
-// uno para los precios de vuelos y otro que pide a Vercel lo que sigue allí (/estudio, /revistas, el formulario
-// de correo y la zona familiar). No necesita conexión ni claves.
+// Genera la web entera para un alojamiento con Apache y PHP, sin Node.js: páginas fijas y unos archivos PHP para
+// lo que cambia (la app de revisión, las revistas, la zona familiar, el correo y los vuelos). No necesita conexión ni claves.
 //
 //   node scripts/web-estatica.mjs     deja la web lista para subir en web-publica/
 //
@@ -12,7 +11,7 @@ import { join } from 'node:path'
 
 const OBRA = '.estatica'
 const SALIDA = 'web-publica'
-const SOLO_SERVIDOR = ['app/api', 'app/estudio', 'app/familia', 'app/actualizar', 'app/acceso', 'app/revistas']
+const SOLO_SERVIDOR = ['app/api', 'app/estudio', 'app/familia/acceso', 'app/acceso', 'app/revistas']
 
 const enObra = (ruta) => join(OBRA, ruta)
 function cambiar(ruta, antes, despues) {
@@ -33,6 +32,14 @@ cambiar('next.config.ts', 'root: process.cwd()', "root: process.cwd() + '/..'")
 for (const ruta of ['app/manifest.ts', 'app/robots.ts', 'app/sitemap.ts']) {
   writeFileSync(enObra(ruta), `${readFileSync(enObra(ruta), 'utf8')}\nexport const dynamic = 'force-static'\n`)
 }
+// Las páginas privadas se generan sin datos y las reparte api/familia.php, que es quien mira si se puede entrar.
+const PRIVADAS_APARTE = ['app/familia/page.tsx', 'app/familia/estrasburgo/page.tsx', 'app/actualizar/page.tsx']
+rmSync(enObra('app/familia/page.tsx'))
+cpSync('servidor-php/paginas/estrasburgo.tsx', enObra('app/familia/estrasburgo/page.tsx'))
+cpSync('servidor-php/paginas/actualizar.tsx', enObra('app/actualizar/page.tsx'))
+writeFileSync(enObra('data/family-auth.ts'), "export const familyCookieName = ''\nexport const isValidFamilySession = (valor?: string) => valor !== ''\n")
+cambiar('data/live-state.ts', 'export async function getLiveState() {', 'export async function getLiveState() {\n  if (Date.now()) return defaultLiveState')
+for (const ruta of ['viajes', 'directo', 'costa-rica-2026']) cambiar(`app/familia/${ruta}/page.tsx`, "'force-dynamic'", "'force-static'")
 // El alojamiento frena a quien pide mucho en poco tiempo, y adelantar la carga de cada enlace era la mitad de las
 // peticiones. Aquí la página siguiente se pide al pulsar.
 writeFileSync(enObra('components/enlace-sin-adelantar.tsx'), `
@@ -43,7 +50,7 @@ export default function Enlace(props: ComponentProps<typeof Link>) {
   return <Link prefetch={false} {...props} />
 }
 `)
-for (const archivo of archivos.filter((ruta) => /^(app|components)\/.*\.tsx$/.test(ruta) && !SOLO_SERVIDOR.some((fuera) => ruta.startsWith(`${fuera}/`)))) {
+for (const archivo of archivos.filter((ruta) => /^(app|components)\/.*\.tsx$/.test(ruta) && !PRIVADAS_APARTE.includes(ruta) && !SOLO_SERVIDOR.some((fuera) => ruta.startsWith(`${fuera}/`)))) {
   const texto = readFileSync(enObra(archivo), 'utf8')
   if (texto.includes("from 'next/link'")) writeFileSync(enObra(archivo), texto.replace("from 'next/link'", "from '@/components/enlace-sin-adelantar'"))
 }
@@ -53,11 +60,26 @@ writeFileSync(enObra('app/datos-php/route.ts'), `
 import { salidas } from '@/components/planificador/salidas'
 import pistas from '@/public/planifica/aeropuertos.json'
 import { origenes } from '@/src/lib/planear'
+import { defaultLiveState } from '@/data/live-state'
+import { destinos } from '@/data/revistas'
 
 export const dynamic = 'force-static'
 export const GET = () => Response.json({
   origenes: Object.fromEntries(salidas.map(([iata]) => [iata, origenes(iata)])),
   aeropuertos: (pistas as unknown[][]).map(([iata]) => iata),
+  destinos,
+  viaje: defaultLiveState,
+})
+`)
+mkdirSync(enObra('app/datos-estudio'), { recursive: true })
+writeFileSync(enObra('app/datos-estudio/route.ts'), `
+import { paginaRevision, paginaSinEnlace } from '@/data/estudio-html'
+
+export const dynamic = 'force-static'
+export const GET = () => Response.json({
+  dentro: paginaRevision().replace(/<html([^>]*)>/, '<html$1 data-sin-voz>'),
+  fuera: paginaSinEnlace(),
+  version: process.env.VERSION_ESTUDIO,
 })
 `)
 execFileSync(process.execPath, ['../node_modules/next/dist/bin/next', 'build'], { cwd: OBRA, stdio: 'inherit' })
@@ -66,9 +88,14 @@ execFileSync(process.execPath, ['../node_modules/next/dist/bin/next', 'build'], 
 for (const ruta of readdirSync(enObra('out'), { recursive: true })) {
   if (/(^|[\\/])__next\.[^\\/]*(\.txt)?$/.test(ruta)) rmSync(join(enObra('out'), ruta), { recursive: true, force: true })
 }
-rmSync(enObra('out/estudio'), { recursive: true, force: true })
 cpSync('servidor-php/api', enObra('out/api'), { recursive: true })
 renameSync(enObra('out/datos-php'), enObra('out/api/_datos.json'))
+renameSync(enObra('out/datos-estudio'), enObra('out/api/_estudio.json'))
+mkdirSync(enObra('out/api/_privado'))
+for (const ruta of ['familia/viajes', 'familia/directo', 'familia/costa-rica-2026', 'familia/estrasburgo', 'actualizar']) {
+  renameSync(enObra(`out/${ruta}.html`), enObra(`out/api/_privado/${ruta.split('/').pop()}.html`))
+}
+for (const ruta of ['familia', 'actualizar', 'actualizar.txt']) rmSync(enObra(`out/${ruta}`), { recursive: true, force: true })
 cpSync('servidor-php/web.htaccess', enObra('out/.htaccess'))
 
 rmSync(SALIDA, { recursive: true, force: true })

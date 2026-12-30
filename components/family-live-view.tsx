@@ -70,9 +70,11 @@ export function FamilyLiveView({ initialState }: { initialState: LiveTravelState
   }
 
   useEffect(() => {
+    const alAbrir = window.setTimeout(refresh)
     const clockTimer = window.setInterval(() => setNow(new Date()), 60_000)
     const liveTimer = window.setInterval(refresh, 30_000)
     return () => {
+      window.clearTimeout(alAbrir)
       window.clearInterval(clockTimer)
       window.clearInterval(liveTimer)
     }
