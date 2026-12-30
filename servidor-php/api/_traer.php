@@ -22,6 +22,9 @@ if (($argv[1] ?? '') === 'llave') {
     exit(hash('sha256', (string) file_get_contents($llave)) . "\n");
 }
 
+// Con los avisos en marcha, esta ya es la app de verdad: copiar encima borraría lo que se haya hecho en ella.
+if (is_file("$privada/en-marcha")) exit("Esta app ya está en uso: no se copia nada encima\n");
+
 function pedir(string $url, string $destino = '', bool $propia = true): ?array
 {
     global $llave;

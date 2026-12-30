@@ -8,6 +8,7 @@ require __DIR__ . '/_comun.php';
 require __DIR__ . '/_estudio_almacen.php';
 require __DIR__ . '/_estudio_avisos.php';
 
+touch(carpeta_privada() . '/en-marcha'); // desde aquí, _traer.php ya no copia encima
 $marca = carpeta_privada() . '/avisar-pronto';
 $hay = is_file($marca) && time() - filemtime($marca) >= 60;
 if (!$hay && date('i') !== '01') exit;
