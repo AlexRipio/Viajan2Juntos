@@ -32,8 +32,12 @@ La zona privada necesita dos variables de entorno:
 - `FAMILY_PASSWORD`: contraseña compartida de la familia.
 - `AUTH_SECRET`: secreto largo utilizado para firmar la sesión.
 
-El proyecto se despliega automáticamente en Vercel al actualizar la rama principal de GitHub.
-Último redeploy manual: índice activo de Costa Rica.
+### Publicar en un alojamiento con Apache y PHP
+
+`node scripts/web-estatica.mjs` deja en `web-publica/` la web entera, con la app de revisión y la zona familiar en PHP
+(`servidor-php/`). Se sube a la carpeta pública. Los datos quedan en `v2j-privado/`, por encima de ella: la base
+(`base.sqlite`), las fotos y los vídeos de la app, y `config.php`. Hace falta PHP 7.4 con `pdo_sqlite`, `curl` y `openssl`,
+y una tarea cada minuto con `php api/_avisar.php` para los avisos al móvil. Ahí no valen las variables de más abajo.
 
 ### Revisión de publicaciones
 

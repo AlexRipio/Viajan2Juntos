@@ -90,8 +90,9 @@ async function pedir(ruta, opciones) {
     sessionStorage.setItem('renovada', '1')
     location.reload()
   } else if (respuesta.ok) sessionStorage.removeItem('renovada')
-  const datos = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { estado: respuesta.status, motivo: datos.motivo, datos })
+  // Una página de espera del alojamiento (202) no es una respuesta: no se ha guardado nada.
+  const datos = await respuesta.json().catch(() => null) ?? {}
+  if (!respuesta.ok || respuesta.status === 202) throw Object.assign(new Error(datos.error), { estado: respuesta.status, motivo: datos.motivo, datos })
   return datos
 }
 
@@ -1047,7 +1048,8 @@ function dejarDeEscribir() {
 
 const MAX_SEGUNDOS = 120
 const FORMATO = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((tipo) => globalThis.MediaRecorder?.isTypeSupported(tipo))
-const hayMicro = Boolean(FORMATO && navigator.mediaDevices?.getUserMedia)
+// En un servidor sin reconocedor de voz se dicta con el teclado del móvil.
+const hayMicro = Boolean(document.documentElement.dataset.sinVoz === undefined && FORMATO && navigator.mediaDevices?.getUserMedia)
 const TEXTO_FASE = { lista: 'cuéntalo hablando', permiso: 'un momento', grabando: 'te escucho', pasando: 'pasándolo a texto' }
 
 let toma // la grabación en curso; al cancelarla se vacía y lo que llegue tarde se ignora

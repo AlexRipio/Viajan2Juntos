@@ -26,15 +26,24 @@ function cuandoVuelve(fecha) {
 }
 
 /** `subir` con progreso: fetch todavía no lo da. */
-const mandar = (url, archivo, tipo, avance) => new Promise((bien, mal) => {
+const mandarTrozo = (url, archivo, tipo, avance) => new Promise((bien, mal) => {
   const envio = new XMLHttpRequest()
   envio.open('PUT', url)
   envio.setRequestHeader('Content-Type', tipo)
-  envio.upload.addEventListener('progress', ({ loaded, total }) => avance(loaded / total))
-  envio.addEventListener('load', () => (envio.status < 300 ? bien() : mal(new Error('rechazado'))))
+  envio.upload.addEventListener('progress', ({ loaded }) => avance(loaded))
+  envio.addEventListener('load', () => (envio.status < 300 && envio.status !== 202 ? bien() : mal(new Error('rechazado'))))
   for (const fallo of ['error', 'abort', 'timeout']) envio.addEventListener(fallo, () => mal(new Error('cortado')))
   envio.send(archivo)
 })
+
+/** Si el servidor pide trozos, van en orden y cada uno se repite una vez si se corta. */
+async function mandar({ url, tipo, trozo = Infinity }, archivo, avance) {
+  for (let desde = 0; desde < archivo.size; desde += trozo) {
+    const parte = trozo < archivo.size ? archivo.slice(desde, desde + trozo) : archivo
+    const enviar = () => mandarTrozo(trozo === Infinity ? url : `${url}&desde=${desde}`, parte, tipo, (bytes) => avance(Math.min(1, (desde + bytes) / archivo.size)))
+    await (trozo === Infinity ? enviar() : enviar().catch(enviar))
+  }
+}
 
 export function crearEnvios({ pedir, quien, titulo, anunciar, volver }) {
   let cupo
@@ -151,10 +160,10 @@ export function crearEnvios({ pedir, quien, titulo, anunciar, volver }) {
         return mal(estado ? 'No se ha podido mandar. Prueba en un rato.' : NO_CABE.red, true)
       }
     }
-    const { id, url, tipo } = uno.permiso
+    const { id } = uno.permiso
     const llegado = () => enviar(`/estudio/envios/${id}`, {}).then(() => true, () => false)
     try {
-      await mandar(url, archivo, tipo, (parte) => {
+      await mandar(uno.permiso, archivo, (parte) => {
         uno.barra.value = parte
         uno.dice.textContent = parte < 1 ? `${Math.round(parte * 100)} %` : 'comprobando…'
       })

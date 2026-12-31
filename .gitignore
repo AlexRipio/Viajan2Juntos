@@ -8,3 +8,5 @@ work
 outputs
 *.tsbuildinfo
 modelo-voz
+.estatica
+web-publica
