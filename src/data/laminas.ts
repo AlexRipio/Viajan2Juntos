@@ -15,6 +15,7 @@ export type Lamina = {
 export const laminas: Record<string, Lamina> = {
   'costa-rica-2026': { gesto: 'asiente', medidas: [931, 878], nombre: 'Tucán pico iris', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
   'roma-2026': { gesto: 'quieta', medidas: [1032, 800], nombre: 'Coliseo', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
+  estambul: { gesto: 'quieta', medidas: [1200, 707], nombre: 'Mezquita y ferry del Bósforo', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
   'italia-2025': { gesto: 'nada', medidas: [972, 663], nombre: 'Góndola veneciana', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
   'sri-lanka-2025': { gesto: 'quieta', medidas: [1083, 694], nombre: 'Tren entre colinas de té', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },
   'filipinas-2024': { gesto: 'nada', medidas: [1028, 488], nombre: 'Bangka filipina', obra: 'Ilustración generada con IA (ChatGPT) para Viajan2Juntos', fecha: '2026', ia: true },

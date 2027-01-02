@@ -2,6 +2,7 @@
 export const coloresDestino: Record<string, string> = {
   'costa-rica-2026': '#2f6b3c',
   'roma-2026': '#b04427',
+  estambul: '#323a94',
   'italia-2025': '#1d4e89',
   'sri-lanka-2025': '#ab3560',
   'filipinas-2024': '#14605e',
@@ -23,6 +24,7 @@ export const coloresDestino: Record<string, string> = {
 const papeles: Record<string, string> = {
   'costa-rica-2026': '#c0e0ab', // selva
   'roma-2026': '#f6c592', // fachadas al sol
+  estambul: '#e6d5ae', // simit y té
   'italia-2025': '#bcd6cf', // agua de los canales
   'sri-lanka-2025': '#f6d671', // azafrán
   'filipinas-2024': '#9fe0d8', // lagunas
@@ -62,6 +64,7 @@ export const colorDe = (slug: string) => coloresDestino[slug] ?? aprendidos.get(
 const tapas: Record<string, { fondo: string; letra: string }> = {
   'costa-rica-2026': { fondo: '#2f663f', letra: '#f6e9d2' },
   'roma-2026': { fondo: '#b24637', letra: '#f6e9d2' },
+  estambul: { fondo: '#323a94', letra: '#f6d671' },
   'italia-2025': { fondo: '#2e7e83', letra: '#fff6e4' },
   'sri-lanka-2025': { fondo: '#d69f3c', letra: '#3a1a0e' },
   'filipinas-2024': { fondo: '#d96334', letra: '#fff6e4' },

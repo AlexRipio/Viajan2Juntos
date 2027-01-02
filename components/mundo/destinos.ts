@@ -164,6 +164,15 @@ export const destinos: Destino[] = [
     bultos: [monte(.06, .19, .17, .14, '#8f9a86'), monte(.2, .17, .22, .16, '#8f9a86'), monte(.3, .06, .16, .14, '#a59a72'), { tipo: 'cipres', en: [.03, -.03], alto: .14, ancho: .021, color: '#4d6b34' }, { tipo: 'cipres', en: [.0, .04], alto: .16, ancho: .023, color: '#4d6b34' }, roble(.1, -.15, .1), roble(.29, -.04, .11)],
   },
   {
+    slug: 'estambul', lugar: [29, 41.05], lupa: 8, pais: 8, suelo: '#d9b566',
+    figuras: [{ lamina: 'estambul', en: [0, 0], alto: .33 }],
+    bichos: [
+      ...fila(0, 3, .5, { modelo: 'delfin', largo: .15, modo: 'mar', ruta: [[-.02, .2, 'salta'], [.1, .24], [.2, .21, 'salta'], [.14, .29], [.0, .29]], retraso: 1.4 }),
+      ...fila(3, 4, .7, { modelo: 'gaviota', largo: .075, modo: 'aire', alto: .38, ruta: [[-.28, .0], [-.02, -.14], [.24, -.06], [.27, .1], [.02, .16], [-.2, .1]] }),
+    ],
+    bultos: [{ tipo: 'cipres', en: [-.27, .03], alto: .16, ancho: .023, color: '#4d6b34' }, { tipo: 'cipres', en: [.28, .0], alto: .15, ancho: .022, color: '#4d6b34' }, monte(.34, -.1, .12, .14, '#b98f4c')],
+  },
+  {
     slug: 'sri-lanka-2025', lugar: [80.75, 7.45], lupa: 12, pais: 5, suelo: '#7fae4e',
     figuras: [{ lamina: 'sri-lanka-2025', en: [0, .02], alto: .3 }, palmera(-.2, .08, .24, .1), palmera(.22, .03, .25, .16, true), palmera(-.18, -.17, .19, .22, true), palmera(-.02, .26, .2, .32)],
     bichos: [

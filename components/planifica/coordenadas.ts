@@ -11,6 +11,7 @@ export const aeropuertos: Record<string, [number, number]> = {
   ALC: [-0.5582, 38.2822],
   OVD: [-6.0346, 43.5636],
   TIA: [19.7206, 41.4147],
+  IST: [28.7519, 41.2753],
   SJO: [-84.2088, 9.9939],
 }
 

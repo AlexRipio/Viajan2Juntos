@@ -69,5 +69,10 @@ export const queHay: Record<string, string> = {
   historias: 'Lo que se viene contigo a casa',
   experiencia: 'Lo que pagamos y lo que aprendimos',
   'diario-visual': 'El viaje, en nuestras fotos',
+  planes: 'Lo que cuestan y dónde se reservan',
+  'visitar-zonas': 'Todos los sitios, barrio a barrio',
+  'donde-comer': 'Dirección, mapa, precio y qué pedir',
+  'platos-carpetas': 'Lo que hay que probar',
+  restaurantes: 'Los de cada zona, en corto',
   fuentes: 'De dónde sale cada dato, con su fecha',
 }

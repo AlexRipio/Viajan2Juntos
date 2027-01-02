@@ -323,7 +323,7 @@ export class Mundo {
       gl.depthMask(true)
       cinta(0, TINTA, 1)
       u = this.usa('tierra', b, k, t)
-      const suelos = [RESTO, ...Array(7).fill(CON_GUIA)].map(rgb)
+      const suelos = [RESTO, ...Array(8).fill(CON_GUIA)].map(rgb)
       for (const [d, , pres] of presentes) suelos[d.pais] = suelos[d.pais].map((v, j) => mezcla(v, rgb(d.suelo)[j], suave(0, 1, pres))) as V3
       gl.uniform3fv(u.uSuelos, suelos.flat()); gl.uniform1f(u.uAlto, ALTO); dibujo('tierra')
       u = this.usa('cinta', b, k, t)

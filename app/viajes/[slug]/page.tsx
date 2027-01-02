@@ -15,6 +15,7 @@ import { Portada } from '@/components/album/portada'
 import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
+import { DondeComer, PlanesReservas } from '@/components/guia/mesas'
 import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
 import { JsonLd } from '@/components/json-ld'
@@ -105,6 +106,11 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             name: `Qué ver en ${trip.title}`,
             itemListElement: guia.paradas.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre, url: `${siteUrl}${ruta}#${p.id}` })),
           },
+          ...(guia.mesas ? [{
+            '@type': 'ItemList',
+            name: guia.mesas.titulo,
+            itemListElement: guia.mesas.grupos.flatMap(({ sitios }) => sitios).map(({ nombre, direccion }, i) => ({ '@type': 'ListItem', position: i + 1, name: nombre, description: direccion })),
+          }] : []),
           preguntas(guia.dudas.map(({ pregunta, respuesta }) => ({ question: pregunta, answer: respuesta }))),
         )}
       />
@@ -129,6 +135,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         ariaLabel={`Secciones de la guía de ${trip.title}`}
         items={[
           { href: '#historia', label: 'La guía' },
+          ...(guia.mesas ? [{ href: '#donde-comer', label: 'Dónde comer' }] : []),
+          ...(guia.reservas ? [{ href: '#planes', label: 'Reservas' }] : []),
           { href: '#rutas', label: 'Día a día' },
           { href: '#mapa', label: 'Mapa' },
           { href: '#paradas', label: 'Ver, dormir y comer' },
@@ -160,6 +168,9 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
       </section>
 
       <FranjaFoto image={fotos.franja} />
+
+      {guia.mesas && <DondeComer {...guia.mesas} />}
+      {guia.reservas && <PlanesReservas {...guia.reservas} />}
 
       <section id="rutas">
         <div className="section-shell">

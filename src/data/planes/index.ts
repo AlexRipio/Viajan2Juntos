@@ -2,6 +2,7 @@ import { albania } from './albania'
 import { asturias } from './asturias'
 import { calpe } from './calpe'
 import { costaRica } from './costa-rica'
+import { estambul } from './estambul'
 import { filipinas } from './filipinas'
 import { italia } from './italia'
 import { malaga } from './malaga'
@@ -17,6 +18,7 @@ export const planes: Record<string, Plan> = {
   'filipinas-2024': filipinas,
   'marrakech-desierto': marrakech,
   'roma-2026': roma,
+  estambul,
   'italia-2025': italia,
   'sevilla': sevilla,
   'malaga': malaga,

@@ -37,6 +37,27 @@ export type Parada = {
 
 export type Ruta = { nombre: string; para: string; dias: [cuando: string, plan: string][] }
 
+/** Un sitio donde comer contado entero, para la sección «Dónde comer». */
+export type Mesa = {
+  nombre: string
+  zona: string
+  texto: string
+  /** Qué pedir. */
+  pide: string
+  direccion: string
+  /** Con el mes en que se vio. */
+  precio: string
+  horario: string
+  llegar: string
+  /** Cómo se busca en Google Maps. */
+  mapa: string
+  /** Foto del plato, no del local. */
+  foto?: TripImage
+}
+
+/** Un plan con su precio y, si se reserva en una web oficial, su enlace. */
+export type Reserva = { nombre: string; precio: string; texto: string; enlace?: [texto: string, url: string]; mapa: string; foto: TripImage }
+
 export type Fuente = { nombre: string; url: string; que: string; fecha: string; oficial?: true }
 
 export type Guia = {
@@ -49,6 +70,10 @@ export type Guia = {
   intro: string[]
   lema: { before: string; accent: string; after: string }
   datos: [etiqueta: string, valor: string][]
+  /** Dónde comer, con dirección y mapa. Ancla: #donde-comer. */
+  mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[] }[]; nota: string }
+  /** Planes con su enlace de reserva. Ancla: #planes. */
+  reservas?: { titulo: string; texto: string; planes: Reserva[]; nota: string }
   paradas: Parada[]
   rutas: Ruta[]
   platos: { nombre: string; texto: string; precio?: string }[]
