@@ -1,9 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasMarrakech } from './mesas/marrakech'
 import { sitiosMarrakech } from './sitios/marrakech'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € ≈ 10,80 dírhams (Exteriores, diciembre de 2026). */
-export const marrakech: Guia = {
+export const marrakech: Guia = conMesas({
   titulo: 'Marrakech y desierto: guía con riads, comida y Merzouga',
   descripcion: 'Marrakech y el desierto por libre: Merzouga, Zagora o Agafay, riads por precio, dónde comer tanjia, entradas, timos habituales y trucos de otros viajeros.',
   revisado: '2027-01-02',
@@ -156,6 +158,10 @@ export const marrakech: Guia = {
     { nombre: 'Marrakech.me', url: 'https://marrakech.me/best-riads-by-budget/', que: 'Riads por precio', fecha: '19/11/2026' },
     { nombre: 'Marrakist', url: 'https://marrakist.com', que: 'Comparativa de desiertos', fecha: '21/10/2026' },
     { nombre: 'Moroccan Travel Trips', url: 'https://moroccantraveltrips.com', que: 'Dónde comer tanjia', fecha: 'Consultado el 25/12/2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Marrakech',
+  texto: 'Cordero al peso, tanjia y dos cocinas llevadas por mujeres. Toca un número del mapa y vas a su ficha.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasMarrakech)

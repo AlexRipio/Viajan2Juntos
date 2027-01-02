@@ -1,8 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasRoma } from './mesas/roma'
 import { sitiosRoma } from './sitios/roma'
 import type { Guia } from './tipos'
 
-export const roma: Guia = {
+export const roma: Guia = conMesas({
   titulo: 'Guía de Roma: ruta de 5 días, dónde comer y trucos',
   descripcion: 'Roma en 3, 4 o 5 días: qué reservar y cuándo, precios de 2026, dónde dormir según el barrio, dónde comen los romanos y trucos que ahorran colas y euros.',
   revisado: '2027-01-02',
@@ -206,6 +208,10 @@ export const roma: Guia = {
     { nombre: 'Roam Rome', url: 'https://roamrome.net', que: 'Restaurantes por barrio', fecha: 'Mayo de 2026' },
     { nombre: 'Tr4vel', url: 'https://tr4vel.org', que: 'Precios de monumentos y Roma Pass', fecha: '13/09/2026' },
     { nombre: 'Tastes from the Road', url: 'https://www.tastesfromtheroad.com/post/real-guide-rome-italy', que: 'Trucos y timos', fecha: '25/12/2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Roma',
+  texto: 'Once sitios barrio a barrio, del trozo de pizza a la mesa que se reserva con semanas.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir.',
+}, mesasRoma)

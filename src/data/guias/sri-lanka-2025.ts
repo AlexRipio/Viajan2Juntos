@@ -1,10 +1,12 @@
 import { fotosDestino as f } from '../fotosViajes'
 import { images } from '../images'
+import { conMesas } from './mesas/montar'
+import { mesasSriLanka } from './mesas/sri-lanka'
 import { sitiosSriLanka } from './sitios/sri-lanka'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € ≈ 355 rupias y 1 $ ≈ 0,93 € (diciembre de 2026). */
-export const sriLanka: Guia = {
+export const sriLanka: Guia = conMesas({
   titulo: 'Guía de Sri Lanka: ruta, dónde dormir, comer y trucos',
   descripcion: 'Sri Lanka por libre: ruta de 10 y 14 días, dónde dormir y comer en cada parada, cómo van los trenes ahora, precios, safaris y trucos poco conocidos.',
   revisado: '2027-01-02',
@@ -353,6 +355,10 @@ export const sriLanka: Guia = {
     { nombre: 'Wild Ceylon Tours', url: 'https://wildceylon.tours/blog/sri-lanka-safari-cost', que: 'Desglose del precio de los safaris', fecha: 'Diciembre de 2026' },
     { nombre: 'Head South Sri Lanka', url: 'https://headsouthsrilanka.com', que: 'Dónde comer en Galle', fecha: '17/11/2026' },
     { nombre: 'Viajeros Callejeros', url: 'https://www.viajeroscallejeros.com', que: 'Cajeros y consejos de otros viajeros', fecha: '15/10/2025' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Sri Lanka',
+  texto: 'Arroz con curry, hoppers y kottu, parada a parada. Toca una zona o un número del mapa y vas a su ficha.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasSriLanka)

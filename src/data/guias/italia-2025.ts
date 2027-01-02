@@ -1,8 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasItalia } from './mesas/italia'
 import { sitiosItalia } from './sitios/italia'
 import type { Guia } from './tipos'
 
-export const italia: Guia = {
+export const italia: Guia = conMesas({
   titulo: 'Venecia, Verona y Bérgamo: ruta en tren de 5 a 7 días',
   descripcion: 'Ruta por el norte de Italia en tren: Venecia sin arruinarse, Verona y Bérgamo, con precios, dónde dormir y comer, tasa de acceso de 2027 y trucos locales.',
   revisado: '2027-01-02',
@@ -160,6 +162,10 @@ export const italia: Guia = {
     { nombre: 'Yondli', url: 'https://yondli.com/italy/verona/verona-local-food-guide', que: 'Dónde comer en Verona', fecha: '13/08/2026' },
     { nombre: 'Travel Lemming', url: 'https://travellemming.com/where-to-stay-in-verona/', que: 'Barrios para dormir en Verona', fecha: 'Sin fecha; consultado el 25/12/2026' },
     { nombre: 'Destination Well Known', url: 'https://destinationwellknown.com/where-to-stay-bergamo/', que: 'Zonas y precios en Bérgamo', fecha: '03/12/2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Bérgamo, Verona y Venecia',
+  texto: 'Del casoncelli en una antigua cárcel a la ronda de bacari. Doce sitios, ciudad a ciudad.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir.',
+}, mesasItalia)

@@ -1,9 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasFilipinas } from './mesas/filipinas'
 import { sitiosFilipinas } from './sitios/filipinas'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € = 68,76 pesos (BCE, 15/12/2026). */
-export const filipinas: Guia = {
+export const filipinas: Guia = conMesas({
   titulo: 'Guía de Filipinas: qué islas elegir, dónde dormir y comer',
   descripcion: 'Filipinas por libre: El Nido, Corón, Bohol, Siquijor, Cebú y Siargao, con rutas de 14 y 21 días, dónde dormir y comer, precios reales y trucos entre islas.',
   revisado: '2027-01-02',
@@ -313,6 +315,10 @@ export const filipinas: Guia = {
     { nombre: 'We Seek Travel', url: 'https://weseektravel.com', que: 'Barranquismo en Badian', fecha: '05/09/2026' },
     { nombre: 'Robert Tramp', url: 'https://roberttramp.com', que: 'Siargao', fecha: '08/12/2026' },
     { nombre: 'Sand In My Shoe', url: 'https://sandinmyshoe.com', que: 'Consejos de dinero y transporte', fecha: '09/06/2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Filipinas',
+  texto: 'Kinilaw, parrilla y desayunos frente a las olas, isla a isla. Toca una zona o un número del mapa y vas a su ficha.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasFilipinas)

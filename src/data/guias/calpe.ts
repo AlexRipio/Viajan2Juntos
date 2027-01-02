@@ -1,8 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasCalpe } from './mesas/calpe'
 import { sitiosCalpe } from './sitios/calpe'
 import type { Guia } from './tipos'
 
-export const calpe: Guia = {
+export const calpe: Guia = conMesas({
   titulo: 'Guía de Calpe: Peñón de Ifach, calas, arroces y trucos',
   descripcion: 'Calpe en 2, 3 o 4 días: cómo reservar el Peñón de Ifach, calas, Muralla Roja, arroces junto a la lonja, dónde dormir y excursiones a Altea y las Fuentes del Algar.',
   revisado: '2027-01-02',
@@ -164,6 +166,10 @@ export const calpe: Guia = {
     { nombre: 'Vamos Alicante', url: 'https://vamosalicante.com/tram/guia-completa', que: 'Línea 9 del TRAM', fecha: '2026' },
     { nombre: 'Transfer4u', url: 'https://transfer4u.es/en/fuentes-del-algar-what-to-see-prices-opening-hours-and-how-to-get-there/', que: 'Fuentes del Algar', fecha: '17/08/2026' },
     { nombre: 'Imanes de viaje', url: 'https://imanesdeviaje.com/que-ver-en-calpe/', que: 'Calas y casco antiguo', fecha: '30/08/2023' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Calpe',
+  texto: 'Arroz junto a la lonja, tapas en el casco antiguo y dos sitios cerca de la playa.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasCalpe)
