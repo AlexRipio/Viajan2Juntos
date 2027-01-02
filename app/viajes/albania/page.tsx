@@ -34,6 +34,7 @@ import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { cuentas, dudas, extras, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
 import { fotosAlbania as f } from '@/src/data/fotosAlbania'
 import { fotoPublica } from '@/src/data/fotosLocales'
+import { menuDeGuia } from '@/src/data/guias/menu'
 import { mesasAlbania, puntosMesasAlbania } from '@/src/data/guias/mesas/albania'
 import { sitiosAlbania } from '@/src/data/guias/sitios/albania'
 import { albaniaMovil } from '@/src/data/guias/movil/albania'
@@ -53,23 +54,10 @@ export const metadata: Metadata = metaPagina({
   revisado: publicada,
 })
 
-const secciones = [
-  { href: '#empezar', label: 'La guía' },
-  { href: '#cuentas', label: 'Vuelos y precio' },
-  { href: '#donde-comer', label: 'Dónde comer' },
-  { href: '#ruta', label: 'Día a día' },
-  { href: '#vuelta', label: 'La vuelta' },
-  { href: '#mapa', label: 'Mapa' },
-  { href: '#paradas', label: 'Qué ver' },
-  { href: '#extras', label: 'Extras' },
-  { href: '#clima', label: 'Cuándo ir' },
-  { href: '#presupuesto', label: 'Presupuesto' },
-  { href: '#comer', label: 'Platos' },
-  { href: '#preparar', label: 'Preparar' },
-  { href: '#seguro', label: 'Seguro' },
-  { href: '#planificador', label: 'Tu viaje' },
-  { href: '#dudas', label: 'Dudas' },
-]
+const secciones = menuDeGuia({
+  guia: 'empezar', cuando: 'clima', preparar: 'preparar', precios: 'cuentas', seguro: 'seguro', ver: 'paradas', extras: 'extras',
+  dias: 'ruta', mapa: 'mapa', moverse: 'vuelta', comer: 'donde-comer', platos: 'comer', trucos: 'dinero-frases', dudas: 'dudas', planificador: 'planificador',
+}, { ver: 'Qué ver', trucos: 'Lek y palabras' })
 
 /** Los sitios de «Qué visitar», con su foto y su búsqueda en el mapa. */
 const fichas = albaniaMovil.estantes.flatMap((e) => (e.id === 'visitar-zonas' && 'carpetas' in e ? e.carpetas.flatMap(({ lista }) => lista) : []))
@@ -148,94 +136,7 @@ export default function AlbaniaPage() {
         </div>
       </section>
 
-      <section id="cuentas">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Precios vistos el {cuentas.vistos}</span>
-            <h2>{cuentas.total} € y ya tienes avión y cama.</h2>
-          </Reveal>
-          <Billetes />
-          <Reveal><CuentaTotal /></Reveal>
-          <p className="cuentas-nota">Los precios cambian cada día. El alojamiento es Vila Baka, en Booking: 140 € las siete noches para dos personas. No incluye comidas ni traslados.</p>
-        </div>
-      </section>
-
       <FranjaFoto image={f.palomas} />
-
-      <DondeComer {...mesasAlbania} sitios={sitios} />
-
-      <section className="living-statement-section" aria-label="La idea de la ruta">
-        <Reveal className="section-shell">
-          <LivingStatement before="Una sola cama, cinco sitios" accent="muy distintos" after="y ninguna maleta que rehacer." />
-        </Reveal>
-      </section>
-
-      <section className="dias-seccion" id="ruta">
-        <div className="section-shell dias-titulo">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Del 5 al 12 de mayo de 2027</span>
-            <h2>La semana, día a día.</h2>
-          </Reveal>
-        </div>
-        <Dias />
-      </section>
-
-      <section id="vuelta">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Cuidado con la vuelta</span>
-            <h2>El avión sale a las 12:05 y Ksamil está a 262 km.</h2>
-            <p>El primer autobús del miércoles llegaría al aeropuerto a las 11:35. Hay que marcharse el martes, y hay dos maneras.</p>
-          </Reveal>
-          <div className="vueltas">
-            {vueltas.map((v) => (
-              <Reveal className="vuelta" key={v.titulo}>
-                <span className="nota">{v.lema}</span>
-                <h3>{v.titulo}</h3>
-                <ol>{v.pasos.map(([hora, que]) => <li key={hora + que}><b>{hora}</b><span>{que}</span></li>)}</ol>
-                <p><strong>A favor.</strong> {v.bueno}</p>
-                <p><strong>En contra.</strong> {v.malo}</p>
-              </Reveal>
-            ))}
-          </div>
-          <p className="cuentas-nota">Horarios vistos el 23/12/2026 en Gjirafa Travel. Los de mayo pueden cambiar: míralos antes de comprar el vuelo.</p>
-        </div>
-      </section>
-
-      <section id="mapa">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Toca un punto</span>
-            <h2>Todo, en un mapa.</h2>
-          </Reveal>
-          <MapaTodo puntos={puntosDeTodo({ paradas: [{ nombre: 'Sur de Albania', ver: comoLugares(paradas) }, { nombre: 'Si tienes más días', ver: comoLugares(extras) }], mesas: mesasAlbania, sitios })} destino="Albania" />
-        </div>
-      </section>
-
-      <section className="extra-stops-section" id="paradas">
-        <div className="section-shell">
-          <Reveal className="extra-stops-heading">
-            <span className="eyebrow">Qué ver</span>
-            <h2>Cinco sitios para una semana.</h2>
-          </Reveal>
-          <LugaresZona zona="el sur de Albania" lugares={comoLugares(paradas)} sitios={sitios} antes="ver" />
-          <p className="cuentas-nota">De dónde sale: {paradas.map((p, i) => <span key={p.id} id={p.id}>{i > 0 && ', '}<a href={p.fuente} target="_blank" rel="noreferrer">{p.nombre}</a></span>)}.</p>
-        </div>
-      </section>
-
-      <Estantes estantes={albaniaMovil.estantes} sitios={sitiosAlbania} />
-
-      <GaleriaFotos fotos={[f.busto, f.sarandaMar]} forma="doble" etiqueta="Butrint y Sarandë" />
-
-      <section id="extras">
-        <div className="section-shell">
-          <Reveal className="extra-stops-heading">
-            <span className="eyebrow">Si tienes más días</span>
-            <h2>Más Albania, si te quedas.</h2>
-          </Reveal>
-          <LugaresZona zona="Albania" lugares={comoLugares(extras)} sitios={sitios} antes="ver" />
-        </div>
-      </section>
 
       <section id="clima">
         <div className="section-shell">
@@ -245,48 +146,6 @@ export default function AlbaniaPage() {
             <p>Toca un mes para ver lo que suele hacer en Sarandë, al lado de Ksamil.</p>
           </Reveal>
           <Clima />
-        </div>
-      </section>
-
-      <div className="section-shell"><AdSpace /></div>
-
-      <section id="presupuesto">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Haz tu cuenta</span>
-            <h2>¿Cuánto te va a costar de verdad?</h2>
-            <p>Los {cuentas.total} € son el avión y la cama. Suma aquí lo demás.</p>
-          </Reveal>
-          <Presupuesto />
-        </div>
-      </section>
-
-      <FranjaFoto image={f.castillo} />
-
-      <section id="comer">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Comer</span>
-            <h2>Seis cosas para pedir en la mesa.</h2>
-          </Reveal>
-          <Carril className="honest-facts-grid carta" etiqueta="Platos albaneses">
-            {platos.map((p) => <Reveal key={p.nombre}><h3>{p.nombre}</h3><p>{p.texto}</p><strong>{p.precio}</strong></Reveal>)}
-          </Carril>
-        </div>
-      </section>
-
-      <section id="dinero-frases">
-        <div className="section-shell lek-y-frases">
-          <Reveal>
-            <span className="eyebrow">Dinero</span>
-            <h2>¿Cuánto es eso en euros?</h2>
-            <Conversor />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <span className="eyebrow">Ocho palabras</span>
-            <h2>Adivina y dale la vuelta.</h2>
-            <Frases />
-          </Reveal>
         </div>
       </section>
 
@@ -342,7 +201,136 @@ export default function AlbaniaPage() {
         </div>
       </section>
 
+      <section id="cuentas">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Precios vistos el {cuentas.vistos}</span>
+            <h2>{cuentas.total} € y ya tienes avión y cama.</h2>
+          </Reveal>
+          <Billetes />
+          <Reveal><CuentaTotal /></Reveal>
+          <p className="cuentas-nota">Los precios cambian cada día. El alojamiento es Vila Baka, en Booking: 140 € las siete noches para dos personas. No incluye comidas ni traslados.</p>
+        </div>
+      </section>
+
+      <section id="presupuesto">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Haz tu cuenta</span>
+            <h2>¿Cuánto te va a costar de verdad?</h2>
+            <p>Los {cuentas.total} € son el avión y la cama. Suma aquí lo demás.</p>
+          </Reveal>
+          <Presupuesto />
+        </div>
+      </section>
+
       <IatiEditorialCard slug="albania" scope="internacional" destination="Albania" variant="dark" />
+
+      <section className="extra-stops-section" id="paradas">
+        <div className="section-shell">
+          <Reveal className="extra-stops-heading">
+            <span className="eyebrow">Qué ver</span>
+            <h2>Cinco sitios para una semana.</h2>
+          </Reveal>
+          <LugaresZona zona="el sur de Albania" lugares={comoLugares(paradas)} sitios={sitios} antes="ver" />
+          <p className="cuentas-nota">De dónde sale: {paradas.map((p, i) => <span key={p.id} id={p.id}>{i > 0 && ', '}<a href={p.fuente} target="_blank" rel="noreferrer">{p.nombre}</a></span>)}.</p>
+        </div>
+      </section>
+
+      <Estantes estantes={albaniaMovil.estantes} sitios={sitiosAlbania} />
+
+      <GaleriaFotos fotos={[f.busto, f.sarandaMar]} forma="doble" etiqueta="Butrint y Sarandë" />
+
+      <section id="extras">
+        <div className="section-shell">
+          <Reveal className="extra-stops-heading">
+            <span className="eyebrow">Si tienes más días</span>
+            <h2>Más Albania, si te quedas.</h2>
+          </Reveal>
+          <LugaresZona zona="Albania" lugares={comoLugares(extras)} sitios={sitios} antes="ver" />
+        </div>
+      </section>
+
+      <section className="living-statement-section" aria-label="La idea de la ruta">
+        <Reveal className="section-shell">
+          <LivingStatement before="Una sola cama, cinco sitios" accent="muy distintos" after="y ninguna maleta que rehacer." />
+        </Reveal>
+      </section>
+
+      <section className="dias-seccion" id="ruta">
+        <div className="section-shell dias-titulo">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Del 5 al 12 de mayo de 2027</span>
+            <h2>La semana, día a día.</h2>
+          </Reveal>
+        </div>
+        <Dias />
+      </section>
+
+      <section id="mapa">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Toca un punto</span>
+            <h2>Todo, en un mapa.</h2>
+          </Reveal>
+          <MapaTodo puntos={puntosDeTodo({ paradas: [{ nombre: 'Sur de Albania', ver: comoLugares(paradas) }, { nombre: 'Si tienes más días', ver: comoLugares(extras) }], mesas: mesasAlbania, sitios })} destino="Albania" />
+        </div>
+      </section>
+
+      <section id="vuelta">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Cuidado con la vuelta</span>
+            <h2>El avión sale a las 12:05 y Ksamil está a 262 km.</h2>
+            <p>El primer autobús del miércoles llegaría al aeropuerto a las 11:35. Hay que marcharse el martes, y hay dos maneras.</p>
+          </Reveal>
+          <div className="vueltas">
+            {vueltas.map((v) => (
+              <Reveal className="vuelta" key={v.titulo}>
+                <span className="nota">{v.lema}</span>
+                <h3>{v.titulo}</h3>
+                <ol>{v.pasos.map(([hora, que]) => <li key={hora + que}><b>{hora}</b><span>{que}</span></li>)}</ol>
+                <p><strong>A favor.</strong> {v.bueno}</p>
+                <p><strong>En contra.</strong> {v.malo}</p>
+              </Reveal>
+            ))}
+          </div>
+          <p className="cuentas-nota">Horarios vistos el 23/12/2026 en Gjirafa Travel. Los de mayo pueden cambiar: míralos antes de comprar el vuelo.</p>
+        </div>
+      </section>
+
+      <div className="section-shell"><AdSpace /></div>
+
+      <DondeComer {...mesasAlbania} sitios={sitios} />
+
+      <section id="comer">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Comer</span>
+            <h2>Seis cosas para pedir en la mesa.</h2>
+          </Reveal>
+          <Carril className="honest-facts-grid carta" etiqueta="Platos albaneses">
+            {platos.map((p) => <Reveal key={p.nombre}><h3>{p.nombre}</h3><p>{p.texto}</p><strong>{p.precio}</strong></Reveal>)}
+          </Carril>
+        </div>
+      </section>
+
+      <FranjaFoto image={f.castillo} />
+
+      <section id="dinero-frases">
+        <div className="section-shell lek-y-frases">
+          <Reveal>
+            <span className="eyebrow">Dinero</span>
+            <h2>¿Cuánto es eso en euros?</h2>
+            <Conversor />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <span className="eyebrow">Ocho palabras</span>
+            <h2>Adivina y dale la vuelta.</h2>
+            <Frases />
+          </Reveal>
+        </div>
+      </section>
 
       <GaleriaFotos fotos={[f.sombrillas, f.calle, f.barca, f.saranda, f.tejados, f.columnas, f.pulebardha, f.berat]} forma="mosaico" etiqueta="Fotos de Albania" />
 
@@ -380,6 +368,8 @@ export default function AlbaniaPage() {
       </section>
 
       <SeccionPlanificador slug="albania" destino="Albania" />
+
+      
 
       <section className="trip-closing">
         <Reveal>

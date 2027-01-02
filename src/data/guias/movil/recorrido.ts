@@ -49,7 +49,6 @@ export function recorrido(capitulos: Capitulo[]): Paso[] {
 export const queHay: Record<string, string> = {
   cuando: 'Qué tiempo hace en cada época',
   clima: 'Temperatura, mar y lluvia, mes a mes',
-  esencial: 'Lo que cambia el viaje antes de pagarlo',
   preparar: 'Documentos, salud y lo que hay que dejar listo',
   presupuesto: 'Cuánto cuesta cada cosa',
   cuentas: 'Lo que salen el vuelo y siete noches',
@@ -63,6 +62,7 @@ export const queHay: Record<string, string> = {
   'mapa-ruta': 'La ruta, punto a punto',
   historia: 'El destino, en dos minutos',
   empezar: 'El destino, en dos minutos',
+  coche: 'Lo que nos sirvió al volante',
   moverse: 'Autobuses, taxis y coche',
   vuelta: 'Dos maneras de llegar al avión',
   trucos: 'Lo que casi nadie cuenta',

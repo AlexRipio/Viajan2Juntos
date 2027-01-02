@@ -29,7 +29,7 @@ export const sriLankaMovil: GuiaMovil = {
     {
       id: 'comer', titulo: 'Qué comer', frase: '10 platos y dónde pedirlos', foto: f['plato-hoppers'],
       relato: 'Hoppers para desayunar, arroz con curry a mediodía y kottu de cena.',
-      partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
+      partes: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
     },
     {
       id: 'moverte', titulo: 'Moverte', frase: 'Tren, coche, autobús y tuk-tuk', foto: f['ella-curva'],

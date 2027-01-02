@@ -32,6 +32,7 @@ import { TripSectionNav } from '@/components/trip-section-nav'
 import { trips } from '@/data/site'
 import { fotoPublica } from '@/src/data/fotosLocales'
 import { fotosViajes } from '@/src/data/fotosViajes'
+import { menuDeGuia } from '@/src/data/guias/menu'
 import { guias } from '@/src/data/guias'
 import { guiasMovil } from '@/src/data/guias/movil'
 import type { Apunte } from '@/src/data/guias/tipos'
@@ -140,22 +141,11 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
 
       <TripSectionNav
         ariaLabel={`Secciones de la guía de ${trip.title}`}
-        items={[
-          { href: '#historia', label: 'La guía' },
-          ...(guia.mesas ? [{ href: '#donde-comer', label: 'Dónde comer' }] : []),
-          ...(guia.reservas ? [{ href: '#planes', label: 'Reservas' }] : []),
-          { href: '#rutas', label: 'Día a día' },
-          { href: '#mapa', label: 'Mapa' },
-          { href: '#paradas', label: 'Ver, dormir y comer' },
-          { href: '#platos', label: 'Platos' },
-          { href: '#trucos', label: 'Trucos' },
-          { href: '#moverse', label: 'Moverse' },
-          { href: '#cuando', label: 'Cuándo ir' },
-          { href: '#presupuesto', label: 'Precios' },
-          { href: '#preparar', label: 'Preparar' },
-          { href: '#seguro', label: 'Seguro' },
-          { href: '#dudas', label: 'Dudas' },
-        ]}
+        items={menuDeGuia({
+          guia: 'historia', cuando: 'cuando', preparar: 'preparar', precios: 'presupuesto', seguro: 'seguro',
+          ...(guia.reservas && { reservas: 'planes' }), ver: 'paradas', dias: 'rutas', mapa: 'mapa', moverse: 'moverse',
+          ...(guia.mesas && { comer: 'donde-comer' }), platos: 'platos', trucos: 'trucos', dudas: 'dudas', planificador: 'planificador',
+        })}
       />
 
       <section className="blog-intro-section" id="historia">
@@ -176,8 +166,77 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
 
       <FranjaFoto image={fotos.franja} />
 
-      {guia.mesas && <DondeComer {...guia.mesas} sitios={guia.sitios} />}
+      <section id="cuando">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">El tiempo</span>
+            <h2>Cuándo ir.</h2>
+          </Reveal>
+          <Apuntes lista={guia.cuando} slug={slug} etiqueta={`Cuándo viajar a ${trip.title}`} />
+        </div>
+      </section>
+
+      <section id="preparar">
+        <div className="section-shell dos-bloques">
+          <div>
+            <Reveal className="blog-section-heading">
+              <span className="eyebrow">Antes de salir</span>
+              <h2>Déjalo listo en casa.</h2>
+            </Reveal>
+            <Apuntes lista={guia.preparar} slug={slug} etiqueta="Preparar el viaje" />
+          </div>
+          <div>
+            <Reveal className="blog-section-heading"><h2>Esto, mejor no.</h2></Reveal>
+            <ul className="evitar">{guia.evitar.map((e) => <li key={e}><X aria-hidden="true" /><span>{e}</span></li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="presupuesto">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Dinero</span>
+            <h2>Cuánto cuesta.</h2>
+          </Reveal>
+          <table className="cuentas">
+            <caption className="solo-lectores">Precios orientativos en {trip.title}</caption>
+            <tbody>{guia.presupuesto.filas.map(([que, cuanto]) => <tr key={que}><th scope="row">{que}</th><td>{cuanto}</td></tr>)}</tbody>
+          </table>
+          <p className="cuentas-nota">{guia.presupuesto.nota}</p>
+        </div>
+      </section>
+
+      <IatiEditorialCard slug={slug} scope={trip.scope} destination={trip.title} />
+
       {guia.reservas && <PlanesReservas {...guia.reservas} sitios={guia.sitios} />}
+
+      <section id="paradas">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Parada a parada</span>
+            <h2>Qué ver, dónde dormir y dónde comer.</h2>
+            <p>Los precios son por noche, para dos, si no dice otra cosa. Toca un nombre y se abre en Google Maps, con las opiniones de quien ha pasado por allí.</p>
+          </Reveal>
+          <nav aria-label="Paradas de la guía">
+            <ul className="paradas-indice">{guia.paradas.map((p) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`}>
+                  {movil && (p.fotoMovil ?? p.foto) && <FotoViaje image={(p.fotoMovil ?? p.foto)!} alt="" loading="lazy" sizes="66vw" />}
+                  <span>{p.nombre}</span>
+                  {movil && <small>{p.tiempo}</small>}
+                </a>
+              </li>
+            ))}</ul>
+          </nav>
+          <div className="paradas">
+            {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} sitios={guia.sitios} key={p.id} />)}
+          </div>
+        </div>
+      </section>
+
+      {movil && <Carpetas guia={guia} movil={movil} />}
+
+      <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
 
       <section id="rutas">
         <div className="section-shell">
@@ -219,33 +278,19 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         <Reveal className="section-shell"><LivingStatement {...guia.lema} /></Reveal>
       </section>
 
-      <section id="paradas">
+      <section id="moverse">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
-            <span className="eyebrow">Parada a parada</span>
-            <h2>Qué ver, dónde dormir y dónde comer.</h2>
-            <p>Los precios son por noche, para dos, si no dice otra cosa. Toca un nombre y se abre en Google Maps, con las opiniones de quien ha pasado por allí.</p>
+            <span className="eyebrow">Transporte</span>
+            <h2>Cómo moverse.</h2>
           </Reveal>
-          <nav aria-label="Paradas de la guía">
-            <ul className="paradas-indice">{guia.paradas.map((p) => (
-              <li key={p.id}>
-                <a href={`#${p.id}`}>
-                  {movil && (p.fotoMovil ?? p.foto) && <FotoViaje image={(p.fotoMovil ?? p.foto)!} alt="" loading="lazy" sizes="66vw" />}
-                  <span>{p.nombre}</span>
-                  {movil && <small>{p.tiempo}</small>}
-                </a>
-              </li>
-            ))}</ul>
-          </nav>
-          <div className="paradas">
-            {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} sitios={guia.sitios} key={p.id} />)}
-          </div>
+          <Apuntes lista={guia.moverse} slug={slug} etiqueta={`Cómo moverse por ${trip.title}`} />
         </div>
       </section>
 
-      {movil && <Carpetas guia={guia} movil={movil} />}
+      <div className="section-shell"><AdSpace /></div>
 
-      <GaleriaFotos forma="doble" fotos={fotos.doble} etiqueta={`Dos fotos de ${trip.title}`} />
+      {guia.mesas && <DondeComer {...guia.mesas} sitios={guia.sitios} />}
 
       <section id="platos">
         <div className="section-shell">
@@ -278,60 +323,6 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           <Apuntes lista={guia.historias} slug={slug} etiqueta={`Historias de ${trip.title}`} />
         </div>
       </section>
-
-      <div className="section-shell"><AdSpace /></div>
-
-      <section id="moverse">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Transporte</span>
-            <h2>Cómo moverse.</h2>
-          </Reveal>
-          <Apuntes lista={guia.moverse} slug={slug} etiqueta={`Cómo moverse por ${trip.title}`} />
-        </div>
-      </section>
-
-      <section id="cuando">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">El tiempo</span>
-            <h2>Cuándo ir.</h2>
-          </Reveal>
-          <Apuntes lista={guia.cuando} slug={slug} etiqueta={`Cuándo viajar a ${trip.title}`} />
-        </div>
-      </section>
-
-      <section id="presupuesto">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">Dinero</span>
-            <h2>Cuánto cuesta.</h2>
-          </Reveal>
-          <table className="cuentas">
-            <caption className="solo-lectores">Precios orientativos en {trip.title}</caption>
-            <tbody>{guia.presupuesto.filas.map(([que, cuanto]) => <tr key={que}><th scope="row">{que}</th><td>{cuanto}</td></tr>)}</tbody>
-          </table>
-          <p className="cuentas-nota">{guia.presupuesto.nota}</p>
-        </div>
-      </section>
-
-      <section id="preparar">
-        <div className="section-shell dos-bloques">
-          <div>
-            <Reveal className="blog-section-heading">
-              <span className="eyebrow">Antes de salir</span>
-              <h2>Déjalo listo en casa.</h2>
-            </Reveal>
-            <Apuntes lista={guia.preparar} slug={slug} etiqueta="Preparar el viaje" />
-          </div>
-          <div>
-            <Reveal className="blog-section-heading"><h2>Esto, mejor no.</h2></Reveal>
-            <ul className="evitar">{guia.evitar.map((e) => <li key={e}><X aria-hidden="true" /><span>{e}</span></li>)}</ul>
-          </div>
-        </div>
-      </section>
-
-      <IatiEditorialCard slug={slug} scope={trip.scope} destination={trip.title} />
 
       <section className="journal-gallery" id="fotos">
         <div className="section-shell">
@@ -379,6 +370,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
       <FranjaFoto image={fotos.cierre} />
 
       <SeccionPlanificador slug={slug} destino={trip.title} guia={guia} />
+
+      
 
       <nav className="journal-neighbours section-shell" aria-label="Otras guías">
         <Link href={`/viajes/${previous.slug}`} style={{ '--fondo': colorDe(previous.slug) } as CSSProperties}><Dibujo slug={previous.slug} /><span><small>Guía anterior</small>{previous.title}</span></Link>
