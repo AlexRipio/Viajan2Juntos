@@ -1,14 +1,16 @@
+import { MapPin } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import type { Detalle, Guia } from '@/src/data/guias/tipos'
 import { FichaSitio } from './ficha-sitio'
 import { enId, puntosDe } from './lugares'
 import { MapaSitios } from './mapa-sitios'
+import { sitioEnMapa } from './parada'
 
 type Sitios = { sitios?: Record<string, Detalle> }
 
 const quePunto = (sitios: Record<string, Detalle>, nombre: string) => !!sitios[nombre]?.en
 
-/** Dónde comer: un mapa con los sitios numerados y, al lado, la ficha de cada uno. */
+/** Restaurantes: un mapa con los sitios numerados y, al lado, la ficha de cada uno. */
 export function DondeComer({ titulo, texto, grupos, nota, sitios = {} }: NonNullable<Guia['mesas']> & Sitios) {
   const todas = grupos.flatMap((grupo) => grupo.sitios.map((mesa) => ({ ...mesa, grupo: grupo.nombre })))
   const puntos = puntosDe(todas.map(({ nombre, grupo }) => ({ id: `comer-en-${enId(nombre)}`, nombre, grupo })), sitios)
@@ -17,7 +19,7 @@ export function DondeComer({ titulo, texto, grupos, nota, sitios = {} }: NonNull
     <section id="donde-comer">
       <div className="section-shell">
         <Reveal className="blog-section-heading">
-          <span className="eyebrow">A comer</span>
+          <span className="eyebrow">Dónde comer</span>
           <h2>{titulo}.</h2>
         </Reveal>
         <p className="mesas-texto">{texto}</p>
@@ -25,14 +27,28 @@ export function DondeComer({ titulo, texto, grupos, nota, sitios = {} }: NonNull
           {grupos.map((grupo) => (
             <div className="sitios-grupo" key={grupo.nombre}>
               <h3>{grupo.nombre}</h3>
-              <ul>
+              {grupo.sitios.length > 0 && <ul>
                 {grupo.sitios.map(({ nombre, zona, foto, texto: cuenta, pide, direccion, precio, horario, llegar, mapa }) => (
                   <FichaSitio
                     key={nombre} id={`comer-en-${enId(nombre)}`} numero={numero(nombre)} nombre={nombre} zona={zona} foto={foto} texto={cuenta}
                     clave={pide ? { tipo: 'pide', texto: pide } : undefined} precio={precio} horario={horario} direccion={direccion} llegar={llegar} mapa={mapa} conPunto={quePunto(sitios, nombre)}
                   />
                 ))}
-              </ul>
+              </ul>}
+              {!!grupo.consejos?.length && (
+                <div className="sitios-consejos">
+                  <ul>
+                    {grupo.consejos.map((c) => (
+                      <li key={c.nombre}>
+                        <h4>{c.nombre}</h4>
+                        <small>{c.dato}</small>
+                        <p>{c.texto}</p>
+                        {c.zona && <p className="mesas-botones"><a href={sitioEnMapa('Comer', c.nombre, c.zona)} target="_blank" rel="noreferrer" aria-label={`${c.nombre}: ver en Google Maps`}><MapPin aria-hidden="true" /> Google Maps</a></p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {grupo.nota && <p className="sitios-grupo-nota">{grupo.nota}</p>}
             </div>
           ))}

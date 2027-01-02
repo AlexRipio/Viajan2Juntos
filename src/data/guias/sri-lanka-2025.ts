@@ -20,7 +20,7 @@ export const sriLanka: Guia = conMesas({
     ['Tiempo ideal', '14 días. Con 10, menos paradas'],
     ['Mejor época', 'Diciembre a marzo en el sur; mayo a septiembre en el este'],
     ['Moneda', 'Rupia. 1 € son unas 355 rupias'],
-    ['Papeles', 'Pasaporte y ETA, gratis para españoles'],
+    ['Papeles', 'Pasaporte y ETA. Gratis para españoles'],
   ],
   sitios: sitiosSriLanka,
   paradas: [
@@ -358,7 +358,7 @@ export const sriLanka: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Sri Lanka',
+  titulo: 'Restaurantes en Sri Lanka',
   texto: 'Arroz con curry, hoppers y kottu, parada a parada. Toca una zona o un número del mapa y vas a su ficha.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasSriLanka)

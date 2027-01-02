@@ -55,7 +55,7 @@ export type Parada = {
 
 export type Ruta = { nombre: string; para: string; dias: [cuando: string, plan: string][] }
 
-/** Un sitio donde comer contado entero, para la sección «Dónde comer». */
+/** Un sitio donde comer contado entero, para la sección «Restaurantes». */
 export type Mesa = {
   nombre: string
   zona: string
@@ -73,6 +73,9 @@ export type Mesa = {
   foto?: TripImage
 }
 
+/** Lo de comer que no lleva ficha: un puesto, una costumbre o un sitio citado de pasada. `zona` es dónde se busca en el mapa. */
+export type Consejo = { nombre: string; dato: string; texto: string; zona?: string }
+
 /** Un plan con su precio y, si se reserva en una web oficial, su enlace. */
 export type Reserva = { nombre: string; precio: string; texto: string; enlace?: [texto: string, url: string]; mapa: string; foto: TripImage }
 
@@ -88,8 +91,8 @@ export type Guia = {
   intro: string[]
   lema: { before: string; accent: string; after: string }
   datos: [etiqueta: string, valor: string][]
-  /** Dónde comer, con dirección y mapa. Ancla: #donde-comer. */
-  mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[]; nota?: string }[]; nota: string }
+  /** Restaurantes, con dirección y mapa. Ancla: #donde-comer. */
+  mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[]; consejos?: Consejo[]; nota?: string }[]; nota: string }
   /** Planes con su enlace de reserva. Ancla: #planes. */
   reservas?: { titulo: string; texto: string; planes: Reserva[]; nota: string }
   /** Punto y ficha de cada sitio, por su nombre en `mesas`, `reservas` y el «ver» de las paradas. Con esto salen los mapas con fichas. */

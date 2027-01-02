@@ -211,7 +211,7 @@ export const roma: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Roma',
+  titulo: 'Restaurantes en Roma',
   texto: 'Once sitios barrio a barrio, del trozo de pizza a la mesa que se reserva con semanas.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir.',
 }, mesasRoma)

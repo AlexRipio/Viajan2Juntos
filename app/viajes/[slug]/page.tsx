@@ -17,6 +17,8 @@ import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
 import { conFotos, enId, puntosDeTodo } from '@/components/guia/lugares'
 import { MapaTodo } from '@/components/guia/mapa-todo'
+import { DatosClave } from '@/components/guia/datos-clave'
+import { camasDeGuia, DondeDormir } from '@/components/guia/dormir'
 import { DondeComer, PlanesReservas } from '@/components/guia/mesas'
 import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -143,7 +145,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         ariaLabel={`Secciones de la guía de ${trip.title}`}
         items={menuDeGuia({
           guia: 'historia', cuando: 'cuando', preparar: 'preparar', precios: 'presupuesto', seguro: 'seguro',
-          ...(guia.reservas && { reservas: 'planes' }), ver: 'paradas', dias: 'rutas', mapa: 'mapa', moverse: 'moverse',
+          ...(guia.reservas && { reservas: 'planes' }), ver: 'paradas', dias: 'rutas', mapa: 'mapa', dormir: 'donde-dormir', moverse: 'moverse',
           ...(guia.mesas && { comer: 'donde-comer' }), platos: 'platos', trucos: 'trucos', dudas: 'dudas', planificador: 'planificador',
         })}
       />
@@ -159,9 +161,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <p><small>Precios y requisitos revisados el {fechaCorta(guia.revisado)}. Al final tienes de dónde sale cada dato.</small></p>
           </Reveal>
         </div>
-        <div className="section-shell journal-facts">
-          {guia.datos.map(([etiqueta, valor]) => <div key={etiqueta}><small>{etiqueta}</small><strong>{valor}</strong></div>)}
-        </div>
+        <DatosClave datos={guia.datos} />
       </section>
 
       <FranjaFoto image={fotos.franja} />
@@ -214,8 +214,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Parada a parada</span>
-            <h2>Qué ver, dónde dormir y dónde comer.</h2>
-            <p>Los precios son por noche, para dos, si no dice otra cosa. Toca un nombre y se abre en Google Maps, con las opiniones de quien ha pasado por allí.</p>
+            <h2>Qué visitar.</h2>
+            <p>Cada sitio con su ficha y su número en el mapa. Al final de la parada, un truco y cómo llegar.</p>
           </Reveal>
           <nav aria-label="Paradas de la guía">
             <ul className="paradas-indice">{guia.paradas.map((p) => (
@@ -277,6 +277,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
       <section className="living-statement-section" aria-label="La idea del viaje">
         <Reveal className="section-shell"><LivingStatement {...guia.lema} /></Reveal>
       </section>
+
+      <DondeDormir zonas={camasDeGuia(guia, movil)} texto="Los precios son por noche, para dos, si no dice otra cosa. Booking y Google Maps se abren con el nombre ya buscado." />
 
       <section id="moverse">
         <div className="section-shell">

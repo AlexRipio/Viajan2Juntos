@@ -24,12 +24,12 @@ export const sriLankaMovil: GuiaMovil = {
     {
       id: 'dormir', titulo: 'Dónde dormir', frase: 'Hoteles por zona, con su enlace', foto: f['sl-little-adams'],
       relato: 'Elige la zona y compara. Los precios se mueven: míralos con tus fechas.',
-      partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir' }],
+      partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir', alias: ['donde-dormir'] }],
     },
     {
       id: 'comer', titulo: 'Qué comer', frase: '10 platos y dónde pedirlos', foto: f['plato-hoppers'],
       relato: 'Hoppers para desayunar, arroz con curry a mediodía y kottu de cena.',
-      partes: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
+      partes: [{ id: 'donde-comer', nombre: 'Restaurantes', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
     },
     {
       id: 'moverte', titulo: 'Moverte', frase: 'Tren, coche, autobús y tuk-tuk', foto: f['ella-curva'],

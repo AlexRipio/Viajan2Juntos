@@ -31,12 +31,12 @@ const capitulos: Capitulo[] = [
   {
     id: 'dormir', titulo: 'Dónde dormir', frase: 'Dónde dormimos y otras opciones', foto: b.monteverdeMirador,
     relato: 'El primero de cada zona es donde dormimos nosotros. Debajo, alternativas de más y de menos precio.',
-    partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir', alias: ['mapa-lugares'] }],
+    partes: [{ id: 'dormir-zonas', nombre: 'Dónde dormir', alias: ['donde-dormir', 'mapa-lugares'] }],
   },
   {
     id: 'comer', titulo: 'Qué comer', frase: 'Platos ticos y sodas', foto: f['plato-casado'],
     relato: 'Busca una soda, pide el casado y deja las cenas con vistas para un día señalado.',
-    partes: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
+    partes: [{ id: 'donde-comer', nombre: 'Restaurantes', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
   },
   {
     id: 'moverte', titulo: 'Moverte', frase: 'Coche, ferry y tramos largos', foto: b.montezumaCosta,

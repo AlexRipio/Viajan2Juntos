@@ -32,7 +32,7 @@ export const paradasCostaRica: (Parada & { slug: string })[] = costaRicaGuides.m
 export const extrasCostaRica = extraStops.map(({ name, text, practical }) => ({ titulo: name, texto: `${text} ${practical}` }))
 
 export const mesasDeCostaRica: NonNullable<Guia['mesas']> = {
-  titulo: 'Dónde comer en Costa Rica',
+  titulo: 'Restaurantes en Costa Rica',
   texto: 'De la soda de un casado a la cena con vistas, parada a parada. Toca una zona o un número del mapa y vas a su ficha.',
   grupos: costaRicaGuides.map((guia) => {
     const extra = costaRicaGuideExtras[guia.slug]

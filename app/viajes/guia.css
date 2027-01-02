@@ -45,9 +45,6 @@
 .album .parada-truco p { margin: 0; }
 .album .parada-llegar { display: flex; gap: 12px; max-width: 74ch; margin: 0; }
 .parada-llegar svg { flex: none; width: 28px; height: 28px; color: #8a2616; }
-.parada-caras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 34px 48px; }
-.parada-caras > .pestanas + .cara-guia { grid-column: 1 / -1; margin-bottom: 2px; } .parada-caras > .pestanas + .cara-guia:last-child { margin-bottom: 36px; }
-.parada-caras > .cara-guia:nth-child(3):last-child { grid-column: 1 / -1; }
 .parada-solo-movil { display: none; }
 .album .parada-sitios h4 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 1.9rem; text-transform: uppercase; }
 .parada-sitios h4 svg { width: 30px; height: 30px; color: #8a2616; }
@@ -62,6 +59,23 @@
 
 /* Dónde comer y planes con reserva (components/guia/mesas.tsx) */
 .album .mesas-texto, .album .mesas-nota { max-width: 68ch; margin: 0 0 36px; font-size: 1.18rem; } .album .mesas-nota { margin: 32px 0 0; font-size: 1.05rem; } .album .sitios-grupo-nota { max-width: 68ch; margin: 20px 0 0; } .parada-pagina { margin: 28px 0 0; }
+/* Los cuatro datos del principio (components/guia/datos-clave.tsx) */
+.datos-clave { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: clamp(36px, 4vw, 56px) 0; overflow: hidden; border: 3px solid var(--tinta); border-radius: 22px; background: #fffaf0; box-shadow: 0 8px 0 var(--tinta); color: var(--tinta); }
+.datos-clave > div { padding: 28px 26px 30px; } .datos-clave > div + div { border-left: 2px dashed rgb(58 26 14 / .3); }
+.datos-clave dt { display: flex; align-items: center; gap: 12px; font: 700 1.45rem/1.1 var(--mano); color: #8a2616; }
+.datos-clave dt svg { flex: none; width: 46px; height: 46px; padding: 10px; border-radius: 50%; background: var(--sol); color: var(--tinta); }
+.datos-clave dd { margin: 18px 0 0; } .datos-clave dd strong { display: block; font: 900 clamp(1.45rem, 1.9vw, 1.8rem)/1.12 var(--titular); text-wrap: balance; } .datos-clave dd span { display: block; margin-top: 8px; font-size: 1.08rem; line-height: 1.4; }
+@media (max-width: 1100px) { .datos-clave { grid-template-columns: 1fr 1fr; } .datos-clave > div:nth-child(3) { border-left: 0; } .datos-clave > div:nth-child(n+3) { border-top: 2px dashed rgb(58 26 14 / .3); } }
+
+/* Dónde dormir (components/guia/dormir.tsx) y los consejos de Restaurantes */
+.camas + .camas { margin-top: 48px; } .album .camas > h3, .album .sitios-consejos > h4 { margin: 0 0 18px; }
+.camas > ul, .sitios-consejos > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.camas li, .sitios-consejos li { overflow: hidden; border: 3px solid var(--tinta); border-radius: 18px; background: #fffaf0; color: var(--tinta); }
+.camas li > div, .sitios-consejos li { padding: 20px; } .camas figure { position: relative; margin: 0; } .album .camas img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
+.camas figcaption { padding: 6px 20px; border-block: 3px solid var(--tinta); font-size: .95rem; }
+.album :is(.camas, .sitios-consejos) li h4 { margin: 0; font-size: 1.5rem; line-height: 1.1; color: var(--tinta); text-transform: none; }
+.album :is(.camas, .sitios-consejos) small { display: block; margin: 4px 0 8px; font: 700 1.3rem/1.15 var(--mano); color: #8a2616; } .album :is(.camas, .sitios-consejos) li p { margin: 0; color: var(--tinta); }
+.album .camas .mesas-botones, .album .sitios-consejos .mesas-botones { margin-top: 16px; } .sitios-consejos { margin-top: 22px; } .sitios-consejos:first-child { margin-top: 0; }
 .album .mesas-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .album .mesas-botones a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font: 900 1.12rem/1 var(--titular); text-decoration: none; } .mesas-botones svg { width: 20px; height: 20px; }
 
@@ -276,8 +290,8 @@
   .guia-movil section[data-vista] .dos-bloques .blog-section-heading:has(h2:only-child) { display: block; margin: 0 0 20px; } .album.guia-movil .dos-bloques .blog-section-heading h2:only-child { font-size: 1.8rem; text-transform: none; }
   .guia-movil section[data-vista] .pestanas { margin-inline: calc(-1 * var(--aire)); }
   .guia-movil .cara-guia[data-oculta] { display: none !important; }
-  .album.guia-movil .journal-facts { grid-template-columns: 1fr; gap: 0; margin-top: 40px; }
-  .album.guia-movil .journal-facts > div { display: block; padding: 16px 0; border: 0; border-top: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; rotate: none; } .album.guia-movil .journal-facts small { display: block; font: 700 1.35rem/1.2 var(--mano); color: var(--fuerte); }
+  .album.guia-movil > section[data-vista] .section-shell.datos-clave { grid-template-columns: 1fr; width: auto; margin: 36px var(--aire) 0; padding: 0 20px; border: 0; border-radius: 18px; box-shadow: none; }
+  .album.guia-movil .datos-clave > div { padding: 20px 0; border: 0; } .album.guia-movil .datos-clave > div + div { border-top: 2px solid rgb(58 26 14 / .14); } .album.guia-movil .datos-clave dd { margin-top: 10px; }
 
   .album.guia-movil .ruta-dias { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .guia-movil .ruta-dias h3 { display: none; }
   .album.guia-movil .ruta-dias > p { margin: 0 0 8px; } .guia-movil .ruta-dias dl > div { padding: 18px 0; border-top: 0; border-bottom: 2px solid rgb(58 26 14 / .14); } .album.guia-movil .ruta-dias dt { margin-bottom: 4px; font-size: 1.4rem; color: var(--fuerte); } .guia-movil .ruta-dias dd { font-size: 1.1rem; }
@@ -349,7 +363,7 @@
   .guia-movil .parada > .parada-solo-movil { display: block; } .guia-movil .parada > .parada-solo-ancho { display: none; }
   .guia-movil .parada-cuerpo { padding: 28px 0 0; } .album.guia-movil .parada .parada-cuerpo > .parada-cabeza { display: block; margin: 0 0 26px; padding: 0; border: 0; background: none; } .guia-movil .parada-cabeza > b { display: none; }
   .album.guia-movil .parada-cabeza h3 { font-size: 2.7rem; text-transform: none; } .album.guia-movil .parada-cabeza p { margin-top: 6px; }
-  .guia-movil .parada-caras { display: block; } .album.guia-movil .parada-texto { margin: 0 0 36px; font-size: 1.18rem; line-height: 1.6; }
+  .album.guia-movil .parada-texto { margin: 0 0 36px; font-size: 1.18rem; line-height: 1.6; }
   .guia-movil .parada-ver { gap: 32px; } .album.guia-movil .parada h4 { font-size: 1.6rem; } .guia-movil .cara-guia .parada-sitios h4 { display: none; }
   .album.guia-movil .parada-truco { margin: 40px 0; padding: 26px 24px; border: 0; border-radius: 18px; }
   .guia-movil .parada-sitios li { padding: 20px 0; border-top: 0; border-bottom: 2px solid rgb(58 26 14 / .14); } .guia-movil .parada-sitios li:first-child { padding-top: 0; } .album.guia-movil .parada-sitios a { font-size: 1.5rem; } .album.guia-movil .parada-mas { border: 0; }
