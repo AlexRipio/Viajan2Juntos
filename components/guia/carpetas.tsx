@@ -73,7 +73,8 @@ export function Fichas({ lista, fotos }: { lista: Ficha[]; fotos?: boolean }) {
 }
 
 const conCama = (guia: Guia) => guia.paradas.filter((p) => p.dormir.length)
-const conMesa = (guia: Guia, movil: GuiaMovil) => guia.paradas.filter((p) => !movil.sinRestaurantes.includes(p.id))
+/** Con «Dónde comer», los restaurantes ya tienen su ficha allí. */
+const conMesa = (guia: Guia, movil: GuiaMovil) => guia.mesas ? [] : guia.paradas.filter((p) => !movil.sinRestaurantes.includes(p.id))
 
 export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
   return (
@@ -126,7 +127,7 @@ export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
           ),
         }))}
       />
-      <Estanteria
+      {!guia.mesas && <Estanteria
         id="restaurantes"
         etiqueta="Dónde probarlos"
         carpetas={conMesa(guia, movil).map((p) => ({
@@ -138,7 +139,7 @@ export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
             </>
           ),
         }))}
-      />
+      />}
     </>
   )
 }

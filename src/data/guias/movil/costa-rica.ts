@@ -36,7 +36,7 @@ const capitulos: Capitulo[] = [
   {
     id: 'comer', titulo: 'Qué comer', frase: 'Platos ticos y sodas', foto: f['plato-casado'],
     relato: 'Busca una soda, pide el casado y deja las cenas con vistas para un día señalado.',
-    partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
+    partes: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
   },
   {
     id: 'moverte', titulo: 'Moverte', frase: 'Coche, ferry y tramos largos', foto: b.montezumaCosta,
@@ -133,14 +133,6 @@ const estantes: Estante[] = [
         ],
       },
     ],
-  },
-  {
-    id: 'restaurantes', etiqueta: 'Dónde probarlos', siguiente: 'Comer en',
-    carpetas: zonas.map(({ guia, extra, fotos }) => ({
-      id: `restaurantes-${guia.slug}`, nombre: guia.title, foto: fotos.doble[0], uno: 'sitio', varios: 'sitios',
-      lista: extra.eatRecommendations.map(recomendado),
-      nota: extra.eat,
-    })),
   },
   {
     id: 'moverse', etiqueta: 'Moverte',

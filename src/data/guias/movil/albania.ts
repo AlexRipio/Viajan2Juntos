@@ -20,9 +20,6 @@ const respuestaA = (pregunta: string) => dudas.find((d) => d.pregunta === pregun
 const como = (id: string) => puntos.find((p) => p.id === id)!.texto
 const dormir = (nombre: string, dato: string, texto: string, zona = 'Ksamil, Albania') =>
   ({ nombre, dato, texto, mapa: enMapa(`${nombre} ${zona}`), booking: [buscarEnBooking(`${nombre}, ${zona}`)] })
-const comer = (zona: string) => (nombre: string, dato: string, texto: string) => ({ nombre, dato, texto, mapa: enMapa(`${nombre} ${zona}, Albania`) })
-const enKsamil = comer('Ksamil')
-const enGjirokaster = comer('Gjirokastër')
 
 const deDonde = 'Las notas son de Google, recogidas por Himara.net en octubre de 2026.'
 
@@ -50,7 +47,7 @@ const capitulos: Capitulo[] = [
   {
     id: 'a-la-mesa', titulo: 'Qué comer', frase: '6 platos y dónde pedirlos', foto: fotosDestino['plato-byrek'],
     relato: 'Hojaldre para desayunar, pescado en la costa y guisos en la montaña.',
-    partes: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['comer'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
+    partes: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }, { id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }],
   },
   {
     id: 'moverte', titulo: 'Moverte', frase: 'Autobuses, taxi y la vuelta', foto: f.llogara,
@@ -131,31 +128,6 @@ const estantes: Estante[] = [
       {
         id: 'platos-mesa', nombre: 'Sentados', foto: fotosDestino['plato-pescado-brasa'], uno: 'plato', varios: 'platos',
         lista: [verPlato('Pescado a la parrilla', fotosDestino['plato-pescado-brasa']), verPlato('Tavë kosi'), verPlato('Fërgesë')],
-      },
-    ],
-  },
-  {
-    id: 'restaurantes', etiqueta: 'Dónde probarlos', siguiente: 'Comer',
-    carpetas: [
-      {
-        id: 'restaurantes-ksamil', nombre: 'Ksamil', foto: f.sombrillas, uno: 'sitio', varios: 'sitios', nota: `${deDonde} Una cena de marisco con vino ronda los 15–25 € por persona, más en primera línea en agosto.`,
-        lista: [
-          enKsamil('Mr.Crabs', '4,7 con más de 7.600 reseñas', 'Marisco. El que más opiniones tiene del pueblo en lo suyo.'),
-          enKsamil('Rrapa’s Grill', '4,8 con más de 4.300 reseñas', 'Parrilla a 150 metros del centro.'),
-          enKsamil('Ftelea Fish Taverna', '4,6 con más de 2.400 reseñas', 'Taberna de pescado.'),
-          enKsamil('Museum Restaurant', '4,8 con más de 1.500 reseñas', 'Cocina albanesa de siempre, en pleno centro.'),
-          enKsamil('MËNDRA Restaurant', '4,8 con más de 1.200 reseñas', 'Su especialidad es el lakror, un hojaldre salado.'),
-          enKsamil('The Mussel House', 'a unos 2,4 km', 'Mejillones de la laguna de Butrint. Hay que acercarse en coche o taxi.'),
-        ],
-      },
-      {
-        id: 'restaurantes-gjirokaster', nombre: 'Gjirokastër', foto: f.calle, uno: 'sitio', varios: 'sitios', nota: `${deDonde} Aquí se cena por menos que en la costa. Pregunta por el qifqi.`,
-        lista: [
-          enGjirokaster('Restorant Tradicional Urat', '4,8 con más de 6.500 reseñas', 'Cocina tradicional, unos minutos cuesta abajo desde el bazar.'),
-          enGjirokaster('Furra Restaurant & Rooms', '4,8 con más de 2.900 reseñas', 'En el propio bazar, y también tiene habitaciones.'),
-          enGjirokaster('Traditional Food Balcony View', '5,0 con más de 1.200 reseñas', 'Terraza con vistas al valle.'),
-          enGjirokaster('Grill House 13', '4,9 con más de 2.000 reseñas', 'Parrilla a menos de 50 metros del bazar.'),
-        ],
       },
     ],
   },

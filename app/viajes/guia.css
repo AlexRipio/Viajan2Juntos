@@ -61,7 +61,7 @@
 .album .portada-foto img[src*="estambul-galata-aves"] { object-position: 23% 50%; }
 
 /* Dónde comer y planes con reserva (components/guia/mesas.tsx) */
-.album .mesas-texto, .album .mesas-nota { max-width: 68ch; margin: 0 0 36px; font-size: 1.18rem; } .album .mesas-nota { margin: 32px 0 0; font-size: 1.05rem; }
+.album .mesas-texto, .album .mesas-nota { max-width: 68ch; margin: 0 0 36px; font-size: 1.18rem; } .album .mesas-nota { margin: 32px 0 0; font-size: 1.05rem; } .album .sitios-grupo-nota { max-width: 68ch; margin: 20px 0 0; } .parada-pagina { margin: 28px 0 0; }
 .album .mesas-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .album .mesas-botones a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font: 900 1.12rem/1 var(--titular); text-decoration: none; } .mesas-botones svg { width: 20px; height: 20px; }
 

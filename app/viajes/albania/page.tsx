@@ -9,7 +9,6 @@ import { Billetes, CuentaTotal } from '@/components/albania/billetes'
 import { Clima } from '@/components/albania/clima'
 import { Dias } from '@/components/albania/dias'
 import { Frases } from '@/components/albania/frases'
-import { MapaAlbania } from '@/components/albania/mapa'
 import { Conversor, Presupuesto } from '@/components/albania/presupuesto'
 import { Carril } from '@/components/album/carril'
 import { colorDe, papelDe } from '@/components/album/colores'
@@ -17,7 +16,9 @@ import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
 import { conMapa, Estantes, gruposDeEstantes } from '@/components/guia/estantes'
-import { LugaresZona } from '@/components/guia/lugares'
+import { LugaresZona, puntosDeTodo } from '@/components/guia/lugares'
+import { MapaTodo } from '@/components/guia/mapa-todo'
+import { DondeComer } from '@/components/guia/mesas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { IatiEditorialCard } from '@/components/iati-affiliate'
@@ -33,6 +34,7 @@ import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { cuentas, dudas, extras, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
 import { fotosAlbania as f } from '@/src/data/fotosAlbania'
 import { fotoPublica } from '@/src/data/fotosLocales'
+import { mesasAlbania, puntosMesasAlbania } from '@/src/data/guias/mesas/albania'
 import { sitiosAlbania } from '@/src/data/guias/sitios/albania'
 import { albaniaMovil } from '@/src/data/guias/movil/albania'
 import { siteUrl } from '@/src/data/siteSeo'
@@ -54,6 +56,7 @@ export const metadata: Metadata = metaPagina({
 const secciones = [
   { href: '#empezar', label: 'La guía' },
   { href: '#cuentas', label: 'Vuelos y precio' },
+  { href: '#donde-comer', label: 'Dónde comer' },
   { href: '#ruta', label: 'Día a día' },
   { href: '#vuelta', label: 'La vuelta' },
   { href: '#mapa', label: 'Mapa' },
@@ -61,7 +64,7 @@ const secciones = [
   { href: '#extras', label: 'Extras' },
   { href: '#clima', label: 'Cuándo ir' },
   { href: '#presupuesto', label: 'Presupuesto' },
-  { href: '#comer', label: 'Comer' },
+  { href: '#comer', label: 'Platos' },
   { href: '#preparar', label: 'Preparar' },
   { href: '#seguro', label: 'Seguro' },
   { href: '#planificador', label: 'Tu viaje' },
@@ -70,6 +73,9 @@ const secciones = [
 
 /** Los sitios de «Qué visitar», con su foto y su búsqueda en el mapa. */
 const fichas = albaniaMovil.estantes.flatMap((e) => (e.id === 'visitar-zonas' && 'carpetas' in e ? e.carpetas.flatMap(({ lista }) => lista) : []))
+
+const sitios = { ...conMapa(fichas, sitiosAlbania), ...puntosMesasAlbania }
+const comoLugares = (lista: { nombre: string; texto: string }[]) => lista.map(({ nombre, texto }) => ({ titulo: nombre, texto }))
 
 export default function AlbaniaPage() {
   return (
@@ -156,6 +162,8 @@ export default function AlbaniaPage() {
 
       <FranjaFoto image={f.palomas} />
 
+      <DondeComer {...mesasAlbania} sitios={sitios} />
+
       <section className="living-statement-section" aria-label="La idea de la ruta">
         <Reveal className="section-shell">
           <LivingStatement before="Una sola cama, cinco sitios" accent="muy distintos" after="y ninguna maleta que rehacer." />
@@ -198,9 +206,9 @@ export default function AlbaniaPage() {
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Toca un punto</span>
-            <h2>Casi todo queda en la misma esquina.</h2>
+            <h2>Todo, en un mapa.</h2>
           </Reveal>
-          <MapaAlbania />
+          <MapaTodo puntos={puntosDeTodo({ paradas: [{ nombre: 'Sur de Albania', ver: comoLugares(paradas) }, { nombre: 'Si tienes más días', ver: comoLugares(extras) }], mesas: mesasAlbania, sitios })} destino="Albania" />
         </div>
       </section>
 
@@ -210,7 +218,7 @@ export default function AlbaniaPage() {
             <span className="eyebrow">Qué ver</span>
             <h2>Cinco sitios para una semana.</h2>
           </Reveal>
-          <LugaresZona zona="el sur de Albania" lugares={paradas.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={conMapa(fichas, sitiosAlbania)} antes="ver" />
+          <LugaresZona zona="el sur de Albania" lugares={comoLugares(paradas)} sitios={sitios} antes="ver" />
           <p className="cuentas-nota">De dónde sale: {paradas.map((p, i) => <span key={p.id} id={p.id}>{i > 0 && ', '}<a href={p.fuente} target="_blank" rel="noreferrer">{p.nombre}</a></span>)}.</p>
         </div>
       </section>
@@ -225,7 +233,7 @@ export default function AlbaniaPage() {
             <span className="eyebrow">Si tienes más días</span>
             <h2>Más Albania, si te quedas.</h2>
           </Reveal>
-          <LugaresZona zona="Albania" lugares={extras.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={conMapa(fichas, sitiosAlbania)} antes="ver" />
+          <LugaresZona zona="Albania" lugares={comoLugares(extras)} sitios={sitios} antes="ver" />
         </div>
       </section>
 

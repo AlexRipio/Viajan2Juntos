@@ -2,6 +2,7 @@ import type { GuiaMovil } from '@/src/data/guias/movil/tipos'
 import type { Detalle, Guia } from '@/src/data/guias/tipos'
 import { FichaSitio } from './ficha-sitio'
 import { MapaSitios, type PuntoSitio } from './mapa-sitios'
+import type { PuntoTodo } from './mapa-todo'
 
 export const enId = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')
 
@@ -19,6 +20,12 @@ export function conFotos(guia: Guia, movil?: GuiaMovil): Guia {
   const extra = new Map(movil.visitar.flatMap((z) => z.lugares).flatMap(({ nombre, foto, mapa }) => (sitios[nombre] ? [[sitios[nombre], { foto, mapa }] as const] : [])))
   return { ...guia, sitios: Object.fromEntries(Object.entries(sitios).map(([nombre, d]) => [nombre, { ...extra.get(d), ...d }])) }
 }
+
+/** Lo que hay que ver y dónde comer, con el punto comprobado de cada sitio y el enlace a su ficha. */
+export const puntosDeTodo = ({ paradas, mesas, sitios = {} }: { paradas: { nombre: string; ver: { titulo: string; texto: string }[] }[]; mesas?: Guia['mesas']; sitios?: Record<string, Detalle> }): PuntoTodo[] => [
+  ...paradas.flatMap((p) => p.ver.map(({ titulo, texto }) => ({ ...sitios[titulo], tipo: 'ver' as const, id: `ver-${enId(titulo)}`, nombre: titulo, zona: p.nombre, texto: sitios[titulo]?.texto ?? texto }))),
+  ...(mesas?.grupos ?? []).flatMap((g) => g.sitios.map(({ nombre, zona, texto, pide, precio, horario, foto }) => ({ en: sitios[nombre]?.en, tipo: 'comer' as const, id: `comer-en-${enId(nombre)}`, nombre, zona, texto: pide ?? texto, precio, horario, foto }))),
+].flatMap(({ en, tipo, id, nombre, zona, texto, precio, horario, foto }) => (en ? [{ en, tipo, id, nombre, zona, texto, precio, horario, foto }] : []))
 
 /** Lo que hay que ver en una zona, con su mapa y una ficha por sitio. `antes` distingue las dos veces que sale en la página. */
 export function LugaresZona({ zona, lugares, sitios, antes }: { zona: string; lugares: { titulo: string; texto: string }[]; sitios: Record<string, Detalle>; antes: string }) {
