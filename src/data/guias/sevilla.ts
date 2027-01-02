@@ -1,8 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasSevilla } from './mesas/sevilla'
 import { sitiosSevilla } from './sitios/sevilla'
 import type { Guia } from './tipos'
 
-export const sevilla: Guia = {
+export const sevilla: Guia = conMesas({
   titulo: 'Guía de Sevilla: qué ver, tapas, barrios y trucos',
   descripcion: 'Sevilla en 2 o 3 días: precios del Alcázar y la Catedral, turnos gratis, bares de tapas por barrio, dónde dormir, conventos que venden dulces y trucos locales.',
   revisado: '2027-01-02',
@@ -157,6 +159,10 @@ export const sevilla: Guia = {
     { nombre: 'Topland', url: 'https://topland.world/guide-sevilla-alojamiento', que: 'Barrios y hoteles', fecha: 'Enero de 2026' },
     { nombre: 'Yondli', url: 'https://yondli.com/spain/seville/hidden-gems-in-seville', que: 'Conventos, palacios y rincones', fecha: '08/06/2026' },
     { nombre: 'Time Out Sevilla', url: 'https://www.timeout.com/es/sevilla/que-hacer/que-ver-lugares-secretos-sevilla', que: 'Lugares poco conocidos', fecha: 'Consultado el 25/12/2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Sevilla',
+  texto: 'Doce barras y mesas, barrio a barrio, con lo que se pide en cada una.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasSevilla)

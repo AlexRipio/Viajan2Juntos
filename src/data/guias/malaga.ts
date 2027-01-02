@@ -1,9 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
 import { images } from '../images'
+import { conMesas } from './mesas/montar'
+import { mesasMalaga } from './mesas/malaga'
 import { sitiosMalaga } from './sitios/malaga'
 import type { Guia } from './tipos'
 
-export const malaga: Guia = {
+export const malaga: Guia = conMesas({
   titulo: 'Guía de Málaga: qué ver, dónde comer espetos y dormir',
   descripcion: 'Málaga en 2, 3 o 4 días: museos y horas gratis, espetos en El Palo, tabernas del centro, ventas de los montes, barrios para dormir y trucos de malagueños.',
   revisado: '2027-01-02',
@@ -169,6 +171,10 @@ export const malaga: Guia = {
     { nombre: 'Topland', url: 'https://topland.world/guide-malaga-espetos/', que: 'Espetos y precios', fecha: 'Enero de 2026' },
     { nombre: 'I’m From Málaga', url: 'https://imfrommalaga.com/malaga-hidden-gems/', que: 'Rincones poco conocidos', fecha: '01/11/2026' },
     { nombre: 'Guía Repsol', url: 'https://www.guiarepsol.com/es/comer/nuestros-favoritos/ventas-donde-parar-comer-en-el-parque-natural-montes-de-malaga/', que: 'Ventas de los montes', fecha: '22/01/2021; llama antes de ir' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Málaga',
+  texto: 'Vino del barril en el centro, espetos en la playa y ventas en los montes.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasMalaga)

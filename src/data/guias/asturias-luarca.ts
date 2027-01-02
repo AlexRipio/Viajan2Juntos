@@ -1,8 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conMesas } from './mesas/montar'
+import { mesasAsturias } from './mesas/asturias'
 import { sitiosAsturias } from './sitios/asturias'
 import type { Guia } from './tipos'
 
-export const asturias: Guia = {
+export const asturias: Guia = conMesas({
   titulo: 'Guía de Asturias: costa de Luarca, Cudillero y Covadonga',
   descripcion: 'Asturias en coche: Luarca, Cudillero, playa del Silencio, cabo Busto y Lagos de Covadonga, con rutas de 4 y 7 días, dónde comer, dormir y trucos locales.',
   revisado: '2027-01-02',
@@ -187,6 +189,10 @@ export const asturias: Guia = {
     { nombre: 'Pedro & Karyna', url: 'https://www.pedroandkaryna.com/blog/que-ver-cudillero-cabo-vidio', que: 'Cudillero, aparcamiento y barcos', fecha: 'Sin año; consultado el 25/12/2026' },
     { nombre: 'Los viajes de Gulliver', url: 'https://losviajesdegulliver.es/donde-dormir-en-asturias/', que: 'Hoteles y precios', fecha: '22/08/2026' },
     { nombre: 'Topland', url: 'https://topland.world/guide-asturias-gastronomia/', que: 'Sidrerías y platos', fecha: 'Enero de 2026' },
-    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
-}
+}, {
+  titulo: 'Dónde comer en Asturias',
+  texto: 'Pescado en el puerto, sidra en Gascona y dos mesas que piden coche y reserva.',
+  nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
+}, mesasAsturias)
