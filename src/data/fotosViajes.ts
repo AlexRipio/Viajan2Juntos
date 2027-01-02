@@ -6,6 +6,13 @@ import { images, type TripImage } from './images'
  * y enseñan el destino: no se presentan como fotos de Andrea y Alejandro. La autoría sale en /creditos.
  */
 export const fotosDestino = {
+  'lisboa-tranvia': banco('lisboa-tranvia', 'yellow-tram-in-historic-lisbon-street-ljhCEaHYWJ8', 'Aayush Gupta', 'Lisboa', 'Un tranvía amarillo por una calle del centro de Lisboa'),
+  'lisboa-ginjinha': banco('lisboa-ginjinha', 'a-group-of-people-standing-outside-a-building-y6Yjh-Sd778', 'Matej Pribanic', 'A Ginjinha, Lisboa', 'Gente en la puerta de A Ginjinha, en el Largo de São Domingos'),
+  'plato-nata': banco('plato-nata', 'rows-of-golden-brown-portuguese-custard-tarts-JAPQ-xs9zOc', 'Benjamin Chambon', 'Plato', 'Filas de pasteles de nata recién hechos'),
+  'plato-arroz-marisco': banco('plato-arroz-marisco', 'crabs-and-mussels-cooked-with-rice-in-a-pot-hxjoEEE8_Mo', 'Danielle Barnes', 'Plato', 'Arroz con cangrejos y mejillones en una olla'),
+  'plato-gambas-ajillo': banco('plato-gambas-ajillo', 'cooked-shrimp-with-garlic-and-herbs-in-a-white-dish-35W67XoBpUs', 'Kris Tian', 'Plato', 'Gambas con ajo y hierbas en una fuente'),
+  'plato-ceviche': banco('plato-ceviche', 'vegetable-salad-on-white-plate-on-brown-table-YmC1_EP6TJQ', 'Pirata Studio Film', 'Plato', 'Ceviche con cebolla morada y boniato en un plato blanco'),
+  'plato-tarta-chocolate': banco('plato-tarta-chocolate', 'chocolate-cake-on-white-ceramic-plate-dCnrR58HNlg', 'pure julia', 'Plato', 'Una tarta de chocolate cortada en porciones'),
   'estambul-ferry': banco('estambul-ferry', 'ferry-crossing-bosphorus-in-istanbul-WA1u0scVLZU', 'Engin Yapici', 'Bósforo, Estambul', 'Un ferry cruza el Bósforo en Estambul'),
   'estambul-suleymaniye-barcos': banco('estambul-suleymaniye-barcos', 'suleymaniye-mosque-and-ferries-in-istanbul-ySPkABwXxAY', 'Mesut Yalçın', 'Eminönü, Estambul', 'Ferris en Eminönü con la mezquita de Süleymaniye detrás'),
   'estambul-galata-aves': banco('estambul-galata-aves', 'galata-tower-cityscape-in-istanbul-0n0AHB1fgTQ', 'Anna Berdnik', 'Torre de Gálata, Estambul', 'La torre de Gálata sobre los tejados, con gaviotas'),
