@@ -24,6 +24,7 @@
 - [Sevilla](https://viajan2juntos.es/viajes/sevilla)
 - [Luarca y Asturias](https://viajan2juntos.es/viajes/asturias-luarca)
 - [Calpe](https://viajan2juntos.es/viajes/calpe)
+- [Dónde comer en Lisboa](https://viajan2juntos.es/donde-comer/lisboa): diez sitios con dirección, precio, horario y fuentes.
 
 ## Sobre la web
 
