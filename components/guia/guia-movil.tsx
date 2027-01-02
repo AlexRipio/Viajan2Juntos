@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, BookOpen, CalendarDays, Camera, ChevronLeft, CircleHelp, CloudSun, Compass, FileText, Hand, Home, IdCard, Lightbulb, Map, MapPin, PiggyBank, Plane, Route, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, Camera, ChevronLeft, CircleHelp, CloudSun, Compass, FileText, Hand, Home, IdCard, Lightbulb, Map, MapPin, PiggyBank, Plane, Route, ShieldCheck, Sparkles, Ticket, Utensils, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { queHay, recorrido } from '@/src/data/guias/movil/recorrido'
@@ -17,7 +17,7 @@ type Props = {
 const iconos: Record<string, LucideIcon> = {
   cuando: CloudSun, clima: CloudSun, esencial: Compass, preparar: IdCard, presupuesto: PiggyBank, cuentas: Plane, seguro: ShieldCheck,
   rutas: CalendarDays, ruta: CalendarDays, itinerarios: CalendarDays, diario: BookOpen, paradas: MapPin, mapa: Map, 'mapa-ruta': Map, historia: Compass, empezar: Compass,
-  moverse: Route, vuelta: Plane, trucos: Lightbulb, historias: BookOpen, experiencia: Hand, 'diario-visual': Camera, dudas: CircleHelp, fuentes: FileText,
+  moverse: Route, vuelta: Plane, trucos: Lightbulb, historias: BookOpen, experiencia: Hand, 'diario-visual': Camera, dudas: CircleHelp, planes: Ticket, 'donde-comer': Utensils, 'platos-carpetas': Utensils, restaurantes: MapPin, 'visitar-zonas': MapPin, fuentes: FileText,
 }
 
 const alPintar = typeof window === 'undefined' ? useEffect : useLayoutEffect

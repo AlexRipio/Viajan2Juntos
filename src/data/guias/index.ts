@@ -1,5 +1,6 @@
 import { asturias } from './asturias-luarca'
 import { calpe } from './calpe'
+import { estambul } from './estambul'
 import { filipinas } from './filipinas-2024'
 import { italia } from './italia-2025'
 import { malaga } from './malaga'
@@ -12,6 +13,7 @@ import type { Guia } from './tipos'
 /** Guías con la plantilla común. Costa Rica y Albania tienen página propia. */
 export const guias: Record<string, Guia> = {
   'roma-2026': roma,
+  estambul,
   'italia-2025': italia,
   'sri-lanka-2025': sriLanka,
   'filipinas-2024': filipinas,

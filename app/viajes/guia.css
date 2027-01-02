@@ -57,6 +57,25 @@
 .album .parada-sitios small { display: block; font: 700 1.3rem/1.15 var(--mano); color: #8a2616; }
 .album .parada-mas { margin-top: 12px; padding-top: 14px; border-top: 2px dashed rgb(58 26 14 / .35); }
 
+/* En pantallas estrechas, que la torre no se quede fuera de la portada */
+.album .portada-foto img[src*="estambul-galata-aves"] { object-position: 23% 50%; }
+
+/* Dónde comer y planes con reserva (components/guia/mesas.tsx) */
+.album .mesas-texto, .album .mesas-nota { max-width: 68ch; margin: 0 0 36px; font-size: 1.18rem; } .album .mesas-nota { margin: 32px 0 0; font-size: 1.05rem; }
+.mesas-grupo + .mesas-grupo { margin-top: 56px; } .album .mesas-grupo > h3 { margin: 0 0 22px; font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
+.mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
+.album .mesas > li { --texto: var(--tinta); display: flex; flex-direction: column; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); scroll-margin-top: 90px; }
+.album .mesas img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border-bottom: 3px solid var(--tinta); }
+.mesas > li > div { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; }
+.album .mesas :is(h3, h4) { margin: 0; font: 900 1.9rem/1.05 var(--titular); text-transform: none; color: var(--tinta); }
+.album .mesas small { display: block; margin: 4px 0 0; font: 700 1.4rem/1.15 var(--mano); color: #8a2616; }
+.album .mesas p { margin: 12px 0 0; }
+.mesas dl { margin: 16px 0 0; } .mesas dl > div { padding: 10px 0; border-top: 2px dashed rgb(58 26 14 / .35); }
+.album .mesas dt { font: 900 1.1rem/1.2 var(--titular); color: #8a2616; } .mesas dd { margin: 2px 0 0; }
+.album .mesas .mesas-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 18px; }
+.album .mesas-botones a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font: 900 1.12rem/1 var(--titular); text-decoration: none; } .mesas-botones svg { width: 20px; height: 20px; }
+.album .mesas-botones .mesas-reserva { background: var(--tinta); color: var(--crema); }
+
 /* Itinerarios y presupuesto */
 .rutas-dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; align-items: start; }
 .album .ruta-dias { --texto: var(--tinta); --acento: #8a2616; padding: 26px 24px; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); }
@@ -204,6 +223,11 @@
   .album.guia-movil section[data-vista]:not(.planificador) details { padding: 0; border: 0; border-bottom: 2px solid rgb(58 26 14 / .14); border-radius: 0; background: none; box-shadow: none; } .album.guia-movil section[data-vista]:not(.planificador) summary { padding: 20px 0; }
   .album.guia-movil section[data-vista]:not(.planificador) summary { padding-right: 40px; }
   .album.guia-movil .iati-editorial-card { border: 0; background: #fffaf0; box-shadow: none; }
+
+  /* Dónde comer y planes: sin marcos, con el aire de las demás fichas */
+  .album.guia-movil .mesas { gap: 48px; } .album.guia-movil .mesas > li { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-margin-top: 80px; } .album.guia-movil .mesas img { border: 0; border-radius: 18px; aspect-ratio: 4/3; }
+  .guia-movil .mesas > li > div { padding: 16px 0 0; } .guia-movil .mesas > li:not(:has(> img)) > div { padding-top: 0; } .album.guia-movil .mesas small, .album.guia-movil .mesas dt { color: var(--fuerte); } .album.guia-movil .mesas :is(p, dd) { font-size: 1.12rem; line-height: 1.55; }
+  .album.guia-movil .mesas-botones a:not(.mesas-reserva) { background: #fffaf0; }
 
   /* Sitios, hoteles, platos y restaurantes */
   .album.guia-movil > .solo-guia-movil[data-vista] { display: block; padding: 0 var(--aire) 48px; }

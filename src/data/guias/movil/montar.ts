@@ -58,8 +58,14 @@ export function montar(guia: Guia, m: Montaje): GuiaMovil {
   const sueltos = guia.platos.filter(({ nombre }) => !Object.values(m.platos).flat().some(([plato]) => plato === nombre))
   if (sueltos.length) throw new Error(`Guía de móvil: platos sin carpeta: ${sueltos.map(({ nombre }) => nombre).join(', ')}`)
 
+  // Las secciones que solo tienen algunas guías.
+  const extras: Partial<typeof partesDe> = {
+    ...(guia.reservas && { visitar: [{ id: 'planes', nombre: 'Planes y reservas' }] }),
+    ...(guia.mesas && { comer: [{ id: 'donde-comer', nombre: 'Dónde comer' }] }),
+  }
+
   return {
-    capitulos: ids.map((id) => ({ id, titulo: tituloDe[id], partes: partesDe[id], ...m.pasos[id] })),
+    capitulos: ids.map((id) => ({ id, titulo: tituloDe[id], partes: [...(extras[id] ?? []), ...partesDe[id]], ...m.pasos[id] })),
     visitar: Object.entries(m.visitar).map(([id, lugares]) => {
       const parada = busca(guia.paradas, (p) => p.id === id, id)
       return {

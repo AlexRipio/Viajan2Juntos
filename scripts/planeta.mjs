@@ -9,8 +9,8 @@ const earcut = (await import('earcut')).default
 const topo = JSON.parse(readFileSync(require.resolve('world-atlas/countries-10m.json'), 'utf8'))
 
 // lon, lat de los destinos: ahí se conserva el detalle.
-const focos = [[-84.2, 9.9], [-7.9, 31.6], [-6, 37.4], [-4.4, 36.7], [0, 38.6], [-6.5, 43.5], [12.5, 41.9], [12.3, 45.4], [20.1, 40.6], [80.7, 7.6], [121.5, 12]]
-const conGuia = { 188: 1, 504: 2, 724: 3, 380: 4, 144: 5, 608: 6, 8: 7 }
+const focos = [[-84.2, 9.9], [-7.9, 31.6], [-6, 37.4], [-4.4, 36.7], [0, 38.6], [-6.5, 43.5], [12.5, 41.9], [12.3, 45.4], [20.1, 40.6], [29, 41.1], [80.7, 7.6], [121.5, 12]]
+const conGuia = { 188: 1, 504: 2, 724: 3, 380: 4, 144: 5, 608: 6, 8: 7, 792: 8 }
 
 const rad = Math.PI / 180
 const xyz = ([lon, lat]) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)]
