@@ -11,8 +11,6 @@ import {
   Car,
   CloudRain,
   Coffee,
-  MapPin,
-  Moon,
   Plane,
   ShieldCheck,
   Wifi,
@@ -26,8 +24,11 @@ import { colorDe, papelDe } from '@/components/album/colores'
 import { AdSpace } from '@/components/ad-space'
 import { CostaRicaRouteProvider } from '@/components/costa-rica-route-context'
 import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-guide'
-import { CostaRicaPlacesMap } from '@/components/costa-rica-places-map'
-import { Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { conMapa, Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { LugaresZona, puntosDeTodo } from '@/components/guia/lugares'
+import { MapaTodo } from '@/components/guia/mapa-todo'
+import { DondeComer } from '@/components/guia/mesas'
+import { FichaParada } from '@/components/guia/parada'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { BotonRevista } from '@/components/revista/boton-revista'
 import { JsonLd } from '@/components/json-ld'
@@ -40,16 +41,16 @@ import { SeccionPlanificador } from '@/components/planificador/seccion'
 import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { StoryMap } from '@/components/story-map'
 import { TripSectionNav } from '@/components/trip-section-nav'
 import { TravelAutoCarousel } from '@/components/travel-auto-carousel'
 import { TripItineraryPlanner } from '@/components/trip-itinerary-planner'
 import { TripTimeline } from '@/components/trip-timeline'
 import { TripUpdateSignup } from '@/components/trip-update-signup'
-import { extraStops } from '@/src/data/costaRicaExtras'
 import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaExperienceFaq } from '@/src/data/costaRicaExperience'
-import { fotosBanco, fotosGuia } from '@/src/data/fotosGuia'
+import { fotosBanco } from '@/src/data/fotosGuia'
+import { extrasCostaRica, mesasDeCostaRica, paradasCostaRica as paradas } from '@/src/data/guias/costa-rica'
+import { mesasCostaRica } from '@/src/data/guias/mesas/costa-rica'
 import { costaRicaMovil } from '@/src/data/guias/movil/costa-rica'
 import { sitiosCostaRica } from '@/src/data/guias/sitios/costa-rica'
 import { images } from '@/src/data/images'
@@ -82,29 +83,25 @@ const gallery = [
   images.personalIslaTortuga,
 ]
 
-const contents = [
-  { number: '01', title: 'Elige tu ruta', text: 'Versiones de 10, 15 y 20 días.', href: '#itinerarios' },
-  { number: '02', title: 'Ubica los destinos', text: 'Distancias, orden y rutas guardables.', href: '#mapa-ruta' },
-  { number: '03', title: 'Conoce en detalle cada parada', text: 'Qué hay, dónde está y cuántos días darle.', href: '#destinos' },
-  { number: '04', title: 'Consejos', text: 'Coche, clima, dinero, reservas y comida.', href: '#preparar' },
-  { number: '05', title: 'Recomendaciones: dónde fuimos nosotros', text: 'Hoteles, sodas y lugares enlazados a Maps.', href: '#mapa-lugares' },
-  { number: '06', title: 'Mira otras rutas', text: 'Cinco paradas para sumar o cambiar.', href: '#extras' },
-  { number: '07', title: 'Haz la maleta', text: 'Una lista completa en su propia página.', href: '/viajes/costa-rica-2026/maleta' },
-]
+/** Las listas que ya tiene el móvil: cada sitio con su foto y su punto, y los platos. */
+const fichasDe = (id: string) => costaRicaMovil.estantes.flatMap((e) => (e.id === id && 'carpetas' in e ? e.carpetas.flatMap(({ lista }) => lista) : []))
+const sitios = { ...conMapa(fichasDe('visitar-zonas'), sitiosCostaRica), ...Object.fromEntries(Object.entries(mesasCostaRica).map(([nombre, { en }]) => [nombre, { en }])) }
+const platos = fichasDe('platos-carpetas')
 
 const tripSectionNavItems = [
   { href: '#empezar', label: 'La guía' },
+  { href: '#donde-comer', label: 'Dónde comer' },
   { href: '#itinerarios', label: 'Itinerarios' },
   { href: '#mapa-ruta', label: 'Mapa' },
-  { href: '#destinos', label: 'Lugares' },
+  { href: '#destinos', label: 'Ver, dormir y comer' },
   { href: '#extras', label: 'Extras' },
+  { href: '#platos', label: 'Platos' },
   { href: '#preparar', label: 'Preparar' },
   { href: '#experiencia', label: 'Experiencia real' },
   { href: '#seguro', label: 'Seguro' },
   { href: '#diario-visual', label: 'Diario visual' },
   { href: '#planificador', label: 'Tu viaje' },
   { href: '#galeria-fotos', label: 'Galería' },
-  { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
   { href: '/viajes/costa-rica-2026/maleta', label: 'Maleta' },
 ]
 
@@ -186,6 +183,38 @@ export default function CostaRicaPage() {
         </div>
       </section>
 
+      <FranjaFoto image={fotosBanco.manuelAntonioAire} />
+
+      <DondeComer {...mesasDeCostaRica} sitios={sitios} />
+
+      <div className="section-shell"><AdSpace /></div>
+
+      <CostaRicaRouteProvider>
+      <section className="route-options-section" id="itinerarios">
+        <div className="section-shell">
+          <Reveal className="route-options-heading">
+            <span className="eyebrow">Tres viajes posibles</span>
+            <h2>¿Tienes 10, 15 o 20 días?</h2>
+            <p>No hemos comprimido la misma ruta. Cada opción elimina desvíos para que el viaje siga teniendo sentido.</p>
+          </Reveal>
+          <TripItineraryPlanner />
+        </div>
+      </section>
+
+      <section id="mapa-ruta">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">Toca un punto</span>
+            <h2>Todo, en un mapa.</h2>
+            <p>La línea une las seis paradas en el orden de la ruta. No es el recorrido exacto.</p>
+          </Reveal>
+          <MapaTodo puntos={puntosDeTodo({ paradas: [...paradas, { nombre: 'Si te sobran días', ver: extrasCostaRica }], mesas: mesasDeCostaRica, sitios })} destino="Costa Rica" ruta={paradas.map(({ en }) => en)} />
+          <GoogleRouteCard />
+        </div>
+      </section>
+
+      </CostaRicaRouteProvider>
+
       <section className="living-statement-section costa-guide-statement" aria-label="La idea principal de la guía">
         <Reveal className="section-shell">
           <LivingStatement
@@ -196,27 +225,55 @@ export default function CostaRicaPage() {
         </Reveal>
       </section>
 
-      <FranjaFoto image={fotosBanco.manuelAntonioAire} />
-
-      <section className="blog-contents-section">
+      <section id="destinos">
         <div className="section-shell">
           <Reveal className="blog-section-heading">
-            <span className="eyebrow">Por dónde empezar</span>
-            <h2>Todo está aquí. En el orden en que lo necesitas.</h2>
+            <span className="eyebrow">Parada a parada</span>
+            <h2>Qué ver, dónde dormir y dónde comer.</h2>
+            <p>Los precios de los hoteles son por noche, para dos, si no dice otra cosa. Al final de cada parada tienes su guía completa.</p>
           </Reveal>
-          <div className="blog-contents-grid">
-            {contents.map((item) => (
-              <Reveal key={item.number}>
-                <Link className="blog-content-card" href={item.href}>
-                  <span>{item.number}</span>
-                  <div><strong>{item.title}</strong><small>{item.text}</small></div>
-                  <ArrowRight />
-                </Link>
-              </Reveal>
-            ))}
+          <nav aria-label="Paradas de la guía">
+            <ul className="paradas-indice">{paradas.map((p) => <li key={p.id}><a href={`#${p.id}`}><span>{p.nombre}</span></a></li>)}</ul>
+          </nav>
+          <div className="paradas">
+            {paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} sitios={sitios} mas={{ texto: `La guía completa de ${p.nombre}`, href: `${ruta}/${p.slug}` }} key={p.id} />)}
           </div>
         </div>
       </section>
+
+      <GaleriaFotos fotos={[fotosBanco.fortunaPoza, fotosBanco.manzanilloPlaya]} forma="doble" etiqueta="La Fortuna y el Caribe Sur" />
+
+      <section className="extra-stops-section" id="extras">
+        <div className="section-shell">
+          <Reveal className="extra-stops-heading">
+            <span className="eyebrow">Más allá de nuestra ruta</span>
+            <h2>Cinco sitios más.<br /><em>Para cuando te sobren días.</em></h2>
+            <p>
+              Aparecen una y otra vez en las rutas de otros viajeros. Hemos contrastado accesos y horarios con la
+              información oficial de los parques.
+            </p>
+          </Reveal>
+          <LugaresZona zona="Costa Rica" lugares={extrasCostaRica} sitios={sitios} antes="ver" />
+          <Reveal className="extra-stops-note">
+            <strong>Una ruta no mejora por tener más puntos.</strong>
+            <p>Corcovado o Tortuguero pueden ser lo mejor del viaje, pero solo si les das tiempo. Para incluirlos, quitaríamos otra etapa antes de encadenar más horas de coche.</p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="platos">
+        <div className="section-shell">
+          <Reveal className="blog-section-heading">
+            <span className="eyebrow">A la mesa</span>
+            <h2>Lo que hay que probar.</h2>
+          </Reveal>
+          <Carril className="honest-facts-grid carta" etiqueta="Platos típicos de Costa Rica">
+            {platos.map((p) => <Reveal key={p.nombre}><h3>{p.nombre}</h3><p>{p.texto}</p>{p.dato && <strong>{p.dato}</strong>}</Reveal>)}
+          </Carril>
+        </div>
+      </section>
+
+      <FranjaFoto image={fotosBanco.monteverdeAtardecer} />
 
       <section className="honest-facts-section" id="esencial">
         <div className="section-shell">
@@ -233,124 +290,6 @@ export default function CostaRicaPage() {
         </div>
       </section>
 
-      <div className="section-shell"><AdSpace /></div>
-
-      <CostaRicaRouteProvider>
-      <section className="route-options-section" id="itinerarios">
-        <div className="section-shell">
-          <Reveal className="route-options-heading">
-            <span className="eyebrow">Tres viajes posibles</span>
-            <h2>¿Tienes 10, 15 o 20 días?</h2>
-            <p>No hemos comprimido la misma ruta. Cada opción elimina desvíos para que el viaje siga teniendo sentido.</p>
-          </Reveal>
-          <TripItineraryPlanner />
-        </div>
-      </section>
-
-      <section className="trip-route-section" id="mapa-ruta">
-        <div className="section-shell">
-          <Reveal className="split-heading">
-            <div><span className="eyebrow eyebrow-light">La ruta, de un vistazo</span><h2>Primero entiende el país. Luego elige las paradas.</h2></div>
-            <p>Haz zoom, pulsa cada punto y fíjate en algo importante: el Caribe queda al otro lado de la cordillera.</p>
-          </Reveal>
-          <StoryMap destinations={trip.destinations} />
-          <GoogleRouteCard />
-        </div>
-      </section>
-
-      </CostaRicaRouteProvider>
-
-      <section className="destinations-editorial blog-destinations" id="destinos">
-        <div className="section-shell">
-          <Reveal className="blog-section-heading">
-            <span className="eyebrow">¿Dónde vas exactamente?</span>
-            <h2>Seis paradas que no se parecen entre sí.</h2>
-            <p>Cada guía explica dónde está el lugar, cómo llegar, qué merece la pena y cómo encajarlo en la ruta.</p>
-          </Reveal>
-          <Carril className="editorial-destination-grid" etiqueta="Paradas de la ruta">
-            {trip.destinations.map((destination, index) => {
-              const guide = costaRicaGuides.find((item) => item.destinationId === destination.id)
-              const image = fotosGuia[guide?.slug ?? ''].portada
-              return (
-                <Reveal className={`destination-story destination-story-${(index % 3) + 1}`} key={destination.id}>
-                  <Link className="destination-story-link" href={`/viajes/costa-rica-2026/${guide?.slug}`} style={{ '--fondo': colorDe(guide?.slug ?? '') } as CSSProperties}>
-                    <div className="destination-photo">
-                      <FotoViaje image={image} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
-                      <span>0{index + 1}</span>
-                    </div>
-                    <div className="destination-story-copy">
-                      <small>{guide?.bestFor}</small>
-                      <h3>{guide?.title}</h3>
-                      <p>{guide?.intro}</p>
-                      <div className="destination-card-footer">
-                        <span><Moon size={14} /> {guide?.stay}</span>
-                        <strong>Más información <ArrowRight size={14} /></strong>
-                      </div>
-                    </div>
-                  </Link>
-                </Reveal>
-              )
-            })}
-          </Carril>
-        </div>
-      </section>
-
-      <GaleriaFotos fotos={[fotosBanco.fortunaPoza, fotosBanco.manzanilloPlaya]} forma="doble" etiqueta="La Fortuna y el Caribe Sur" />
-
-      <section className="costa-places-section" id="mapa-lugares">
-        <div className="section-shell">
-          <Reveal className="split-heading costa-places-heading">
-            <div><span className="eyebrow">Nuestros sitios de Costa Rica</span><h2>Los lugares que apuntaríamos antes de volver.</h2></div>
-            <p>Alojamientos, sodas, restaurantes y paradas para tener a mano. Pulsa cualquiera para verlo en Google Maps.</p>
-          </Reveal>
-          <CostaRicaPlacesMap />
-        </div>
-      </section>
-
-      <section className="extra-stops-section" id="extras">
-        <div className="section-shell">
-          <Reveal className="extra-stops-heading">
-            <span className="eyebrow">Más allá de nuestra ruta</span>
-            <h2>Cinco sitios más.<br /><em>Para cuando te sobren días.</em></h2>
-            <p>
-              Aparecen una y otra vez en las rutas de otros viajeros. Hemos contrastado accesos y horarios con la
-              información oficial de los parques.
-            </p>
-          </Reveal>
-          <Carril className="extra-stops-grid" etiqueta="Lugares fuera de nuestra ruta">
-            {extraStops.map((stop, index) => (
-              <Reveal className={`extra-stop-card ${index === 0 ? 'extra-stop-featured' : ''}`} delay={index * 0.04} key={stop.name}>
-                <figure className="extra-stop-foto">
-                  <FotoViaje image={stop.foto} loading="lazy" sizes="(max-width: 760px) 92vw, 50vw" />
-                  <figcaption>{stop.foto.location}</figcaption>
-                </figure>
-                <div className="extra-stop-topline">
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <small>Para sumar días</small>
-                </div>
-                <p className="extra-stop-area"><MapPin /> {stop.area}</p>
-                <h3>{stop.name}</h3>
-                <p className="extra-stop-text">{stop.text}</p>
-                <div className="extra-stop-fit">
-                  <span><strong>{stop.ideal}</strong>Tiempo recomendado</span>
-                  <span><strong>{stop.fit}</strong>Cómo encajarlo</span>
-                </div>
-                <p className="extra-stop-practical"><strong>Antes de ir:</strong> {stop.practical}</p>
-                <div className="extra-stop-links">
-                  <a href={stop.map} target="_blank" rel="noreferrer">Ver en el mapa <ArrowRight /></a>
-                  <a href={stop.source} target="_blank" rel="noreferrer">Información oficial</a>
-                </div>
-              </Reveal>
-            ))}
-          </Carril>
-          <Reveal className="extra-stops-note">
-            <strong>Una ruta no mejora por tener más puntos.</strong>
-            <p>Corcovado o Tortuguero pueden ser lo mejor del viaje, pero solo si les das tiempo. Para incluirlos, quitaríamos otra etapa antes de encadenar más horas de coche.</p>
-          </Reveal>
-        </div>
-      </section>
-
-      <FranjaFoto image={fotosBanco.monteverdeAtardecer} />
 
       <section className="prepare-guide-section" id="preparar">
         <div className="section-shell">

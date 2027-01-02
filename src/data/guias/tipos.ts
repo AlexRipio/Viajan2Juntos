@@ -61,12 +61,12 @@ export type Mesa = {
   zona: string
   texto: string
   /** Qué pedir. */
-  pide: string
-  direccion: string
+  pide?: string
+  direccion?: string
   /** Con el mes en que se vio. */
-  precio: string
-  horario: string
-  llegar: string
+  precio?: string
+  horario?: string
+  llegar?: string
   /** Cómo se busca en Google Maps. */
   mapa: string
   /** Foto del plato, no del local. */
@@ -89,7 +89,7 @@ export type Guia = {
   lema: { before: string; accent: string; after: string }
   datos: [etiqueta: string, valor: string][]
   /** Dónde comer, con dirección y mapa. Ancla: #donde-comer. */
-  mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[] }[]; nota: string }
+  mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[]; nota?: string }[]; nota: string }
   /** Planes con su enlace de reserva. Ancla: #planes. */
   reservas?: { titulo: string; texto: string; planes: Reserva[]; nota: string }
   /** Punto y ficha de cada sitio, por su nombre en `mesas`, `reservas` y el «ver» de las paradas. Con esto salen los mapas con fichas. */

@@ -29,10 +29,11 @@ export function DondeComer({ titulo, texto, grupos, nota, sitios = {} }: NonNull
                 {grupo.sitios.map(({ nombre, zona, foto, texto: cuenta, pide, direccion, precio, horario, llegar, mapa }) => (
                   <FichaSitio
                     key={nombre} id={`comer-en-${enId(nombre)}`} numero={numero(nombre)} nombre={nombre} zona={zona} foto={foto} texto={cuenta}
-                    clave={{ tipo: 'pide', texto: pide }} precio={precio} horario={horario} direccion={direccion} llegar={llegar} mapa={mapa} conPunto={quePunto(sitios, nombre)}
+                    clave={pide ? { tipo: 'pide', texto: pide } : undefined} precio={precio} horario={horario} direccion={direccion} llegar={llegar} mapa={mapa} conPunto={quePunto(sitios, nombre)}
                   />
                 ))}
               </ul>
+              {grupo.nota && <p className="sitios-grupo-nota">{grupo.nota}</p>}
             </div>
           ))}
         </MapaSitios>

@@ -15,8 +15,8 @@ import { Portada } from '@/components/album/portada'
 import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
-import { conFotos, enId } from '@/components/guia/lugares'
-import { MapaTodo, type PuntoTodo } from '@/components/guia/mapa-todo'
+import { conFotos, enId, puntosDeTodo } from '@/components/guia/lugares'
+import { MapaTodo } from '@/components/guia/mapa-todo'
 import { DondeComer, PlanesReservas } from '@/components/guia/mesas'
 import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -34,7 +34,7 @@ import { fotoPublica } from '@/src/data/fotosLocales'
 import { fotosViajes } from '@/src/data/fotosViajes'
 import { guias } from '@/src/data/guias'
 import { guiasMovil } from '@/src/data/guias/movil'
-import type { Apunte, Guia } from '@/src/data/guias/tipos'
+import type { Apunte } from '@/src/data/guias/tipos'
 import { siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
@@ -61,12 +61,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     revisado: guia.revisado,
   })
 }
-
-/** Lo que hay que ver y dónde comer, con el punto comprobado de cada sitio y el enlace a su ficha. */
-const puntosDeTodo = ({ paradas, mesas, sitios = {} }: Guia): PuntoTodo[] => [
-  ...paradas.flatMap((p) => p.ver.map(({ titulo, texto }) => ({ ...sitios[titulo], tipo: 'ver' as const, id: `ver-${enId(titulo)}`, nombre: titulo, zona: p.nombre, texto: sitios[titulo]?.texto ?? texto }))),
-  ...(mesas?.grupos ?? []).flatMap((g) => g.sitios.map(({ nombre, zona, pide, precio, horario, foto }) => ({ en: sitios[nombre]?.en, tipo: 'comer' as const, id: `comer-en-${enId(nombre)}`, nombre, zona, texto: pide, precio, horario, foto }))),
-].flatMap(({ en, tipo, id, nombre, zona, texto, precio, horario, foto }) => (en ? [{ en, tipo, id, nombre, zona, texto, precio, horario, foto }] : []))
 
 /** Guías con paradas lejos unas de otras: el mapa enseña también la línea de la ruta. */
 const deComarca = new Set(['italia-2025', 'sri-lanka-2025', 'filipinas-2024', 'asturias-luarca'])

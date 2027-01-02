@@ -13,7 +13,6 @@ import {
   ExternalLink,
   HelpCircle,
   Hotel,
-  Utensils,
   LocateFixed,
   MapPin,
   Navigation,
@@ -29,6 +28,7 @@ import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
 import { conMapa } from '@/components/guia/estantes'
 import { LugaresZona } from '@/components/guia/lugares'
+import { DondeComer } from '@/components/guia/mesas'
 import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { LivingStatement } from '@/components/living-statement'
@@ -44,6 +44,8 @@ import { costaRicaGuideBySlug, costaRicaGuides } from '@/src/data/costaRicaGuide
 import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costaRicaGuideExtras'
 import { destinationExperiences } from '@/src/data/costaRicaExperience'
 import { fotosGuia } from '@/src/data/fotosGuia'
+import { mesasDeCostaRica } from '@/src/data/guias/costa-rica'
+import { mesasCostaRica } from '@/src/data/guias/mesas/costa-rica'
 import { costaRicaMovil } from '@/src/data/guias/movil/costa-rica'
 import { sitiosCostaRica } from '@/src/data/guias/sitios/costa-rica'
 import { images } from '@/src/data/images'
@@ -54,7 +56,6 @@ import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 type GuidePageProps = { params: Promise<{ destination: string }> }
 
 const accommodationCategoryOrder = ['Hotel', 'B&B', 'Bungaló', 'Hostel', 'Lodge']
-const foodCategoryOrder = ['Soda', 'Restaurante', 'Café y desayuno', 'Cena especial']
 
 function PlaceCard({ place, featured = false }: { place: PlaceRecommendation; featured?: boolean }) {
   return (
@@ -74,24 +75,17 @@ function PlaceCard({ place, featured = false }: { place: PlaceRecommendation; fe
   )
 }
 
-function PlaceRecommendations({
-  places,
-  kind,
-}: {
-  places: PlaceRecommendation[]
-  kind: 'stay' | 'eat'
-}) {
+function PlaceRecommendations({ places }: { places: PlaceRecommendation[] }) {
   const featured = places.find((place) => place.featured) ?? places[0]
   const rest = places.filter((place) => place !== featured)
-  const order = kind === 'stay' ? accommodationCategoryOrder : foodCategoryOrder
-  const groups = order
+  const groups = accommodationCategoryOrder
     .map((category) => ({ category, places: rest.filter((place) => place.category === category) }))
     .filter((group) => group.places.length > 0)
 
   return (
     <div className="guide-recommendations">
       <div className="guide-primary-place">
-        <span className="guide-list-title">{kind === 'stay' ? 'Nuestra recomendación principal' : 'Por dónde empezaríamos'}</span>
+        <span className="guide-list-title">Nuestra recomendación principal</span>
         <PlaceCard place={featured} featured />
       </div>
       <div className="guide-place-accordions">
@@ -137,6 +131,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const experience = destinationExperiences[destination]
   if (!guide || !extra || !experience) notFound()
 
+  const mesas = mesasDeCostaRica.grupos.find(({ nombre }) => nombre === guide.title)!
   const fotos = fotosGuia[guide.slug]
   const image = fotos.portada
   const momentImages =
@@ -202,7 +197,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           { href: '#entender', label: 'Entender la zona' },
           { href: '#que-ver', label: 'Qué hacer' },
           { href: '#organizar', label: 'Organizar los días' },
-          { href: '#dormir', label: 'Dormir y comer' },
+          { href: '#donde-comer', label: 'Dónde comer' },
+          { href: '#dormir', label: 'Dormir' },
           ...(fotos.galeria.length > 0 ? [{ href: '#fotos', label: 'Fotos' }] : []),
           { href: '#dudas', label: 'Dudas' },
           { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
@@ -241,7 +237,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
               <a href="#situarse">01 · Situarse en el mapa</a>
               <a href="#que-ver">02 · Qué merece la pena</a>
               <a href="#organizar">03 · Repartir los días</a>
-              <a href="#dormir">04 · Dormir, comer y reservar</a>
+              <a href="#dormir">04 · Comer, dormir y reservar</a>
               <a href="#consejos">05 · Consejos prácticos</a>
               <a href="#dudas">06 · Dudas frecuentes</a>
             </nav>
@@ -309,11 +305,13 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
 
       {guide.slug === 'puerto-viejo' && <FranjaFoto image={fotos.franja} />}
 
+      <DondeComer titulo={`Dónde comer en ${guide.title}`} texto={mesas.nota!} grupos={[{ nombre: mesas.nombre, sitios: mesas.sitios }]} nota={mesasDeCostaRica.nota} sitios={mesasCostaRica} />
+
       <section className="guide-stay-section" id="dormir">
         <div className="section-shell">
           <Reveal className="guide-section-heading">
             <span className="eyebrow">Nuestras elecciones y alternativas</span>
-            <h2>Dónde dormir y dónde comer.</h2>
+            <h2>Dónde dormir.</h2>
             <p>Primero verás nuestra recomendación principal. Si quieres comparar, abre los desplegables por tipo y revisa el precio orientativo de cada sitio.</p>
           </Reveal>
           <div className="guide-stay-grid">
@@ -327,15 +325,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
                 </div>
               </details>
               <div aria-label={`Alojamientos recomendados en ${guide.title}`}>
-                <PlaceRecommendations places={extra.stayRecommendations} kind="stay" />
-              </div>
-            </Reveal>
-            <Reveal className="guide-stay-card">
-              <Utensils />
-              <span className="eyebrow">Dónde comer</span>
-              <p>{extra.eat}</p>
-              <div aria-label={`Restaurantes recomendados en ${guide.title}`}>
-                <PlaceRecommendations places={extra.eatRecommendations} kind="eat" />
+                <PlaceRecommendations places={extra.stayRecommendations} />
               </div>
             </Reveal>
             <Reveal className="guide-stay-card guide-booking-card">

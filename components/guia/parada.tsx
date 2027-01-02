@@ -1,4 +1,5 @@
-import { BedDouble, Lightbulb, Navigation, Utensils } from 'lucide-react'
+import { ArrowRight, BedDouble, Lightbulb, Navigation, Utensils } from 'lucide-react'
+import Link from 'next/link'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { enMapa } from '@/src/data/guias'
 import type { Detalle, Parada, Sitio } from '@/src/data/guias/tipos'
@@ -38,7 +39,8 @@ const FotoParada = ({ image, clase }: { image: TripImage; clase?: string }) => (
   </figure>
 )
 
-export function FichaParada({ parada, numero, sitios }: { parada: Parada; numero: number; sitios?: Record<string, Detalle> }) {
+/** `mas` lleva a la página propia de la parada, si la tiene. */
+export function FichaParada({ parada, numero, sitios, mas }: { parada: Parada; numero: number; sitios?: Record<string, Detalle>; mas?: { texto: string; href: string } }) {
   const marca = parada.aparte ? '+' : numero
   const caras = [
     {
@@ -78,6 +80,7 @@ export function FichaParada({ parada, numero, sitios }: { parada: Parada; numero
           <p>{parada.tiempo}</p>
         </header>
         <div className="parada-caras"><Pestanas etiqueta={`Qué quieres saber de ${parada.nombre}`} caras={caras} /></div>
+        {mas && <p className="parada-pagina"><Link className="button" href={mas.href}>{mas.texto} <ArrowRight aria-hidden="true" size={18} /></Link></p>}
       </div>
     </article>
   )

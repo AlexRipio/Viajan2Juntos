@@ -61,11 +61,11 @@ export function montar(guia: Guia, m: Montaje): GuiaMovil {
   // Las secciones que solo tienen algunas guías.
   const extras: Partial<typeof partesDe> = {
     ...(guia.reservas && { visitar: [{ id: 'planes', nombre: 'Planes y reservas' }] }),
-    ...(guia.mesas && { comer: [{ id: 'donde-comer', nombre: 'Dónde comer' }] }),
+    ...(guia.mesas && { comer: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }] }),
   }
 
   return {
-    capitulos: ids.map((id) => ({ id, titulo: tituloDe[id], partes: [...(extras[id] ?? []), ...partesDe[id]], ...m.pasos[id] })),
+    capitulos: ids.map((id) => ({ id, titulo: tituloDe[id], partes: [...(extras[id] ?? []), ...partesDe[id].filter((p) => p.id !== 'restaurantes' || !guia.mesas)], ...m.pasos[id] })),
     visitar: Object.entries(m.visitar).map(([id, lugares]) => {
       const parada = busca(guia.paradas, (p) => p.id === id, id)
       return {

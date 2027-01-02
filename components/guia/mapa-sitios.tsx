@@ -16,6 +16,9 @@ type Props = {
   clase?: string
 }
 
+/** Los de su mismo pueblo o barrio, para acercarse lo que pide esa zona y no el país entero. */
+const vecinos = (punto: PuntoSitio, puntos: PuntoSitio[]) => (punto.grupo ? puntos.filter(({ grupo }) => grupo === punto.grupo) : puntos)
+
 /** En un barrio se acerca hasta la calle; en una comarca se queda donde se reconoce la costa o el valle. */
 const acercar = (puntos: PuntoSitio[]) => {
   const lados = [0, 1].map((i) => Math.max(...puntos.map(({ en }) => en[i])) - Math.min(...puntos.map(({ en }) => en[i])))
@@ -52,7 +55,7 @@ export function MapaSitios({ puntos, etiqueta, children, clase = '' }: Props) {
     const punto = puntos.find((p) => p.id === id)
     const m = mapa.current
     if (!punto || !m) return
-    const zoom = Math.max(m.getZoom(), acercar(puntos))
+    const zoom = Math.max(m.getZoom(), acercar(vecinos(punto, puntos)))
     if (calma()) m.setView(punto.en, zoom, { animate: false })
     else m.flyTo(punto.en, zoom, { duration: 0.9 })
   }, [puntos])
@@ -148,7 +151,7 @@ export function MapaSitios({ puntos, etiqueta, children, clase = '' }: Props) {
   alAbrir.current = activo
   useEffect(() => {
     const punto = listo && alAbrir.current !== puntos[0]?.id && puntos.find(({ id }) => id === alAbrir.current)
-    if (punto) mapa.current?.setView(punto.en, acercar(puntos), { animate: false })
+    if (punto) mapa.current?.setView(punto.en, acercar(vecinos(punto, puntos)), { animate: false })
   }, [listo, puntos])
 
   // Los botones «Verlo en el mapa» de las fichas.
