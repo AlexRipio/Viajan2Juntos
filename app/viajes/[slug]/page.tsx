@@ -15,7 +15,7 @@ import { Portada } from '@/components/album/portada'
 import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
-import { enId } from '@/components/guia/lugares'
+import { conFotos, enId } from '@/components/guia/lugares'
 import { MapaTodo, type PuntoTodo } from '@/components/guia/mapa-todo'
 import { DondeComer, PlanesReservas } from '@/components/guia/mesas'
 import { Pestanas } from '@/components/guia/pestanas'
@@ -68,6 +68,9 @@ const puntosDeTodo = ({ paradas, mesas, sitios = {} }: Guia): PuntoTodo[] => [
   ...(mesas?.grupos ?? []).flatMap((g) => g.sitios.map(({ nombre, zona, pide, precio, horario, foto }) => ({ en: sitios[nombre]?.en, tipo: 'comer' as const, id: `comer-en-${enId(nombre)}`, nombre, zona, texto: pide, precio, horario, foto }))),
 ].flatMap(({ en, tipo, id, nombre, zona, texto, precio, horario, foto }) => (en ? [{ en, tipo, id, nombre, zona, texto, precio, horario, foto }] : []))
 
+/** Guías con paradas lejos unas de otras: el mapa enseña también la línea de la ruta. */
+const deComarca = new Set(['italia-2025', 'sri-lanka-2025', 'filipinas-2024', 'asturias-luarca'])
+
 const fechaCorta = (fecha: string) => fecha.split('-').reverse().join('/')
 
 function Apuntes({ lista, slug, etiqueta }: { lista: Apunte[]; slug: string; etiqueta: string }) {
@@ -84,15 +87,14 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const trip = conPagina.find((item) => item.slug === slug)
   if (!trip) notFound()
-  const guia = guias[slug]
+  const movil = guiasMovil[slug]
+  const guia = conFotos(guias[slug], movil)
   const ruta = `/viajes/${slug}`
   const fotos = fotosViajes[slug]
   const indice = trips.indexOf(trip)
   const previous = trips[(indice - 1 + trips.length) % trips.length]
   const next = trips[(indice + 1) % trips.length]
   const puntos: PuntoRuta[] = guia.paradas.map((p) => ({ id: p.id, nombre: p.nombre, corto: p.tiempo, en: p.en, texto: p.texto, foto: p.foto, extra: p.aparte }))
-
-  const movil = guiasMovil[slug]
 
   return (
     <main className={`album travel-journal-page destination-blog-guide ${movil ? 'guia-movil' : ''}`} style={{ '--destino': colorDe(slug), '--papel-guia': papelDe(slug) } as CSSProperties}>
@@ -213,8 +215,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <span className="eyebrow">Toca un punto</span>
             <h2>{guia.sitios ? 'Todo, en un mapa.' : 'Así queda en el mapa.'}</h2>
           </Reveal>
-          {guia.sitios && guia.mesas
-            ? <MapaTodo puntos={puntosDeTodo(guia)} destino={trip.title} />
+          {guia.sitios
+            ? <MapaTodo puntos={puntosDeTodo(guia)} destino={trip.title} ruta={deComarca.has(slug) ? guia.paradas.filter((p) => !p.aparte).map((p) => p.en) : undefined} />
             : <MapaRuta puntos={puntos} destino={trip.title} nota={`La línea une las paradas en el orden de la guía. No es el recorrido exacto.${guia.paradas.some((p) => p.aparte) ? ' Lo que lleva un más queda fuera de la ruta principal.' : ''}`} />}
         </div>
       </section>

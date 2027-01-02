@@ -1,11 +1,12 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosFilipinas } from './sitios/filipinas'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € = 68,76 pesos (BCE, 15/12/2026). */
 export const filipinas: Guia = {
   titulo: 'Guía de Filipinas: qué islas elegir, dónde dormir y comer',
   descripcion: 'Filipinas por libre: El Nido, Corón, Bohol, Siquijor, Cebú y Siargao, con rutas de 14 y 21 días, dónde dormir y comer, precios reales y trucos entre islas.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Más de siete mil islas y una sola regla: elige tres o cuatro y deja hueco para el mal tiempo.',
   intro: [
     'El fallo más repetido en Filipinas es querer verlo todo. Cada salto de isla se come media jornada, a veces una entera, entre furgoneta, puerto, ferry y más furgoneta. Con dos semanas dan para dos zonas. Con tres, para tres.',
@@ -18,6 +19,7 @@ export const filipinas: Guia = {
     ['Moneda', 'Peso. 100 pesos son 1,45 €'],
     ['Papeles', 'Sin visado 30 días, con registro eTravel'],
   ],
+  sitios: sitiosFilipinas,
   paradas: [
     {
       id: 'el-nido', nombre: 'El Nido', tiempo: '4 noches', en: [11.1956, 119.4075], buscar: 'El Nido, Palawan', foto: f['el-nido-bahia'],
@@ -311,5 +313,6 @@ export const filipinas: Guia = {
     { nombre: 'We Seek Travel', url: 'https://weseektravel.com', que: 'Barranquismo en Badian', fecha: '05/09/2026' },
     { nombre: 'Robert Tramp', url: 'https://roberttramp.com', que: 'Siargao', fecha: '08/12/2026' },
     { nombre: 'Sand In My Shoe', url: 'https://sandinmyshoe.com', que: 'Consejos de dinero y transporte', fecha: '09/06/2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

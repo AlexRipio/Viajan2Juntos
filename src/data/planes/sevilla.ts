@@ -16,7 +16,7 @@ export const sevilla: Plan = {
     { id: 'alcazar', nombre: 'Real Alcázar', plan: 'Real Alcázar en el primer turno, directo a los jardines.', entradas: 15.5, valor: 10, zona: 'catedral', cuando: 'mañana', gustos: { cultura: 1, naturaleza: 0.3 } },
     { id: 'catedral', nombre: 'Catedral y Giralda', plan: 'Catedral y Giralda. Arriba se sube por rampas.', entradas: 13, valor: 8.5, zona: 'catedral', cuando: 'tarde', gustos: { cultura: 1 } },
     { id: 'santa-cruz', nombre: 'Santa Cruz y tapas', plan: 'Barrio de Santa Cruz y tapas por el Arenal.', entradas: 0, valor: 6, zona: 'catedral', cuando: 'tarde', gustos: { cultura: 0.7 } },
-    { id: 'triana', nombre: 'Triana', plan: 'Triana: mercado, castillo de San Jorge y hornos de cerámica.', entradas: 2.1, valor: 7.5, zona: 'triana', cuando: 'mañana', cierra: [0], gustos: { cultura: 0.8 } },
+    { id: 'triana', nombre: 'Triana', plan: 'Triana: mercado, corrales y hornos de cerámica.', entradas: 2.1, valor: 7.5, zona: 'triana', cuando: 'mañana', cierra: [0], gustos: { cultura: 0.8 } },
     { id: 'betis', nombre: 'Atardecer en la calle Betis', plan: 'Corrales de vecinos y atardecer en la calle Betis.', entradas: 0, valor: 5, zona: 'triana', cuando: 'tarde', gustos: { cultura: 0.5, naturaleza: 0.3 } },
     { id: 'plaza-espana', nombre: 'Plaza de España y María Luisa', plan: 'Plaza de España a primera hora y el parque de María Luisa a la sombra.', entradas: 0, valor: 8, zona: 'parque', cuando: 'mañana', gustos: { naturaleza: 0.7, cultura: 0.7 } },
     { id: 'duenas', nombre: 'Palacio de las Dueñas', plan: 'Palacio de las Dueñas, la casa donde nació Antonio Machado.', entradas: 12, valor: 5.8, zona: 'alameda', gustos: { cultura: 1 } },

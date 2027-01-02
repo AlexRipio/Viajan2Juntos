@@ -17,8 +17,8 @@ export type DatosSitio = {
   tiempo?: string
   direccion?: string
   llegar?: string
-  /** Cómo se busca en Google Maps. */
-  mapa: string
+  /** Cómo se busca en Google Maps. Sin esto no es un sitio, sino un consejo, y no lleva botones. */
+  mapa?: string
   enlace?: [texto: string, url: string]
   /** Tiene punto en el mapa de al lado. */
   conPunto: boolean
@@ -56,12 +56,12 @@ export function FichaSitio({ id, numero, nombre, zona, foto, texto, clave, preci
           <Dato icono={MapPin} nombre="Dirección" valor={direccion} />
           <Dato icono={TramFront} nombre="Cómo llegar" valor={llegar} ancho={!direccion} />
         </dl>
-        <p className="sitio-botones">
+        {mapa && <p className="sitio-botones">
           {enlace && <a className="sitio-principal" href={enlace[1]} target="_blank" rel="noreferrer" aria-label={`${nombre}: ${enlace[0]}`}><ExternalLink aria-hidden="true" /> {enlace[0]}</a>}
           <a className={enlace ? undefined : 'sitio-principal'} href={hastaAlli(mapa)} target="_blank" rel="noreferrer" aria-label={`Ir a ${nombre} con Google Maps`}><Navigation aria-hidden="true" /> Ir hasta allí</a>
           <a href={enMapa(mapa)} target="_blank" rel="noreferrer" aria-label={`${nombre}: ver su ficha en Google Maps`}><MapPin aria-hidden="true" /> Google Maps</a>
           {conPunto && <button type="button" data-centrar={id} aria-label={`Ver ${nombre} en el mapa de la página`}><LocateFixed aria-hidden="true" /> Su punto</button>}
-        </p>
+        </p>}
       </div>
     </li>
   )

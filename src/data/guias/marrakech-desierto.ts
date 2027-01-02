@@ -1,11 +1,12 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosMarrakech } from './sitios/marrakech'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € ≈ 10,80 dírhams (Exteriores, diciembre de 2026). */
 export const marrakech: Guia = {
   titulo: 'Marrakech y desierto: guía con riads, comida y Merzouga',
   descripcion: 'Marrakech y el desierto por libre: Merzouga, Zagora o Agafay, riads por precio, dónde comer tanjia, entradas, timos habituales y trucos de otros viajeros.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Una ciudad que no baja la voz y, a nueve horas de coche, un sitio donde no se oye nada.',
   intro: [
     'Marrakech abruma el primer día y engancha el segundo. Ayuda mucho tener el riad localizado, saber cuánto cuesta un taxi y asumir que te vas a perder. Los callejones no se memorizan.',
@@ -13,6 +14,7 @@ export const marrakech: Guia = {
   ],
   lema: { before: 'Se va a Marrakech por el ruido y se vuelve hablando', accent: 'del silencio', after: 'de las dunas.' },
   datos: [['Tiempo ideal', '3 días de ciudad y 3 de desierto'], ['Mejor época', 'Octubre a abril'], ['Moneda', 'Dírham. 1 € son unos 10,80'], ['Papeles', 'Pasaporte. El DNI no sirve']],
+  sitios: sitiosMarrakech,
   paradas: [
     {
       id: 'medina', nombre: 'La medina y Jemaa el-Fna', tiempo: '2 días', en: [31.6258, -7.9891], buscar: 'Jemaa el-Fna, Marrakech', foto: f['marrakech-plaza'],
@@ -144,11 +146,16 @@ export const marrakech: Guia = {
     { pregunta: '¿Hay que reservar Majorelle?', respuesta: 'Sí. Se vende por internet para una hora concreta y las mejores franjas se agotan.' },
   ],
   fuentes: [
+    { nombre: 'Médersa Ben Youssef', url: 'https://www.medersabenyoussef.ma/en/horaires-et-tarifs', que: 'Precio y horario', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Nomado Travel', url: 'https://www.nomadotravel.app/en/guides/marrakech-palaces-guide', que: 'Horarios de la Bahía, El Badi y las tumbas', fecha: '2026' },
+    { nombre: 'City Voyager Hub', url: 'https://cityvoyagerhub.com/fr/culture-locale/le-jardin-secret-marrakech-guide-visite/', que: 'Jardin Secret', fecha: '22/12/2026' },
+    { nombre: 'Avygeo', url: 'https://www.avygeo.com/es/guia/actividades/21572-jardin-majorelle', que: 'Horario del Majorelle', fecha: '26/02/2026' },
     { nombre: 'Ministerio de Asuntos Exteriores', url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Marruecos', que: 'Papeles, moneda y seguridad', fecha: 'Actualizado el 03/12/2026', oficial: true },
     { nombre: 'Tickets Marrakech', url: 'https://tickets-marrakech.com', que: 'Precio de las entradas', fecha: 'Noviembre de 2026' },
     { nombre: 'Marrakech Tourism', url: 'https://marrakechtourism.com', que: 'Transporte y timos', fecha: '03/12/2026' },
     { nombre: 'Marrakech.me', url: 'https://marrakech.me/best-riads-by-budget/', que: 'Riads por precio', fecha: '19/11/2026' },
     { nombre: 'Marrakist', url: 'https://marrakist.com', que: 'Comparativa de desiertos', fecha: '21/10/2026' },
     { nombre: 'Moroccan Travel Trips', url: 'https://moroccantraveltrips.com', que: 'Dónde comer tanjia', fecha: 'Consultado el 25/12/2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

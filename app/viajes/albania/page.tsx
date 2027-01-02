@@ -2,7 +2,7 @@ import '../guia.css'
 import './albania.css'
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
-import { ArrowDown, ArrowRight, Backpack, BookOpen, Car, HeartPulse, IdCard, MapPin, ShieldCheck, WalletCards, Wifi } from 'lucide-react'
+import { ArrowDown, ArrowRight, Backpack, BookOpen, Car, HeartPulse, IdCard, ShieldCheck, WalletCards, Wifi } from 'lucide-react'
 import Link from 'next/link'
 import { AdSpace } from '@/components/ad-space'
 import { Billetes, CuentaTotal } from '@/components/albania/billetes'
@@ -16,7 +16,8 @@ import { colorDe, papelDe } from '@/components/album/colores'
 import { FotoViaje, FranjaFoto } from '@/components/album/foto-viaje'
 import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
-import { Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { conMapa, Estantes, gruposDeEstantes } from '@/components/guia/estantes'
+import { LugaresZona } from '@/components/guia/lugares'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
 import { IatiEditorialCard } from '@/components/iati-affiliate'
@@ -32,6 +33,7 @@ import { TripUpdateSignup } from '@/components/trip-update-signup'
 import { cuentas, dudas, extras, fuentes, paradas, platos, publicada, vueltas } from '@/src/data/albania'
 import { fotosAlbania as f } from '@/src/data/fotosAlbania'
 import { fotoPublica } from '@/src/data/fotosLocales'
+import { sitiosAlbania } from '@/src/data/guias/sitios/albania'
 import { albaniaMovil } from '@/src/data/guias/movil/albania'
 import { siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
@@ -65,6 +67,9 @@ const secciones = [
   { href: '#planificador', label: 'Tu viaje' },
   { href: '#dudas', label: 'Dudas' },
 ]
+
+/** Los sitios de «Qué visitar», con su foto y su búsqueda en el mapa. */
+const fichas = albaniaMovil.estantes.flatMap((e) => (e.id === 'visitar-zonas' && 'carpetas' in e ? e.carpetas.flatMap(({ lista }) => lista) : []))
 
 export default function AlbaniaPage() {
   return (
@@ -205,31 +210,12 @@ export default function AlbaniaPage() {
             <span className="eyebrow">Qué ver</span>
             <h2>Cinco sitios para una semana.</h2>
           </Reveal>
-          <Carril className="extra-stops-grid" etiqueta="Qué ver en el sur de Albania">
-            {paradas.map((p, i) => (
-              <Reveal className={`extra-stop-card ${i === 0 ? 'extra-stop-featured' : ''}`} delay={i * 0.04} key={p.id}>
-                <figure className="extra-stop-foto" id={p.id}>
-                  <FotoViaje image={p.foto} loading="lazy" sizes={i ? '(max-width: 760px) 92vw, 50vw' : '(max-width: 760px) 92vw, 1180px'} />
-                  <figcaption>{p.foto.location}</figcaption>
-                </figure>
-                <p className="extra-stop-area"><MapPin /> {p.zona}</p>
-                <h3>{p.nombre}</h3>
-                <p className="extra-stop-text">{p.texto}</p>
-                <div className="extra-stop-fit">
-                  {p.datos.map(([valor, que]) => <span key={valor}><strong>{valor}</strong>{que}</span>)}
-                </div>
-                <p className="extra-stop-practical"><strong>Ojo:</strong> {p.aviso}</p>
-                <div className="extra-stop-links">
-                  <a href={p.mapa} target="_blank" rel="noreferrer">Ver en el mapa <ArrowRight /></a>
-                  <a href={p.fuente} target="_blank" rel="noreferrer">De dónde sale</a>
-                </div>
-              </Reveal>
-            ))}
-          </Carril>
+          <LugaresZona zona="el sur de Albania" lugares={paradas.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={conMapa(fichas, sitiosAlbania)} antes="ver" />
+          <p className="cuentas-nota">De dónde sale: {paradas.map((p, i) => <span key={p.id} id={p.id}>{i > 0 && ', '}<a href={p.fuente} target="_blank" rel="noreferrer">{p.nombre}</a></span>)}.</p>
         </div>
       </section>
 
-      <Estantes estantes={albaniaMovil.estantes} />
+      <Estantes estantes={albaniaMovil.estantes} sitios={sitiosAlbania} />
 
       <GaleriaFotos fotos={[f.busto, f.sarandaMar]} forma="doble" etiqueta="Butrint y Sarandë" />
 
@@ -239,21 +225,7 @@ export default function AlbaniaPage() {
             <span className="eyebrow">Si tienes más días</span>
             <h2>Más Albania, si te quedas.</h2>
           </Reveal>
-          <Carril className="editorial-destination-grid" etiqueta="Lugares para sumar">
-            {extras.map((e) => (
-              <Reveal className="destination-story" key={e.nombre}>
-                <a className="destination-story-link" href={e.fuente} target="_blank" rel="noreferrer">
-                  <div className="destination-photo"><FotoViaje image={e.foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" /></div>
-                  <div className="destination-story-copy">
-                    <small>{e.encaje}</small>
-                    <h3>{e.nombre}</h3>
-                    <p>{e.texto}</p>
-                    <div className="destination-card-footer"><span>{e.ideal}</span><strong>Leer más <ArrowRight size={14} /></strong></div>
-                  </div>
-                </a>
-              </Reveal>
-            ))}
-          </Carril>
+          <LugaresZona zona="Albania" lugares={extras.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={conMapa(fichas, sitiosAlbania)} antes="ver" />
         </div>
       </section>
 

@@ -1,10 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosAsturias } from './sitios/asturias'
 import type { Guia } from './tipos'
 
 export const asturias: Guia = {
   titulo: 'Guía de Asturias: costa de Luarca, Cudillero y Covadonga',
   descripcion: 'Asturias en coche: Luarca, Cudillero, playa del Silencio, cabo Busto y Lagos de Covadonga, con rutas de 4 y 7 días, dónde comer, dormir y trucos locales.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'La costa occidental para quedarse, los Picos para madrugar y una sidra entre medias.',
   intro: [
     'Casi todo el mundo mira al este: Llanes, Ribadesella, los Lagos. Esta guía empieza por el otro lado, entre Cudillero y Navia, donde los acantilados son más altos y en agosto aún se aparca.',
@@ -12,6 +13,7 @@ export const asturias: Guia = {
   ],
   lema: { before: 'En Asturias el mal tiempo también es paisaje, y', accent: 'la mejor parada', after: 'suele estar entre dos sitios del mapa.' },
   datos: [['Tiempo ideal', '7 días con dos bases; 4 solo para el oeste'], ['Mejor época', 'Mayo, junio y septiembre'], ['Cómo moverse', 'En coche'], ['Aeropuerto', 'Junto a Avilés, cerca de Cudillero']],
+  sitios: sitiosAsturias,
   paradas: [
     {
       id: 'luarca', nombre: 'Luarca', tiempo: '2 o 3 noches', en: [43.5436, -6.5357], buscar: 'Luarca, Asturias', foto: f['asturias-costa'], fotoMovil: f['luarca-vista'],
@@ -174,6 +176,8 @@ export const asturias: Guia = {
     { pregunta: '¿Se puede ir con perro?', respuesta: 'A bastantes sendas, sí, atado. En las playas depende del concejo y del mes. El Playón de Bayas suele admitirlos.' },
   ],
   fuentes: [
+    { nombre: 'Laboral Ciudad de la Cultura', url: 'https://www.laboralciudaddelacultura.com/de/visitas-guiadas', que: 'Torre y visita guiada', fecha: 'Temporada 2024-2025', oficial: true },
+    { nombre: 'Turismo de Asturias', url: 'https://www.turismoasturias.es/es/descubre/cultura/prerromanico/iglesia-de-san-miguel-de-lillo', que: 'Visitas al prerrománico', fecha: 'Consultado el 02/01/2027', oficial: true },
     { nombre: 'Lagos de Covadonga', url: 'https://lagosdecovadonga.org/accesos', que: 'Fechas de corte, autobús y precios de 2026', fecha: '03/08/2026' },
     { nombre: 'Es Parte del Viaje', url: 'https://espartedelviaje.com/lagos-de-covadonga-como-subir/', que: 'Cómo subir y aparcamientos', fecha: '04/11/2026' },
     { nombre: 'Comer en Asturias', url: 'https://comerenasturias.es/donde-comer-luarca', que: 'Restaurantes de Luarca', fecha: '25/11/2026' },
@@ -183,5 +187,6 @@ export const asturias: Guia = {
     { nombre: 'Pedro & Karyna', url: 'https://www.pedroandkaryna.com/blog/que-ver-cudillero-cabo-vidio', que: 'Cudillero, aparcamiento y barcos', fecha: 'Sin año; consultado el 25/12/2026' },
     { nombre: 'Los viajes de Gulliver', url: 'https://losviajesdegulliver.es/donde-dormir-en-asturias/', que: 'Hoteles y precios', fecha: '22/08/2026' },
     { nombre: 'Topland', url: 'https://topland.world/guide-asturias-gastronomia/', que: 'Sidrerías y platos', fecha: 'Enero de 2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

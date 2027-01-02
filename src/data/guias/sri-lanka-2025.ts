@@ -1,12 +1,13 @@
 import { fotosDestino as f } from '../fotosViajes'
 import { images } from '../images'
+import { sitiosSriLanka } from './sitios/sri-lanka'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € ≈ 355 rupias y 1 $ ≈ 0,93 € (diciembre de 2026). */
 export const sriLanka: Guia = {
   titulo: 'Guía de Sri Lanka: ruta, dónde dormir, comer y trucos',
   descripcion: 'Sri Lanka por libre: ruta de 10 y 14 días, dónde dormir y comer en cada parada, cómo van los trenes ahora, precios, safaris y trucos poco conocidos.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Un país más pequeño que Andalucía en el que un trayecto de 130 km puede llevarte medio día.',
   intro: [
     'Sri Lanka engaña en el mapa. Las distancias parecen de excursión y luego la carretera sube, se retuerce y se llena de tuk-tuks. Por eso esta guía propone pocas bases y te dice cuánto se tarda de verdad en ir de una a otra.',
@@ -19,6 +20,7 @@ export const sriLanka: Guia = {
     ['Moneda', 'Rupia. 1 € son unas 355 rupias'],
     ['Papeles', 'Pasaporte y ETA, gratis para españoles'],
   ],
+  sitios: sitiosSriLanka,
   paradas: [
     {
       id: 'sigiriya', nombre: 'Sigiriya y Dambulla', tiempo: '2 o 3 noches', en: [7.957, 80.7603], buscar: 'Sigiriya, Sri Lanka', foto: f['sigiriya-aire'],
@@ -351,5 +353,6 @@ export const sriLanka: Guia = {
     { nombre: 'Wild Ceylon Tours', url: 'https://wildceylon.tours/blog/sri-lanka-safari-cost', que: 'Desglose del precio de los safaris', fecha: 'Diciembre de 2026' },
     { nombre: 'Head South Sri Lanka', url: 'https://headsouthsrilanka.com', que: 'Dónde comer en Galle', fecha: '17/11/2026' },
     { nombre: 'Viajeros Callejeros', url: 'https://www.viajeroscallejeros.com', que: 'Cajeros y consejos de otros viajeros', fecha: '15/10/2025' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }
