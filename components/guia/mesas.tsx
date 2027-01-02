@@ -1,17 +1,18 @@
-import { ExternalLink, MapPin } from 'lucide-react'
-import { FotoViaje } from '@/components/album/foto-viaje'
 import { Reveal } from '@/components/reveal'
-import { enMapa } from '@/src/data/guias'
-import type { Guia } from '@/src/data/guias/tipos'
+import type { Detalle, Guia } from '@/src/data/guias/tipos'
+import { FichaSitio } from './ficha-sitio'
+import { enId, puntosDe } from './lugares'
+import { MapaSitios } from './mapa-sitios'
 
-const enId = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+type Sitios = { sitios?: Record<string, Detalle> }
 
-const Mapa = ({ nombre, mapa }: { nombre: string; mapa: string }) => (
-  <a href={enMapa(mapa)} target="_blank" rel="noreferrer" aria-label={`${nombre}: ver en Google Maps`}><MapPin aria-hidden="true" /> Ver en el mapa</a>
-)
+const quePunto = (sitios: Record<string, Detalle>, nombre: string) => !!sitios[nombre]?.en
 
-/** Dónde comer: cada sitio con su dirección, qué pedir, precio, horario y mapa. */
-export function DondeComer({ titulo, texto, grupos, nota }: NonNullable<Guia['mesas']>) {
+/** Dónde comer: un mapa con los sitios numerados y, al lado, la ficha de cada uno. */
+export function DondeComer({ titulo, texto, grupos, nota, sitios = {} }: NonNullable<Guia['mesas']> & Sitios) {
+  const todas = grupos.flatMap((grupo) => grupo.sitios.map((mesa) => ({ ...mesa, grupo: grupo.nombre })))
+  const puntos = puntosDe(todas.map(({ nombre, grupo }) => ({ id: `comer-en-${enId(nombre)}`, nombre, grupo })), sitios)
+  const numero = (nombre: string) => todas.findIndex((mesa) => mesa.nombre === nombre) + 1
   return (
     <section id="donde-comer">
       <div className="section-shell">
@@ -20,39 +21,30 @@ export function DondeComer({ titulo, texto, grupos, nota }: NonNullable<Guia['me
           <h2>{titulo}.</h2>
         </Reveal>
         <p className="mesas-texto">{texto}</p>
-        {grupos.map((grupo) => (
-          <div className="mesas-grupo" key={grupo.nombre}>
-            <h3>{grupo.nombre}</h3>
-            <ul className="mesas">
-              {grupo.sitios.map(({ nombre, zona, foto, texto: cuenta, pide, direccion, precio, horario, llegar, mapa }) => (
-                <li id={`comer-en-${enId(nombre)}`} key={nombre}>
-                  {foto && <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 560px" />}
-                  <div>
-                    <h4>{nombre}</h4>
-                    <small>{zona}</small>
-                    <p>{cuenta}</p>
-                    <dl>
-                      <div><dt>Qué pedir</dt><dd>{pide}</dd></div>
-                      <div><dt>Precio</dt><dd>{precio}</dd></div>
-                      <div><dt>Dirección</dt><dd>{direccion}</dd></div>
-                      <div><dt>Horario</dt><dd>{horario}</dd></div>
-                      <div><dt>Cómo llegar</dt><dd>{llegar}</dd></div>
-                    </dl>
-                    <p className="mesas-botones"><Mapa nombre={nombre} mapa={mapa} /></p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <MapaSitios puntos={puntos} etiqueta={`Mapa: ${titulo}`}>
+          {grupos.map((grupo) => (
+            <div className="sitios-grupo" key={grupo.nombre}>
+              <h3>{grupo.nombre}</h3>
+              <ul>
+                {grupo.sitios.map(({ nombre, zona, foto, texto: cuenta, pide, direccion, precio, horario, llegar, mapa }) => (
+                  <FichaSitio
+                    key={nombre} id={`comer-en-${enId(nombre)}`} numero={numero(nombre)} nombre={nombre} zona={zona} foto={foto} texto={cuenta}
+                    clave={{ tipo: 'pide', texto: pide }} precio={precio} horario={horario} direccion={direccion} llegar={llegar} mapa={mapa} conPunto={quePunto(sitios, nombre)}
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </MapaSitios>
         <p className="mesas-nota">{nota}</p>
       </div>
     </section>
   )
 }
 
-/** Planes con lo que cuestan y el enlace oficial para reservar, si lo hay. */
-export function PlanesReservas({ titulo, texto, planes, nota }: NonNullable<Guia['reservas']>) {
+/** Planes con su punto, lo que cuestan y el enlace oficial para reservar, si lo hay. */
+export function PlanesReservas({ titulo, texto, planes, nota, sitios = {} }: NonNullable<Guia['reservas']> & Sitios) {
+  const puntos = puntosDe(planes.map(({ nombre }) => ({ id: `plan-${enId(nombre)}`, nombre })), sitios)
   return (
     <section id="planes">
       <div className="section-shell">
@@ -61,22 +53,20 @@ export function PlanesReservas({ titulo, texto, planes, nota }: NonNullable<Guia
           <h2>{titulo}.</h2>
         </Reveal>
         <p className="mesas-texto">{texto}</p>
-        <ul className="mesas">
-          {planes.map(({ nombre, precio, texto: cuenta, enlace, mapa, foto }) => (
-            <li id={`plan-${enId(nombre)}`} key={nombre}>
-              <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 560px" />
-              <div>
-                <h3>{nombre}</h3>
-                <small>{precio}</small>
-                <p>{cuenta}</p>
-                <p className="mesas-botones">
-                  {enlace && <a className="mesas-reserva" href={enlace[1]} target="_blank" rel="noreferrer" aria-label={`${nombre}: ${enlace[0]}`}><ExternalLink aria-hidden="true" /> {enlace[0]}</a>}
-                  <Mapa nombre={nombre} mapa={mapa} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <MapaSitios puntos={puntos} etiqueta={`Mapa: ${titulo}`}>
+          <ul>
+            {planes.map(({ nombre, precio, texto: cuenta, enlace, mapa, foto }, n) => {
+              const mas = sitios[nombre]
+              return (
+                <FichaSitio
+                  key={nombre} id={`plan-${enId(nombre)}`} numero={n + 1} nombre={nombre} foto={foto} texto={cuenta} titulo="h3"
+                  clave={mas?.mira ? { tipo: 'mira', texto: mas.mira } : undefined}
+                  precio={precio} horario={mas?.horario} tiempo={mas?.tiempo} llegar={mas?.llegar} mapa={mas?.mapa ?? mapa} enlace={enlace} conPunto={quePunto(sitios, nombre)}
+                />
+              )
+            })}
+          </ul>
+        </MapaSitios>
         <p className="mesas-nota">{nota}</p>
       </div>
     </section>

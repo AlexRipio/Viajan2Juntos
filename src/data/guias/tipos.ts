@@ -10,6 +10,24 @@ export type Apunte = { titulo: string; texto: string }
 /** Nombre, precio o zona, y por qué ir. */
 export type Sitio = [nombre: string, dato: string, texto: string]
 
+/** Lo que se sabe de un sitio concreto: su punto comprobado y lo que va en su ficha (components/guia/ficha-sitio.tsx). */
+export type Detalle = {
+  /** Latitud y longitud de la puerta o del centro del sitio. Con su fuente, en el archivo de puntos. */
+  en?: [number, number]
+  /** Sustituye al texto corto de la guía, sin repetir los datos que van aparte. */
+  texto?: string
+  /** Lo que no hay que perderse. */
+  mira?: string
+  precio?: string
+  horario?: string
+  /** Cuánto se tarda en verlo, orientativo. */
+  tiempo?: string
+  llegar?: string
+  /** Cómo se busca en Google Maps. */
+  mapa?: string
+  foto?: TripImage
+}
+
 export type Parada = {
   id: string
   nombre: string
@@ -74,6 +92,8 @@ export type Guia = {
   mesas?: { titulo: string; texto: string; grupos: { nombre: string; sitios: Mesa[] }[]; nota: string }
   /** Planes con su enlace de reserva. Ancla: #planes. */
   reservas?: { titulo: string; texto: string; planes: Reserva[]; nota: string }
+  /** Punto y ficha de cada sitio, por su nombre en `mesas`, `reservas` y el «ver» de las paradas. Con esto salen los mapas con fichas. */
+  sitios?: Record<string, Detalle>
   paradas: Parada[]
   rutas: Ruta[]
   platos: { nombre: string; texto: string; precio?: string }[]

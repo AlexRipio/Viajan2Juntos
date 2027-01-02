@@ -1,6 +1,7 @@
 import { fotosDestino as f } from './fotosViajes'
 import type { TripImage } from './images'
-import type { Apunte, Fuente, Guia } from './guias/tipos'
+import { sitiosLisboa } from './guias/sitios/lisboa'
+import type { Apunte, Detalle, Fuente, Guia } from './guias/tipos'
 
 /* Páginas cortas de dónde comer en ciudades que aún no tienen guía entera. Al publicar la guía, esto pasa a su sección «mesas». */
 export type DondeComer = {
@@ -15,6 +16,8 @@ export type DondeComer = {
   foto: TripImage
   color: string
   mesas: NonNullable<Guia['mesas']>
+  /** El punto de cada sitio, por su nombre. */
+  sitios?: Record<string, Detalle>
   consejos: Apunte[]
   fuentes: Fuente[]
 }
@@ -27,9 +30,10 @@ export const dondeComer: Record<string, DondeComer> = {
     publicado: '2027-01-02', revisado: '2027-01-02',
     entradilla: 'Del primer pastel de nata a la última ginjinha, con dirección, mapa, precio y horario.',
     foto: f['lisboa-tranvia'], color: '#1c6783',
+    sitios: sitiosLisboa,
     mesas: {
       titulo: 'Diez sitios, del café a la cena',
-      texto: 'Los seis primeros resumen la ciudad en seis antojos. Los otros cuatro completan los días con tascas y un clásico de Belém. Toca el mapa y te lleva a la puerta.',
+      texto: 'Los seis primeros resumen la ciudad en seis antojos. Los otros cuatro completan los días con tascas y un clásico de Belém. Toca un número del mapa y vas a su ficha.',
       grupos: [
         {
           nombre: 'Los seis antojos',
@@ -103,6 +107,7 @@ export const dondeComer: Record<string, DondeComer> = {
       { titulo: 'Muévete en metro y tranvía', texto: 'El billete sencillo de metro y Carris cuesta 2 € desde el 01/01/2027. Con saldo «zapping» en la tarjeta, cada viaje sale a 1,79 €.' },
     ],
     fuentes: [
+      { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'Mapa y punto de cada sitio', fecha: 'Consultado el 02/01/2027' },
       { nombre: 'NiT: Uma', url: 'https://www.nit.pt/comida/restaurantes/este-arroz-de-marisco-lisboeta-e-considerado-o-melhor-do-mundo-vende-400-pratos-por-dia', que: 'Arroz de marisco: precio y horario', fecha: '30/05/2026' },
       { nombre: 'Citorah', url: 'https://citorah.com/lisbon/guides/where-to-eat-lisbon-2026', que: 'Ramiro, A Cevicheria, O Velho Eurico y Pastéis de Belém', fecha: '22/10/2026' },
       { nombre: 'Map and Camera', url: 'https://mapandcamera.com/lisbon-food-guide-to-the-must-try-dishes/', que: 'Bifanas, Zé da Mouraria, pasteles y ginjinha', fecha: '31/12/2026' },

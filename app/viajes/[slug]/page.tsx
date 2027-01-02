@@ -15,6 +15,8 @@ import { Portada } from '@/components/album/portada'
 import { Carpetas, gruposDeFichas } from '@/components/guia/carpetas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { FichaParada } from '@/components/guia/parada'
+import { enId } from '@/components/guia/lugares'
+import { MapaTodo, type PuntoTodo } from '@/components/guia/mapa-todo'
 import { DondeComer, PlanesReservas } from '@/components/guia/mesas'
 import { Pestanas } from '@/components/guia/pestanas'
 import { IatiContextualText, IatiEditorialCard } from '@/components/iati-affiliate'
@@ -32,7 +34,7 @@ import { fotoPublica } from '@/src/data/fotosLocales'
 import { fotosViajes } from '@/src/data/fotosViajes'
 import { guias } from '@/src/data/guias'
 import { guiasMovil } from '@/src/data/guias/movil'
-import type { Apunte } from '@/src/data/guias/tipos'
+import type { Apunte, Guia } from '@/src/data/guias/tipos'
 import { siteLaunchedAt, siteUrl } from '@/src/data/siteSeo'
 import { articulo, grafo, metaPagina, migas, preguntas } from '@/src/lib/seo'
 
@@ -59,6 +61,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     revisado: guia.revisado,
   })
 }
+
+/** Lo que hay que ver y dónde comer, con el punto comprobado de cada sitio y el enlace a su ficha. */
+const puntosDeTodo = ({ paradas, mesas, sitios = {} }: Guia): PuntoTodo[] => [
+  ...paradas.flatMap((p) => p.ver.map(({ titulo, texto }) => ({ ...sitios[titulo], tipo: 'ver' as const, id: `ver-${enId(titulo)}`, nombre: titulo, zona: p.nombre, texto: sitios[titulo]?.texto ?? texto }))),
+  ...(mesas?.grupos ?? []).flatMap((g) => g.sitios.map(({ nombre, zona, pide, precio, horario, foto }) => ({ en: sitios[nombre]?.en, tipo: 'comer' as const, id: `comer-en-${enId(nombre)}`, nombre, zona, texto: pide, precio, horario, foto }))),
+].flatMap(({ en, tipo, id, nombre, zona, texto, precio, horario, foto }) => (en ? [{ en, tipo, id, nombre, zona, texto, precio, horario, foto }] : []))
 
 const fechaCorta = (fecha: string) => fecha.split('-').reverse().join('/')
 
@@ -109,7 +117,10 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
           ...(guia.mesas ? [{
             '@type': 'ItemList',
             name: guia.mesas.titulo,
-            itemListElement: guia.mesas.grupos.flatMap(({ sitios }) => sitios).map(({ nombre, direccion }, i) => ({ '@type': 'ListItem', position: i + 1, name: nombre, description: direccion })),
+            itemListElement: guia.mesas.grupos.flatMap(({ sitios }) => sitios).map(({ nombre, direccion }, i) => {
+              const en = guia.sitios?.[nombre]?.en
+              return { '@type': 'ListItem', position: i + 1, name: nombre, description: direccion, ...(en && { item: { '@type': 'FoodEstablishment', name: nombre, address: direccion, url: `${siteUrl}${ruta}#comer-en-${enId(nombre)}`, geo: { '@type': 'GeoCoordinates', latitude: en[0], longitude: en[1] } } }) }
+            }),
           }] : []),
           preguntas(guia.dudas.map(({ pregunta, respuesta }) => ({ question: pregunta, answer: respuesta }))),
         )}
@@ -169,8 +180,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
 
       <FranjaFoto image={fotos.franja} />
 
-      {guia.mesas && <DondeComer {...guia.mesas} />}
-      {guia.reservas && <PlanesReservas {...guia.reservas} />}
+      {guia.mesas && <DondeComer {...guia.mesas} sitios={guia.sitios} />}
+      {guia.reservas && <PlanesReservas {...guia.reservas} sitios={guia.sitios} />}
 
       <section id="rutas">
         <div className="section-shell">
@@ -200,9 +211,11 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Toca un punto</span>
-            <h2>Así queda en el mapa.</h2>
+            <h2>{guia.sitios ? 'Todo, en un mapa.' : 'Así queda en el mapa.'}</h2>
           </Reveal>
-          <MapaRuta puntos={puntos} destino={trip.title} nota={`La línea une las paradas en el orden de la guía. No es el recorrido exacto.${guia.paradas.some((p) => p.aparte) ? ' Lo que lleva un más queda fuera de la ruta principal.' : ''}`} />
+          {guia.sitios && guia.mesas
+            ? <MapaTodo puntos={puntosDeTodo(guia)} destino={trip.title} />
+            : <MapaRuta puntos={puntos} destino={trip.title} nota={`La línea une las paradas en el orden de la guía. No es el recorrido exacto.${guia.paradas.some((p) => p.aparte) ? ' Lo que lleva un más queda fuera de la ruta principal.' : ''}`} />}
         </div>
       </section>
 
@@ -229,7 +242,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             ))}</ul>
           </nav>
           <div className="paradas">
-            {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} key={p.id} />)}
+            {guia.paradas.map((p, i) => <FichaParada parada={p} numero={i + 1} sitios={guia.sitios} key={p.id} />)}
           </div>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { enMapa } from '@/src/data/guias'
 import type { Ficha, GuiaMovil } from '@/src/data/guias/movil/tipos'
 import type { Guia, Parada } from '@/src/data/guias/tipos'
 import type { TripImage } from '@/src/data/images'
+import { LugaresZona } from './lugares'
 import { sitioEnMapa } from './parada'
 
 type Seccion = { id: string; nombre: string; cuenta: string; foto: TripImage; dentro: ReactNode }
@@ -85,7 +86,9 @@ export function Carpetas({ guia, movil }: { guia: Guia; movil: GuiaMovil }) {
           dentro: (
             <>
               {!z.lugares.some(({ foto }) => foto) && <FotoZona foto={z.foto} />}
-              <Fichas fotos lista={z.lugares.map((l) => ({ ...l, mapa: enMapa(l.mapa) }))} />
+              {guia.sitios
+                ? <LugaresZona zona={z.nombre} lugares={z.lugares.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={guia.sitios} antes="visita" />
+                : <Fichas fotos lista={z.lugares.map((l) => ({ ...l, mapa: enMapa(l.mapa) }))} />}
               <p className="ficha-mas">
                 {z.paradas.map((id) => <a href={`#${id}`} key={id}>Todo sobre {guia.paradas.find((p) => p.id === id)?.nombre} <ArrowRight aria-hidden="true" /></a>)}
               </p>
