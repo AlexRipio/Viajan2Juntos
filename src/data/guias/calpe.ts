@@ -1,10 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosCalpe } from './sitios/calpe'
 import type { Guia } from './tipos'
 
 export const calpe: Guia = {
   titulo: 'Guía de Calpe: Peñón de Ifach, calas, arroces y trucos',
   descripcion: 'Calpe en 2, 3 o 4 días: cómo reservar el Peñón de Ifach, calas, Muralla Roja, arroces junto a la lonja, dónde dormir y excursiones a Altea y las Fuentes del Algar.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Una roca de 332 metros, dos playas a los lados y flamencos detrás de los apartamentos.',
   intro: [
     'De lejos, Calpe es una fila de torres. Acércate. Entre los edificios hay unas salinas con flamencos, unas piscinas romanas en las que te puedes bañar y un casco antiguo pequeño que se ve en una hora y se cena en dos.',
@@ -12,6 +13,7 @@ export const calpe: Guia = {
   ],
   lema: { before: 'En Calpe todo se mide por el Peñón: si lo ves limpio,', accent: 'hay día;', after: 'si lleva sombrero, hay arroz.' },
   datos: [['Tiempo ideal', '2 o 3 días'], ['Mejor época', 'Abril a junio, septiembre y octubre'], ['Reserva sí o sí', 'La subida al Peñón, gratis'], ['Cómo llegar', 'Aeropuerto de Alicante; el TRAM para en Calpe']],
+  sitios: sitiosCalpe,
   paradas: [
     {
       id: 'penon', nombre: 'Peñón de Ifach', tiempo: 'Una mañana', en: [38.6336, 0.0744], buscar: 'Peñón de Ifach, Calpe', foto: f['calpe-penon'],
@@ -162,5 +164,6 @@ export const calpe: Guia = {
     { nombre: 'Vamos Alicante', url: 'https://vamosalicante.com/tram/guia-completa', que: 'Línea 9 del TRAM', fecha: '2026' },
     { nombre: 'Transfer4u', url: 'https://transfer4u.es/en/fuentes-del-algar-what-to-see-prices-opening-hours-and-how-to-get-there/', que: 'Fuentes del Algar', fecha: '17/08/2026' },
     { nombre: 'Imanes de viaje', url: 'https://imanesdeviaje.com/que-ver-en-calpe/', que: 'Calas y casco antiguo', fecha: '30/08/2023' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

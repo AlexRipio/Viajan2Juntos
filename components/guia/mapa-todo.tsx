@@ -20,8 +20,8 @@ const dibujo = {
   comer: '<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 4-3 7h3m0-7v18"/>',
 }
 
-/** Todos los sitios de la guía en un mapa, con filtro. Al tocar uno sale su resumen y el enlace a su ficha. */
-export function MapaTodo({ puntos, destino }: { puntos: PuntoTodo[]; destino: string }) {
+/** Todos los sitios de la guía en un mapa, con filtro. Al tocar uno sale su resumen y el enlace a su ficha. `ruta` une las paradas cuando la guía es de un país y no de una ciudad. */
+export function MapaTodo({ puntos, destino, ruta }: { puntos: PuntoTodo[]; destino: string; ruta?: [number, number][] }) {
   const caja = useRef<HTMLDivElement>(null)
   const mapa = useRef<Mapa | null>(null)
   const capa = useRef<LayerGroup | null>(null)
@@ -30,6 +30,7 @@ export function MapaTodo({ puntos, destino }: { puntos: PuntoTodo[]; destino: st
   const [elegido, setElegido] = useState(puntos[0]?.id)
   const [listo, setListo] = useState(false)
   const punto = puntos.find(({ id }) => id === elegido)
+  const conFiltro = new Set(puntos.map(({ tipo }) => tipo)).size > 1
 
   useEffect(() => {
     let fuera = false
@@ -52,7 +53,12 @@ export function MapaTodo({ puntos, destino }: { puntos: PuntoTodo[]; destino: st
         // Lo que queda lejos de la ciudad no manda en el primer encuadre: se llega alejando.
         m.attributionControl.setPrefix(false)
         const cerca = puntos.filter(({ en }) => m.distance(en, puntos[0].en) < 6000).map(({ en }) => en)
-        m.fitBounds(cerca, { animate: false, paddingTopLeft: [24, 44], paddingBottomRight: [24, 24] })
+        const todos = ruta ?? puntos.map(({ en }) => en)
+        if (ruta) {
+          L.polyline(ruta, { color: '#fff', weight: 8, opacity: 0.9 }).addTo(m)
+          L.polyline(ruta, { className: 'mapa-todo-ruta', weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(m)
+        }
+        m.fitBounds(!ruta && cerca.length * 2 > puntos.length ? cerca : todos, { animate: false, paddingTopLeft: [24, 44], paddingBottomRight: [24, 24] })
         medida = new ResizeObserver(() => m.invalidateSize({ animate: false }))
         medida.observe(caja.current)
         setListo(true)
@@ -60,7 +66,7 @@ export function MapaTodo({ puntos, destino }: { puntos: PuntoTodo[]; destino: st
     }, { rootMargin: '500px 0px' })
     if (caja.current) vigia.observe(caja.current)
     return () => { fuera = true; vigia.disconnect(); medida?.disconnect(); mapa.current?.remove(); mapa.current = null; marcas.current = {} }
-  }, [puntos])
+  }, [puntos, ruta])
 
   useEffect(() => {
     if (!listo) return
@@ -83,13 +89,13 @@ export function MapaTodo({ puntos, destino }: { puntos: PuntoTodo[]; destino: st
 
   return (
     <div className="mapa-todo">
-      <div className="sitios-zonas" role="group" aria-label="Qué enseñar en el mapa">
+      {conFiltro && <div className="sitios-zonas" role="group" aria-label="Qué enseñar en el mapa">
         {filtros.map(({ id, nombre, icono: Icono }) => (
           <button type="button" key={id} aria-pressed={filtro === id} onClick={() => filtrar(id)}>
             <Icono aria-hidden="true" /> {nombre} <small>{id === 'todo' ? puntos.length : puntos.filter(({ tipo }) => tipo === id).length}</small>
           </button>
         ))}
-      </div>
+      </div>}
       <div className="mapa-todo-marco">
         <div className="sitios-plano" ref={caja} role="region" aria-label={`Mapa con todos los sitios de ${destino}`} />
         <div className="mapa-todo-ficha" aria-live="polite">

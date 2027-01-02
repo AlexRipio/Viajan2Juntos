@@ -1,11 +1,12 @@
 import { fotosDestino as f } from '../fotosViajes'
 import { images } from '../images'
+import { sitiosMalaga } from './sitios/malaga'
 import type { Guia } from './tipos'
 
 export const malaga: Guia = {
   titulo: 'Guía de Málaga: qué ver, dónde comer espetos y dormir',
   descripcion: 'Málaga en 2, 3 o 4 días: museos y horas gratis, espetos en El Palo, tabernas del centro, ventas de los montes, barrios para dormir y trucos de malagueños.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Museos por la mañana, barra a mediodía y la tarde con los pies en la arena.',
   intro: [
     'Durante años Málaga fue el aeropuerto de otra gente. Ahora tiene más museos de los que caben en un puente y un centro peatonal lleno, a veces demasiado. La ciudad de siempre sigue ahí, diez minutos más allá: en los merenderos de El Palo, en los mercados de barrio y en las ventas de los montes.',
@@ -13,6 +14,7 @@ export const malaga: Guia = {
   ],
   lema: { before: 'En Málaga el plan bueno empieza con un museo y acaba', accent: 'oliendo a leña,', after: 'delante de una barca con sardinas.' },
   datos: [['Tiempo ideal', '3 días; 4 con Caminito o Ronda'], ['Mejor época', 'Marzo a junio, septiembre a noviembre'], ['Del aeropuerto', 'Cercanías, 10–15 minutos'], ['Día estrella', 'El domingo por la tarde, casi todo gratis']],
+  sitios: sitiosMalaga,
   paradas: [
     {
       id: 'centro', nombre: 'Centro, Alcazaba y Gibralfaro', tiempo: '1 día', en: [36.7213, -4.4176], buscar: 'Alcazaba de Málaga', foto: f['malaga-catedral'],
@@ -20,7 +22,7 @@ export const malaga: Guia = {
       ver: [
         { titulo: 'Alcazaba', texto: '7 €, o 10 € con el castillo de Gibralfaro. Gratis los domingos desde las 14:00. En invierno cierra a las 18:00 y de abril a octubre a las 20:00.' },
         { titulo: 'Gibralfaro', texto: 'Sube en autobús o taxi y baja andando: el camino tiene el mirador sobre la plaza de toros y el puerto.' },
-        { titulo: 'Catedral', texto: '10 € con audioguía. La llaman la Manquita porque le falta una torre. Las cubiertas se venden aparte y son lo mejor de la visita.' },
+        { titulo: 'Catedral', texto: '10 € con audioguía. La llaman la Manquita porque le falta una torre. Las cubiertas son lo mejor de la visita, pero en diciembre de 2026 estaban cerradas por obras.' },
         { titulo: 'Museo Picasso', texto: '13 €. Gratis los domingos en las dos últimas horas. La Casa Natal, en la plaza de la Merced, cuesta 3 €.' },
         { titulo: 'Museo de Málaga', texto: 'En el palacio de la Aduana. Gratis para ciudadanos de la UE, o 1,50 €. Cierra los lunes. Es enorme, está medio vacío y tiene terraza con vistas.' },
       ],
@@ -159,11 +161,14 @@ export const malaga: Guia = {
     { pregunta: '¿Hace falta coche?', respuesta: 'Para la ciudad, no. Para los montes y el Torcal, sí.' },
   ],
   fuentes: [
+    { nombre: 'Picuco', url: 'https://www.picuco.com/es-es/blog/que-ver-en-malaga-en-1-2-3-y-4-dias', que: 'Horarios de Alcazaba, Gibralfaro, Catedral y Pompidou', fecha: '09/12/2026' },
+    { nombre: 'Museo Picasso Málaga', url: 'https://www.museopicassomalaga.org/en', que: 'Horario', fecha: 'Consultado el 02/01/2027', oficial: true },
     { nombre: 'Trip and Atlas', url: 'https://tripandatlas.com/things-to-do-in-malaga/', que: 'Precios, horarios y horas gratis', fecha: '24/12/2026' },
     { nombre: 'Los viajes de Gulliver', url: 'https://losviajesdegulliver.es/donde-alojarse-en-malaga/', que: 'Barrios y precios, por un malagueño', fecha: '01/12/2026' },
     { nombre: 'Tribuna Viajera', url: 'https://tribunaviajera.com/2026/11/14/gastronomia/rutas/donde-comer-en-malaga-centro-6-tabernas-fritura-y-churros-16143/', que: 'Tabernas del centro', fecha: '14/11/2026' },
     { nombre: 'Topland', url: 'https://topland.world/guide-malaga-espetos/', que: 'Espetos y precios', fecha: 'Enero de 2026' },
     { nombre: 'I’m From Málaga', url: 'https://imfrommalaga.com/malaga-hidden-gems/', que: 'Rincones poco conocidos', fecha: '01/11/2026' },
     { nombre: 'Guía Repsol', url: 'https://www.guiarepsol.com/es/comer/nuestros-favoritos/ventas-donde-parar-comer-en-el-parque-natural-montes-de-malaga/', que: 'Ventas de los montes', fecha: '22/01/2021; llama antes de ir' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

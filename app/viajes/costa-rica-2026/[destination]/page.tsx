@@ -1,3 +1,4 @@
+import '../../guia.css'
 import type { Metadata } from 'next'
 import {
   ArrowLeft,
@@ -26,6 +27,8 @@ import { GaleriaFotos } from '@/components/album/galeria-fotos'
 import { Portada } from '@/components/album/portada'
 import { AdSpace } from '@/components/ad-space'
 import { IatiContextualText, IatiSidebarCard } from '@/components/iati-affiliate'
+import { conMapa } from '@/components/guia/estantes'
+import { LugaresZona } from '@/components/guia/lugares'
 import { Carril } from '@/components/album/carril'
 import { Reveal } from '@/components/reveal'
 import { LivingStatement } from '@/components/living-statement'
@@ -41,6 +44,8 @@ import { costaRicaGuideBySlug, costaRicaGuides } from '@/src/data/costaRicaGuide
 import { costaRicaGuideExtras, type PlaceRecommendation } from '@/src/data/costaRicaGuideExtras'
 import { destinationExperiences } from '@/src/data/costaRicaExperience'
 import { fotosGuia } from '@/src/data/fotosGuia'
+import { costaRicaMovil } from '@/src/data/guias/movil/costa-rica'
+import { sitiosCostaRica } from '@/src/data/guias/sitios/costa-rica'
 import { images } from '@/src/data/images'
 import { fotoPublica } from '@/src/data/fotosLocales'
 import { contentUpdatedAt, costaRicaGuidesPublishedAt } from '@/src/data/siteSeo'
@@ -148,6 +153,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
   const previous = costaRicaGuides[currentIndex - 1]
   const next = costaRicaGuides[currentIndex + 1]
   const googleMapUrl = `https://www.google.com/maps?q=${encodeURIComponent(extra.mapQuery)}&z=10&output=embed`
+  const lugares = costaRicaMovil.estantes.flatMap((e) => ('carpetas' in e ? e.carpetas.filter(({ id }) => id === `visitar-${guide.slug}`).flatMap(({ lista }) => lista) : []))
   const googleOpenUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(extra.mapQuery)}`
   const ruta = `/viajes/costa-rica-2026/${guide.slug}`
   const structuredData = grafo(
@@ -279,24 +285,7 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
             <h2>Tres buenos motivos para parar aquí.</h2>
             <p>No son casillas para tachar. Elige según el tiempo, el clima y lo que más te apetezca.</p>
           </Reveal>
-          <Carril className="guide-essential-grid guide-essential-rich-grid" etiqueta="Motivos para parar aquí">
-            {guide.essentials.map((item, index) => {
-              const foto = fotos.motivos[index]
-              return (
-                <Reveal key={item.title}>
-                  <article>
-                    {foto && (
-                      <figure>
-                        <FotoViaje image={foto} loading="lazy" sizes="(max-width: 760px) 92vw, 34vw" />
-                        <figcaption>{foto.location}</figcaption>
-                      </figure>
-                    )}
-                    <div><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></div>
-                  </article>
-                </Reveal>
-              )
-            })}
-          </Carril>
+          <LugaresZona zona={guide.title} lugares={guide.essentials.map(({ title, text }) => ({ titulo: title, texto: text }))} sitios={conMapa(lugares, sitiosCostaRica)} antes="ver" />
         </div>
       </section>
 

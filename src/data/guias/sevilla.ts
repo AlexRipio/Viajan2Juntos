@@ -1,10 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosSevilla } from './sitios/sevilla'
 import type { Guia } from './tipos'
 
 export const sevilla: Guia = {
   titulo: 'Guía de Sevilla: qué ver, tapas, barrios y trucos',
   descripcion: 'Sevilla en 2 o 3 días: precios del Alcázar y la Catedral, turnos gratis, bares de tapas por barrio, dónde dormir, conventos que venden dulces y trucos locales.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Aquí manda la sombra. Aprende a buscarla y la ciudad se pone de tu parte.',
   intro: [
     'El Alcázar, la Catedral y la plaza de España caben en un día si te organizas. El segundo es para los barrios: Triana al otro lado del río, la Alameda por la noche y la calle Feria un jueves por la mañana.',
@@ -12,6 +13,7 @@ export const sevilla: Guia = {
   ],
   lema: { before: 'Sevilla se entiende de bar en bar, cruzando de una', accent: 'sombra a otra', after: 'sin mirar mucho la hora.' },
   datos: [['Tiempo ideal', '3 días'], ['Mejor época', 'Febrero a mayo y octubre a noviembre'], ['Reserva sí o sí', 'Alcázar y Catedral'], ['Cómo moverse', 'A pie, y tranvía en el centro']],
+  sitios: sitiosSevilla,
   paradas: [
     {
       id: 'alcazar-santa-cruz', nombre: 'Alcázar, Catedral y Santa Cruz', tiempo: '1 día', en: [37.3831, -5.9903], buscar: 'Real Alcázar de Sevilla', foto: f['sevilla-giralda'],
@@ -39,7 +41,7 @@ export const sevilla: Guia = {
       id: 'triana', nombre: 'Triana', tiempo: 'Media jornada', en: [37.3847, -6.0036], buscar: 'Triana, Sevilla', foto: f['sevilla-torre-oro'], fotoMovil: f['sevilla-triana'],
       texto: 'Barrio de alfareros, marineros y flamencos. Cruza el puente por la mañana para el mercado y vuelve al atardecer, que la ciudad se mira desde este lado.',
       ver: [
-        { titulo: 'Mercado y castillo de San Jorge', texto: 'De lunes a sábado, hasta las 15:00. Debajo están las ruinas de la sede de la Inquisición, y se visitan gratis.' },
+        { titulo: 'Mercado y castillo de San Jorge', texto: 'De lunes a sábado, hasta las 15:00. Debajo están las ruinas de la sede de la Inquisición, que llevan un tiempo cerradas por obras: pregunta.' },
         { titulo: 'Los corrales de vecinos', texto: 'En la calle Castilla y alrededores quedan patios con macetas donde vivían varias familias. Muchos siguen habitados: se mira desde la puerta y se saluda.' },
         { titulo: 'Centro de la cerámica', texto: 'Poco más de 2 € para ver los hornos antiguos. Entre las 14:00 y las 17:00 cierran muchos talleres.' },
       ],
@@ -58,7 +60,7 @@ export const sevilla: Guia = {
       ver: [
         { titulo: 'Palacio de las Dueñas', texto: '12 €, casa de los Alba. Aquí nació Antonio Machado, y el patio del limonero es el de sus versos.' },
         { titulo: 'Casa de Pilatos', texto: '12 € la planta baja, algo más la completa. Azulejos para una tarde entera.' },
-        { titulo: 'Las Setas', texto: 'Unos 15 € por subir. Caras para lo que son; de noche ganan. La plaza de debajo es gratis.' },
+        { titulo: 'Las Setas', texto: '15 o 16 € por subir. Caras para lo que son; de noche ganan. La plaza de debajo es gratis.' },
         { titulo: 'El Jueves, en la calle Feria', texto: 'Mercadillo de los jueves por la mañana, con siglos a la espalda. Al lado está el mercado de abastos de Feria.' },
       ],
       truco: 'Compra dulces a las monjas. En San Leandro venden yemas por un torno: tocas, hablas con alguien a quien no ves y la caja sale girando. De lunes a sábado, de 10:00 a 13:00 y de 16:30 a 19:00, solo en efectivo, unos 10–12 €.',
@@ -146,6 +148,8 @@ export const sevilla: Guia = {
     { pregunta: '¿Dos o tres días?', respuesta: 'Tres. Con dos ves los monumentos; con tres, también la ciudad.' },
   ],
   fuentes: [
+    { nombre: 'Catedral de Sevilla', url: 'https://www.catedraldesevilla.es/en/cultural-visit/schedules-and-rates/', que: 'Precios y horarios de Catedral, Giralda y El Salvador', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Visita Sevilla', url: 'https://visitasevilla.es/wp-content/uploads/2025/06/Monumentos-ES-27062025.pdf', que: 'Horarios de los demás monumentos', fecha: '27/06/2025', oficial: true },
     { nombre: 'Real Alcázar de Sevilla', url: 'https://alcazarsevilla.org/prepara-la-visita/', que: 'Precios, horarios y gratuidades', fecha: 'Actualizado el 26/03/2026', oficial: true },
     { nombre: 'Destino.es', url: 'https://destino.es/que-ver-en-sevilla/', que: 'Precios de monumentos y turnos gratis', fecha: '29/11/2026' },
     { nombre: 'SevillaWeb', url: 'https://sevillaweb.info/spain/andalusia/sevilla/que-ver/', que: 'Orden de visita y horarios', fecha: '23/08/2026' },
@@ -153,5 +157,6 @@ export const sevilla: Guia = {
     { nombre: 'Topland', url: 'https://topland.world/guide-sevilla-alojamiento', que: 'Barrios y hoteles', fecha: 'Enero de 2026' },
     { nombre: 'Yondli', url: 'https://yondli.com/spain/seville/hidden-gems-in-seville', que: 'Conventos, palacios y rincones', fecha: '08/06/2026' },
     { nombre: 'Time Out Sevilla', url: 'https://www.timeout.com/es/sevilla/que-hacer/que-ver-lugares-secretos-sevilla', que: 'Lugares poco conocidos', fecha: 'Consultado el 25/12/2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

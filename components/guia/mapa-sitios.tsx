@@ -16,6 +16,13 @@ type Props = {
   clase?: string
 }
 
+/** En un barrio se acerca hasta la calle; en una comarca se queda donde se reconoce la costa o el valle. */
+const acercar = (puntos: PuntoSitio[]) => {
+  const lados = [0, 1].map((i) => Math.max(...puntos.map(({ en }) => en[i])) - Math.min(...puntos.map(({ en }) => en[i])))
+  const grados = Math.max(...lados)
+  return grados < 0.06 ? 15 : grados < 0.3 ? 13 : 11
+}
+
 const calma = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const esMovil = () => window.matchMedia('(max-width: 760px)').matches
 
@@ -38,14 +45,14 @@ export function MapaSitios({ puntos, etiqueta, children, clase = '' }: Props) {
   const encuadrar = useCallback((cuales: PuntoSitio[], anima = true) => {
     const m = mapa.current
     if (!m || !cuales.length) return
-    m.fitBounds(cuales.map(({ en }) => en), { animate: anima && !calma(), paddingTopLeft: [30, 54], paddingBottomRight: [30, 30], maxZoom: 16 })
+    m.fitBounds(cuales.map(({ en }) => en), { animate: anima && !calma(), paddingTopLeft: [30, 54], paddingBottomRight: [30, 30], maxZoom: cuales.length > 1 ? 16 : 14 })
   }, [])
 
   const volar = useCallback((id: string) => {
     const punto = puntos.find((p) => p.id === id)
     const m = mapa.current
     if (!punto || !m) return
-    const zoom = Math.max(m.getZoom(), 15)
+    const zoom = Math.max(m.getZoom(), acercar(puntos))
     if (calma()) m.setView(punto.en, zoom, { animate: false })
     else m.flyTo(punto.en, zoom, { duration: 0.9 })
   }, [puntos])
@@ -141,7 +148,7 @@ export function MapaSitios({ puntos, etiqueta, children, clase = '' }: Props) {
   alAbrir.current = activo
   useEffect(() => {
     const punto = listo && alAbrir.current !== puntos[0]?.id && puntos.find(({ id }) => id === alAbrir.current)
-    if (punto) mapa.current?.setView(punto.en, 15, { animate: false })
+    if (punto) mapa.current?.setView(punto.en, acercar(puntos), { animate: false })
   }, [listo, puntos])
 
   // Los botones «Verlo en el mapa» de las fichas.

@@ -51,6 +51,7 @@ import { costaRicaGuides } from '@/src/data/costaRicaGuides'
 import { costaRicaExperienceFaq } from '@/src/data/costaRicaExperience'
 import { fotosBanco, fotosGuia } from '@/src/data/fotosGuia'
 import { costaRicaMovil } from '@/src/data/guias/movil/costa-rica'
+import { sitiosCostaRica } from '@/src/data/guias/sitios/costa-rica'
 import { images } from '@/src/data/images'
 import { initialTripData } from '@/src/data/tripData'
 import { fotoPublica } from '@/src/data/fotosLocales'
@@ -431,7 +432,7 @@ export default function CostaRicaPage() {
         </div>
       </section>
 
-      <Estantes estantes={costaRicaMovil.estantes} />
+      <Estantes estantes={costaRicaMovil.estantes} sitios={sitiosCostaRica} />
 
       <CostaRicaExperienceGuide />
 

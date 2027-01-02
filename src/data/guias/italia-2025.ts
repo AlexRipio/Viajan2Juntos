@@ -1,10 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosItalia } from './sitios/italia'
 import type { Guia } from './tipos'
 
 export const italia: Guia = {
   titulo: 'Venecia, Verona y Bérgamo: ruta en tren de 5 a 7 días',
   descripcion: 'Ruta por el norte de Italia en tren: Venecia sin arruinarse, Verona y Bérgamo, con precios, dónde dormir y comer, tasa de acceso de 2027 y trucos locales.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Tres ciudades en la misma línea de tren, y cada una pide un ritmo distinto.',
   intro: [
     'Muchos vuelos baratos a «Milán» aterrizan en realidad en Bérgamo. En lugar de salir corriendo del aeropuerto, puedes dormir allí, coger el tren hacia el este y bajar en Verona y en Venecia. No hace falta coche ni pasar por Milán más que para cambiar de vía.',
@@ -12,13 +13,14 @@ export const italia: Guia = {
   ],
   lema: { before: 'Tres ciudades, un solo tren y', accent: 'una razón distinta', after: 'para volver a cada una.' },
   datos: [['Tiempo ideal', '6 o 7 días'], ['Mejor época', 'Abril, mayo, septiembre y octubre'], ['Cómo moverse', 'En tren. El coche estorba'], ['Aeropuertos', 'Bérgamo para llegar, Venecia para volver']],
+  sitios: sitiosItalia,
   paradas: [
     {
       id: 'bergamo', nombre: 'Bérgamo', tiempo: '1 o 2 noches', en: [45.7043, 9.6627], buscar: 'Città Alta, Bergamo', foto: f['bergamo-alta'],
       texto: 'Dos ciudades en una. Abajo, avenidas y comercios. Arriba, una ciudad amurallada con torres, plazas y olor a pastelería. Se sube en funicular y se baja andando.',
       ver: [
         { titulo: 'Piazza Vecchia y Santa Maria Maggiore', texto: 'La plaza es la mejor sala de estar de la ciudad. Detrás está la basílica, sobria por fuera y desatada por dentro, y la capilla Colleoni.' },
-        { titulo: 'El Campanone', texto: '7 € por subir a la torre. A las 22:00 toca cien campanadas, recuerdo de cuando cerraban las puertas de la muralla.' },
+        { titulo: 'El Campanone', texto: '9 € por subir a la torre, con el Palazzo del Podestà incluido. A las 22:00 toca cien campanadas, recuerdo de cuando cerraban las puertas de la muralla.' },
         { titulo: 'Las murallas', texto: 'Seis kilómetros de paseo, gratis, levantados por los venecianos. Porta San Giacomo es la entrada con mejores vistas.' },
         { titulo: 'San Vigilio', texto: 'Hay un segundo funicular, más arriba todavía, que casi nadie coge. Suele ir de 10:00 a 20:00.' },
       ],
@@ -41,7 +43,7 @@ export const italia: Guia = {
       texto: 'Elegante, compacta y rodeada por un río en forma de ese. Vive de Julieta, que no existió, y tiene un anfiteatro romano en el que todavía se canta ópera.',
       ver: [
         { titulo: 'La Arena', texto: 'Entre 10 y 12 € según la época. Si vienes de junio a septiembre, una noche de ópera en la grada de piedra se recuerda siempre. Lleva cojín.' },
-        { titulo: 'Casa de Julieta', texto: 'El patio es gratis y el interior cuesta 6 €. El balcón se añadió en el siglo XX. Pasa a las 9:00 o sáltatelo sin culpa.' },
+        { titulo: 'Casa de Julieta', texto: 'Desde abril de 2026 el patio se paga: 5 €, o 12 € con la casa, solo por internet y con hora. El balcón se añadió en el siglo XX. Sáltatelo sin culpa.' },
         { titulo: 'Castel San Pietro', texto: 'Cruza el Ponte Pietra al atardecer y sube la escalera. La ciudad entera a tus pies.' },
         { titulo: 'Castelvecchio y su puente', texto: 'Museo, 9 €. Al puente fortificado se entra gratis, a cualquier hora.' },
         { titulo: 'Torre dei Lamberti', texto: 'De 5 a 8 €. La vista de Piazza delle Erbe que sale en las postales.' },
@@ -146,6 +148,11 @@ export const italia: Guia = {
     { pregunta: '¿Cuánto tarda el tren de Verona a Venecia?', respuesta: 'Algo más de una hora en los rápidos y alrededor de hora y media en los regionales.' },
   ],
   fuentes: [
+    { nombre: 'Visit Verona: casa de Julieta', url: 'https://www.visitverona.it/it/luoghi/casa-museo-di-giulietta', que: 'Precio, horario y entrada desde el 01/04/2026', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Torre dei Lamberti', url: 'https://torredeilamberti.it/en/biglietteria', que: 'Precio y horario', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Museo delle storie di Bergamo', url: 'https://www.museodellestorie.bergamo.it/en/luogo/campanone/', que: 'Precio y horario del Campanone', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Visit Bergamo', url: 'https://visitbergamo.net/wp-content/uploads/2025/04/Musei-orari-APRILE-2025.pdf', que: 'Basílica, capilla Colleoni y San Vigilio', fecha: 'Abril de 2025', oficial: true },
+    { nombre: 'Ministerio de Cultura de Italia', url: 'https://cultura.gov.it/luogo/anfiteatro-arena', que: 'Horarios de la Arena y de Castelvecchio', fecha: 'Ficha de 2022, consultada el 02/01/2027', oficial: true },
     { nombre: 'Contributo di Accesso, Ayuntamiento de Venecia', url: 'https://cda.ve.it', que: 'Tasa de acceso', fecha: 'Consultado el 25/12/2026', oficial: true },
     { nombre: 'Tour Leader Venice', url: 'https://www.tourleadervenice.com', que: 'Calendario de la tasa en 2027', fecha: '01/11/2026' },
     { nombre: '2viajeros', url: 'https://2viajeros.es', que: 'Hoteles y precios en Venecia y Mestre', fecha: '21/05/2026' },
@@ -153,5 +160,6 @@ export const italia: Guia = {
     { nombre: 'Yondli', url: 'https://yondli.com/italy/verona/verona-local-food-guide', que: 'Dónde comer en Verona', fecha: '13/08/2026' },
     { nombre: 'Travel Lemming', url: 'https://travellemming.com/where-to-stay-in-verona/', que: 'Barrios para dormir en Verona', fecha: 'Sin fecha; consultado el 25/12/2026' },
     { nombre: 'Destination Well Known', url: 'https://destinationwellknown.com/where-to-stay-bergamo/', que: 'Zonas y precios en Bérgamo', fecha: '03/12/2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

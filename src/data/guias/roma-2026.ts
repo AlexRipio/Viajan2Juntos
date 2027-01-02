@@ -1,10 +1,11 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosRoma } from './sitios/roma'
 import type { Guia } from './tipos'
 
 export const roma: Guia = {
   titulo: 'Guía de Roma: ruta de 5 días, dónde comer y trucos',
   descripcion: 'Roma en 3, 4 o 5 días: qué reservar y cuándo, precios de 2026, dónde dormir según el barrio, dónde comen los romanos y trucos que ahorran colas y euros.',
-  revisado: '2026-12-25',
+  revisado: '2027-01-02',
   entradilla: 'Tres reservas, unas buenas zapatillas y el resto a la suerte de cada calle.',
   intro: [
     'Roma se estropea por exceso de lista. Si cada mañana tiene un solo sitio con hora y el resto del día es calle, comida y una iglesia que no esperabas, el viaje sale redondo.',
@@ -17,6 +18,7 @@ export const roma: Guia = {
     ['Del aeropuerto', 'Fiumicino en tren: 8 o 14 €'],
     ['Reserva sí o sí', 'Coliseo, Museos Vaticanos y Galería Borghese'],
   ],
+  sitios: sitiosRoma,
   paradas: [
     {
       id: 'coliseo-monti', nombre: 'Coliseo, Foro y Monti', tiempo: '1 día', en: [41.8902, 12.4922], buscar: 'Colosseo, Roma', foto: f['roma-coliseo-aire'],
@@ -42,7 +44,7 @@ export const roma: Guia = {
         { titulo: 'Panteón', texto: '7 € desde el 01/07/2026. Si llueve, entra: el agua cae por el agujero de la cúpula y se va por los desagües del suelo, que siguen siendo los romanos.' },
         { titulo: 'Fontana di Trevi', texto: 'La plaza se ve gratis. Bajar al borde del agua cuesta 2 € de 9:00 a 22:00 desde el 02/02/2026; en la taquilla solo cogen tarjeta y los menores de 5 años no pagan. A partir de las 22:00 no se cobra y ya se cabe.' },
         { titulo: 'Tres iglesias con cuadros de museo', texto: 'San Luigi dei Francesi tiene tres Caravaggios. Sant’Agostino, otro. Santa Maria del Popolo, dos más. No se paga entrada; lleva monedas para encender la luz.' },
-        { titulo: 'Museos Capitolinos', texto: '15 €. La loba, la mano gigante de Constantino y una galería subterránea con ventanal al Foro.' },
+        { titulo: 'Museos Capitolinos', texto: '13 €. La loba, la mano gigante de Constantino y una galería subterránea con ventanal al Foro.' },
       ],
       truco: 'En Sant’Ignazio mira al techo desde el disco del suelo: la cúpula que ves no existe, está pintada. Es gratis y la mayoría pasa de largo camino de Trevi.',
       llegar: 'A pie. El metro no llega al centro; los autobuses dejan en Largo di Torre Argentina, la plaza de los gatos entre ruinas.',
@@ -63,7 +65,7 @@ export const roma: Guia = {
       ver: [
         { titulo: 'Museos Vaticanos', texto: '20 € la general y 10 € la reducida, más un recargo por reservar hora. Abren de lunes a sábado, de 8:00 a 20:00, con último acceso a las 18:00. El último domingo de mes es gratis, de 9:00 a 14:00, con colas largas.' },
         { titulo: 'Basílica y cúpula', texto: 'La basílica no cuesta nada; la cola es la del control. A la cúpula se sube por 551 escalones, los últimos inclinados y estrechos. Hombros y rodillas cubiertos, también ellos.' },
-        { titulo: 'Castel Sant’Angelo', texto: '16 €, y 5 € el primer lunes de mes. La terraza tiene las mejores vistas de San Pedro a la hora de la puesta.' },
+        { titulo: 'Castel Sant’Angelo', texto: '18 €. Lunes cerrado. La terraza tiene las mejores vistas de San Pedro a la hora de la puesta.' },
       ],
       truco: 'Entra en la basílica antes de las 8:00 y deja los museos para otra tarde. Juntar las dos cosas en una mañana es la forma más rápida de no disfrutar ninguna.',
       llegar: 'Metro A, parada Ottaviano. Al volver, cruza el puente de Sant’Angelo andando.',
@@ -193,6 +195,9 @@ export const roma: Guia = {
     { pregunta: '¿Cuántos días hacen falta?', respuesta: 'Tres para lo principal y cinco para disfrutarla. Con dos, elige entre Coliseo y Vaticano.' },
   ],
   fuentes: [
+    { nombre: 'Parque Arqueológico del Coliseo', url: 'https://colosseo.it/orari/', que: 'Horarios de 2027 y Domus Aurea', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Ministerio de Cultura de Italia', url: 'https://cultura.gov.it/luogo/castel-santangelo', que: 'Castel Sant’Angelo y Panteón', fecha: 'Actualizado en diciembre de 2026', oficial: true },
+    { nombre: 'Museos Capitolinos', url: 'https://www.museicapitolini.org/en/biglietti-e-prenotazioni/tickets-1', que: 'Precio y horario', fecha: 'Consultado el 02/01/2027', oficial: true },
     { nombre: 'Turismo Roma', url: 'https://www.turismoroma.it', que: 'Acceso y precio de la Fontana di Trevi', fecha: 'Consultado el 25/12/2026', oficial: true },
     { nombre: 'Entradas del Coliseo', url: 'https://ticketing.colosseo.it', que: 'Venta oficial', fecha: 'Consultado el 25/12/2026', oficial: true },
     { nombre: 'Momentbook', url: 'https://momentbook.app/es/guides/vatican-museums-ticket-free-sunday-dress-code-guide-2026-06-26', que: 'Museos Vaticanos: precios y horarios', fecha: '19/11/2026' },
@@ -201,5 +206,6 @@ export const roma: Guia = {
     { nombre: 'Roam Rome', url: 'https://roamrome.net', que: 'Restaurantes por barrio', fecha: 'Mayo de 2026' },
     { nombre: 'Tr4vel', url: 'https://tr4vel.org', que: 'Precios de monumentos y Roma Pass', fecha: '13/09/2026' },
     { nombre: 'Tastes from the Road', url: 'https://www.tastesfromtheroad.com/post/real-guide-rome-italy', que: 'Trucos y timos', fecha: '25/12/2026' },
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio en el mapa', fecha: 'Consultado el 02/01/2027' },
   ],
 }

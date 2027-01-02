@@ -1,10 +1,17 @@
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import type { Estante } from '@/src/data/guias/movil/tipos'
+import type { Estante, Ficha } from '@/src/data/guias/movil/tipos'
+import type { Detalle } from '@/src/data/guias/tipos'
 import { cuantos, Estanteria, Fichas, FotoZona } from './carpetas'
+import { LugaresZona } from './lugares'
+
+/** La foto y la búsqueda de mapa de cada ficha, con el punto y los datos de su sitio. */
+export const conMapa = (lista: Ficha[], sitios: Record<string, Detalle>) => Object.fromEntries(
+  lista.filter(({ mapa }) => mapa).map(({ nombre, foto, mapa }) => [nombre, { foto, mapa: new URL(mapa!).searchParams.get('query') ?? undefined, ...sitios[nombre] }]),
+)
 
 /** Lo mismo que `Carpetas`, para las guías que tienen página propia: Costa Rica y Albania. */
-export function Estantes({ estantes }: { estantes: Estante[] }) {
+export function Estantes({ estantes, sitios }: { estantes: Estante[]; sitios?: Record<string, Detalle> }) {
   return estantes.map((e) => 'carpetas' in e ? (
     <Estanteria
       key={e.id}
@@ -17,7 +24,9 @@ export function Estantes({ estantes }: { estantes: Estante[] }) {
           dentro: (
             <>
               {!conFotos && <FotoZona foto={c.foto} />}
-              <Fichas fotos={conFotos} lista={c.lista} />
+              {sitios && e.id === 'visitar-zonas'
+                ? <LugaresZona zona={c.nombre} lugares={c.lista.map(({ nombre, texto }) => ({ titulo: nombre, texto }))} sitios={conMapa(c.lista, sitios)} antes="visita" />
+                : <Fichas fotos={conFotos} lista={c.lista} />}
               {c.nota && <p className="ficha-nota">{c.nota}</p>}
               {c.mas && <p className="ficha-mas"><Link href={c.mas.href}>{c.mas.texto} <ArrowRight aria-hidden="true" /></Link></p>}
             </>

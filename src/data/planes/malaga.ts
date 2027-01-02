@@ -15,7 +15,7 @@ export const malaga: Plan = {
   visitas: [
     { id: 'alcazaba', nombre: 'Alcazaba y Gibralfaro', plan: 'Alcazaba y castillo de Gibralfaro. Sube en autobús y baja andando.', entradas: 10, valor: 9, zona: 'centro', gratis: [0], gustos: { cultura: 1, naturaleza: 0.3 } },
     { id: 'picasso', nombre: 'Museo Picasso', plan: 'Museo Picasso y la plaza de la Merced. Los domingos es gratis en las dos últimas horas.', entradas: 13, valor: 7, zona: 'centro', gratis: [0], gustos: { cultura: 1 } },
-    { id: 'catedral', nombre: 'Catedral', plan: 'Catedral y sus cubiertas, que se venden aparte.', entradas: 10, valor: 6, zona: 'centro', cierra: [0], gustos: { cultura: 1 } },
+    { id: 'catedral', nombre: 'Catedral', plan: 'Catedral, la Manquita.', entradas: 10, valor: 6, zona: 'centro', cierra: [0], gustos: { cultura: 1 } },
     { id: 'museo', nombre: 'Museo de Málaga', plan: 'Museo de Málaga, enorme y medio vacío, con terraza.', entradas: 0, valor: 5.5, zona: 'centro', cierra: [1], gustos: { cultura: 1 } },
     { id: 'tabernas', nombre: 'Tabernas del centro', plan: 'Paseo por el centro y cena de taberna en taberna.', entradas: 0, valor: 6, zona: 'centro', cuando: 'tarde', gustos: { cultura: 0.6 } },
     { id: 'atarazanas', nombre: 'Atarazanas y el Soho', plan: 'Mercado de Atarazanas y los murales del Soho.', entradas: 0, valor: 7, zona: 'soho', cuando: 'mañana', cierra: [0], gustos: { cultura: 0.8 } },

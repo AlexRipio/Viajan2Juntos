@@ -123,6 +123,9 @@
 .album .parada .sitio { display: grid; grid-template-columns: 1fr; padding: 26px 0; border: 0; border-top: 2px dashed rgb(58 26 14 / .35); border-radius: 0; background: none; box-shadow: none; } .album .parada .sitio:first-child { padding-top: 6px; border-top: 0; }
 .album .parada .sitio > img { border: 3px solid var(--tinta); border-radius: var(--mano-1); margin-bottom: 18px; aspect-ratio: 16/7; } .parada .sitio-cuerpo { padding: 0; }
 
+/* La línea que une las paradas cuando la guía es de un país */
+.mapa-todo-ruta { stroke: var(--pin); }
+
 /* Todos los sitios en un mapa (components/guia/mapa-todo.tsx) */
 .mapa-todo { --pin: var(--destino, #14605e); display: grid; gap: 16px; }
 .mapa-todo-marco { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; } .mapa-todo .sitios-plano { height: 620px; isolation: isolate; }

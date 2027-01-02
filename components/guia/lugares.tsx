@@ -1,4 +1,5 @@
-import type { Detalle } from '@/src/data/guias/tipos'
+import type { GuiaMovil } from '@/src/data/guias/movil/tipos'
+import type { Detalle, Guia } from '@/src/data/guias/tipos'
 import { FichaSitio } from './ficha-sitio'
 import { MapaSitios, type PuntoSitio } from './mapa-sitios'
 
@@ -11,6 +12,14 @@ export const puntosDe = (lista: { id: string; nombre: string; grupo?: string }[]
     return en ? [{ ...s, en, numero: n + 1 }] : []
   })
 
+/** Completa cada sitio con la foto y la búsqueda de mapa que ya tiene en la guía de móvil. Un sitio puede llevar dos nombres, el de la parada y el del móvil, si comparten ficha. */
+export function conFotos(guia: Guia, movil?: GuiaMovil): Guia {
+  const { sitios } = guia
+  if (!sitios || !movil) return guia
+  const extra = new Map(movil.visitar.flatMap((z) => z.lugares).flatMap(({ nombre, foto, mapa }) => (sitios[nombre] ? [[sitios[nombre], { foto, mapa }] as const] : [])))
+  return { ...guia, sitios: Object.fromEntries(Object.entries(sitios).map(([nombre, d]) => [nombre, { ...extra.get(d), ...d }])) }
+}
+
 /** Lo que hay que ver en una zona, con su mapa y una ficha por sitio. `antes` distingue las dos veces que sale en la página. */
 export function LugaresZona({ zona, lugares, sitios, antes }: { zona: string; lugares: { titulo: string; texto: string }[]; sitios: Record<string, Detalle>; antes: string }) {
   const id = (titulo: string) => `${antes}-${enId(titulo)}`
@@ -19,12 +28,12 @@ export function LugaresZona({ zona, lugares, sitios, antes }: { zona: string; lu
     <MapaSitios puntos={puntos} etiqueta={`Mapa de lo que hay que ver en ${zona}`} clase="sitios-zona">
       <ul>
         {lugares.map(({ titulo, texto }, n) => {
-          const d = sitios[titulo] ?? {}
+          const d = sitios[titulo]
           return (
             <FichaSitio
-              key={titulo} id={id(titulo)} numero={n + 1} nombre={titulo} foto={d.foto} texto={d.texto ?? texto}
-              clave={d.mira ? { tipo: 'mira', texto: d.mira } : undefined}
-              precio={d.precio} horario={d.horario} tiempo={d.tiempo} llegar={d.llegar} mapa={d.mapa ?? `${titulo}, ${zona}`} conPunto={!!d.en}
+              key={titulo} id={id(titulo)} numero={n + 1} nombre={titulo} foto={d?.foto} texto={d?.texto ?? texto}
+              clave={d?.mira ? { tipo: 'mira', texto: d.mira } : undefined}
+              precio={d?.precio} horario={d?.horario} tiempo={d?.tiempo} llegar={d?.llegar} mapa={d && (d.mapa ?? `${titulo}, ${zona}`)} conPunto={!!d?.en}
             />
           )
         })}
