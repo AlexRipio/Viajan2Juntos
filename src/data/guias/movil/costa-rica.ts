@@ -16,7 +16,7 @@ const capitulos: Capitulo[] = [
   {
     id: 'antes', titulo: 'Antes de comprar', frase: 'Clima, coche, dinero y maleta', foto: b.arenalTarde,
     relato: 'Lo que nos habría gustado saber antes de pagar los vuelos.',
-    partes: [{ id: 'esencial', nombre: 'Lo primero' }, { id: 'preparar', nombre: 'Papeles y maleta' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
+    partes: [{ id: 'cuando', nombre: 'Cuándo ir', alias: ['esencial'] }, { id: 'preparar', nombre: 'Papeles y maleta' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
   },
   {
     id: 'la-ruta', titulo: 'La ruta', frase: '10, 15 o 20 días', foto: b.arenalReflejo,
@@ -41,7 +41,7 @@ const capitulos: Capitulo[] = [
   {
     id: 'moverte', titulo: 'Moverte', frase: 'Coche, ferry y tramos largos', foto: b.montezumaCosta,
     relato: 'Los kilómetros engañan. Estos son los tiempos que nos salieron a nosotros.',
-    partes: [{ id: 'moverse', nombre: 'Moverte' }],
+    partes: [{ id: 'coche', nombre: 'El coche' }, { id: 'moverse', nombre: 'Parada a parada' }],
   },
   {
     id: 'consejos', titulo: 'Lo aprendido', corto: 'Lo aprendido', frase: 'Lo que pagamos y lo que cambiaríamos', foto: images.personalMonkeyManuelAntonio,
