@@ -1,4 +1,5 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { sitiosEstambul } from './sitios/estambul'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € = unas 56 liras (banco central de Turquía, diciembre de 2026). Los importes en euros van redondeados. */
@@ -21,7 +22,7 @@ export const estambul: Guia = {
   ],
   mesas: {
     titulo: 'Dónde comer en Estambul',
-    texto: 'Primero, seis antojos que resumen la ciudad, del desayuno al café. Debajo, más mesas por barrio para el resto de los días. Cada sitio lleva su dirección, lo que se pide allí y el enlace al mapa.',
+    texto: 'Primero, seis antojos que resumen la ciudad, del desayuno al café. Debajo, más mesas por barrio para el resto de los días. Toca un número del mapa y vas a su ficha, con qué pedir, precio, horario y cómo llegar.',
     grupos: [
       {
         nombre: 'Los seis imprescindibles',
@@ -89,7 +90,7 @@ export const estambul: Guia = {
         nombre: 'Karaköy y Beyoglu',
         sitios: [
           { nombre: 'Karaköy Lokantasi', zona: 'Karaköy', texto: 'A mediodía, cocina casera en bandejas. De noche, mezes y pescado. También está en la lista Bib Gourmand.', pide: 'A mediodía, el guiso del día. Por la noche, tres o cuatro mezes para compartir.', direccion: 'Kemankes Caddesi 57, Karaköy', precio: 'No publica precios actualizados. Pide la carta antes de sentarte', horario: 'De 12:00 a 23:30. Reserva para cenar', llegar: 'A cinco minutos del tranvía T1, parada Karaköy.', mapa: 'Karaköy Lokantasi, Kemankes Caddesi 57, Karaköy, Istanbul' },
-          { nombre: 'Lades Menemen', zona: 'Beyoglu', texto: 'Huevos a cualquier hora del día, en un comedor sin decorado.', pide: 'Menemen, huevos revueltos con tomate y pimiento, y pan para rebañar.', direccion: 'Una bocacalle de Istiklal, cerca de la mezquita Aga. Sigue el mapa', precio: 'Sin precio reciente publicado', horario: 'De 7:00 a 21:00', llegar: 'A unos cinco minutos andando de Taksim.', mapa: 'Lades Menemen, Beyoglu, Istanbul' },
+          { nombre: 'Lades Menemen', zona: 'Beyoglu', texto: 'Huevos a cualquier hora del día, en un comedor sin decorado.', pide: 'Menemen, huevos revueltos con tomate y pimiento, y pan para rebañar.', direccion: 'Sadri Alisik Sokak, una bocacalle de Istiklal, cerca de la mezquita Aga', precio: 'Sin precio reciente publicado', horario: 'De 7:00 a 21:00', llegar: 'A unos cinco minutos andando de Taksim.', mapa: 'Lades Menemen, Sadri Alışık Sokak, Beyoğlu, İstanbul' },
           { nombre: 'Balik ekmek', zona: 'muelles de Karaköy y Eminönü', texto: 'Bocadillo de caballa a la plancha con cebolla y limón.', pide: 'El de los puestos de Karaköy, que suele costar algo menos que el de los barcos de Eminönü.', direccion: 'A los dos lados del puente de Gálata', precio: 'De 120 a 220 liras, entre 2 y 4 € (junio de 2026)', horario: 'De mediodía a la noche', llegar: 'Tranvía T1, paradas Karaköy o Eminönü.', mapa: 'Balik ekmek, Karaköy, Istanbul' },
         ],
       },
@@ -97,7 +98,7 @@ export const estambul: Guia = {
         nombre: 'En el lado asiático',
         sitios: [
           { nombre: 'Çiya Sofrasi', zona: 'Kadiköy', texto: 'Recetas de toda Anatolia, muchas difíciles de ver en otra parte. La carta cambia con la temporada y se elige mirando las ollas.', pide: 'Las ensaladas al peso y dos guisos para compartir.', direccion: 'Güneslibahçe Sokak 43, Kadiköy', precio: 'Unas 750 liras el guiso de cordero con berenjena, 13,40 € (octubre de 2026)', horario: 'De 11:30 a 22:00', llegar: 'En el mercado de Kadiköy, a unos siete minutos del embarcadero.', mapa: 'Çiya Sofrasi, Güneslibahçe Sokak 43, Kadiköy, Istanbul' },
-          { nombre: 'Halil Lahmacun', zona: 'Kadiköy', texto: 'Lahmacun recién hecho, en la misma calle que Çiya. Dos bastan para comer.', pide: 'Lahmacun con perejil y limón, enrollado. Después, künefe.', direccion: 'Güneslibahçe Sokak 26, Kadiköy', precio: '170 liras cada uno, unos 3 € (noviembre de 2026)', horario: 'De martes a domingo, de 11:30 a 20:30', llegar: 'A unos siete minutos del embarcadero de Kadiköy.', mapa: 'Halil Lahmacun, Güneslibahçe Sokak 26, Kadiköy, Istanbul' },
+          { nombre: 'Halil Lahmacun', zona: 'Kadiköy', foto: f['plato-lahmacun'], texto: 'Lahmacun recién hecho, en la misma calle que Çiya. Dos bastan para comer.', pide: 'Lahmacun con perejil y limón, enrollado. Después, künefe.', direccion: 'Güneslibahçe Sokak 26, Kadiköy', precio: '170 liras cada uno, unos 3 € (noviembre de 2026)', horario: 'De martes a domingo, de 11:30 a 20:30', llegar: 'A unos siete minutos del embarcadero de Kadiköy.', mapa: 'Halil Lahmacun, Güneslibahçe Sokak 26, Kadiköy, Istanbul' },
           { nombre: 'Kanaat Lokantasi', zona: 'Üsküdar', texto: 'Casa de comidas de las de siempre: te acercas al mostrador y señalas. No sirve alcohol.', pide: 'Hünkar begendi y, de postre, sütlaç al horno.', direccion: 'Selmani Pak Caddesi 9, Üsküdar', precio: 'Platos de 320 a 730 liras, de 5,70 a 13 € (octubre de 2026)', horario: 'De 7:00 a 22:30', llegar: 'A cinco minutos del embarcadero y de la estación de Marmaray.', mapa: 'Kanaat Lokantasi, Selmani Pak Caddesi 9, Üsküdar, Istanbul' },
         ],
       },
@@ -117,6 +118,7 @@ export const estambul: Guia = {
     ],
     nota: 'Precios vistos entre diciembre de 2026 y el 2 de enero de 2027. Cambian a menudo: míralos otra vez antes de pagar.',
   },
+  sitios: sitiosEstambul,
   paradas: [
     {
       id: 'sultanahmet', nombre: 'Sultanahmet', tiempo: '1 día', en: [41.0070, 28.9776], buscar: 'Sultanahmet, Istanbul', foto: f['estambul-mezquita-azul'],
@@ -391,6 +393,11 @@ export const estambul: Guia = {
     { pregunta: '¿Merece la pena el lado asiático?', respuesta: 'Sí, aunque sea para comer. El ferry ya es un plan y en Kadiköy se cena mejor y por menos que en Sultanahmet.' },
   ],
   fuentes: [
+    { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'Mapa y punto de cada sitio, comprobados por nombre y dirección', fecha: 'Consultado el 02/01/2027' },
+    { nombre: 'The Istanbul Insider: horarios', url: 'https://theistanbulinsider.com/opening-hours-of-istanbul-sightseeing-spots-and-attractions/', que: 'Horarios de monumentos, museos y bazares', fecha: '06/12/2026' },
+    { nombre: 'Museo Pera', url: 'https://www.peramuseum.org/home/visit', que: 'Horario, precio y viernes gratis', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'Istanbul Modern', url: 'https://istanbulmodern.org/en/visit/museum', que: 'Horario', fecha: 'Consultado el 02/01/2027', oficial: true },
+    { nombre: 'The Better Vacation', url: 'https://thebettervacation.com/istanbul/balat-and-fener/', que: 'Horarios aproximados de las iglesias de Balat y Fener', fecha: '13/08/2026' },
     { nombre: 'Ministerio de Asuntos Exteriores', url: 'https://www.exteriores.gob.es', que: 'Recomendaciones de viaje a Turquía: documentos, salud y seguridad', fecha: 'Actualizado el 17/04/2026', oficial: true },
     { nombre: 'Cisterna Basílica', url: 'https://yerebatansarnici.gov.tr/en/buy-ticket/', que: 'Precio, horario y venta de entradas', fecha: 'Consultado el 02/01/2027', oficial: true },
     { nombre: 'Sehir Hatlari', url: 'https://sehirhatlari.istanbul/tr/ucret-tarifeleri/bogaz-turlari-78', que: 'Precio de los cruceros públicos del Bósforo', fecha: 'Consultado el 02/01/2027', oficial: true },

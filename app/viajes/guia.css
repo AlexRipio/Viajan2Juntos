@@ -26,7 +26,7 @@
 .paradas-indice { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 44px; padding: 0; list-style: none; }
 .album .paradas-indice a { display: inline-flex; align-items: center; min-height: 46px; padding: 6px 16px 8px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); font: 900 1.2rem/1 var(--titular); text-decoration: none; }
 .paradas { display: grid; gap: 48px; }
-.album .parada { --texto: var(--tinta); --acento: #8a2616; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 8px 0 var(--tinta); scroll-margin-top: 90px; }
+.album .parada { --texto: var(--tinta); --acento: #8a2616; overflow: clip; border: 3px solid var(--tinta); border-radius: var(--mano-2); background: var(--crema); color: var(--tinta); box-shadow: 0 8px 0 var(--tinta); scroll-margin-top: 90px; }
 .parada > figure { position: relative; margin: 0; border-bottom: 3px solid var(--tinta); }
 .album .parada > figure img { display: block; width: 100%; height: auto; aspect-ratio: 21/9; object-fit: cover; }
 .album .parada > figure figcaption { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px 9px; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); font: 700 1.35rem/1.05 var(--mano); }
@@ -62,19 +62,93 @@
 
 /* Dónde comer y planes con reserva (components/guia/mesas.tsx) */
 .album .mesas-texto, .album .mesas-nota { max-width: 68ch; margin: 0 0 36px; font-size: 1.18rem; } .album .mesas-nota { margin: 32px 0 0; font-size: 1.05rem; }
-.mesas-grupo + .mesas-grupo { margin-top: 56px; } .album .mesas-grupo > h3 { margin: 0 0 22px; font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
-.mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
-.album .mesas > li { --texto: var(--tinta); display: flex; flex-direction: column; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); scroll-margin-top: 90px; }
-.album .mesas img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border-bottom: 3px solid var(--tinta); }
-.mesas > li > div { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; }
-.album .mesas :is(h3, h4) { margin: 0; font: 900 1.9rem/1.05 var(--titular); text-transform: none; color: var(--tinta); }
-.album .mesas small { display: block; margin: 4px 0 0; font: 700 1.4rem/1.15 var(--mano); color: #8a2616; }
-.album .mesas p { margin: 12px 0 0; }
-.mesas dl { margin: 16px 0 0; } .mesas dl > div { padding: 10px 0; border-top: 2px dashed rgb(58 26 14 / .35); }
-.album .mesas dt { font: 900 1.1rem/1.2 var(--titular); color: #8a2616; } .mesas dd { margin: 2px 0 0; }
-.album .mesas .mesas-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 18px; }
+.album .mesas-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .album .mesas-botones a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font: 900 1.12rem/1 var(--titular); text-decoration: none; } .mesas-botones svg { width: 20px; height: 20px; }
-.album .mesas-botones .mesas-reserva { background: var(--tinta); color: var(--crema); }
+
+/*
+ * Mapa con fichas (components/guia/mapa-sitios.tsx): el número del punto es el de la ficha. El mapa se queda a la vista
+ * mientras se leen: a la derecha en ordenador, arriba en el móvil.
+ */
+.sitios { --pin: var(--destino, #b04427); --tope: 92px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); gap: 0 32px; align-items: start; }
+.sitios:not(:has(> .sitios-mapa)) { grid-template-columns: minmax(0, 1fr); }
+.sitios > .sitios-mapa { grid-column: 2; grid-row: 1; position: sticky; top: var(--tope); display: flex; flex-direction: column; gap: 12px; height: calc(100vh - var(--tope) - 24px); max-height: 860px; }
+.sitios-fichas { grid-column: 1; grid-row: 1; min-width: 0; }
+.sitios ul { display: grid; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.sitios-grupo + .sitios-grupo { margin-top: 52px; } .album .sitios-grupo > h3 { margin: 0 0 20px; font-size: clamp(1.9rem, 3vw, 2.5rem); }
+
+.sitios-lienzo { position: relative; flex: 1; min-height: 0; isolation: isolate; }
+.sitios-plano { z-index: 0; width: 100%; height: 100%; overflow: hidden; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: #e9dfc6; font-family: inherit; }
+.sitios-plano .leaflet-tile-pane { filter: sepia(.3) saturate(.85) brightness(1.03); }
+.album .sitios-plano .leaflet-control-zoom { border: 3px solid var(--tinta); border-radius: 14px; overflow: hidden; } .album .sitios-plano .leaflet-control-zoom a { width: 44px; height: 44px; background: var(--crema); color: var(--tinta); font: 900 1.6rem/42px var(--titular); }
+.album .sitios-plano .leaflet-control-attribution { padding: 3px 8px; background: rgb(255 250 240 / .92); font-size: 12px; color: #3a1a0e; } .album .sitios-plano .leaflet-control-attribution a { color: #3a1a0e; }
+.sitios-mandos { position: absolute; z-index: 1; top: 14px; right: 14px; display: flex; gap: 8px; }
+.album .sitios-mandos button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 3px solid var(--tinta); border-radius: 99px; background: var(--crema); color: var(--tinta); font: 900 1.05rem/1 var(--titular); cursor: pointer; } .sitios-mandos svg { width: 18px; height: 18px; }
+.album .sitios-mandos .sitios-ampliar { display: none; }
+.sitios-zonas { display: flex; flex-wrap: wrap; gap: 8px; }
+.album .sitios-zonas button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 15px 7px; border: 3px solid var(--tinta); border-radius: 99px; background: var(--crema); color: var(--tinta); font: 900 1.05rem/1.05 var(--titular); cursor: pointer; } .sitios-zonas svg { width: 19px; height: 19px; } .album .sitios-zonas small { font: inherit; opacity: .8; }
+.album .sitios-zonas button[aria-pressed=true] { background: var(--tinta); color: var(--crema); }
+
+/* Puntos */
+.pin-sitio { background: none; border: 0; }
+.pin-sitio > span { position: absolute; left: 50%; bottom: 7px; display: grid; place-items: center; width: 36px; height: 36px; margin-left: -18px; border: 3px solid #3a1a0e; border-radius: 50% 50% 50% 4px; background: var(--pin); color: #fffaf0; rotate: -45deg; transform-origin: 0 100%; transition: scale 200ms, background-color 160ms; }
+.pin-sitio > span { transform-origin: center; } .pin-sitio > span > * { rotate: 45deg; } .pin-sitio b { font: 900 1.12rem/1 var(--titular); }
+.pin-sitio svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pin-chico > span { width: 30px; height: 30px; margin-left: -15px; border-width: 2.5px; } .pin-comer { --pin: #a8361c; }
+.pin-sitio.es-activo > span { background: #f2b035; color: #3a1a0e; scale: 1.28; translate: 0 -5px; }
+.pin-sitio:focus-visible { outline: none; } .pin-sitio:focus-visible > span { outline: 4px solid #3a1a0e; outline-offset: 3px; }
+.leaflet-tooltip.pin-nombre { padding: 5px 11px 6px; border: 2px solid #3a1a0e; border-radius: 10px; background: #fffaf0; color: #3a1a0e; box-shadow: none; font: 900 1rem/1.1 var(--titular); } .leaflet-tooltip.pin-nombre::before { border-top-color: #3a1a0e; }
+
+/* La ficha de un sitio (components/guia/ficha-sitio.tsx) */
+.album .sitio { --texto: var(--tinta); position: relative; overflow: clip; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); box-shadow: 0 7px 0 var(--tinta); scroll-margin-top: 92px; transition: box-shadow 200ms; }
+.album .sitio:focus { outline: none; } .album .sitio:focus-visible { outline: 4px solid var(--tinta); outline-offset: 4px; }
+.album .sitio > img { display: block; width: 100%; height: auto; aspect-ratio: 16/6.6; object-fit: cover; border-bottom: 3px solid var(--tinta); }
+.sitio-cuerpo { padding: 20px 24px 24px; }
+.sitio header { display: flex; align-items: center; gap: 14px; }
+.album .sitio-numero { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 3px solid var(--tinta); border-radius: 50%; background: var(--pin); color: #fffaf0; font: 900 1.5rem/1 var(--titular); transition: background-color 200ms, color 200ms; }
+.album .sitio[data-activa] .sitio-numero { background: var(--sol); color: var(--tinta); }
+.album .sitio :is(h3, h4) { margin: 0; font: 900 1.95rem/1.02 var(--titular); text-transform: none; color: var(--tinta); }
+.album .sitio header small { display: block; margin-top: 3px; font: 700 1.4rem/1.1 var(--mano); color: #8a2616; }
+.album .sitio p { margin: 14px 0 0; }
+.album .sitio .sitio-clave { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 13px 16px 15px; border-radius: 14px; background: var(--sol); } .sitio-clave svg { width: 24px; height: 24px; margin-top: 1px; } .album .sitio-clave strong { display: block; font: 900 1.15rem/1.2 var(--titular); }
+.sitio dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 20px 0 0; } .sitio dl:empty { display: none; }
+.sitio dl > [data-ancho] { grid-column: 1 / -1; }
+.album .sitio dt { display: flex; align-items: center; gap: 7px; font: 900 1.08rem/1.2 var(--titular); color: #8a2616; } .sitio dt svg { width: 18px; height: 18px; } .sitio dd { margin: 3px 0 0; }
+.album .sitio .sitio-botones { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.album .sitio-botones :is(a, button) { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin: 0; padding: 0 15px; border: 0; border-radius: 99px; background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font: 900 1.08rem/1 var(--titular); text-decoration: none; cursor: pointer; } .sitio-botones svg { width: 19px; height: 19px; }
+.album .sitio-botones .sitio-principal { background: var(--tinta); color: var(--crema); }
+
+/* Dentro de una parada: fichas más bajas, con la foto a un lado */
+.parada .sitios { --tope: 92px; margin-top: 6px; } .parada .sitios > .sitios-mapa { height: min(560px, calc(100vh - 130px)); }
+.parada .sitios ul { gap: 0; }
+.album .parada .sitio { display: grid; grid-template-columns: 1fr; padding: 26px 0; border: 0; border-top: 2px dashed rgb(58 26 14 / .35); border-radius: 0; background: none; box-shadow: none; } .album .parada .sitio:first-child { padding-top: 6px; border-top: 0; }
+.album .parada .sitio > img { border: 3px solid var(--tinta); border-radius: var(--mano-1); margin-bottom: 18px; aspect-ratio: 16/7; } .parada .sitio-cuerpo { padding: 0; }
+
+/* Todos los sitios en un mapa (components/guia/mapa-todo.tsx) */
+.mapa-todo { --pin: var(--destino, #14605e); display: grid; gap: 16px; }
+.mapa-todo-marco { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; } .mapa-todo .sitios-plano { height: 620px; isolation: isolate; }
+.mapa-todo-ficha { max-height: 620px; overflow: auto; border: 3px solid var(--tinta); border-radius: var(--mano-1); background: var(--crema); color: var(--tinta); }
+.album .mapa-todo-ficha img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-bottom: 3px solid var(--tinta); }
+.mapa-todo-ficha article { animation: ficha .45s var(--rebota); } .mapa-todo-ficha article > div { padding: 18px 20px 22px; }
+.album .mapa-todo-ficha h3 { margin: 0; font: 900 1.95rem/1.02 var(--titular); text-transform: none; color: var(--tinta); } .album .mapa-todo-ficha small { display: block; margin-top: 3px; font: 700 1.35rem/1.1 var(--mano); color: #8a2616; } .album .mapa-todo-ficha p { margin: 12px 0 0; }
+.album .mapa-todo-ficha .mapa-todo-dato { display: grid; grid-template-columns: auto 1fr; gap: 10px; } .mapa-todo-dato svg { width: 20px; height: 20px; margin-top: 3px; color: #8a2616; }
+.album .mapa-todo-ficha a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 18px; padding: 0 17px; border-radius: 99px; background: var(--tinta); color: var(--crema); font: 900 1.1rem/1 var(--titular); text-decoration: none; } .mapa-todo-ficha a svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: reduce) { .pin-sitio > span, .album .sitio, .album .sitio-numero { transition: none; } .mapa-todo-ficha article { animation: none; } }
+@media (max-width: 1000px) { .mapa-todo-marco { grid-template-columns: minmax(0, 1fr); } .mapa-todo-ficha { max-height: none; } .mapa-todo .sitios-plano { height: min(60svh, 460px); } }
+@media (max-width: 1000px) {
+  .sitios { --tope: 74px; grid-template-columns: minmax(0, 1fr); }
+  .sitios > .sitios-mapa { grid-column: 1; grid-row: 1; z-index: 5; height: 38svh; max-height: none; gap: 0; padding-bottom: 12px; transition: height 260ms; } .sitios > .sitios-mapa[data-grande] { height: 72svh; }
+  .parada .sitios > .sitios-mapa:not([data-grande]) { height: 38svh; } .sitios > .sitios-fichas { grid-row: 2; }
+  .album:not(.guia-movil) .sitios-mapa > .sitios-zonas { display: none; } @media (min-width: 761px) { .sitios-mapa > .sitios-zonas { display: none; } }
+  .sitios-mapa > .sitios-zonas { flex-wrap: nowrap; margin-inline: calc(-1 * var(--aire, 20px)); padding: 10px var(--aire, 20px); overflow-x: auto; scrollbar-width: none; } .sitios-mapa > .sitios-zonas button { flex: none; }
+  .album .sitios-mandos :is(button, .sitios-ampliar) { display: grid; place-items: center; width: 46px; min-height: 46px; padding: 0; } .sitios-mandos svg { width: 21px; height: 21px; } .sitios-mandos { top: auto; right: auto; bottom: 10px; left: 10px; } .sitios-mandos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .album .sitio { scroll-margin-top: calc(var(--tope) + 38svh + 8px); }
+}
+@media (max-width: 1000px) and (prefers-reduced-motion: reduce) { .sitios > .sitios-mapa { transition: none; } }
+@media (max-width: 520px) { .sitio dl { grid-template-columns: 1fr; gap: 14px; } }
+/* Sin menú pegado arriba (páginas de dónde comer), el mapa sube del todo */
+@media (max-width: 1000px) { .album:not(:has(.trip-section-nav)) .sitios { --tope: 10px; } }
+/* Con la pantalla tumbada o muy ampliada, el mapa no tapa lo que se lee */
+@media (max-width: 1000px) and (max-height: 520px) { .sitios > .sitios-mapa { position: relative; top: 0; height: 70svh; } .album .sitio { scroll-margin-top: 80px; } }
 
 /* Itinerarios y presupuesto */
 .rutas-dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; align-items: start; }
@@ -224,10 +298,18 @@
   .album.guia-movil section[data-vista]:not(.planificador) summary { padding-right: 40px; }
   .album.guia-movil .iati-editorial-card { border: 0; background: #fffaf0; box-shadow: none; }
 
-  /* Dónde comer y planes: sin marcos, con el aire de las demás fichas */
-  .album.guia-movil .mesas { gap: 48px; } .album.guia-movil .mesas > li { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-margin-top: 80px; } .album.guia-movil .mesas img { border: 0; border-radius: 18px; aspect-ratio: 4/3; }
-  .guia-movil .mesas > li > div { padding: 16px 0 0; } .guia-movil .mesas > li:not(:has(> img)) > div { padding-top: 0; } .album.guia-movil .mesas small, .album.guia-movil .mesas dt { color: var(--fuerte); } .album.guia-movil .mesas :is(p, dd) { font-size: 1.12rem; line-height: 1.55; }
-  .album.guia-movil .mesas-botones a:not(.mesas-reserva) { background: #fffaf0; }
+  /* Mapa con fichas: sin marcos, el mapa pegado al menú y las fichas debajo */
+  .guia-movil .sitios { --tope: 60px; } .guia-movil .sitios > .sitios-mapa { background: var(--papel-guia); }
+  .album.guia-movil .sitios-plano { border: 0; border-radius: 18px; } .album.guia-movil .sitios-plano .leaflet-control-zoom { display: none; }
+  .album.guia-movil :is(.sitios-mandos, .sitios-zonas) button { border: 0; background: #fffaf0; box-shadow: 0 1px 5px rgb(58 26 14 / .28); } .album.guia-movil .sitios-zonas button { box-shadow: none; } .album.guia-movil .sitios-zonas button[aria-pressed=true] { background: var(--tinta); }
+  .album.guia-movil .sitio, .album.guia-movil .parada .sitio { padding: 0; border: 0; border-radius: 22px; background: #fffaf0; box-shadow: none; } .album.guia-movil .sitios ul { gap: 20px; }
+  .album.guia-movil .sitio > img, .album.guia-movil .parada .sitio > img { margin: 0; border: 0; border-radius: 0; aspect-ratio: 16/10; }
+  .guia-movil .sitio-cuerpo, .guia-movil .parada .sitio-cuerpo { padding: 18px 20px 22px; } .album.guia-movil .sitio-numero { border: 0; }
+  .album.guia-movil .sitio header small, .album.guia-movil .sitio dt { color: var(--fuerte); } .album.guia-movil .sitio :is(p, dd) { font-size: 1.1rem; line-height: 1.5; }
+  .guia-movil .sitio dl { grid-template-columns: 1fr; gap: 14px; }
+  .album.guia-movil .mapa-todo-ficha { border: 0; border-radius: 22px; background: #fffaf0; } .album.guia-movil .mapa-todo-ficha img { border: 0; }
+  .album.guia-movil .mapa-todo .sitios-plano { height: 46svh; } .guia-movil .mapa-todo .sitios-zonas { flex-wrap: nowrap; margin-inline: calc(-1 * var(--aire)); padding-inline: var(--aire); overflow-x: auto; scrollbar-width: none; } .guia-movil .mapa-todo .sitios-zonas button { flex: none; white-space: nowrap; } .album.guia-movil .mapa-todo .sitios-zonas button { padding-inline: 12px; }
+  .album.guia-movil > :is(section, .solo-guia-movil)[data-vista] { overflow: visible; }
 
   /* Sitios, hoteles, platos y restaurantes */
   .album.guia-movil > .solo-guia-movil[data-vista] { display: block; padding: 0 var(--aire) 48px; }

@@ -51,7 +51,7 @@ export default async function DondeComerPage({ params }: Props) {
         <div className="portada-botones"><a className="button" href="#donde-comer">Ver los sitios <ArrowDown size={20} /></a></div>
       </Portada>
 
-      <DondeComer {...p.mesas} />
+      <DondeComer {...p.mesas} sitios={p.sitios} />
 
       <section id="consejos">
         <div className="section-shell">

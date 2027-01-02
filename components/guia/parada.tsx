@@ -1,8 +1,9 @@
 import { BedDouble, Lightbulb, Navigation, Utensils } from 'lucide-react'
 import { FotoViaje } from '@/components/album/foto-viaje'
 import { enMapa } from '@/src/data/guias'
-import type { Parada, Sitio } from '@/src/data/guias/tipos'
+import type { Detalle, Parada, Sitio } from '@/src/data/guias/tipos'
 import type { TripImage } from '@/src/data/images'
+import { LugaresZona } from './lugares'
 import { Pestanas } from './pestanas'
 
 /** Lo que es una zona, un puesto suelto o un consejo no se puede buscar por su nombre en el mapa. */
@@ -37,7 +38,7 @@ const FotoParada = ({ image, clase }: { image: TripImage; clase?: string }) => (
   </figure>
 )
 
-export function FichaParada({ parada, numero }: { parada: Parada; numero: number }) {
+export function FichaParada({ parada, numero, sitios }: { parada: Parada; numero: number; sitios?: Record<string, Detalle> }) {
   const marca = parada.aparte ? '+' : numero
   const caras = [
     {
@@ -45,9 +46,9 @@ export function FichaParada({ parada, numero }: { parada: Parada; numero: number
       dentro: (
         <>
           <p className="parada-texto">{parada.texto}</p>
-          <div className="parada-ver">
-            {parada.ver.map((v) => <div key={v.titulo}><h4>{v.titulo}</h4><p>{v.texto}</p></div>)}
-          </div>
+          {sitios
+            ? <LugaresZona zona={parada.nombre} lugares={parada.ver} sitios={sitios} antes="ver" />
+            : <div className="parada-ver">{parada.ver.map((v) => <div key={v.titulo}><h4>{v.titulo}</h4><p>{v.texto}</p></div>)}</div>}
           <div className="parada-truco">
             <Lightbulb aria-hidden="true" />
             <div><h4>El truco</h4><p>{parada.truco}</p></div>

@@ -36,6 +36,9 @@ export function GuiaMovil({ destino, capitulos, grupos }: Props) {
   const alturas = useRef<Record<string, number>>({})
   const antes = useRef({ pantalla: '', ancla: '', dentroDe: [] as string[] })
   const pasos = useMemo(() => recorrido(capitulos), [capitulos])
+  /** La ficha de un sitio suelto (#comer-en-…): se abre la pantalla en la que está y se baja hasta ella. */
+  const sitio = useRef('')
+  const conocidas = useMemo(() => new Set([...pasos.flatMap((p) => [p.id, ...p.partes.flatMap(({ id, alias = [] }) => [id, ...alias])]), ...grupos.flatMap(({ lista }) => lista.map(({ id }) => id))]), [pasos, grupos])
 
   const donde = useMemo(() => {
     const grupo = grupos.find(({ lista }) => lista.some(({ id }) => id === ancla))
@@ -68,14 +71,26 @@ export function GuiaMovil({ destino, capitulos, grupos }: Props) {
   }, [ancla, pasos, grupos])
 
   useEffect(() => {
-    const mirar = () => setAncla(decodeURIComponent(window.location.hash.slice(1)))
+    const bajar = () => {
+      const ficha = document.getElementById(sitio.current)
+      if (ficha && window.matchMedia('(max-width: 760px)').matches) window.scrollBy({ top: ficha.getBoundingClientRect().top - parseFloat(getComputedStyle(ficha).scrollMarginTop), behavior: 'instant' })
+    }
+    const mirar = () => {
+      const pedida = decodeURIComponent(window.location.hash.slice(1))
+      let caja = pedida && !conocidas.has(pedida) ? document.getElementById(pedida) : null
+      sitio.current = caja ? pedida : ''
+      while (caja && !conocidas.has(caja.id)) caja = caja.parentElement
+      setAncla(caja?.id ?? pedida)
+      // Cuando la pantalla ya está puesta; y otra vez, por si las fotos la han movido.
+      if (sitio.current) { window.setTimeout(bajar, 60); window.setTimeout(bajar, 500) }
+    }
     // Solo mientras la dirección y lo que se ve coinciden: al cambiar de pantalla, la página salta y esa altura no vale.
     const apuntar = () => { if (window.location.hash.slice(1) === antes.current.ancla) alturas.current[antes.current.pantalla] = window.scrollY }
     mirar()
     window.addEventListener('hashchange', mirar)
     window.addEventListener('scroll', apuntar, { passive: true })
     return () => { window.removeEventListener('hashchange', mirar); window.removeEventListener('scroll', apuntar) }
-  }, [])
+  }, [conocidas])
 
   useEffect(() => {
     const guia = cabeza.current?.closest<HTMLElement>('.guia-movil')
