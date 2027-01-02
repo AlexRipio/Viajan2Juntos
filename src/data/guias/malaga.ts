@@ -15,7 +15,7 @@ export const malaga: Guia = conMesas({
     'Esta guía mezcla las dos. Te dice qué domingo y a qué hora entras gratis en casi todo, y también dónde comer un espeto por menos de lo que vale un café en Muelle Uno.',
   ],
   lema: { before: 'En Málaga el plan bueno empieza con un museo y acaba', accent: 'oliendo a leña,', after: 'delante de una barca con sardinas.' },
-  datos: [['Tiempo ideal', '3 días; 4 con Caminito o Ronda'], ['Mejor época', 'Marzo a junio, septiembre a noviembre'], ['Del aeropuerto', 'Cercanías, 10–15 minutos'], ['Día estrella', 'El domingo por la tarde, casi todo gratis']],
+  datos: [['Tiempo ideal', '3 días; 4 con Caminito o Ronda'], ['Mejor época', 'Marzo a junio, septiembre a noviembre'], ['Del aeropuerto', 'Cercanías. 10–15 minutos'], ['Día estrella', 'El domingo por la tarde. Casi todo gratis']],
   sitios: sitiosMalaga,
   paradas: [
     {
@@ -174,7 +174,7 @@ export const malaga: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Málaga',
+  titulo: 'Restaurantes en Málaga',
   texto: 'Vino del barril en el centro, espetos en la playa y ventas en los montes.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasMalaga)

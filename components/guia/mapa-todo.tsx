@@ -12,7 +12,7 @@ export type PuntoTodo = { id: string; tipo: 'ver' | 'comer'; nombre: string; zon
 const filtros = [
   { id: 'todo', nombre: 'Todo', icono: MapPin },
   { id: 'ver', nombre: 'Qué ver', icono: Landmark },
-  { id: 'comer', nombre: 'Dónde comer', icono: Utensils },
+  { id: 'comer', nombre: 'Restaurantes', icono: Utensils },
 ] as const
 
 const dibujo = {
@@ -75,7 +75,7 @@ export function MapaTodo({ puntos, destino, ruta }: { puntos: PuntoTodo[]; desti
       if (filtro === 'todo' || filtro === p.tipo) marca.addTo(capa.current!)
       else marca.remove()
       const pin = marca.getElement()
-      pin?.setAttribute('aria-label', `${p.nombre}, ${p.tipo === 'ver' ? 'qué ver' : 'dónde comer'}`)
+      pin?.setAttribute('aria-label', `${p.nombre}, ${p.tipo === 'ver' ? 'qué ver' : 'restaurante'}`)
       pin?.classList.toggle('es-activo', p.id === elegido)
       marca.setZIndexOffset(p.id === elegido ? 1000 : 0)
     }

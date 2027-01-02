@@ -1,9 +1,10 @@
 import { fotosDestino as f } from '../fotosViajes'
+import { conConsejos } from './mesas/montar'
 import { sitiosEstambul } from './sitios/estambul'
 import type { Guia } from './tipos'
 
 /* Cambio usado: 1 € = unas 56 liras (banco central de Turquía, diciembre de 2026). Los importes en euros van redondeados. */
-export const estambul: Guia = {
+export const estambul: Guia = conConsejos({
   titulo: 'Guía de Estambul: qué ver, dónde comer y trucos',
   descripcion: 'Estambul en 3, 4 o 5 días: dónde comer barrio a barrio con dirección, mapa y precio, qué cuestan las entradas en 2027, dónde dormir, transporte y trucos.',
   revisado: '2027-01-02',
@@ -21,7 +22,7 @@ export const estambul: Guia = {
     ['Papeles', 'DNI o pasaporte con 6 meses de validez'],
   ],
   mesas: {
-    titulo: 'Dónde comer en Estambul',
+    titulo: 'Restaurantes en Estambul',
     texto: 'Primero, seis antojos que resumen la ciudad, del desayuno al café. Debajo, más mesas por barrio para el resto de los días. Toca un número del mapa y vas a su ficha, con qué pedir, precio, horario y cómo llegar.',
     grupos: [
       {
@@ -422,4 +423,4 @@ export const estambul: Guia = {
     { nombre: 'Istanbul Tourism', url: 'https://istanbultourism.org', que: 'Balat y Fener', fecha: '26/11/2026' },
     { nombre: 'Alomaliye', url: 'https://www.alomaliye.com', que: 'Norma turca sobre servicio y cubierto, y taquillas de los palacios', fecha: '30/01 y 07/10/2026' },
   ],
-}
+}, 'Más sitios y consejos, barrio a barrio')

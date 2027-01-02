@@ -16,10 +16,10 @@ export const filipinas: Guia = conMesas({
   ],
   lema: { before: 'En Filipinas el plan lo escribes tú y', accent: 'la última palabra', after: 'la tiene el mar.' },
   datos: [
-    ['Tiempo ideal', '14 días para dos zonas, 21 para tres'],
+    ['Tiempo ideal', '14 días para dos zonas; 21 para tres'],
     ['Mejor época', 'Diciembre a mayo. Siargao, mejor mayo y junio'],
     ['Moneda', 'Peso. 100 pesos son 1,45 €'],
-    ['Papeles', 'Sin visado 30 días, con registro eTravel'],
+    ['Papeles', 'Sin visado 30 días. Con registro eTravel'],
   ],
   sitios: sitiosFilipinas,
   paradas: [
@@ -318,7 +318,7 @@ export const filipinas: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Filipinas',
+  titulo: 'Restaurantes en Filipinas',
   texto: 'Kinilaw, parrilla y desayunos frente a las olas, isla a isla. Toca una zona o un número del mapa y vas a su ficha.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasFilipinas)

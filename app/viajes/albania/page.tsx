@@ -18,6 +18,7 @@ import { Portada } from '@/components/album/portada'
 import { conMapa, Estantes, gruposDeEstantes } from '@/components/guia/estantes'
 import { LugaresZona, puntosDeTodo } from '@/components/guia/lugares'
 import { MapaTodo } from '@/components/guia/mapa-todo'
+import { camasDeEstantes, DondeDormir } from '@/components/guia/dormir'
 import { DondeComer } from '@/components/guia/mesas'
 import { GuiaMovil } from '@/components/guia/guia-movil'
 import { holaflyAffiliateUrl } from '@/components/holafly-affiliate-card'
@@ -56,8 +57,8 @@ export const metadata: Metadata = metaPagina({
 
 const secciones = menuDeGuia({
   guia: 'empezar', cuando: 'clima', preparar: 'preparar', precios: 'cuentas', seguro: 'seguro', ver: 'paradas', extras: 'extras',
-  dias: 'ruta', mapa: 'mapa', moverse: 'vuelta', comer: 'donde-comer', platos: 'comer', trucos: 'dinero-frases', dudas: 'dudas', planificador: 'planificador',
-}, { ver: 'Qué ver', trucos: 'Lek y palabras' })
+  dias: 'ruta', mapa: 'mapa', dormir: 'donde-dormir', moverse: 'vuelta', comer: 'donde-comer', platos: 'comer', trucos: 'dinero-frases', dudas: 'dudas', planificador: 'planificador',
+}, { trucos: 'Lek y palabras' })
 
 /** Los sitios de «Qué visitar», con su foto y su búsqueda en el mapa. */
 const fichas = albaniaMovil.estantes.flatMap((e) => (e.id === 'visitar-zonas' && 'carpetas' in e ? e.carpetas.flatMap(({ lista }) => lista) : []))
@@ -229,7 +230,7 @@ export default function AlbaniaPage() {
       <section className="extra-stops-section" id="paradas">
         <div className="section-shell">
           <Reveal className="extra-stops-heading">
-            <span className="eyebrow">Qué ver</span>
+            <span className="eyebrow">Qué visitar</span>
             <h2>Cinco sitios para una semana.</h2>
           </Reveal>
           <LugaresZona zona="el sur de Albania" lugares={comoLugares(paradas)} sitios={sitios} antes="ver" />
@@ -276,6 +277,8 @@ export default function AlbaniaPage() {
           <MapaTodo puntos={puntosDeTodo({ paradas: [{ nombre: 'Sur de Albania', ver: comoLugares(paradas) }, { nombre: 'Si tienes más días', ver: comoLugares(extras) }], mesas: mesasAlbania, sitios })} destino="Albania" />
         </div>
       </section>
+
+      <DondeDormir zonas={camasDeEstantes(albaniaMovil.estantes)} texto="La base es Ksamil. Los precios se mueven mucho en verano: míralos con tus fechas." />
 
       <section id="vuelta">
         <div className="section-shell">

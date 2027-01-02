@@ -24,7 +24,7 @@ const partesDe: Record<keyof Montaje['pasos'], Capitulo['partes']> = {
   antes: [{ id: 'cuando', nombre: 'Cuándo ir' }, { id: 'preparar', nombre: 'Papeles' }, { id: 'presupuesto', nombre: 'Precios' }, { id: 'seguro', nombre: 'Seguro de viaje' }],
   ruta: [{ id: 'rutas', nombre: 'Día a día' }, { id: 'paradas', nombre: 'Paradas' }, { id: 'mapa', nombre: 'Mapa' }, { id: 'historia', nombre: 'Lo básico' }],
   visitar: [{ id: 'visitar-zonas', nombre: 'Qué visitar' }],
-  dormir: [{ id: 'dormir-zonas', nombre: 'Dónde dormir' }],
+  dormir: [{ id: 'dormir-zonas', nombre: 'Dónde dormir', alias: ['donde-dormir'] }],
   comer: [{ id: 'platos-carpetas', nombre: 'Platos', alias: ['platos'] }, { id: 'restaurantes', nombre: 'Restaurantes' }],
   moverte: [{ id: 'moverse', nombre: 'Moverte' }],
   consejos: [{ id: 'trucos', nombre: 'Trucos' }, { id: 'historias', nombre: 'Historias' }],
@@ -61,7 +61,7 @@ export function montar(guia: Guia, m: Montaje): GuiaMovil {
   // Las secciones que solo tienen algunas guías.
   const extras: Partial<typeof partesDe> = {
     ...(guia.reservas && { visitar: [{ id: 'planes', nombre: 'Planes y reservas' }] }),
-    ...(guia.mesas && { comer: [{ id: 'donde-comer', nombre: 'Dónde comer', alias: ['restaurantes'] }] }),
+    ...(guia.mesas && { comer: [{ id: 'donde-comer', nombre: 'Restaurantes', alias: ['restaurantes'] }] }),
   }
 
   return {

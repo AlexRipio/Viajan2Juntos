@@ -57,7 +57,7 @@ export const queHay: Record<string, string> = {
   ruta: 'La semana entera, con horarios',
   itinerarios: 'Rutas de 10, 15 o 20 días',
   diario: 'La que hicimos nosotros, día a día',
-  paradas: 'Cada parada, con todo lo suyo',
+  paradas: 'Qué visitar, el truco y cómo llegar',
   mapa: 'La ruta, punto a punto',
   'mapa-ruta': 'La ruta, punto a punto',
   historia: 'El destino, en dos minutos',

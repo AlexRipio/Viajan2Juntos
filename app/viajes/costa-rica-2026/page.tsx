@@ -27,6 +27,7 @@ import { CostaRicaExperienceGuide } from '@/components/costa-rica-experience-gui
 import { conMapa, Estantes, gruposDeEstantes } from '@/components/guia/estantes'
 import { LugaresZona, puntosDeTodo } from '@/components/guia/lugares'
 import { MapaTodo } from '@/components/guia/mapa-todo'
+import { camasDeEstantes, DondeDormir } from '@/components/guia/dormir'
 import { DondeComer } from '@/components/guia/mesas'
 import { FichaParada } from '@/components/guia/parada'
 import { GuiaMovil } from '@/components/guia/guia-movil'
@@ -91,7 +92,7 @@ const platos = fichasDe('platos-carpetas')
 
 const tripSectionNavItems = menuDeGuia({
   guia: 'empezar', cuando: 'cuando', preparar: 'preparar', precios: 'presupuesto', seguro: 'seguro', ver: 'destinos', extras: 'extras',
-  dias: 'itinerarios', mapa: 'mapa-ruta', moverse: 'coche', comer: 'donde-comer', platos: 'platos', trucos: 'experiencia', dudas: 'dudas-experiencia', planificador: 'planificador',
+  dias: 'itinerarios', mapa: 'mapa-ruta', dormir: 'donde-dormir', moverse: 'coche', comer: 'donde-comer', platos: 'platos', trucos: 'experiencia', dudas: 'dudas-experiencia', planificador: 'planificador',
 }, { trucos: 'Lo aprendido' })
 
 export default function CostaRicaPage() {
@@ -285,8 +286,8 @@ export default function CostaRicaPage() {
         <div className="section-shell">
           <Reveal className="blog-section-heading">
             <span className="eyebrow">Parada a parada</span>
-            <h2>Qué ver, dónde dormir y dónde comer.</h2>
-            <p>Los precios de los hoteles son por noche, para dos, si no dice otra cosa. Al final de cada parada tienes su guía completa.</p>
+            <h2>Qué visitar.</h2>
+            <p>Cada sitio con su ficha y su número en el mapa. Al final de cada parada tienes su guía completa.</p>
           </Reveal>
           <nav aria-label="Paradas de la guía">
             <ul className="paradas-indice">{paradas.map((p) => <li key={p.id}><a href={`#${p.id}`}><span>{p.nombre}</span></a></li>)}</ul>
@@ -366,6 +367,8 @@ export default function CostaRicaPage() {
           />
         </Reveal>
       </section>
+
+      <DondeDormir zonas={camasDeEstantes(costaRicaMovil.estantes)} texto="El primero de cada zona es donde dormimos nosotros. Debajo, alternativas de más y de menos precio, por noche y para dos si no dice otra cosa." />
 
       <section className="prepare-guide-section" id="coche">
         <div className="section-shell">

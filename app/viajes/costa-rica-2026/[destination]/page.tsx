@@ -195,10 +195,10 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
         items={[
           { href: '#nuestra-experiencia', label: 'Nuestra experiencia' },
           { href: '#entender', label: 'Entender la zona' },
-          { href: '#que-ver', label: 'Qué hacer' },
+          { href: '#que-ver', label: 'Qué visitar' },
           { href: '#organizar', label: 'Organizar los días' },
-          { href: '#donde-comer', label: 'Dónde comer' },
-          { href: '#dormir', label: 'Dormir' },
+          { href: '#dormir', label: 'Dónde dormir' },
+          { href: '#donde-comer', label: 'Restaurantes' },
           ...(fotos.galeria.length > 0 ? [{ href: '#fotos', label: 'Fotos' }] : []),
           { href: '#dudas', label: 'Dudas' },
           { href: '/viajes/costa-rica-2026/lugares-recomendados', label: 'Dormir y comer' },
@@ -237,9 +237,10 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
               <a href="#situarse">01 · Situarse en el mapa</a>
               <a href="#que-ver">02 · Qué merece la pena</a>
               <a href="#organizar">03 · Repartir los días</a>
-              <a href="#dormir">04 · Comer, dormir y reservar</a>
-              <a href="#consejos">05 · Consejos prácticos</a>
-              <a href="#dudas">06 · Dudas frecuentes</a>
+              <a href="#dormir">04 · Dormir y reservar</a>
+              <a href="#donde-comer">05 · Restaurantes</a>
+              <a href="#consejos">06 · Consejos prácticos</a>
+              <a href="#dudas">07 · Dudas frecuentes</a>
             </nav>
             <IatiSidebarCard slug={`costa-rica-2026-${guide.slug}`} destination={guide.title} />
           </Reveal>
@@ -305,8 +306,6 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
 
       {guide.slug === 'puerto-viejo' && <FranjaFoto image={fotos.franja} />}
 
-      <DondeComer titulo={`Dónde comer en ${guide.title}`} texto={mesas.nota!} grupos={[{ nombre: mesas.nombre, sitios: mesas.sitios }]} nota={mesasDeCostaRica.nota} sitios={mesasCostaRica} />
-
       <section className="guide-stay-section" id="dormir">
         <div className="section-shell">
           <Reveal className="guide-section-heading">
@@ -337,6 +336,8 @@ export default async function CostaRicaDestinationGuide({ params }: GuidePagePro
           <p className="guide-price-note">Precios orientativos revisados en agosto de 2026. Alojamiento para dos personas por noche; en hostels se distingue entre cama y habitación privada. Comida por persona y sin alcohol. Comprueba siempre el total final, impuestos y temporada antes de reservar.</p>
         </div>
       </section>
+
+      <DondeComer titulo={`Restaurantes en ${guide.title}`} texto={mesas.nota!} grupos={[{ nombre: mesas.nombre, sitios: mesas.sitios }]} nota={mesasDeCostaRica.nota} sitios={mesasCostaRica} />
 
       <DestinationExperiencePractical experience={experience} />
 

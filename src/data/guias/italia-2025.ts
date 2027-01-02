@@ -165,7 +165,7 @@ export const italia: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Bérgamo, Verona y Venecia',
+  titulo: 'Restaurantes en Bérgamo, Verona y Venecia',
   texto: 'Del casoncelli en una antigua cárcel a la ronda de bacari. Doce sitios, ciudad a ciudad.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir.',
 }, mesasItalia)

@@ -7,7 +7,7 @@ const enKsamil = sitio('Ksamil')
 const enGjirokaster = sitio('Gjirokastër')
 
 export const mesasAlbania: NonNullable<Guia['mesas']> = {
-  titulo: 'Dónde comer en Ksamil y Gjirokastër',
+  titulo: 'Restaurantes en Ksamil y Gjirokastër',
   texto: 'Pescado y mejillones en la costa, parrilla y cocina de casa en la montaña. Toca un número del mapa y vas a su ficha.',
   grupos: [
     {

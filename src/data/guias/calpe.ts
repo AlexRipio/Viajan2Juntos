@@ -14,7 +14,7 @@ export const calpe: Guia = conMesas({
     'El Peñón necesita reserva y ganas de madrugar. Lo demás se improvisa: cala por la mañana, arroz a mediodía y paseo cuando baja el sol. Si vienes fuera de julio y agosto, mejor.',
   ],
   lema: { before: 'En Calpe todo se mide por el Peñón: si lo ves limpio,', accent: 'hay día;', after: 'si lleva sombrero, hay arroz.' },
-  datos: [['Tiempo ideal', '2 o 3 días'], ['Mejor época', 'Abril a junio, septiembre y octubre'], ['Reserva sí o sí', 'La subida al Peñón, gratis'], ['Cómo llegar', 'Aeropuerto de Alicante; el TRAM para en Calpe']],
+  datos: [['Tiempo ideal', '2 o 3 días'], ['Mejor época', 'Abril a junio, septiembre y octubre'], ['Reserva sí o sí', 'La subida al Peñón. Es gratis'], ['Cómo llegar', 'Aeropuerto de Alicante; el TRAM para en Calpe']],
   sitios: sitiosCalpe,
   paradas: [
     {
@@ -169,7 +169,7 @@ export const calpe: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Calpe',
+  titulo: 'Restaurantes en Calpe',
   texto: 'Arroz junto a la lonja, tapas en el casco antiguo y dos sitios cerca de la playa.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasCalpe)

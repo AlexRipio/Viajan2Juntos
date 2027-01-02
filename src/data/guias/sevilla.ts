@@ -14,7 +14,7 @@ export const sevilla: Guia = conMesas({
     'Sevilla se come de pie, a trozos y cambiando de bar. Más que un restaurante perfecto, busca tres barras a diez minutos andando y reparte. Te contamos cuáles y qué pedir en cada una.',
   ],
   lema: { before: 'Sevilla se entiende de bar en bar, cruzando de una', accent: 'sombra a otra', after: 'sin mirar mucho la hora.' },
-  datos: [['Tiempo ideal', '3 días'], ['Mejor época', 'Febrero a mayo y octubre a noviembre'], ['Reserva sí o sí', 'Alcázar y Catedral'], ['Cómo moverse', 'A pie, y tranvía en el centro']],
+  datos: [['Tiempo ideal', '3 días'], ['Mejor época', 'Febrero a mayo y octubre a noviembre'], ['Reserva sí o sí', 'Alcázar y Catedral'], ['Cómo moverse', 'A pie. Tranvía en el centro']],
   sitios: sitiosSevilla,
   paradas: [
     {
@@ -162,7 +162,7 @@ export const sevilla: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Sevilla',
+  titulo: 'Restaurantes en Sevilla',
   texto: 'Doce barras y mesas, barrio a barrio, con lo que se pide en cada una.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasSevilla)

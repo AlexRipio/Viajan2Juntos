@@ -14,7 +14,7 @@ export const asturias: Guia = conMesas({
     'Asturias se conduce despacio. En el mapa hay cincuenta kilómetros y luego hay niebla, un tractor y un mirador en el que te paras sin querer. Dos bases, coche y un chubasquero. Con eso vas bien.',
   ],
   lema: { before: 'En Asturias el mal tiempo también es paisaje, y', accent: 'la mejor parada', after: 'suele estar entre dos sitios del mapa.' },
-  datos: [['Tiempo ideal', '7 días con dos bases; 4 solo para el oeste'], ['Mejor época', 'Mayo, junio y septiembre'], ['Cómo moverse', 'En coche'], ['Aeropuerto', 'Junto a Avilés, cerca de Cudillero']],
+  datos: [['Tiempo ideal', '7 días con dos bases; 4 solo para el oeste'], ['Mejor época', 'Mayo, junio y septiembre'], ['Cómo moverse', 'En coche'], ['Aeropuerto', 'Junto a Avilés. Cerca de Cudillero']],
   sitios: sitiosAsturias,
   paradas: [
     {
@@ -192,7 +192,7 @@ export const asturias: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Asturias',
+  titulo: 'Restaurantes en Asturias',
   texto: 'Pescado en el puerto, sidra en Gascona y dos mesas que piden coche y reserva.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasAsturias)

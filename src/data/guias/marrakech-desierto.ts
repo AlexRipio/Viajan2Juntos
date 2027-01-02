@@ -161,7 +161,7 @@ export const marrakech: Guia = conMesas({
     { nombre: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', que: 'El punto de cada sitio y los horarios de los restaurantes', fecha: 'Consultado el 02/01/2027' },
   ],
 }, {
-  titulo: 'Dónde comer en Marrakech',
+  titulo: 'Restaurantes en Marrakech',
   texto: 'Cordero al peso, tanjia y dos cocinas llevadas por mujeres. Toca un número del mapa y vas a su ficha.',
   nota: 'Los horarios son los que constan en OpenStreetMap y cambian con la temporada: confírmalos antes de ir. Los sitios sin número no los hemos podido situar con seguridad; su botón abre la búsqueda en Google Maps.',
 }, mesasMarrakech)
